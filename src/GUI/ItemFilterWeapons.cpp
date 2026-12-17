@@ -17,53 +17,52 @@
 #include "CCItem.h"
 
 // FUNCTION: 0x0080E010
-bool ItemFilterWeapons::Accept(CCObject *item)
+bool ItemFilterWeapons::Accept(CCItem *item)
 {
-    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
+    unsigned int slots = item->GetEquippableSlots();
     return (slots & 0x10005) != 0;
 }
 
 // FUNCTION: 0x0080E030
-bool ItemFilterArmour::Accept(CCObject *item)
+bool ItemFilterArmour::Accept(CCItem *item)
 {
-    CCItem *candidate = static_cast<CCItem *>(item);
-    return (candidate->GetEquippableSlots() & 0xc80f0) != 0 || candidate->GetEquippableSlots() == 2;
+    return (item->GetEquippableSlots() & 0xc80f0) != 0 || item->GetEquippableSlots() == 2;
 }
 
 // FUNCTION: 0x0080E070
-bool ItemFilterAccessories::Accept(CCObject *item)
+bool ItemFilterAccessories::Accept(CCItem *item)
 {
-    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
+    unsigned int slots = item->GetEquippableSlots();
     return (slots & 0x1e00) != 0;
 }
 
 // FUNCTION: 0x0080E090
-bool ItemFilter::IsCraftingItem(CCObject *item)
+bool ItemFilter::IsCraftingItem(CCItem *item)
 {
     return item->tagText.Find(L"_im_cft", 0) == 3;
 }
 
 // FUNCTION: 0x0080E0C0
-bool ItemFilterOther::Accept(CCObject *item)
+bool ItemFilterOther::Accept(CCItem *item)
 {
-    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
+    unsigned int slots = item->GetEquippableSlots();
     return (slots & 0xd9ef7) == 0 && !IsCraftingItem(item);
 }
 
 // FUNCTION: 0x0080E100
-bool ItemFilterPlot::Accept(CCObject *item)
+bool ItemFilterPlot::Accept(CCItem *item)
 {
     return item->plot;
 }
 
 // FUNCTION: 0x0080E110
-bool ItemFilterCrafting::Accept(CCObject *item)
+bool ItemFilterCrafting::Accept(CCItem *item)
 {
     return IsCraftingItem(item);
 }
 
 // FUNCTION: 0x0080E120
-bool ItemFilterBuybackSellback::Accept(CCObject *item)
+bool ItemFilterBuybackSellback::Accept(CCItem *item)
 {
-    return static_cast<CCItem *>(item)->storeFlag.Get() != 0;
+    return item->storeFlag.Get() != 0;
 }

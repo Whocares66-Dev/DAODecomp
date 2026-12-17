@@ -1,11 +1,11 @@
 #pragma once
 
 #include "ItemFilter.h"
-class CCObject;
+class CCItem;
 
 class ItemFilterCrafting : public ItemFilter
 {
   public:
     ItemFilterCrafting();
-    virtual bool Accept(CCObject *item);
+    virtual bool Accept(CCItem *item);
 };

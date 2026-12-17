@@ -1,5 +1,5 @@
 #pragma once
-class CCObject;
+class CCItem;
 
 class ItemFilter
 {
@@ -10,6 +10,6 @@ class ItemFilter
     virtual ~ItemFilter()
     {
     }
-    virtual bool Accept(CCObject *item) = 0;
-    bool IsCraftingItem(CCObject *item);
+    virtual bool Accept(CCItem *item) = 0;
+    bool IsCraftingItem(CCItem *item);
 };
