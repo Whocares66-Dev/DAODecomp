@@ -15,7 +15,7 @@ class Semaphore
     bool Wait(unsigned int timeout);
     bool Release(long count);
     ~Semaphore();
-    void *handle;
+    HANDLE handle;
 };
 
 typedef std::map<unsigned int, TaskDeque, std::greater<unsigned int> > PriorityQueues;
