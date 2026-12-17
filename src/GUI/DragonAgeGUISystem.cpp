@@ -3,7 +3,6 @@
 
 #include "PCH/GUIPCH.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "AbilityInstance.h"
 #include "AIMaster.h"
 #include "AttachRuneToItemMessage.h"
 #include "CCArea.h"

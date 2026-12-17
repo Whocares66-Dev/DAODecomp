@@ -81,31 +81,12 @@ class StructReader
     StructReader GetStructField(Field *field) const;
     void GetStructField(StructReader *out, Field *field);
     GenericRef GetValueRefById(unsigned int fieldId);
-    // 0x00456370
-    inline __declspec(noinline) const wchar_t *ReadStringPtr(Field *field, const wchar_t **defaultValue) const
-    {
-        if (field != 0)
-        {
-            FileHeader *header = GetQword_0x0().data;
-            char *base = header->Data();
-            return ReadStringPtrAt(base, dataPtr + field->offset - base);
-        }
-        return *defaultValue;
-    }
+    template <class T> T ReadStringPtr(Field *field, T *defaultValue) const; // 0x00456370
     const wchar_t *ReadStringById(unsigned int id, const wchar_t **defaultString);
     ListReader *ReadList(ListReader *out, Field *field) const;
     ListReader *ReadListById(ListReader *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
-    inline __declspec(noinline) unsigned int ReadDword(Field *field, unsigned int *value) const // 0x004E4300
-    {
-        if (field)
-        {
-            FileHeader *header = GetQword_0x0().data;
-            char *data = header->Data();
-            return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
-        }
-        return *value;
-    }
+    template <class T> T ReadDword(Field *field, T *value) const; // 0x004E4300
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
     ECBase::ECString ReadWString(Field *field, const ECBase::ECString &defaultText);
     float ReadFloat(Field *field, float *defaultValue) const;
@@ -168,6 +149,28 @@ class StructReader
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     double ReadDouble(Field *field, double *defaultValue);
 };
+
+template <class T> T StructReader::ReadStringPtr(Field *field, T *defaultValue) const
+{
+    if (field != 0)
+    {
+        FileHeader *header = GetQword_0x0().data;
+        char *base = header->Data();
+        return ReadStringPtrAt(base, dataPtr + field->offset - base);
+    }
+    return *defaultValue;
+}
+
+template <class T> T StructReader::ReadDword(Field *field, T *value) const
+{
+    if (field)
+    {
+        FileHeader *header = GetQword_0x0().data;
+        char *data = header->Data();
+        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
+    }
+    return *value;
+}
 
 template <class V> V StructReader::ReadFloatVector4ById(unsigned int id, const V &defaultValue)
 {

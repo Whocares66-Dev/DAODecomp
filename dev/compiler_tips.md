@@ -1834,9 +1834,8 @@ bodies with a known exe address).
   emits. As in-class `inline __declspec(noinline)` bodies they keep every includer's bytes, the private copies
   (the "visible to this caller" ones included) go, and the exe's copy is annotated by name in its unit. What they
   are (2026-12-14): template members defined below their class, never candidates under /Ob1; `WriteUint32`,
-  `SetFloatField`, `SetByteField` and `ReadByte` match that way in every includer. `ReadStringPtr` and `ReadDword`
-  match too, but each together with the other header edits of that round moved ForScript_PreloadCharGen 0x007C0480 or
-  TreeInstanceArray::Resize 0x00A289C0 out of their declaration-count windows, so they wait.
+  `SetFloatField`, `SetByteField`, `ReadByte`, `ReadStringPtr` and `ReadDword` match that way in every includer
+  (the last two since 2026-12-17, with three declaration-count ties brought back in their own units).
 - **A getter that its own unit never calls, sitting between its class's members, is that unit's plain function.**
   `TextureManager::GetMipSkip` / `GetTexturePool` (0x00844F90 / 0x00844FA0, between SetMipSkip and SetNextTextureSize):
   TextureManager.cpp has no call to them, so an `inline` body there is never emitted and the exe's copy can only be an

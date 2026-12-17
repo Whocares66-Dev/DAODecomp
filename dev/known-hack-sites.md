@@ -998,9 +998,9 @@ Not explained:
 - Gff4/StructReader.h: the `noalias` on ReadDwordById, ReadFloatById, MakeListReader, GetListReaderById,
   ReadFloatVector3ById, GetListPtrById and ReadVector4ById are each needed by their callers (e.g. without the one on
   MakeListReader: AnimClip::GetGobRotation 0x00A38F70, CRoom::LoadRml 0x005D3750, RIMTree::ReadFromStruct 719 bytes
-  against 717; on ReadFloatById: PHYLoader::ReadPHYShape 0x00589DB0 1948 against 1382). Plain inline ReadStringPtr:
-  expanded (ConversationFile::EndPlotGuid 0x007EEF90 158 against 122); plain inline ReadDword: expanded
-  (ClipEventsEntry::GetEventTimeMs 0x00A38780 277 against 221).
+  against 717; on ReadFloatById: PHYLoader::ReadPHYShape 0x00589DB0 1948 against 1382). ReadStringPtr and ReadDword
+  are template members defined below the class, like ReadByte (plain inline they are expanded: ConversationFile::
+  EndPlotGuid 0x007EEF90 158 against 122, ClipEventsEntry::GetEventTimeMs 0x00A38780 277 against 221).
 - Gff4/ReadList.h `__forceinline ReadListField` (both overloads): plain, the by-value one is called in
   DependencyList::Load 0x005AC3D0 (410 bytes against 461), the out-parameter one in G2DA::FindColumn 0x004ED160 (186
   against 234).

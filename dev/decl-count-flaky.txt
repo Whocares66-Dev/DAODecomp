@@ -277,3 +277,11 @@
 # back directly after the includes, in front of the rules extern and the table constants. Store::Store 0x007ED830,
 # BuildPrimitiveBlueprint 0x00557590, IAreaLayout::Load 0x005D1290 and ModelAnimation::Load 0x00815FB0 match in this
 # combination without a repair.
+# 2026-12-17. StructReader::ReadStringPtr and ReadDword as template members defined below the class (no noinline;
+# every includer keeps its bytes) moved three ties; each brought back in its own unit, nothing registered:
+# 0x00815FB0 ModelAnimation::Load  Animation/ModelAnimationNode.h now follows Clip.h (window before: k = 4-59 at top).
+# 0x00A289C0 TreeInstanceArray::Resize  the symbols are in TreeInstance.h: Gff4/ReadFloatVector4.h is now included in
+#   front of it (window before: k = 3-9 at top; now 0-2 60-63).
+# 0x00610D50 DragonAgeGUISystem::UpdateSharedMapCreatures (124 bytes)  matched again without AbilityInstance.h, whose
+#   class the unit does not use (it names AbilityInstance * only; window before: k = 1-62 at top, 5-45 after the
+#   includes).
