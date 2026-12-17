@@ -341,38 +341,6 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
     }
 }
 
-static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
-                                            const GraphicsStructures::EmitterUpdateContext &context,
-                                            Vector3f &direction, Vector3f &axis, float dt)
-{
-    Vector3f side(Vector3f::Uninitialized);
-    float angle = dt * p.rotationSpeed * p.s_twoPi;
-    if (angle != 0.0f)
-    {
-        Math::Vector4f spinAxesRight, spinAxesUp;
-        p.axisAVector = Vector3::RotateAboutAxis(&spinAxesRight, p.axisAVector.xyzw, p.normalVector.xyzw, angle)->v;
-        p.axisBVector = Vector3::RotateAboutAxis(&spinAxesUp, p.axisBVector.xyzw, p.normalVector.xyzw, angle)->v;
-        Vector3f inner(Vector3f::Uninitialized);
-        Vector3f basis(Vector3f::Uninitialized);
-        Vector3::Cross(&basis, &direction, Vector3::Cross(&inner, &direction, &context.cameraForward));
-        Quaternion rotation = Quaternion::FromTo(&axis.x, &basis.x);
-        axis = basis;
-        Math::Vector4f rotatedA, rotatedB;
-        p.axisAVector = Quaternion::RotateVector(&rotatedA, &rotation, &p.axisAVector.xyz)->v;
-        p.axisBVector = Quaternion::RotateVector(&rotatedB, &rotation, &p.axisBVector.xyz)->v;
-        return true;
-    }
-    else
-    {
-        const Vector3f basis = -direction;
-        Negate(direction.xyz, direction);
-        Vector3f difference = p.position - context.cameraPosition;
-        Vector3::NormalizedPair(direction.xyz, Vector3::Cross(&side, &basis, &difference)->xyz, p.axisAVector,
-                                p.axisBVector);
-        return false;
-    }
-}
-
 // FUNCTION: 0x0057C7B0
 void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext *updateContext,
                                                            EmitterParameters *params, float dt)
@@ -417,7 +385,33 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext 
         Vector3f unitVelocity(Vector3f::Uninitialized);
         Vector3f direction = settings.orientationMode == 3 ? *Vector3::Normalized(&unitVelocity.xyz, velocity.xyz)
                                                            : Vector3f::UnitZ().xyz;
-        bool aligned = AlignParticleAxes(*this, context, direction, axis, dt);
+        bool aligned;
+        Vector3f side(Vector3f::Uninitialized);
+        float angle = dt * rotationSpeed * s_twoPi;
+        if (angle != 0.0f)
+        {
+            Math::Vector4f spinAxesRight, spinAxesUp;
+            axisAVector = Vector3::RotateAboutAxis(&spinAxesRight, axisAVector.xyzw, normalVector.xyzw, angle)->v;
+            axisBVector = Vector3::RotateAboutAxis(&spinAxesUp, axisBVector.xyzw, normalVector.xyzw, angle)->v;
+            Vector3f inner(Vector3f::Uninitialized);
+            Vector3f basis(Vector3f::Uninitialized);
+            Vector3::Cross(&basis, &direction, Vector3::Cross(&inner, &direction, &context.cameraForward));
+            Quaternion rotation = Quaternion::FromTo(&axis.x, &basis.x);
+            axis = basis;
+            Math::Vector4f rotatedA, rotatedB;
+            axisAVector = Quaternion::RotateVector(&rotatedA, &rotation, &axisAVector.xyz)->v;
+            axisBVector = Quaternion::RotateVector(&rotatedB, &rotation, &axisBVector.xyz)->v;
+            aligned = true;
+        }
+        else
+        {
+            const Vector3f basis = -direction;
+            Negate(direction.xyz, direction);
+            Vector3f difference = position - context.cameraPosition;
+            Vector3::NormalizedPair(direction.xyz, Vector3::Cross(&side, &basis, &difference)->xyz, axisAVector,
+                                    axisBVector);
+            aligned = false;
+        }
         if (!aligned)
             return;
         break;
