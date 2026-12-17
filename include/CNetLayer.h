@@ -22,8 +22,8 @@ class CNetLayer : public INetLayer
     virtual int Initialize(CClientExoApp *owner); // 0x00A32E90
     virtual CClientExoApp *GetOwner();            // 0x00A222A0
     virtual int Shutdown();                       // 0x00A34950
-    virtual int OpenUdpSockets(int kind, int arg2, int arg3,
-                               int port);                                      // 0x00A338B0
+    virtual int OpenUdpSockets(int kind, int secondPort, int port,
+                               int flag);                                      // 0x00A338B0
     virtual int CloseUdpSockets(int kind);                                     // 0x00A338C0
     virtual int StartSession(ECBase::ECString *name, unsigned int maxPlayers); // 0x00A33910
     virtual int HasPlayerPassword();                                           // 0x00A33980
@@ -88,7 +88,7 @@ class CNetLayer : public INetLayer
     virtual void QueueReceivedDatagram(const void *data,
                                        unsigned int size); // 0x00A33E60
     virtual unsigned int vfunction60();                    // 0x00A35710
-    virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
+    virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *unused,
                                    unsigned long *outPort); // 0x00A33E50
     virtual ECBase::ECString *GetHostAddressPortString();   // 0x00A34FC0
     virtual ECBase::ECString *GetLocalHostAddressString();  // 0x00A345D0
@@ -109,8 +109,8 @@ class CNetLayer : public INetLayer
     virtual int CloseTcpSocket(int socketIndex);                               // 0x00A34780
     virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer); // 0x00A350B0
     virtual CNetLayerSessionInfo *GetJoinedSessionInfo();                      // 0x00A35750
-    virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port,
-                                            int a4);    // 0x00A34790
+    virtual int OpenUdpSocketsIfInitialized(int kind, int secondPort, int port,
+                                            int flag);  // 0x00A34790
     virtual int CloseUdpSocketsIfInitialized(int kind); // 0x00A347B0
     virtual int ReceiveDatagram(int kind, unsigned int socket, int unused,
                                 int consume);                // 0x00A330A0

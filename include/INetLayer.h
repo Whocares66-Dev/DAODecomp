@@ -18,7 +18,7 @@ class INetLayer
     virtual int Initialize(CClientExoApp *owner) = 0;
     virtual CClientExoApp *GetOwner() = 0;
     virtual int Shutdown() = 0;
-    virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port) = 0;
+    virtual int OpenUdpSockets(int kind, int secondPort, int port, int flag) = 0;
     virtual int CloseUdpSockets(int kind) = 0;
     virtual int StartSession(ECBase::ECString *name, unsigned int maxPlayers) = 0;
     virtual int HasPlayerPassword() = 0;
@@ -78,7 +78,7 @@ class INetLayer
                                    unsigned int *outPort) = 0;
     virtual void QueueReceivedDatagram(const void *data, unsigned int size) = 0;
     virtual unsigned int vfunction60() = 0;
-    virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
+    virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *unused,
                                    unsigned long *outPort) = 0;
     virtual ECBase::ECString *GetHostAddressPortString() = 0;
     virtual ECBase::ECString *GetLocalHostAddressString() = 0;
@@ -95,7 +95,7 @@ class INetLayer
     virtual int CloseTcpSocket(int socketIndex) = 0;
     virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer) = 0;
     virtual CNetLayerSessionInfo *GetJoinedSessionInfo() = 0;
-    virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4) = 0;
+    virtual int OpenUdpSocketsIfInitialized(int kind, int secondPort, int port, int flag) = 0;
     virtual int CloseUdpSocketsIfInitialized(int kind) = 0;
     virtual int ReceiveDatagram(int kind, unsigned int socket, int unused, int consume) = 0;
     virtual void SetResolvedHost(hostent *hostent) = 0;

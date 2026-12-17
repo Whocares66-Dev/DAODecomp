@@ -640,9 +640,9 @@ int CNetLayer::AllocateConnection(int idA, int idB, int *outIndex)
 }
 
 // FUNCTION: 0x00A338B0
-int CNetLayer::OpenUdpSockets(int kind, int arg2, int arg3, int port)
+int CNetLayer::OpenUdpSockets(int kind, int secondPort, int port, int flag)
 {
-    return internal->OpenUdpSockets(kind, arg2, arg3, port);
+    return internal->OpenUdpSockets(kind, secondPort, port, flag);
 }
 
 // FUNCTION: 0x00A338C0
@@ -873,10 +873,10 @@ int CNetLayer::FindOrAddEndpoint(int kind, const void *address, void *unused, un
 }
 
 // FUNCTION: 0x00A33E50
-int CNetLayer::ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
+int CNetLayer::ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *unused,
                                   unsigned long *outPort)
 {
-    return internal->ParseAddressString(text, outKind, outAddress, arg4, outPort);
+    return internal->ParseAddressString(text, outKind, outAddress, unused, outPort);
 }
 
 // FUNCTION: 0x00A33E60
@@ -932,8 +932,8 @@ CNetLayerSessionListEntry *CNetLayer::GetSessionListEntry(unsigned int index)
 }
 
 // FUNCTION: 0x00A33F30
-int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString *password, int seconds, int a7,
-                           int a8)
+int CNetLayer::JoinSession(unsigned int index, int, int, int, ECBase::ECString *password, int seconds, int argument,
+                           int)
 {
     if (joinInProgress != 1)
     {
@@ -947,7 +947,7 @@ int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::E
             windowState2 = 0;
             field43244 = -1;
             joinPassword = *password;
-            joinArg = a7;
+            joinArg = argument;
             joinResultReady = 0;
             joinResult = 0;
             joinStatus = 0;
@@ -1054,7 +1054,7 @@ ECBase::ECString *CNetLayer::GetConnectionAddressString(int connectionId)
 }
 
 // FUNCTION: 0x00A34250
-int CNetLayer::RemovePlayer(int playerId, int a2, int a3, int a4)
+int CNetLayer::RemovePlayer(int playerId, int, int, int)
 {
     if (sessionOpen == 0)
         return 0;
@@ -1308,10 +1308,10 @@ int CNetLayer::CloseTcpSocket(int socketIndex)
 }
 
 // FUNCTION: 0x00A34790
-int CNetLayer::OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4)
+int CNetLayer::OpenUdpSocketsIfInitialized(int kind, int secondPort, int port, int flag)
 {
     if (internal != 0)
-        return internal->OpenUdpSockets(kind, a2, port, a4);
+        return internal->OpenUdpSockets(kind, secondPort, port, flag);
     return 0;
 }
 

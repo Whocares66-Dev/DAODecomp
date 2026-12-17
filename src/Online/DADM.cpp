@@ -436,7 +436,7 @@ void DADM::SetBusy()
 }
 
 // FUNCTION: 0x004A54F0
-void DADM::ClearBusy(int a0)
+void DADM::ClearBusy(int)
 {
     isBusy = false;
 }

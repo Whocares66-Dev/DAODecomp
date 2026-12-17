@@ -125,7 +125,7 @@ class DADM
     bool IsGameModePregame();             // 0x004A52F0
     bool IsReady();                       // Inferred name. Update calls the folded return-true member at 0x004A941C.
     void SetBusy();                       // 0x004A54E0
-    void ClearBusy(int a0);               // 0x004A54F0
+    void ClearBusy(int);                  // 0x004A54F0
     bool Initialize(bool a, bool b, bool c, bool d, bool e);                     // 0x004A5790
     void UpdateContentProgress(bool isNew, int index);                           // 0x004A5980, ret 8
     void RestartToInstall();                                                     // 0x004A5C50
