@@ -589,6 +589,37 @@ Not explained:
 - Graphics_ProvideMatrixParameter.cpp ProvideTextureParameter 0x004F8CE0 and IGenericMeshFrustumCuller.cpp
   CShadowCasterCuller::TestNode 0x00A24E80, `goto`: a `return` in place of each `goto` changes both (227 bytes against
   162; 732 against 715).
+- Object.cpp `noinline` `vector<TrackCursor>::resize` 0x0054C880 and `vector<ExportValue>::resize` 0x0054C920 (named
+  `std::vector<?>::resize`), `vector<ClipContribution>::resize` 0x0054B2A0 (named
+  `std::vector<Animation::ClipContribution>::resize`) and `vector<MeshLightmapRecord>::empty` 0x00543F80 (named
+  `std::vector<?>::empty`); `vector<BlendNode>::resize` and `list<ObjectNode *>::push_back` were not measured.
+- Object.cpp `ClearObjectNodeQueue` (`#pragma inline_depth(0)` around `q.clear()`): `queue.Clear()` (`ECList::Clear`)
+  is byte-identical in SetFacialAnimationPlayer 0x0054BCC0 and AddMorphTargets 0x0054EE40, but its target 0x005484B0 is
+  named `std::list<?>::clear`.
+- Object.cpp `OutOfLineVectorSize` (`#pragma inline_depth(0)` around `v.size()`): `animationTrees.GetSize()` is
+  byte-identical in TakeOverFrom 0x0054E180; its target 0x0067D390 is named `std::vector<unsigned int>::size`.
+
+Helpers the exe expands (as plain `inline` each is called out of line):
+- RenderCommandProcessorTask.cpp `template <class T> __forceinline Read` (PlayCommand 0x00A1EDA0, 3008 bytes against
+  2864): one call per decoded word in a 40-case switch.
+- include/Renderer/SubmissionQueue.h `__forceinline AddAllItems`: as a plain in-class member the derived `AddAll`
+  bodies (folded with 0x004696D0) become a 5-byte jump.
+- ObjectBlueprint.cpp `SetDefaultObjectName` (Instantiate 0x00568590, InstantiateAsCrust 0x00567F80),
+  ObjectNodeEmitterSpriteLinked.cpp `ScaleAxis` (Fill 0x005850E0), ObjectNodeVFXMesh.cpp `BuildIndexedBatch`
+  (ReplaceMesh 0x0055BC10, 876 bytes against 908), ObjectNodeWeapontrail.cpp `TransformPoint` and `BuildTrailGeometry`
+  (UpdateTrail 0x005B0F60, Instantiate 0x005B1A60), PerspectiveCamera.cpp `transform` (GetFrustumCorners 0x00A25C00,
+  866 against 996).
+- Single call sites written in place: ObjectNodeEmitterSprite.cpp `PackParticleColor` (FillQuadsStandardVertex
+  0x00550860: 1303 bytes against 1299 with four locals or one expression; the colour packing matches, the following
+  axis scaling is scheduled differently); ObjectNodeWeapontrail.cpp `ShiftTrailHistory` (UpdateTrail: 2232 against
+  2229, the retained count is kept in a stack slot).
+
+Not explained:
+- ObjectNodeBlueprint.cpp UpdateNodeTree 0x00571670, `__assume(first <= last)` before the child count: without it, and
+  with `children.size()` or `InlineSize()`, the first / last registers swap (6 bytes); `Count()` gives 55.
+- ObjectNodeEmitterMesh.cpp Render 0x00583640 / RenderPasses 0x00583960 `goto one` and ObjectNodeEmitterSprite.cpp
+  `PercentLifeElapsed` `goto dead`: `age < 0 || (fraction = age * inverseLife) >= 1` gives 772 bytes against 787 and
+  1293 against 1299.
 - ObjectNodeEmitterBlueprint.cpp EvaluateAgeMap 0x005607C0, `volatile upperBlue`: the exe copies w, z and y of the lower
   and upper key to float slots before the first store to `outRgba` (which may alias a key) and computes each blend at
   its store; only the z blend loads the upper term first, and its two slots are exchanged the same way. Without the
