@@ -1720,9 +1720,9 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     }
     FrameBufferInstruction *ins;
     if (!_wcsicmp(field.c_str(), L"width"))
-        ins = new FBIAssignFloat32(filter, lhs, static_cast<unsigned>(target->width));
+        ins = new FBIAssignFloat32(filter, lhs, target->width);
     else if (!_wcsicmp(field.c_str(), L"height"))
-        ins = new FBIAssignFloat32(filter, lhs, static_cast<unsigned>(target->height));
+        ins = new FBIAssignFloat32(filter, lhs, target->height);
     else
         return false;
     if (ins && ins->enabled)

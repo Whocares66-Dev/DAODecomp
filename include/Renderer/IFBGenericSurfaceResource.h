@@ -13,8 +13,8 @@ class IFBGenericSurfaceResource : public FrameBufferResource
     virtual void SetFormat(int format);
     void ReadBackBufferSize();
     int ParseSize(const wchar_t *text, float *scale);
-    int width;
-    int height;
+    unsigned int width;
+    unsigned int height;
     float widthScale;
     float heightScale;
     int surfaceFormat;
