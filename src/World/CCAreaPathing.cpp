@@ -105,7 +105,7 @@ contact:
 }
 
 // FUNCTION: 0x0073D6E0
-int MovementPath::HasPathSearch()
+bool MovementPath::HasPathSearch()
 {
     return path && (path->hasValidSearch || !path->superRoute.empty());
 }
@@ -590,7 +590,7 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     SetMoverClass(world, creature->ghost != 0);
     SetMoverSize(world, creature->PersonalSpace());
     Pathfinding::Vector4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
-    if (static_cast<char>(path->HasPathSearch()))
+    if (path->HasPathSearch())
     {
         Math::Vector4f temp;
         temp.x = path->start.position.x;

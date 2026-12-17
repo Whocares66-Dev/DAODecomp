@@ -10,7 +10,7 @@ using Math::Vector4f;
 class MovementPath
 {
   public:
-    int HasPathSearch();
+    bool HasPathSearch();
     static bool IsGoalFarFromCameraFocus(MovementPath *movementPath);
     void Free();
     ~MovementPath(); // 0x00A62880
