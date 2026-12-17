@@ -27,9 +27,10 @@ class ShaderParameter
         }
     };
     // The string and screenshot save arguments are passed by value.
-    ShaderParameter(ECBase::ECString name, int a7, int a8, int a9, int a10, int a11, int a12, int a13, bool a14,
-                    int a15); // 0x005279D0, ret 0x40
-    ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, ECFileAccess::ImageTextInfo *a13, bool a14,
+    ShaderParameter(ECBase::ECString name, int imageFormat, int captureMode, int cropX, int cropY, int cropWidth,
+                    int cropHeight, int imageInfo, bool saveAsynchronously, int a15); // 0x005279D0, ret 0x40
+    ShaderParameter(ECBase::ECString name, int imageFormat, int captureMode, Vec4I crop,
+                    ECFileAccess::ImageTextInfo *imageInfo, bool saveAsynchronously,
                     int a15); // 0x005279D0, ret 0x40
 
     static inline void CopyCrop(Graphics::Rect &dst, const Graphics::Rect &src)
@@ -53,11 +54,11 @@ class ShaderParameter
     }
 
     ECBase::ECString name;                  // +0x00
-    Graphics::Rect crop;                    // +0x1C: a9..a12 (x, y, width, height)
-    int imageFormat;                        // +0x2C: a7
-    int captureMode;                        // +0x30: a8
-    ECFileAccess::ImageTextInfo *imageInfo; // +0x34: a13
-    bool saveAsynchronously;                // +0x38: a14
+    Graphics::Rect crop;                    // +0x1C: x, y, width, height
+    int imageFormat;                        // +0x2C
+    int captureMode;                        // +0x30
+    ECFileAccess::ImageTextInfo *imageInfo; // +0x34
+    bool saveAsynchronously;                // +0x38
     // +0x39..+0x3B: nothing proves a field
     int unk3C; // +0x3C: a15
 };

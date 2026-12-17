@@ -445,18 +445,18 @@ void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
 }
 
 // FUNCTION: 0x005279D0
-Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c,
-                                           ECFileAccess::ImageTextInfo *a13, bool a14, int a15)
+Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int imageFormat, int captureMode, Vec4I crop,
+                                           ECFileAccess::ImageTextInfo *imageInfo, bool saveAsynchronously, int a15)
     : name(n)
 {
-    crop.x = c.x;
-    crop.y = c.y;
-    crop.width = c.z;
-    crop.height = c.w;
-    imageFormat = a7;
-    captureMode = a8;
-    imageInfo = a13;
-    saveAsynchronously = a14;
+    this->crop.x = crop.x;
+    this->crop.y = crop.y;
+    this->crop.width = crop.z;
+    this->crop.height = crop.w;
+    this->imageFormat = imageFormat;
+    this->captureMode = captureMode;
+    this->imageInfo = imageInfo;
+    this->saveAsynchronously = saveAsynchronously;
     unk3C = a15;
 }
 
@@ -1253,11 +1253,11 @@ void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 
 // FUNCTION: 0x00529C70
 bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, unsigned height, bool fullscreen,
-                                               bool a5, int a6)
+                                               bool useHAL, int a6)
 {
     GraphicsStructures::CreateManager();
     directDriver = D3DDriver::D3DGraphicsDriverManager::Get()->AcquireGraphicsDriver(
-        window, &width, &height, 0, !fullscreen, true, true, a5, 1, a6);
+        window, &width, &height, 0, !fullscreen, true, true, useHAL, 1, a6);
     if (!directDriver)
         return false;
 

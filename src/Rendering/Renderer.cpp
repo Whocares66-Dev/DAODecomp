@@ -621,11 +621,11 @@ void Renderer::SaveQueuedScreenshots()
 } // namespace Renderer
 
 // FUNCTION: 0x0045A7E0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *window, int width, int height, unsigned char a5,
-                             unsigned char createSwapChain, unsigned char clearDepth, unsigned char clearStencil,
-                             bool copyBackBuffer)
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *window, int width, int height,
+                             unsigned char drawPhysicsDebug, unsigned char createSwapChain, unsigned char clearDepth,
+                             unsigned char clearStencil, bool copyBackBuffer)
     : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
-      flag45(a5), ownSwapChain(createSwapChain), frameEffects((InitializeClearColor(clearColor), 3)),
+      flag45(drawPhysicsDebug), ownSwapChain(createSwapChain), frameEffects((InitializeClearColor(clearColor), 3)),
       savedFrameEffects(0), moviePlayer78(0), sceneRenderingEnabled(1)
 {
     driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
@@ -655,7 +655,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *window, int 
         synch20 = 0;
         unk1C = 0;
         valid = true;
-        if (device != 0 && a5 == 1)
+        if (device != 0 && drawPhysicsDebug == 1)
         {
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
             delete physicsDebugMaterial;

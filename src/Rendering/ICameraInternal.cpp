@@ -90,7 +90,7 @@ Quaternion *Renderer::ICameraInternal::GetOrientation(Quaternion *outQuat)
 }
 
 // FUNCTION: 0x004656F0
-Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
+Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int)
 {
     return queue;
 }

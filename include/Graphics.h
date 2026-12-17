@@ -52,15 +52,16 @@ class MaterialStateOverride;
 unsigned long long ParseMaterialCategory(const wchar_t *token);
 unsigned long long ParseMaterialCategories(const wchar_t *list);
 bool __cdecl ProvideMatrixParameter(int usageId, Renderer::RenderContext *renderContext,
-                                    Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4);
+                                    Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *passBlock);
 bool __cdecl ProvideFloatParameter(int usageId, Renderer::RenderContext *renderContext,
-                                   Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4);
+                                   Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *passBlock);
 bool ProvideColorParameter(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter,
-                           Graphics::MaterialParameterBlock *arg4);
+                           Graphics::MaterialParameterBlock *passBlock);
 bool __cdecl ProvideVector4Parameter(int usageId, Renderer::RenderContext *renderContext,
-                                     Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4);
+                                     Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *passBlock);
 bool __cdecl ProvideRemoteMaterialParams(int usageId, Renderer::RenderContext *renderContext,
-                                         Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4);
+                                         Graphics::MaterialParam *parameter,
+                                         Graphics::MaterialParameterBlock *passBlock);
 unsigned int __stdcall ParseDeviceStateValue(void *value);
 int __stdcall ParseSamplerStateName(void *name);
 unsigned int __stdcall ParseSamplerStateValue(void *value);

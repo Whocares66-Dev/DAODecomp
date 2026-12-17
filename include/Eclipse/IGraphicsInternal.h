@@ -76,7 +76,8 @@ class IGraphicsInternal : public IGraphics
   public:
     IGraphicsInternal();
     virtual void EnableGameRendering();
-    virtual bool StartRenderer(HWND__ *a, unsigned int b, unsigned int c, bool d, bool e, int f);
+    virtual bool StartRenderer(HWND__ *window, unsigned int width, unsigned int height, bool fullscreen, bool useHAL,
+                               int);
     virtual bool ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen);
     virtual bool StopRenderer();
     virtual bool DestroyRegisteredObjects();

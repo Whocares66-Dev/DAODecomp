@@ -56,7 +56,8 @@ class IGraphics
 {
   public:
     virtual void EnableGameRendering() = 0;
-    virtual bool StartRenderer(HWND__ *a, unsigned int b, unsigned int c, bool d, bool e, int f) = 0;
+    virtual bool StartRenderer(HWND__ *window, unsigned int width, unsigned int height, bool fullscreen, bool useHAL,
+                               int) = 0;
     virtual bool ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen) = 0;
     virtual bool StopRenderer() = 0;
     virtual bool DestroyRegisteredObjects() = 0;

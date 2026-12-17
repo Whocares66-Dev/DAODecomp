@@ -42,8 +42,9 @@ class MoviePlayerInternal; // Renderer::MoviePlayerInternal (the constructor
 class Renderer
 {
   public:
-    Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, int a4, unsigned char a5, unsigned char a6,
-             unsigned char a7, unsigned char a8, bool a9); // 0x0045A7E0
+    Renderer(Graphics::GraphicsDriver *dev, HWND__ *window, int width, int height, unsigned char drawPhysicsDebug,
+             unsigned char createSwapChain, unsigned char clearDepth, unsigned char clearStencil,
+             bool copyBackBuffer); // 0x0045A7E0
     Renderer(Graphics::GraphicsDriver *dev,
              Multithreading::SynchSafePointer<Graphics::Texture> target); // 0x0045A9F0 (Renderer_Texture)
     Renderer(Graphics::GraphicsDriver *dev);                              // 0x0045AB20 (Renderer_Device)

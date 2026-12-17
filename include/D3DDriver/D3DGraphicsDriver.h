@@ -67,9 +67,9 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
                                          unsigned int firstVertex, GraphicsStructures::VertexElement *elements,
                                          int unused); // 0x0086A710
     virtual Graphics::Batch *CreateBatchWithPrimitive(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
-                                                      int count, int primitive, int a4, int firstVertex,
+                                                      int count, int primitive, int, int firstVertex,
                                                       GraphicsStructures::VertexElement *elements,
-                                                      int a7); // 0x0086A950
+                                                      int); // 0x0086A950
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00869960 (folded DeleteObject)
     virtual void DrawBatch(Graphics::Batch *batch, int instances, int offset,
                            const D3DDriver::VertexStreamBinding *single,
@@ -115,7 +115,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void DestroyTexture(Graphics::TextureInternal *texture);                                                // 0x008695D0
     virtual void UpdateTexture(Graphics::Texture2D *src, Graphics::Texture2D *dst);            // 0x008698C0
     virtual void CopyBackBufferToSurface(Graphics::RenderTarget *target, int index);           // 0x00869900
-    virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int a2);           // 0x00869610
+    virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int);              // 0x00869610
     virtual Graphics::RenderTarget *CreateTextureRenderTarget(Graphics::TextureInternal *texture, int depthMode,
                                                               int formatIndex); // 0x008696E0
     virtual void DestroyRenderTarget(Graphics::RenderTarget *target);           // 0x00869960 (folded DeleteObject)

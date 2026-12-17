@@ -841,7 +841,7 @@ void D3DDriver::D3DGraphicsDriver::DestroyTexture(Graphics::TextureInternal *tex
 }
 
 // FUNCTION: 0x00869610
-Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateBackBufferRenderTarget(int index, int a2)
+Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateBackBufferRenderTarget(int index, int)
 {
     IDirect3DSurface9 *backBuffer;
     IDirect3DSurface9 *depth;

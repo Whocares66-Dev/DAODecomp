@@ -97,8 +97,8 @@ class GraphicsDriver
     virtual void BeginScene() = 0;                                                                  // 0x48
     virtual void EndScene() = 0;                                                                    // 0x4C
     virtual bool IsInScene() = 0;                                                                   // 0x50
-    virtual VertexRenderStream *CreateVertexStream(const void *data, unsigned int size, unsigned int flags, int a4,
-                                                   bool a5, bool a6) = 0; // 0x54
+    virtual VertexRenderStream *CreateVertexStream(const void *data, unsigned int size, unsigned int flags,
+                                                   int frequency, bool instanceData, bool indexedData) = 0; // 0x54
     virtual IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                  unsigned int formatIndex) = 0; // 0x58
     virtual void DestroyStream(RenderStream *stream) = 0;                       // 0x5C
@@ -112,8 +112,8 @@ class GraphicsDriver
                                GraphicsStructures::VertexElement *elements,
                                int unused) = 0; // 0x64
     virtual Batch *CreateBatchWithPrimitive(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams, int count,
-                                            int primitive, int a4, int firstVertex,
-                                            GraphicsStructures::VertexElement *elements, int a7) = 0; // 0x68
+                                            int primitive, int, int firstVertex,
+                                            GraphicsStructures::VertexElement *elements, int) = 0; // 0x68
     virtual void DestroyBatch(Batch *batch) = 0;                                                      // 0x6C
     virtual void DrawBatch(Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                            IndexRenderStream *p5) = 0; // 0x70
@@ -157,7 +157,7 @@ class GraphicsDriver
     virtual void UpdateTexture(Texture2D *src, Texture2D *dst) = 0;            // 0xC8
     virtual void CopyBackBufferToSurface(RenderTarget *target, int index) = 0; // 0xCC
     virtual RenderTarget *CreateBackBufferRenderTarget(int index,
-                                                       int a2) = 0; // 0xD0
+                                                       int) = 0; // 0xD0
     virtual RenderTarget *CreateTextureRenderTarget(TextureInternal *texture, int depthMode,
                                                     int formatIndex) = 0; // 0xD4
     virtual void DestroyRenderTarget(RenderTarget *target) = 0;           // 0xD8

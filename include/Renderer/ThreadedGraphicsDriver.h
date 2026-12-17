@@ -44,7 +44,8 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void EndScene();                                        // 0x00A22860
     virtual bool IsInScene();                                       // 0x00A220A0
     virtual Graphics::VertexRenderStream *CreateVertexStream(const void *data, unsigned int size, unsigned int flags,
-                                                             int a4, bool a5, bool a6); // 0x00A21F40
+                                                             int frequency, bool instanceData,
+                                                             bool indexedData); // 0x00A21F40
     virtual Graphics::IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                            unsigned int formatIndex); // 0x00A21F50
     virtual void DestroyStream(Graphics::RenderStream *stream);                       // 0x00A22430
@@ -59,9 +60,9 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                          GraphicsStructures::VertexElement *elements,
                                          int unused); // 0x00A21F70
     virtual Graphics::Batch *CreateBatchWithPrimitive(ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *streams,
-                                                      int count, int primitive, int a4, int firstVertex,
+                                                      int count, int primitive, int, int firstVertex,
                                                       GraphicsStructures::VertexElement *elements,
-                                                      int a7); // 0x00A21F80
+                                                      int); // 0x00A21F80
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00A224C0
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                            Graphics::IndexRenderStream *p5); // 0x00A22BF0
@@ -110,7 +111,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     {
     } // 0x00738C90 (folded NoOp_8)
     virtual void CopyBackBufferToSurface(Graphics::RenderTarget *target, int index); // 0x00A23170
-    virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int a2); // 0x00A22120
+    virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int);   // 0x00A22120
     virtual Graphics::RenderTarget *CreateTextureRenderTarget(Graphics::TextureInternal *texture, int depthMode,
                                                               int formatIndex); // 0x00A22130
     virtual void DestroyRenderTarget(Graphics::RenderTarget *target);           // 0x00A22670
