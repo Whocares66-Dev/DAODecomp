@@ -3,6 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
+#include "ECFileAccess/Aliases.h"
 #include "GUI/ComposeMorphTask.h"
 #include "GUI/GUIPaperdoll.h"
 #include <new>

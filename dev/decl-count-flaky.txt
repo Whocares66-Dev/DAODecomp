@@ -302,3 +302,12 @@
 # 0x00845D80 TextureManager::Load  the symbols are inside Load; the four externs only later functions use
 #   (kFileAccessRead, kFileOpenExisting, g_textureQuality, g_textureManagerCreated) now sit right above their users,
 #   behind Load (window before: k = 1-15 17-29 31-36 38-43 45-49 51-52 55-57 59-61 at top; 4 fewer is k = 60).
+# 2026-12-17, at dcd3d11836. Resources.h without ECFileAccess/Aliases.h (CCItem.cpp, GUICharGen.cpp,
+# GUIPaperdollScene.cpp, SaveGame.cpp and SaveLoadProxy.cpp include it themselves) moves two ties; each brought back
+# in its own unit (Store::Store and ForScript_PreloadCharGen keep matching with Store.cpp's include order unchanged):
+# 0x00557590 BuildPrimitiveBlueprint  the tied symbols are on CreateCapsuleMesh's `mesh.Get()->name.Assign(L"Primitive")`
+#   line; PackedColor (used only by BuildPrimitiveBlueprint) now sits right above it and the Physics::
+#   MakeBoxBodyPrototype declaration right above CreateBoxPrimitive, its only user (window before: k = 35-57 at top).
+# 0x0063E5B0 FloatyLayer::Update  the tied symbol is the extern g_floatyBatchUpdateOffscreenYs: the four offscreen
+#   indicator arrays are now declared first among the floaty batch externs (window before: k = 2-3 6-7 ... 60-61 at
+#   top; now 0-3 5-13 ... 57-63).

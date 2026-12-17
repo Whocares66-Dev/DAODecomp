@@ -48,6 +48,7 @@
 #include "SmartData/AttributeFormatters.h"
 #include "String/String.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+#include "ECFileAccess/Aliases.h"
 
 Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
 

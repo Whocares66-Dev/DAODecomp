@@ -42,6 +42,7 @@
 #include <new>
 #include <time.h>
 #include <tinyxml.h>
+#include "ECFileAccess/Aliases.h"
 
 #ifdef CopyFile
 #undef CopyFile

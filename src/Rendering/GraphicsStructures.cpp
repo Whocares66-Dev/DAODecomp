@@ -27,12 +27,6 @@
 #include <stddef.h>
 #include <string.h>
 
-namespace Physics
-{
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Quaternion *rotation);
-} // namespace Physics
-
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
 bool g_primitiveMaterialNoD;
@@ -575,12 +569,6 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     return result;
 }
 
-// The fourth component is loaded and stored as a float, even for packed ARGB colors.
-static inline float PackedColor(const unsigned int &color)
-{
-    return reinterpret_cast<const float &>(color);
-}
-
 // The sphere uses a triangle fan at each pole and two triangles per segment between rings.
 static inline int CapsuleStripIndex(int ring, int segment)
 {
@@ -785,6 +773,12 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     SetPrimitiveMesh(result, mesh);
     SetPrimitiveRoot(result, root);
     return result;
+}
+
+// The fourth component is loaded and stored as a float, even for packed ARGB colors.
+static inline float PackedColor(const unsigned int &color)
+{
+    return reinterpret_cast<const float &>(color);
 }
 
 // FUNCTION: 0x00557590
@@ -1011,6 +1005,16 @@ int s_primitiveTopologies[7] = {Graphics::PrimitiveTriangleList, Graphics::Primi
                                 Graphics::PrimitivePointList};
 float s_primitivePointSize = 100.0f;
 
+} // namespace GraphicsStructures
+
+namespace Physics
+{
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Quaternion *rotation);
+} // namespace Physics
+
+namespace GraphicsStructures
+{
 // FUNCTION: 0x00559260
 Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size,
                                                   bool physics, int collisionMask, bool collisionResponse,

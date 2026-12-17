@@ -12,7 +12,6 @@
 #include "Resource.h"
 #include "ECResMan/ResMan.h"
 #include "AddInsManager.h"
-#include "ECFileAccess/Aliases.h"
 
 namespace Multithreading
 {

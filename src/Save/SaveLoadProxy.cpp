@@ -38,6 +38,7 @@
 #include "Game/ScriptConstants.h"
 #include "DefaultSetOps.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+#include "ECFileAccess/Aliases.h"
 
 extern CRules *g_rules;
 

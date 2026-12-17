@@ -46,6 +46,7 @@
 #include "Game/ScriptConstants.h"
 #include "SaveSchema.h"
 #include "NoWinClassMacros.h"
+#include "ECFileAccess/Aliases.h"
 
 Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
 

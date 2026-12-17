@@ -28,6 +28,14 @@
 // FUNCTION: 0x00AD6C70 `dynamic atexit destructor for 'g_axisTexts''
 // FUNCTION: 0x00AD6C80 `dynamic atexit destructor for 'g_triggerTexts''
 
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
+
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
+
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
+
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
+
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 
 extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
@@ -63,14 +71,6 @@ extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks;
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs;
 
 extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
