@@ -484,6 +484,15 @@ Not explained:
   order of ties (dev/compiler_tips.md, "Stack-slot order of locals").
 - XMLToGff4Converter.cpp ReadXMLModelNodes 0x005A62B0, four barriers (`_ReadBarrier`, two `_WriteBarrier`,
   `_ReadWriteBarrier`): they keep calls of linker-folded functions apart (dev/compiler_tips.md, the barrier sections).
+  The calls after the barriers go to ReadXMLNamedNode 0x005A2830 (NodeLightProbe, NodeUsePoint, NodeSnaptoPoint,
+  NodeEmitterTarget) and ReadXMLNodeTerrain 0x005A2360 (NodeTerrain, NodeGUI): the exe's four and two sites call one
+  address, so the original most likely had separate functions with identical bodies that the linker folded; without the
+  barriers VC8 merges the identical call tails. Only separate source functions would replace them.
+- XMLToGff4Converter.cpp `SetCookSource` (two overloads, one call site each, CookPHYMeshShape 0x005996E0): plain
+  `inline` gives 858 bytes against 1138 (calls); both bodies written in place give 1132 (the loads of `vertexList` and
+  `indexList` move to the function entry instead of after the constructor; the exe loads `indexList` first, then
+  `vertexList`, at each use). ReadXMLJoint 0x005A5620 with plain locals instead of the two structs: 2764 bytes against
+  2695, the parameter `node` keeps a stack copy in the exe (`mov [esp+0x30], edi`).
 
 ## src/Resources
 
@@ -502,6 +511,23 @@ Helpers the exe expands:
   (1/4) is still called and loses the exe's separate return block.
 - File.cpp `static __forceinline AdoptChild` (ConvertValue 0x004DCF00): written in place it is the same size, 186 bytes
   differ (the zero register is ebx instead of esi), with or without a block.
+- File.cpp `Gff4::RootedFile::Load` 0x004DF3E0, `void *volatile image`: without the volatile the image pointer is in ebx
+  and `dataOffset` in edi (the exe has them the other way round, 21 bytes). Tried: the image passed straight to
+  `ImageView`, `ReadTemplates(void *)` and `static_cast<const char *>(image)`, the header cast declared after the
+  validity test, `dataOffset` declared before `if (ok)`, `TemplateView` at function scope: the register choice is the
+  same or worse (53, 96).
+- File.cpp `GetStructListElement` 0x004DB2E0, the volatile alias of `child`: without it the stores are right but the
+  type word is loaded into esi and the child into edx (8 bytes); the six orders of `SetStructListRef`'s parameters and
+  three direct member stores (117 bytes) do not change it.
+- File.cpp `Block::SetChild` 0x004DC530 and the end of `ConvertValue` 0x004DCF00, the `_ReadWriteBarrier`: without it the
+  erase path ends in a jump over the insert path (332 bytes against 336; 1065 against 1045). The straight
+  `if (found.valid) {...} else if (child) insert` shape moves the registers of the iterator and the child as well
+  (ebp/edi exchanged) and the insert block.
+- File.cpp `Map<unsigned int, Gff4::Block *>::Begin` 0x004D9840 without `noinline`: the specialisation still matches;
+  only ShiftData 0x004DC930 changes (591 bytes against 567), its call to `Begin(Iterator &)` is expanded.
+- RIMTree.cpp `HasNoChildren` 0x00A58D40, the `_ReadWriteBarrier`: the exe loads the size into ecx, zeroes eax, tests and
+  `sete al` (11 bytes); `size() == 0`, `empty()`, `!n`, `n ? false : true`, an `int` local and a `bool` local all give
+  `cmp [ecx+0x24], 0; sete al` (8 or 9 bytes).
 
 ## src/Save
 
@@ -545,6 +571,12 @@ Not explained:
 - ScriptCommand.cpp `ReadObjectId(const volatile int &)` and `canAdd || false` in OPENINVENTORY 0x0065FA40: without them
   the container id is loaded before the `setne` and the bool goes to dl instead of al (`mov ecx,[esp+0xc]; setne al;
   push eax; push ecx` in the exe); a named message local is 336 bytes.
+  `canAdd != 0`, `canAdd ? true : false`, `!!canAdd`, `(bool)canAdd` and `static_cast<unsigned>(container)` without the
+  helper all give the container in eax and the bool in dl (17 bytes).
+- ScriptCommand.cpp `EffectObjectId`'s single use in DescribeGameDefinedStructure 0x00666F10 written as `(*array)[i]`
+  (the same inline element access): 6420 bytes against 6412, the frame is 4 bytes smaller than the exe's.
+- ScriptCommand.cpp GetWeaponCombatStat 0x0066A3B0, the `goto check` / `goto end` exits written as returns: 499 bytes
+  against 456 (the push tails are no longer shared).
 - ScriptCommand.cpp `(volatile float &)v` in SETCAMERAZOOM 0x00666790: 123 bytes against 124. The exe pops v after the
   range tests (`fstp st(0)`) and reloads it (`fld [esp]`) in the in-range path; the clamp-then-compute forms tried
   (`if (v <= 0) ... else if (v >= 1)`, `!(v > 0)`, nested `!(v < 1)`, a conditional expression, a by-value clamp
