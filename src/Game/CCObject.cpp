@@ -143,7 +143,7 @@ void CCObject::SetId(int id)
 // FUNCTION: 0x00694CE0
 void CCObject::SetOrientation(const Math::Vector4f *v)
 {
-    _mm_store_ps(&orientation.x, v->v);
+    orientation = *v;
     OnOrientationChanged();
 }
 
@@ -548,7 +548,7 @@ void CCObject::RefreshGroundCache()
 {
     if (!groundCacheValid)
     {
-        _mm_store_ps(&groundVector.x, Math::Vector4f(0.0f, 0.0f, 1.0f).v);
+        groundVector = Math::Vector4f(0.0f, 0.0f, 1.0f);
         groundHeight = position.z;
         CCArea *area = GetArea();
         if (area != 0)
@@ -562,10 +562,10 @@ void CCObject::RefreshGroundCache()
 // FUNCTION: 0x00695540
 void CCObject::SetPosition(const Math::Vector4f *pos, bool force)
 {
-    if (!force && !Vector3::NotEquals(pos, &position))
+    if (!force && !Vector3::NotEquals<Math::Vector4f>(pos, &position))
         return;
     Math::Vector4f old(position.x, position.y, position.z);
-    _mm_store_ps(&position.x, pos->v);
+    position = *pos;
     groundCacheValid = 0;
     OnPositionChanged(&old, 0);
 }
@@ -2685,7 +2685,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     visibilityState = 0;
     visibilityTarget = 0;
     reserved1A0 = 0;
-    _mm_store_ps(&groundVector.x, Math::Vector4f(0.0f, 0.0f, 1.0f).v);
+    groundVector = Math::Vector4f(0.0f, 0.0f, 1.0f);
     groundHeight = 0.0f;
     groundCacheValid = 0;
     reserved188 = 0;

@@ -432,7 +432,7 @@ void GameModeDialog::PlaceDialogueCamera()
     {
         Math::Vector4f scratch;
         Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(obj->orientation),
-                                                    Vector3::Elevation(&obj->orientation), 0.0f);
+                                                    Vector3::Elevation<Math::Vector4f>(&obj->orientation), 0.0f);
         q.Normalize();
         if (creature)
         {

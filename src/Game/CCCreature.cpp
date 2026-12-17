@@ -3063,7 +3063,7 @@ int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
             return chosen;
         Math::Vector4f rot;
         Quaternion q = Quaternion::FromYawPitchRoll(-angTgt, 0.0f, 0.0f);
-        Quaternion::RotateVector(&rot, &q, &target->orientation);
+        Quaternion::RotateVector<Math::Vector4f>(&rot, &q, &target->orientation);
         Math::Vector4f scaled;
         scaled.x = dist * rot.x;
         scaled.y = rot.y * dist;
@@ -5987,7 +5987,7 @@ bool CCCreature::PlayMissEvadeReaction(AnimEvent *event, AttackRecord *handRecor
                 d.v = _mm_sub_ps(position.v, c->position.v);
                 Math::Vector4f n;
                 Vector3::Normalized(&n, &d);
-                float angle = Vector3::AngleBetween(&c->orientation, &n);
+                float angle = Vector3::AngleBetween<Math::Vector4f>(&c->orientation, &n);
                 if (!(angle > 30.0) && reach)
                 {
                     int cid = 0xb5;
@@ -8122,7 +8122,7 @@ void CCCreature::SyncPositionFromController()
             SnapToGround(false);
             return;
         }
-        if (Vector3::NotEquals(&p, &position))
+        if (Vector3::NotEquals<Math::Vector4f>(&p, &position))
         {
             SetPosition(&p, false);
         }

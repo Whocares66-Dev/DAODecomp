@@ -954,7 +954,7 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     Math::Vector4f strike;
     target->GetStrikePoint(&strike, &creature->position);
     Vector3f side(Vector3f::Uninitialized);
-    Vector3::Cross(&side, &creature->orientation, &Vector3f::UnitZ());
+    Vector3::Cross<Vector3f, Math::Vector4f, Vector3f>(&side, &creature->orientation, &Vector3f::UnitZ());
     Vector3f diff(_mm_sub_ps(strike.v, creature->position.v));
     Vector3f dir = Vector3::Normalized(diff);
     float dot = Vector3::Dot3(&dir.x, &side.x);
@@ -3026,7 +3026,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                             Math::Vector4f strike;
                             Math::Vector4f *p = t->GetStrikePoint(&strike, &c->position);
                             const Math::Vector4f direction = NormalizeSwingVec4(*p - spot);
-                            if (Vector3::AngleBetween(&c->orientation, &direction) < 30.0)
+                            if (Vector3::AngleBetween<Math::Vector4f>(&c->orientation, &direction) < 30.0)
                                 cc->StartRootMotionLunge(&spot.v);
                         }
                     }

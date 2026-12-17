@@ -6,6 +6,7 @@
 #include "Math/Vector3f.h"
 #include <math.h>
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
 #include "Quaternion.h"
@@ -1203,6 +1204,7 @@ template <class V> float Vector3::ToAngle(const V &v)
 template float Vector3::ToAngle(const Vector3 &);
 template float Vector3::ToAngle(const Math::Vector4f &);
 template float Vector3::ToAngle(const Vector3f &);
+template float Vector3::ToAngle(const Pathfinding::Vector4f &);
 
 // FUNCTION: 0x004EE5A0
 template <class V> float __cdecl Vector3::Elevation(const V *v)
