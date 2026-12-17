@@ -173,9 +173,12 @@ static TransactorImpl *Transactions()
 
 typedef void (Fesl::AchievementGrant::*AwardCompletion)(Fesl::TxnPacket *, int);
 
-const char *DAT_00BF1E14 = "display_name";
+namespace Fesl
+{
+const char *g_displayNameKey = "display_name";
 
-extern const char *DAT_00BF1088;
+extern const char *g_achiStrGclient;
+} // namespace Fesl
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 
@@ -3179,7 +3182,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
                 fields->GetStringField(field, value, sizeof(value));
                 record.SetAttribute(field, value);
             }
-            record.GetAttribute(DAT_00BF1E14, value, sizeof(value));
+            record.GetAttribute(Fesl::g_displayNameKey, value, sizeof(value));
             eastl::string text(value);
             names.push_front(text);
             record.displayName = &names.front();
@@ -3269,7 +3272,7 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
             const char *cursor = reader->GetPrefix();
             while (reader->ReadNextField(&cursor, value, 32))
                 lookup->SetAttribute(value, attribute);
-            lookup->GetAttribute(DAT_00BF1E14, attribute, 32);
+            lookup->GetAttribute(Fesl::g_displayNameKey, attribute, 32);
             eastl::string text(attribute);
             names.push_front(text);
             lookup->displayName = &names.front();
@@ -3304,7 +3307,7 @@ void AchievementManagerImpl::vf04()
     const AchievementManagerParameters *params = title->GetAchievementManagerParameters();
     const AchievementManagerParameters::OfflineAwardId *ids = params->GetOfflineAwardIds();
     unsigned count = params->GetOfflineAwardIdCount();
-    strcpy(client.GetText(), DAT_00BF1088);
+    strcpy(client.GetText(), Fesl::g_achiStrGclient);
     if (!FUN_004419B0(ids, count))
         state = 2;
 }
@@ -3322,10 +3325,10 @@ void Fesl::AchievementManagerImpl::GetAchievementGroupDefinitions()
     req->SendWithCallback(&fields, MemberCallback(this, m), 0, 10000);
 }
 
-extern const char *DAT_00BF1E14;
-
 namespace Fesl
 {
+extern const char *g_displayNameKey;
+
 // Advances a successful request or records its mapped error code.
 // FUNCTION: 0x00442090
 void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)

@@ -137,7 +137,10 @@ void FUN_00427E20();
 void FUN_0042EBD0();
 extern unsigned char g_enablePlasmaLogging;
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
-extern Fesl::LegacyCommand DAT_00BF19E4;
+namespace Fesl
+{
+extern LegacyCommand g_gsumCmdGameSummaryUpdateState;
+} // namespace Fesl
 
 OnlineFeatures g_onlineFeatures;
 
@@ -4271,7 +4274,8 @@ bool OnlineFeatures::Initialize(const char *locale)
             else
                 LoadOrCreateProfile();
             if (gameRecordsEnabled && GetServiceHub() && SummaryService() && SummaryTransactor())
-                SummaryTransactor()->RegisterCommandHandler(&DAT_00BF19E4, OnGameRecordCallback, this);
+                SummaryTransactor()->RegisterCommandHandler(&Fesl::g_gsumCmdGameSummaryUpdateState,
+                                                            OnGameRecordCallback, this);
             result = true;
         }
     }

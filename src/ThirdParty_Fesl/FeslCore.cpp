@@ -162,7 +162,10 @@ static void __cdecl NoOp()
 {
 }
 
-extern const char *DAT_00BF1084;
+namespace Fesl
+{
+extern const char *g_achiStrNull;
+} // namespace Fesl
 
 extern const char DAT_00AE4158[] = "\n%s\n";
 
@@ -190,10 +193,10 @@ static inline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *val
         cb->storage.statusPlain(value, data, size);
 }
 
-extern const char *DAT_00BF1490;
-
 namespace Fesl
 {
+extern const char *g_theaterTidKey;
+
 extern unsigned char g_theaterCommandsInitialized;
 
 extern const char *g_theaterDomain;
@@ -251,15 +254,18 @@ extern LegacyCommand g_thtrCmdDQEG;
 extern LegacyCommand g_thtrCmdQKCK;
 extern LegacyCommand g_thtrCmdUQUE;
 
+extern LegacyCommand g_thtrCmdCONN;
+
+extern const char *g_theaterV2TidKey;
+
 } // namespace Fesl
-
-extern Fesl::LegacyCommand DAT_00bf1b70;
-
-extern const char *DAT_00BF1494;
 
 extern const char *PTR_s_localizedMessage_00bf1488;
 
-extern const char *DAT_00BF148C;
+namespace Fesl
+{
+extern const char *g_decodedSizeKey;
+} // namespace Fesl
 
 extern DirtySDK::NetCrit g_plasmaGlobalCrit;
 
@@ -573,9 +579,9 @@ extern LegacyCommand g_gsumCmdGetGameData;
 
 extern LegacyCommand g_gsumCmdGetGameEvents;
 
-} // namespace Fesl
+extern LegacyCommand g_gsumCmdGameSummaryUpdateState;
 
-extern Fesl::LegacyCommand DAT_00BF19E4;
+} // namespace Fesl
 
 using Fesl::TxnPacket;
 
@@ -765,10 +771,10 @@ UserInfoRecord::UserInfoRecord()
 // FUNCTION: 0x0041CCB0
 Fesl::AchievementSource::AchievementSource()
 {
-    if (!DAT_00BF1084)
+    if (!Fesl::g_achiStrNull)
         type[0] = 0;
     else
-        strncpy(type, DAT_00BF1084, sizeof(type));
+        strncpy(type, Fesl::g_achiStrNull, sizeof(type));
     id = 0;
 }
 
@@ -3347,7 +3353,7 @@ inline __declspec(noinline) void TransactorImpl::FUN_004209F0(Fesl::PendingTrans
 // FUNCTION: 0x00420A30
 int Fesl::TheaterTransactionTransport::GetTransactionId(Fesl::TxnPacket *fields)
 {
-    return fields->GetNumber(DAT_00BF1490, 0);
+    return fields->GetNumber(Fesl::g_theaterTidKey, 0);
 }
 
 // FUNCTION: 0x00420A60
@@ -3407,7 +3413,7 @@ unsigned Fesl::TheaterTransactionTransport::vf18(const Fesl::TxnPacket *, char e
 // FUNCTION: 0x00420A90
 int Fesl::TheaterTransactionTransportV2::GetTransactionId(Fesl::TxnPacket *fields)
 {
-    return fields->GetNumber(DAT_00BF1494, 0);
+    return fields->GetNumber(Fesl::g_theaterV2TidKey, 0);
 }
 
 // FUNCTION: 0x00420AC0
@@ -4592,9 +4598,9 @@ inline void Fesl::GameSummaryService::FUN_00422F20()
         Fesl::g_gsumCmdGetGameEvents.context = Fesl::g_gsumDomain;
         Fesl::g_gsumCmdGetGameEvents.name = "GetGameEvents";
         Fesl::g_gsumCmdGetGameEvents.code = 0;
-        DAT_00BF19E4.context = Fesl::g_gsumDomain;
-        DAT_00BF19E4.name = "GameSummaryUpdateState";
-        DAT_00BF19E4.code = 0;
+        Fesl::g_gsumCmdGameSummaryUpdateState.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGameSummaryUpdateState.name = "GameSummaryUpdateState";
+        Fesl::g_gsumCmdGameSummaryUpdateState.code = 0;
         Fesl::g_gsumCommandsInitialized = 1;
     }
 }
@@ -4908,9 +4914,9 @@ inline void Fesl::TheaterService::FUN_004238B0()
     {
         const char *v = g_theaterDomain;
         const char *p = "";
-        DAT_00bf1b70.context = v;
-        DAT_00bf1b70.code = 0x434f4e4e;
-        DAT_00bf1b70.name = p;
+        g_thtrCmdCONN.context = v;
+        g_thtrCmdCONN.code = 0x434f4e4e;
+        g_thtrCmdCONN.name = p;
         g_thtrCmdUSER.context = v;
         g_thtrCmdUSER.code = 0x55534552;
         g_thtrCmdUSER.name = p;
@@ -5949,7 +5955,7 @@ bool Fesl::FeslTransactionTransport::vf20(const Fesl::TxnPacket *packet)
 // FUNCTION: 0x00425460
 int Fesl::FeslTransactionTransport::GetDecodedSize(Fesl::TxnPacket *packet)
 {
-    return packet->GetNumber(DAT_00BF148C, 0);
+    return packet->GetNumber(Fesl::g_decodedSizeKey, 0);
 }
 
 // FUNCTION: 0x00425490
@@ -5963,13 +5969,13 @@ bool Fesl::FeslTransactionTransport::vf28(const Fesl::TxnPacket *fields)
 // FUNCTION: 0x004254C0
 void Fesl::TheaterTransactionTransport::SetTransactionId(Fesl::TxnPacket *packet, int value)
 {
-    packet->SetNumber(DAT_00BF1490, value);
+    packet->SetNumber(Fesl::g_theaterTidKey, value);
 }
 
 // FUNCTION: 0x004254E0
 void Fesl::TheaterTransactionTransportV2::SetTransactionId(Fesl::TxnPacket *packet, int value)
 {
-    packet->SetNumber(DAT_00BF1494, value);
+    packet->SetNumber(Fesl::g_theaterV2TidKey, value);
 }
 
 // ============================================================================
@@ -6164,10 +6170,9 @@ LegacyCommand *g_acctCommandTable[] = {
 };
 
 const char *g_achiDomain = "achi";
+const char *g_achiStrNull = "NULL";
+const char *g_achiStrGclient = "gclient";
 } // namespace Fesl
-
-const char *DAT_00BF1084 = "NULL";
-const char *DAT_00BF1088 = "gclient";
 
 namespace
 {
@@ -6330,7 +6335,7 @@ LegacyCommand *g_gsumCommandTable[] = {
     &g_gsumCmdGetTeamInfo,
     &g_gsumCmdGetGameData,
     &g_gsumCmdGetGameEvents,
-    &DAT_00BF19E4,
+    &Fesl::g_gsumCmdGameSummaryUpdateState,
     0,
 };
 } // namespace Fesl
@@ -6395,7 +6400,7 @@ const char *g_theaterDomain = "thtr";
 const char *PTR_DAT_00bf13ac = "2";
 
 Fesl::LegacyCommand *PTR_PTR_00bf13b0[] = {
-    &DAT_00bf1b70,        &Fesl::g_thtrCmdUSER, &Fesl::g_thtrCmdRLST, &Fesl::g_thtrCmdRDAT,
+    &Fesl::g_thtrCmdCONN, &Fesl::g_thtrCmdUSER, &Fesl::g_thtrCmdRLST, &Fesl::g_thtrCmdRDAT,
     &Fesl::g_thtrCmdLLST, &Fesl::g_thtrCmdLDAT, &Fesl::g_thtrCmdGLST, &Fesl::g_thtrCmdGDAT,
     &Fesl::g_thtrCmdGDET, &Fesl::g_thtrCmdPDAT, &Fesl::g_thtrCmdCGAM, &Fesl::g_thtrCmdUGAM,
     &Fesl::g_thtrCmdUGDE, &Fesl::g_thtrCmdUPLA, &Fesl::g_thtrCmdUBRA, &Fesl::g_thtrCmdEGAM,
@@ -6419,9 +6424,12 @@ const char *g_errorCodeKey = "errorCode";
 } // namespace Fesl
 
 const char *PTR_s_localizedMessage_00bf1488 = "localizedMessage";
-const char *DAT_00BF148C = "decodedSize";
-const char *DAT_00BF1490 = "TID";
-const char *DAT_00BF1494 = "TID";
+namespace Fesl
+{
+const char *g_decodedSizeKey = "decodedSize";
+const char *g_theaterTidKey = "TID";
+const char *g_theaterV2TidKey = "TID";
+} // namespace Fesl
 
 namespace
 {
@@ -6592,9 +6600,8 @@ LegacyCommand g_gsumCmdGetPlayerInfo;
 LegacyCommand g_gsumCmdGetTeamInfo;
 LegacyCommand g_gsumCmdGetGameData;
 LegacyCommand g_gsumCmdGetGameEvents;
+LegacyCommand g_gsumCmdGameSummaryUpdateState;
 } // namespace Fesl
-
-Fesl::LegacyCommand DAT_00BF19E4;
 
 namespace
 {
@@ -6643,10 +6650,9 @@ Fesl::LegacyCommand s_recpCmd5;
 Fesl::LegacyCommand s_recpCmd6;
 } // namespace
 
-Fesl::LegacyCommand DAT_00bf1b70;
-
 namespace Fesl
 {
+LegacyCommand g_thtrCmdCONN;
 LegacyCommand g_thtrCmdUSER;
 LegacyCommand g_thtrCmdRLST;
 LegacyCommand g_thtrCmdRDAT;
