@@ -792,16 +792,16 @@ void GameModeExplore::BeginTargeting(int ability, int caster, int item)
 }
 
 // FUNCTION: 0x0070BB70
-void GameModeExplore::BeginScriptTargeting(int request, float size, float a2, int a3, int a4, int a5,
+void GameModeExplore::BeginScriptTargeting(int request, float size, float, int eventType, int callerId, int targetId,
                                            ECBase::ECString name)
 {
     g_abilityTargeting.ResetAbilityTargeting();
     CursorTarget *t = &g_abilityTargeting;
     t->attr.Set(1);
     g_abilityTargeting.scriptRequest = request;
-    g_abilityTargeting.scriptArg3 = a3;
-    g_abilityTargeting.scriptArg4 = a4;
-    g_abilityTargeting.scriptArg5 = a5;
+    g_abilityTargeting.scriptArg3 = eventType;
+    g_abilityTargeting.scriptArg4 = callerId;
+    g_abilityTargeting.scriptArg5 = targetId;
     g_abilityTargeting.scriptName = name;
     g_abilityTargeting.size = size;
     g_abilityTargeting.length = 0.0f;

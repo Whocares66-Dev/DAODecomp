@@ -10897,18 +10897,18 @@ int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
     int request;
     float size;
     float a2;
-    int scriptArg3;
-    int scriptArg5;
+    int eventType;
+    int targetId;
     if (g_pVirtualMachine->StackPopInteger(&request) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&size) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&a2) == 0)
         return VMError::StackUnderflow;
-    scriptArg3 = 0;
-    if (g_pVirtualMachine->StackPopInteger(&scriptArg3) == 0)
+    eventType = 0;
+    if (g_pVirtualMachine->StackPopInteger(&eventType) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopObject(&scriptArg5) == 0)
+    if (g_pVirtualMachine->StackPopObject(&targetId) == 0)
         return VMError::StackUnderflow;
     ECBase::ECString s;
     if (argc >= 5)
@@ -10921,13 +10921,13 @@ int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
     {
         GameModeController *controller = g_clientExoApp->gameModeController;
         GameModeExplore *ex = static_cast<GameModeExplore *>(controller->modes[ScriptConst::GM_EXPLORE]);
-        ex->BeginScriptTargeting(request, size, a2, scriptArg3, selfId, scriptArg5, s);
+        ex->BeginScriptTargeting(request, size, a2, eventType, selfId, targetId, s);
     }
     else if (gm == ScriptConst::GM_COMBAT)
     {
         GameMode **modes = g_clientExoApp->gameModeController->modes;
         GameModeCombat *ex = static_cast<GameModeCombat *>(modes[ScriptConst::GM_COMBAT]);
-        ex->BeginScriptTargeting(request, size, a2, scriptArg3, selfId, scriptArg5, s);
+        ex->BeginScriptTargeting(request, size, a2, eventType, selfId, targetId, s);
     }
     return 0;
 }
@@ -15377,16 +15377,16 @@ int CVirtualMachineCommands::COMMANDMOVETOLOCATION(int, int argc)
         CDataArrays *arr = new CDataArrays();
         arr->SetFlag(1, mode);
         arr->SetFlag(10, flag);
-        Math::Vector4f v1;
-        v1.x = args->position.x;
-        v1.y = args->position.y;
-        v1.z = args->position.z;
-        arr->SetVector(0, &v1);
-        Math::Vector4f v2;
-        v2.x = args->orientation.x;
-        v2.y = args->orientation.y;
-        v2.z = args->orientation.z;
-        arr->SetVector(1, &v2);
+        Math::Vector4f position;
+        position.x = args->position.x;
+        position.y = args->position.y;
+        position.z = args->position.z;
+        arr->SetVector(0, &position);
+        Math::Vector4f orientation;
+        orientation.x = args->orientation.x;
+        orientation.y = args->orientation.y;
+        orientation.z = args->orientation.z;
+        arr->SetVector(1, &orientation);
         cmd->SetType(ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION);
         cmd->data = arr;
     }
@@ -15498,16 +15498,16 @@ int CVirtualMachineCommands::COMMANDFLY(int, int argc)
     command->SetType(ScriptConst::COMMAND_TYPE_FLY);
     command->isStatic = 1;
     CDataArrays *data = new CDataArrays();
-    Math::Vector4f v1;
-    v1.x = loc->position.x;
-    v1.y = loc->position.y;
-    v1.z = loc->position.z;
-    data->SetVector(0, &v1);
-    Math::Vector4f v2;
-    v2.x = loc->orientation.x;
-    v2.y = loc->orientation.y;
-    v2.z = loc->orientation.z;
-    data->SetVector(1, &v2);
+    Math::Vector4f position;
+    position.x = loc->position.x;
+    position.y = loc->position.y;
+    position.z = loc->position.z;
+    data->SetVector(0, &position);
+    Math::Vector4f orientation;
+    orientation.x = loc->orientation.x;
+    orientation.y = loc->orientation.y;
+    orientation.z = loc->orientation.z;
+    data->SetVector(1, &orientation);
     data->SetFlag(0, flag != 0);
     command->data = data;
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, command) == 0)
@@ -15741,16 +15741,16 @@ int CVirtualMachineCommands::COMMANDJUMPTOLOCATION(int, int)
     {
         cmd = handler->NewCommand();
         CDataArrays *arrays = new CDataArrays();
-        Math::Vector4f v1;
-        v1.x = params->position.x;
-        v1.y = params->position.y;
-        v1.z = params->position.z;
-        arrays->SetVector(0, &v1);
-        Math::Vector4f v2;
-        v2.x = params->orientation.x;
-        v2.y = params->orientation.y;
-        v2.z = params->orientation.z;
-        arrays->SetVector(1, &v2);
+        Math::Vector4f position;
+        position.x = params->position.x;
+        position.y = params->position.y;
+        position.z = params->position.z;
+        arrays->SetVector(0, &position);
+        Math::Vector4f orientation;
+        orientation.x = params->orientation.x;
+        orientation.y = params->orientation.y;
+        orientation.z = params->orientation.z;
+        arrays->SetVector(1, &orientation);
         arrays->SetFlag(0, 1);
         arrays->SetObject(0, params->area);
         cmd->SetType(ScriptConst::COMMAND_TYPE_JUMP_TO_LOCATION);

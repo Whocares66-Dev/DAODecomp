@@ -122,8 +122,8 @@ class GameModeExplore : public GameMode
                                                    // erroneously has 0 params __stdcall(void *this))
     int AttackTargetById(int id);                  // 0x0070C970
     void BeginDragSelect();                        // 0x0070BDB0
-    void BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5,
-                              ECBase::ECString a6);         // 0x0070BB70
+    void BeginScriptTargeting(int request, float size, float, int eventType, int callerId, int targetId,
+                              ECBase::ECString name);       // 0x0070BB70
     void BeginTargeting(int ability, int caster, int item); // 0x0070BA30
     bool CanMoveTo(World::RaycastHit *param);               // 0x0070C840
     void CastCursorRay();                                   // 0x0070B590
