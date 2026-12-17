@@ -399,8 +399,6 @@ Not explained:
 ## src/Online
 
 Names:
-- OnlineFeatures.cpp `noinline vector<Achievement>::resize` 0x00484280 / 0x00485770: InitializeOfflineAchievements
-  0x00486B80 is 2561 bytes against 2541 without it.
 - HttpManager.cpp `template <> noinline ECDynArray<HttpRecord>::operator[]` 0x0048F780: Update 0x00491180 inlines it
   without it (121 bytes against 95). The target has `At`'s body; the header's `operator[]` is `__forceinline`, which
   an explicit specialization without `noinline` inherits.
@@ -409,8 +407,7 @@ Shared header or class:
 - OfferManager.cpp `noinline PoolString::resize` 0x004C3F90: the only unit that emits it (the others declare it
   `extern template`); a plain instantiation inlines it into DecodeObfuscatedString (423 bytes against 399). Ten other
   units call it out of line too: an engine string member.
-- PRCGUIShared.cpp `inline __declspec(noinline) StaticClassInfo` 0x004B2890: as a plain out-of-line member the callers
-  defined after it in the unit get custom register conventions (RegisterClass 0x004B4E30 is 28 bytes against 30).
+  The decoding loop written as `while` (increment at the end of the body) instead of `for`: still 423 bytes.
 
 Helpers the exe expands:
 - OnlineFeatures.cpp `static __forceinline CopyNarrow` with `#pragma inline_depth(0)` in UnlockAchievementByIndex

@@ -3549,8 +3549,7 @@ template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)
 
 // FUNCTION: 0x004856F0 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(unsigned int)
 
-// FUNCTION: 0x00485770 std::vector<OnlineFeatures::Achievement>::resize
-template __declspec(noinline) void std::vector<OnlineFeatures::Achievement>::resize(unsigned int);
+// FUNCTION: 0x00485770 ECBase::ECDynArray<OnlineFeatures::Achievement>::Resize
 
 // FUNCTION: 0x00485C80
 Online::DatedRecord::DatedRecord(const DatedRecord &other)
@@ -3968,7 +3967,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
         unsigned achievementCount = items.InlineSize();
         const unsigned requiredCount = maxid + 1;
         if (achievementCount < requiredCount)
-            items.resize(requiredCount);
+            items.Resize(requiredCount);
         ECBase::ECString name, group, extra;
         int a = -1, b = -1, c = -1, d = -1, e = -1, f = 0, g = 0, h = 1, j = 0, k = -1;
         for (int i = 0; i < count; i++)
