@@ -304,9 +304,9 @@ void Renderer::ReleaseDriverManagerObject()
 }
 
 // FUNCTION: 0x004593D0
-void Renderer::Renderer::Destroy(void *obj)
+void Renderer::Renderer::Destroy(Renderer *obj)
 {
-    delete static_cast<Renderer *>(obj);
+    delete obj;
 }
 
 // FUNCTION: 0x004593F0

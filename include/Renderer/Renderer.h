@@ -73,7 +73,7 @@ class Renderer
     void RemoveFrameBufferEffect(FrameBufferEffect *effect);       // 0x00459620
     void BeginRender(Graphics::ICamera *camera);                   // 0x00459B00
     void Clear();                                                  // 0x004598A0
-    static void Destroy(void *obj);                                // 0x004593D0
+    static void Destroy(Renderer *obj);                            // 0x004593D0
     void DrawPhysicsDebug();                                       // 0x00459630
     void EndRender(Graphics::ICamera *camera);                     // 0x004598F0
     void QueueScreenshot(const ShaderParameter &param);            // 0x0045A4F0
