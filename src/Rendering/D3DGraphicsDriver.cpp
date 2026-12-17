@@ -59,10 +59,6 @@ template D3DDriver::ShaderMember ECBase::ECDynArray<D3DDriver::ShaderMember>::s_
 
 typedef GraphicsStructures::Array<Math::Point4f> AttributeArray;
 
-// ConstructMorphMergeObjectTask.cpp emits both members for the mesh attribute arrays.
-extern template GraphicsStructures::Array<Math::Point4f>::Array(unsigned int);
-extern template void GraphicsStructures::Array<AttributeArray>::SetCapacity(unsigned int);
-
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
 

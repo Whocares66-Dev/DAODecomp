@@ -97,10 +97,6 @@ extern template WStringMap<Gff4::FlatRef>::~WStringMap();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern template GraphicsStructures::Array<Math::Point4f>::~Array() throw();
-
-extern template GraphicsStructures::Array<Vector3f>::~Array() throw();
-
 extern ECBase::ECString g_emptyString;
 
 extern const unsigned int kReadPriorityHigh;

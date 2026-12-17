@@ -35,10 +35,6 @@ extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const R
 
 namespace GraphicsStructures
 {
-// ObjectNodeEmitterSprite.cpp
-extern template void Array<PhysicsSpriteParticle>::SetSize(unsigned int);
-extern template void Array<SpriteParticle>::SetSize(unsigned int);
-
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
     unsigned int tail = ringTail;
