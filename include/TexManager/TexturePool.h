@@ -12,14 +12,15 @@ class ECString;
 namespace Graphics
 {
 class GraphicsDriver;
+class Texture2D;
 class TextureInternal;
 } // namespace Graphics
 namespace TexManager
 {
 struct PoolEntry
 {
-    Graphics::TextureInternal *texture; // +0x00
-    bool available;                     // +0x04
+    Graphics::Texture2D *texture; // +0x00
+    bool available;               // +0x04
 };
 
 class TexturePool
@@ -44,10 +45,10 @@ class TexturePool
     ~TexturePool();                                               // 0x00849780
     void RecreateTextures();                                      // 0x00847C80
     void PreallocateTextures();                                   // 0x00849820
-    Graphics::TextureInternal *AcquireTexture(int width, int height, int mips, int format,
-                                              int pool); // 0x00849980
-    Graphics::TextureInternal *CreatePooledDeviceTexture(const TextureShape *shape,
-                                                         Graphics::GraphicsDriver *renderer); // 0x00847830
+    Graphics::Texture2D *AcquireTexture(int width, int height, int mips, int format,
+                                        int pool); // 0x00849980
+    Graphics::Texture2D *CreatePooledDeviceTexture(const TextureShape *shape,
+                                                   Graphics::GraphicsDriver *renderer); // 0x00847830
 
     ECBase::ECDynArray<Spec> specs; // +0x00
     int unk10;                      // +0x10

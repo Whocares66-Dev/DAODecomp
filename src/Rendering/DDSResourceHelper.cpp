@@ -350,8 +350,8 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *hea
     if (width != 0 && height != 0)
     {
         TextureManager *mgr = TextureManager::Get();
-        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(
-            mgr->GetTexturePool()->AcquireTexture(width, height, mips, format->driverFormat, pool));
+        Graphics::Texture2D *tex =
+            mgr->GetTexturePool()->AcquireTexture(width, height, mips, format->driverFormat, pool);
         if (tex != 0)
         {
             for (unsigned int level = 0; level < mips; level++)
@@ -601,8 +601,8 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
     if (width != 0 && height != 0)
     {
         TextureManager *tm2 = TextureManager::Get();
-        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(
-            tm2->GetTexturePool()->AcquireTexture(width, height, mips, format->driverFormat, keepSmallMips));
+        Graphics::Texture2D *tex =
+            tm2->GetTexturePool()->AcquireTexture(width, height, mips, format->driverFormat, keepSmallMips);
         if (tex != 0)
         {
             unsigned int k = 0;

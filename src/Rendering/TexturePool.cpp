@@ -43,8 +43,8 @@ void TexManager::TexturePool::SubtractTextureSize(Graphics::TextureInternal *tex
 }
 
 // FUNCTION: 0x00847830
-Graphics::TextureInternal *TexManager::TexturePool::CreatePooledDeviceTexture(const TextureShape *shape,
-                                                                              Graphics::GraphicsDriver *renderer)
+Graphics::Texture2D *TexManager::TexturePool::CreatePooledDeviceTexture(const TextureShape *shape,
+                                                                        Graphics::GraphicsDriver *renderer)
 {
     Graphics::Texture2D *texture =
         renderer->CreateTexture2D(shape->width, shape->height, shape->levels, 0, shape->format, shape->pool);
@@ -296,8 +296,7 @@ bool TexManager::TexturePool::Initialize(const ECBase::ECString &)
 }
 
 // FUNCTION: 0x00849980
-Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format,
-                                                                   int pool)
+Graphics::Texture2D *TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format, int pool)
 {
     TextureShape shape;
     shape.width = width;
@@ -333,7 +332,7 @@ Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, in
 
     if (unk10 == 0)
     {
-        Graphics::TextureInternal *tex = CreatePooledDeviceTexture(&shape, renderer);
+        Graphics::Texture2D *tex = CreatePooledDeviceTexture(&shape, renderer);
         PoolEntry entry;
         entry.texture = tex;
         if (tex != 0)
