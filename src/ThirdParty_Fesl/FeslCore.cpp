@@ -7465,10 +7465,7 @@ inline Fesl::AriesConnection::AriesConnection(int size)
 // FUNCTION: 0x00426D60
 Fesl::AriesConnection *FUN_00426D60(int size)
 {
-    void *memory = FeslAllocImpl(sizeof(Fesl::AriesConnection));
-    if (memory)
-        return new (memory) Fesl::AriesConnection(size);
-    return 0;
+    return new Fesl::AriesConnection(size);
 }
 
 void Fesl::AriesConnection::SetListener(FeslAriesConnectionListener *value)

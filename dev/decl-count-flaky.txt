@@ -229,3 +229,7 @@
 #   (window before: fails only at k = 0-2).
 # 0x00815FB0 ModelAnimation::Load  flipped (4 bytes) with the hash map assignment and came back with the list and
 #   vector header changes; not registered.
+# 2026-12-17. AriesConnection's class operator new (FUN_00426D60 is `return new AriesConnection(size)`, the
+#   constructor no longer __forceinline) flipped 0x004365F0 FUN_004365F0 (8 bytes; --at top window before k = 0-1
+#   31-59 61-63, after k = 26-54 56-60): matched again without Fesl/HostResolverImpl.h, which ConnectionManagerImpl.cpp
+#   does not use (--at top then k = 0-15 17-21 51-63).

@@ -64,7 +64,7 @@ class AriesTransport
 class AriesConnection : public AriesTransport
 {
   public:
-    explicit __forceinline AriesConnection(int size);
+    explicit AriesConnection(int size);
     virtual inline ~AriesConnection();                       // 0x00426CF0
     virtual void SetListener(FeslAriesConnectionListener *); // 0x00837BF0
     virtual int Update(unsigned now);                        // 0x00426B80
@@ -73,6 +73,16 @@ class AriesConnection : public AriesTransport
     virtual void Close();                                    // 0x00426A80
     virtual void SetTimeout(unsigned timeout);               // 0x00426AB0
     virtual void FUN_00426AD0();                             // 0x00426AD0
+
+    // The factory 0x00426D60 allocates through the FESL allocator.
+    static void *operator new(size_t size)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            return DAT_00C1D9E0->vf07_Allocate(size, 0);
+        return malloc(size);
+    }
 
     // The deleting destructor (0x00426CF0) frees through the FESL allocator.
     static void operator delete(void *memory)

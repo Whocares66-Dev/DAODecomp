@@ -849,10 +849,6 @@ Not explained:
   bytes against 26.
   A plain parameter (same body, one expression, a named `Method` local, a named adjusted receiver): 26 bytes with 17
   differing; the exe loads both arguments before it forms the receiver.
-- AriesConnection.h `__forceinline AriesConnection(int)`: with a class `operator new` allocating through the FESL
-  allocator (the counterpart of its `operator delete`) and `return new AriesConnection(size);` in FUN_00426D60
-  0x00426D60, the plain constructor expands and FUN_00426D60 matches; the added declaration flips the tie in
-  FUN_004365F0 (ConnectionManagerImpl.cpp, 8 bytes differ).
 - TransactorImpl.h `__declspec(noinline)` member templates SendRequest (0x00433700) and QueueMemberError (0x00438420):
   declared in the class and defined below it without `inline`, the Fesl units match except FUN_004365F0
   (ConnectionManagerImpl.cpp, 516 bytes, 8 differ), with either one moved or both; tools/declcount_probe.py on the

@@ -16,7 +16,6 @@
 #include "Fesl/FeslTransactionTransport.h"
 #include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/AriesConnection.h"
-#include "Fesl/HostResolverImpl.h"
 #include "Fesl/CountryRecord.h"
 #include "Fesl/CountryTableInterface.h"
 #include "Fesl/TxnService.h"
