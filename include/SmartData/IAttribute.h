@@ -50,11 +50,9 @@ class IAttribute
     virtual void RefreshData()
     {
     }
-    // Non-virtual tail-call thunk to vftable slot 0 (0x006796E0: mov eax,[ecx]; mov eax,[eax]; jmp eax).
-    inline __declspec(noinline) void *CallVirtualSlot0(unsigned int token)
-    {
-        return FindMember(token);
-    }
+    // Non-virtual tail-call thunk to vftable slot 0 (0x006796E0: mov eax,[ecx]; mov eax,[eax]; jmp eax),
+    // defined in IAttribute.cpp: every caller calls it out of line.
+    void *CallVirtualSlot0(unsigned int token);
     bool HasMemberByName(const ECBase::ECString &name)
     {
         return HasMember(GetMemberId(&name));
