@@ -189,10 +189,13 @@ bool PartyFollow::LeaderPerceives(CCCreature *leader, CCCreature *follower)
     return true;
 }
 
+// ShouldMove's follow slack (0x00C0D230): file-scope, since it lies in the unit's plain .data block in front of
+// s_walkFormation, which GetSlotLength and SlotLocation read.
+static float g_followSlack = 2.0f;
+
 // FUNCTION: 0x00760980
 bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
 {
-    static float s_followSlack = 2.0f;
     const Vector3f from(follower->position.x, follower->position.y, follower->position.z);
     Vector3f target(leader->position.x, leader->position.y, leader->position.z);
 
@@ -213,7 +216,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     const float sum = delta.Dot(delta);
     const float distance = sqrt(sum);
 
-    float threshold = (follower->PersonalSpace() + slotLength[slot]) + s_followSlack;
+    float threshold = (follower->PersonalSpace() + slotLength[slot]) + g_followSlack;
     int leaderState = leader->movementController.state;
     if (leaderState == 0 || leaderState == 4)
     {
