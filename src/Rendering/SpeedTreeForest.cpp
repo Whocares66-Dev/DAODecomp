@@ -1542,10 +1542,10 @@ GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::Spe
 // FUNCTION: 0x0052E680
 void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(const Math::Vector4f *newPosition)
 {
-    if (Vector3::NotEquals(newPosition, &position))
+    if (Vector3::NotEquals<Math::Vector4f>(newPosition, &position))
     {
         wind = world->GetWindByFraction(newPosition, fraction);
-        position.v = newPosition->v;
+        position = *newPosition;
     }
 }
 
