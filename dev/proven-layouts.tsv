@@ -17277,7 +17277,7 @@ CClientExoApp	0x288	16	std::vector<std::wstring>	v288	2	1	src/App/0x005D9340_CCl
 CClientExoApp	0x288	16	ECBase::ECDynArray<ECBase::ECString>	v288	1	1	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
 CClientExoApp	0x298	1	?	b298	2	2	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
 CClientExoApp	0x299	3	unsigned char b298,	b299	2	2	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
-CClientExoApp	0x299	1	bool	field_0x299	1	1	src/App/0x005DAD90_CClientExoApp_HandleMessage_LoadModuleSkipUnauthorizedMessage.cpp	own
+CClientExoApp	0x299	1	bool	skipUnauthorizedAddInCheck	1	1	src/App/0x005DAD90_CClientExoApp_HandleMessage_LoadModuleSkipUnauthorizedMessage.cpp	own
 CClientExoApp	0x29C	28	std::wstring	str29c	3	2	src/App/0x005D9340_CClientExoApp_CClientExoApp.cpp	own
 CClientExoApp	0x29C	28	std::wstring	moduleName	1	1	src/App/0x005DAD90_CClientExoApp_HandleMessage_LoadModuleSkipUnauthorizedMessage.cpp	own
 CClientExoApp	0x2B8	4	unsigned int	moduleId	2	2	src/App/0x005D4FC0_CClientExoApp_GetModule.cpp	own
