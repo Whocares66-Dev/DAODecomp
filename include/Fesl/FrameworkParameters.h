@@ -17,11 +17,11 @@ class FrameworkParameters
     virtual unsigned GetOptions() const = 0;
     virtual void SetLookupOptions(const EndpointAddress &options) = 0;
     virtual void SetPS3SysutilCallback(bool enabled, int slot) = 0;
-    virtual bool vf10() const = 0;
+    virtual bool GetPS3AutoRegisterSysutilCallback() const = 0;
     virtual int GetPS3SysutilCallbackSlot() const = 0;
     virtual void SetNpIdLookupLimits(int maxLookups, int threadPriority) = 0;
-    virtual int vf1C() const = 0;
-    virtual int vf20() = 0;
+    virtual int GetMaxActiveNpIdLookups() const = 0;
+    virtual int GetNpIdLookupThreadPriority() = 0;
     virtual void SetMaxTelemetryEvents(int count) = 0;
     virtual int GetMaxTelemetryEvents() const = 0;
     virtual void SetPacketFragmentationSize(unsigned size) = 0;

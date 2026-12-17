@@ -25,18 +25,18 @@ class FrameworkParametersImpl : public FrameworkParameters
     }
     virtual void SetLookupOptions(const EndpointAddress &other); // 0x0041EB00
     virtual void SetPS3SysutilCallback(bool enabled, int slot);  // 0x0041EAE0
-    virtual bool vf10() const;                                   // 0x00423EA0
+    virtual bool GetPS3AutoRegisterSysutilCallback() const;      // 0x00423EA0
     virtual int GetPS3SysutilCallbackSlot() const                // 0x007B51E0 (folded)
     {
         return ps3SysutilCallbackSlot;
     }
     virtual void SetNpIdLookupLimits(int maxLookups,
                                      int threadPriority); // 0x00423EB0
-    virtual int vf1C() const
+    virtual int GetMaxActiveNpIdLookups() const
     {
         return maxActiveNpIdLookups;
     }
-    virtual int vf20() // the NpId lookup thread priority
+    virtual int GetNpIdLookupThreadPriority()
     {
         return npIdLookupThreadPriority;
     }

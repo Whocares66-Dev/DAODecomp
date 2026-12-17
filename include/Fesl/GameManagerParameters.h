@@ -11,8 +11,8 @@ class GameManagerParameters
     virtual bool IsTunnelingDisabled() const = 0;
     virtual void SetUnsafeGamePacketDeliveryEnabled(bool enabled) = 0;
     virtual bool IsUnsafeGamePacketDeliveryEnabled() const = 0;
-    virtual void SetUnk08(int value) = 0;
-    virtual int GetUnk08() const = 0;
+    virtual void SetGameNetworkTimeoutMs(int value) = 0;
+    virtual int GetGameNetworkTimeoutMs() const = 0;
     virtual void SetUnsecureChannelEnabled(bool enabled) = 0;
     virtual bool IsUnsecureChannelEnabled() const = 0;
     virtual void SetGameListenPort(unsigned short port) = 0;

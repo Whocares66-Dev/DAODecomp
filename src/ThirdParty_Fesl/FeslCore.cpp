@@ -5214,7 +5214,7 @@ inline Fesl::ServerInfoImpl::ServerInfoImpl()
 }
 
 // FUNCTION: 0x00423EA0
-bool Fesl::FrameworkParametersImpl::vf10() const
+bool Fesl::FrameworkParametersImpl::GetPS3AutoRegisterSysutilCallback() const
 {
     return ps3AutoRegisterSysutilCallback;
 }

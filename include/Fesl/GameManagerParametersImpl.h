@@ -14,11 +14,11 @@ class GameManagerParametersImpl : public GameManagerParameters
     virtual bool IsTunnelingDisabled() const;                      // 0x00423FE0
     virtual void SetUnsafeGamePacketDeliveryEnabled(bool enabled); // 0x0041F110
     virtual bool IsUnsafeGamePacketDeliveryEnabled() const;        // 0x00423FD0
-    virtual void SetUnk08(int value)                               // 0x0041CD70
+    virtual void SetGameNetworkTimeoutMs(int value)                // 0x0041CD70
     {
         gameNetworkTimeoutMs = value;
     }
-    virtual int GetUnk08() const // 0x007B51E0
+    virtual int GetGameNetworkTimeoutMs() const // 0x007B51E0
     {
         return gameNetworkTimeoutMs;
     }
