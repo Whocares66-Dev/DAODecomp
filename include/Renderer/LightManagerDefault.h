@@ -73,6 +73,5 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     unsigned char sunOccludable;    // +0x120
     bool useLightSubsets;           // +0x121
     IAreaLayout *layout;            // +0x124
-    char pad_0128[0x8];             // +0x128 to the end, unproven
 };
 } // namespace Renderer
