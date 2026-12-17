@@ -16,7 +16,7 @@ class ItemIteratorHandle
     unsigned char IsValid() const
     {
         if (handle != 0)
-            return (unsigned char)handle->IsValid();
+            return handle->IsValid();
         return 0;
     }
     int CurrentId() const
