@@ -38,7 +38,6 @@ class Command
     static int __cdecl BuildSaveTemplate(Gff4::RootedFile *builder);
     unsigned short sequence;
     unsigned char type; // +0x2
-    unsigned char unk3; // +0x3
     CDataArrays *data;  // +0x4
     int signalComplete; // +0x8
     int isStatic;       // +0xC

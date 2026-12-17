@@ -20,7 +20,6 @@ class CNetLayerBufferPool
     unsigned int ChangeRefCount(unsigned short id, int delta, int noLock);
     ~CNetLayerBufferPool();
     unsigned short firstUsedId;      // +0x0
-    unsigned short unk2;             // +0x2
     unsigned int currentPage;        // +0x4
     unsigned int usedCount;          // +0x8
     unsigned int peakUsedCount;      // +0xC

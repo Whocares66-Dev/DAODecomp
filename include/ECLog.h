@@ -21,10 +21,10 @@ class ECLog
     static wchar_t s_iniPath[260];               // 0x00C2B9B8
     static wchar_t s_logFilePath[260];           // 0x00C2BBC0
     static void Log(ECLog *log, const wchar_t *file, int line, unsigned short level, const wchar_t *fmt,
-                    ...);                                                                                 // 0x004BF9A0
+                    ...);                                                                                  // 0x004BF9A0
     static void LogNoFlush(ECLog *log, const wchar_t *file, int line, int level, const wchar_t *fmt, ...); // 0x004BFA20
-    ECBase::ECString GetChannelName(unsigned int id);                                                     // 0x004BF0B0
-    void OpenLogFile();                                                                                   // 0x004BF3D0
+    ECBase::ECString GetChannelName(unsigned int id);                                                      // 0x004BF0B0
+    void OpenLogFile();                                                                                    // 0x004BF3D0
     ECBase::ECString &SetLogFolder(const ECBase::ECString &folder); // 0x0057F630, folded assignment at +0x1C
     void SetChannelEnabled(unsigned short channel, bool enabled);   // 0x004BF1C0
     void SetIniPath(const ECBase::ECString &path);                  // 0x004BF300
@@ -42,7 +42,6 @@ class ECLog
     unsigned char logFileIndex;          // +0x44
     unsigned char mode;                  // +0x45
     unsigned char unk46;                 // +0x46
-    unsigned char unk47;                 // +0x47
     wchar_t lineBuffer[1024];            // +0x48
     unsigned char channelEnabled[48];    // +0x848
     bool enabled;                        // +0x878

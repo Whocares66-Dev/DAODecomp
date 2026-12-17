@@ -84,7 +84,7 @@ class Conversation
     bool PlotConditionHolds(const ECBase::ECString &plotGuid, int flag,
                             bool expected);                              // 0x007EF090
     bool ReleaseAllParticipants(bool onlyMarked);                        // 0x007F0870
-    static void __cdecl ReleaseObjectFromScene(CCObject *object);          // 0x007F2800
+    static void __cdecl ReleaseObjectFromScene(CCObject *object);        // 0x007F2800
     static void ReleaseObjectFromSceneByObjectId(unsigned int objectId); // 0x007F2D50
     bool ReleaseParticipant(unsigned int objectId);                      // 0x007F0790
     void RemoveMarkedParticipants();                                     // 0x007F12E0
@@ -119,6 +119,4 @@ class Conversation
     Math::Vector4f cameraTurnOffset;              // +0x80: 0x007F18D8 fst x3 (x, y, z), movaps by its users
     int passedLineCount;                          // +0x90
     bool ending;                                  // +0x94: 0x007F18EC
-    int unk98;                                    // +0x98
-    int unk9C;                                    // +0x9C
 };

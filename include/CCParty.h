@@ -289,7 +289,6 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     } survival;                                     // +0x414, shared base of the fields used by FindPerceptionNewcomers
     Map<unsigned int, PartyStoredItem> storedItems; // +0x434
     unsigned char formationSide;                    // +0x450
-    unsigned char unk451[0x3];
     static const float s_replanSeconds;
     ECBase::ECString firstName;         // +0x454
     ECBase::ECString lastName;          // +0x470

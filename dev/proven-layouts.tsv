@@ -18311,8 +18311,6 @@ CNetLayerBufferPage	0x304	4	?	buffers	1	1	src/Network/CNetLayerBufferPage.cpp	ow
 CNetLayerBufferPage	0x304	4	?	buffers	6	0	src/Network/0x00A32E90_CNetLayer_Initialize.cpp	used
 CNetLayerBufferPool	0x0	2	?	firstUsedId	1	1	src/Network/CNetLayerBufferPool.cpp	own
 CNetLayerBufferPool	0x0	2	?	firstUsedId	5	0	src/Network/0x00A32E90_CNetLayer_Initialize.cpp	used
-CNetLayerBufferPool	0x2	2	?	unk2	5	0	src/Network/0x00A32E90_CNetLayer_Initialize.cpp	used
-CNetLayerBufferPool	0x2	2	?	unk2	1	0	src/Network/CNetLayerBufferPool.cpp	own
 CNetLayerBufferPool	0x4	4	?	currentPage	1	1	src/Network/CNetLayerBufferPool.cpp	own
 CNetLayerBufferPool	0x4	4	?	currentPage	5	0	src/Network/0x00A32E90_CNetLayer_Initialize.cpp	used
 CNetLayerBufferPool	0x8	4	?	usedCount	1	1	src/Network/CNetLayerBufferPool.cpp	own
@@ -20268,8 +20266,6 @@ Command	0x2	1	unsigned char	type	2	2	src/Game/0x00703A00_ScriptVarTable_CreateVa
 Command	0x2	1	?	type	2	2	src/Game/0x00743B20_Command_GetIconName.cpp	own
 Command	0x2	1	?	type	13	1	src/AI/0x00760980_PartyFollow_ShouldMove.cpp	used
 Command	0x2	1	int	type	1	1	src/Scripting/CClientVirtualMachineCommands.cpp	used
-Command	0x3	1	?	unk3	16	0	src/AI/0x00760980_PartyFollow_ShouldMove.cpp	used
-Command	0x3	1	?	unk3	2	0	src/Game/0x00743B20_Command_GetIconName.cpp	own
 Command	0x4	4	?	data	16	6	src/AI/0x00760980_PartyFollow_ShouldMove.cpp	used
 Command	0x4	4	?	data	2	2	src/Game/0x00743B20_Command_GetIconName.cpp	own
 Command	0x4	4	?	done	1	1	src/GUI/0x007B4BB0_GUI_GUIPaperdoll_Update.cpp	used
@@ -23915,7 +23911,6 @@ ECLog	0x44	1	unsigned char	unk44	3	3	src/App/0x004BF3D0_ECLog_OpenLogFile.cpp	ow
 ECLog	0x45	1	unsigned char	mode	2	1	src/App/0x004BF3D0_ECLog_OpenLogFile.cpp	own
 ECLog	0x45	3	unsigned char	mode	1	1	src/App/0x004BF960_ECLog_SetLogFile.cpp	own
 ECLog	0x46	1	unsigned char	unk46	1	1	src/App/0x004BFD00_ECLog_ECLog.cpp	own
-ECLog	0x47	1	unsigned char	unk47	1	0	src/App/0x004BFD00_ECLog_ECLog.cpp	own
 ECLog	0x48	2048	wchar_t[0x400]	lineBuffer	3	2	src/App/0x004BF9A0_ECLog_Log.cpp	own
 ECLog	0x848	48	unsigned char[0x30]	channelEnabled	4	4	src/App/0x004BF1C0_ECLog_SetChannelEnabled.cpp	own
 ECLog	0x878	1	bool	enabled	3	3	src/App/0x004BF3D0_ECLog_OpenLogFile.cpp	own
