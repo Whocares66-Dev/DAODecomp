@@ -89,11 +89,7 @@ void GUI::GUITournamentScoreboard::RegisterClass()
 
 // FUNCTION: 0x0072BFF0 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0072C070
-GUI::GUITournamentScoreboard::GUITournamentScoreboard(const GUITournamentScoreboard &other)
-    : GUIScene(other), entries(other.entries)
-{
-}
+// FUNCTION: 0x0072C070 GUI::GUITournamentScoreboard::GUITournamentScoreboard(const GUI::GUITournamentScoreboard &)
 
 // FUNCTION: 0x0072C0F0
 GUI::GUITournamentScoreboard::~GUITournamentScoreboard()

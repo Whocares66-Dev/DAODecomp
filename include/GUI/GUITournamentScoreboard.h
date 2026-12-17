@@ -19,9 +19,8 @@ class GUITournamentScoreboard : public GUI::GUIScene
     virtual void RegisterClass();                // override slot 2, 0x0072BFB0
     virtual ~GUITournamentScoreboard();          // override slot 4, 0x0072C1F0
     void ForScript_SetTournamentScoreboardEntry(unsigned int index, const ECBase::ECString &name, bool defeated,
-                                                bool isPlayer);    // 0x0072B690
-    GUITournamentScoreboard();                                     // 0x0072BCD0
-    GUITournamentScoreboard(const GUITournamentScoreboard &other); // 0x0072C070
+                                                bool isPlayer); // 0x0072B690
+    GUITournamentScoreboard();                                  // 0x0072BCD0
 
     SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
