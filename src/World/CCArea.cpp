@@ -365,7 +365,7 @@ typedef WStringMap<float> PresetWeights;
 extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 extern template void ECBase::ECDynArray<unsigned int>::Clear(bool);
 
-AreaEntry DAT_00c34cb8;
+CCArea::StageEntry CCArea::s_noEntry;
 
 // FUNCTION: 0x00AD0E90 `dynamic initializer for 'ECBase::ECDynArray<AreaEntry>::s_default''
 // FUNCTION: 0x00AD0EB0 `dynamic initializer for 'ECBase::ECDynArray<PooledVfx>::s_default''
@@ -1681,7 +1681,7 @@ CCArea::StageEntry *CCArea::FindNearestNamedEntry(const ECBase::ECString &name, 
     {
         return stages.GetOrDefault(bestIdx);
     }
-    return &DAT_00c34cb8;
+    return &s_noEntry;
 }
 
 // FUNCTION: 0x0067CFA0
@@ -5541,6 +5541,6 @@ void CCArea::RemoveVfx(int handle, bool immediate)
     VfxManager::Get()->Remove(handle, immediate);
 }
 
-// FUNCTION: 0x00AD0E70 `dynamic initializer for 'DAT_00c34cb8''
+// FUNCTION: 0x00AD0E70 `dynamic initializer for 'CCArea::s_noEntry''
 
-// FUNCTION: 0x00AD6E60 `dynamic atexit destructor for 'DAT_00c34cb8''
+// FUNCTION: 0x00AD6E60 `dynamic atexit destructor for 'CCArea::s_noEntry''

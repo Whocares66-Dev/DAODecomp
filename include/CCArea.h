@@ -145,7 +145,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void AddToStaticObjectList(unsigned int id);       // 0x006823F0
     bool AddWaitingObjects();                          // 0x0067F420
     IKDNode *AllocCreatureTreeNode(int type);          // 0x00685A60
-    void ApplyAreaDataGrade(Resources *effectsFile);    // 0x0067AFD0
+    void ApplyAreaDataGrade(Resources *effectsFile);   // 0x0067AFD0
     int ApplyEffectsAfterLoad();                       // 0x0067AA80
     void ApplyReverbPreset(float fadeTime);            // 0x0067A080
     static IKDNode *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
@@ -200,6 +200,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     CCObject *GetCCObjectById(unsigned int objectId);        // 0x0067AE90
     typedef AreaEntry StageEntry;
     StageEntry *FindNearestNamedEntry(const ECBase::ECString &name, const Math::Vector4f &position); // 0x0067CDD0
+    static StageEntry s_noEntry; // 0x00C34CB8: FindNearestNamedEntry's result when no stage has the name
     int GetAreasOfEffectAffecting(
         const Math::Vector4f &position,
         ECBase::ECDynArray<unsigned int> &outIds); // 0x0073EFE0: outIds is the this of ECDynArray<unsigned
