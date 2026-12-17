@@ -64,6 +64,11 @@ static inline float Length(__m128 value)
 
 extern const double DAT_00AE7118;
 
+// StickInTarget's hook node names (0x00C11830, 0x00C11834): file-scope, since they lie in the unit's plain .data
+// block in front of s_gravity and g_projectileCache (0x00C11850, built by its own startup code).
+static const wchar_t *g_spawnHookNodeName = L"spawnhook";
+static const wchar_t *g_impactHookNodeName = L"impacthook";
+
 Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 
 // FUNCTION: 0x00AD3370 `dynamic initializer for 'g_projectileCache''
@@ -561,8 +566,6 @@ void CProjectile::ScatterMissAim()
 // FUNCTION: 0x007E79D0
 void CProjectile::StickInTarget(CCObject *hitObject)
 {
-    static const wchar_t *s_spawnHookNodeName = L"spawnhook";
-    static const wchar_t *s_impactHookNodeName = L"impacthook";
     StickAttachment attachment;
     GraphicsStructures::ObjectNode *target = GetTargetHookNode();
     if (!target)
@@ -581,8 +584,8 @@ void CProjectile::StickInTarget(CCObject *hitObject)
     offset.z = 0.0f;
     offset.w = 1.0f;
     attachment.rotation = Quaternion(0, 0, 0, 1);
-    GraphicsStructures::ObjectNode *spawn = FindModelNodeByName(model, s_spawnHookNodeName);
-    GraphicsStructures::ObjectNode *impact = FindModelNodeByName(model, s_impactHookNodeName);
+    GraphicsStructures::ObjectNode *spawn = FindModelNodeByName(model, g_spawnHookNodeName);
+    GraphicsStructures::ObjectNode *impact = FindModelNodeByName(model, g_impactHookNodeName);
     if (spawn && impact)
     {
         Math::Vector4f spawnPos(0, 0, 0, 1);
