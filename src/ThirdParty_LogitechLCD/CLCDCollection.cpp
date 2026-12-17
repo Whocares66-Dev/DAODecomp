@@ -4,6 +4,9 @@
 #include "CLCDGfx.h"
 #include <windows.h>
 
+// Stores the LCD object pointer into a list node's value when the node is not null (_Buynode 0x008998E0).
+// FUNCTION: 0x00899830 std::allocator<CLCDBase *>::construct
+
 // Allocates a list sentinel and points both links back to it.
 // FUNCTION: 0x00899850 std::list<CLCDBase *>::_Buynode
 
