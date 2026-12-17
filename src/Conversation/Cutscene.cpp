@@ -1589,9 +1589,9 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *pos, bool storeBase)
     }
     if (storeBase)
     {
-        basePosition.v = pos->v;
+        basePosition = *pos;
     }
-    position.v = pos->v;
+    position = *pos;
 }
 
 // FUNCTION: 0x007CF640
@@ -4017,7 +4017,7 @@ void CutscenePlayer::Step(float dt, bool playAll)
     for (i = 0; i < actors.size(); ++i)
     {
         actors[i]->movedThisStep = false;
-        actors[i]->stepStartPosition.v = actors[i]->GetPosition().v;
+        actors[i]->stepStartPosition = actors[i]->GetPosition();
     }
 
     ECBase::ECDynArray<float> times(0u);
@@ -4065,10 +4065,7 @@ void CutscenePlayer::Step(float dt, bool playAll)
         }
         else
         {
-            Math::Vector4f start;
-            start.x = a->stepStartPosition.x;
-            start.y = a->stepStartPosition.y;
-            start.z = a->stepStartPosition.z;
+            Pathfinding::Vector4f start(a->stepStartPosition);
             Math::Vector4f current = actors[i]->GetPosition();
             float dx = start.x - current.x;
             float dy = start.y - current.y;
@@ -4089,7 +4086,7 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool playAll)
     animationWeightSum = 0.0f;
     hasClipTravelTransform = 0;
     const Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-    _mm_store_ps(&clipTravelPosition.x, zero.v);
+    clipTravelPosition = zero;
     clipTravelOrientation = *Quaternion::UnitW();
     int category = -1;
     const int targetId = crustTarget;
