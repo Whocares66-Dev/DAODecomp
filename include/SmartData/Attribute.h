@@ -1156,14 +1156,6 @@ Attribute<ECBase::ECString, L, S, N> *Attribute<ECBase::ECString, L, S, N>::Set(
     return this;
 }
 
-// GetText at 0x004A1D90 calls Get out of line. VC8 needs its body visible in every
-// unit that emits the short attribute vtable to generate the same register allocation.
-template <>
-inline __declspec(noinline) short Attribute<short, NoMemberLookup, InternalStorage, ObserverNotification>::Get() const
-{
-    return value;
-}
-
 template <> ECBase::ECString Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
