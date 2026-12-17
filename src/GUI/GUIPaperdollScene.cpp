@@ -3,6 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
+#include "GraphicsStructures/SceneCamera.h"
 #include "GUI/ComposeMorphTask.h"
 #include "GUI/GUIPaperdoll.h"
 #include <new>
@@ -41,7 +42,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/SceneCamera.h"
 #include "GUI/CharGenMorphConfig.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUICharGen.h"

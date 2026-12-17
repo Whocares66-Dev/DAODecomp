@@ -332,3 +332,18 @@
 # unit's plain .data block: with all seven block definitions in front of 0x00557590 BuildPrimitiveBlueprint it
 # differs by its +0xFE load swap; it matches with CreateBoxMesh's two tables and s_frameStamp defined after it, right
 # above CreateBoxMesh (the block keeps the exe's order).
+# 2026-12-17. CResRef::CopyLowered as CResRef::operator= (its two CopyLowered declarations go; ResRef takes the base
+# assignment with a using-declaration) together with the atmosphere's implicit assignment (no AtmosphereSky::operator=
+# declaration, Rgb assigned member-wise, pad8c gone). Each alone moves 0x005D1290 IAreaLayout::Load (symbols inside
+# Load; the CResRef change alone: k = 6-55 at top, the atmosphere change alone: k = 9-58); together they cancel and it
+# matches. Dropping either CopyLowered declaration also moves 0x004678F0 EclipseUmbraScene::AddNode (1777 bytes
+# against 1719, a count tie: measured at 088602f5ea, k = 16-20 at top with the symbols in
+# ObjectNodeEmitterGroup.h's closure); in this combination it matches unrepaired. Repairs:
+# 0x007F3740 ReadPortraitRow  the two tag strings are back below the rules extern and the table constants (window
+#   before: k = 9-36 at top).
+# 0x007C0480 ForScript_PreloadCharGen  GraphicsStructures/SceneCamera.h now follows GUIPaperdollScene.h, in front of
+#   GUI/ComposeMorphTask.h (window before: never after the includes).
+# 0x0063E5B0 FloatyLayer::Update  the four offscreen-indicator externs are declared first again, IDs first.
+# 0x00A289C0 TreeInstanceArray::Resize  Gff4/ReadFloatVector4.h in front of TreeInstance.h again.
+# Measured with unit copies at the unit's own path length (tools/declcount_probe.py's copies sit at another path
+# length and gave windows that did not hold for the real unit here).
