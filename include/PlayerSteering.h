@@ -9,14 +9,13 @@ class PlayerSteering
 {
   public:
     CCCreature *creature;
-    int pad4[3];
     Math::Vector4f direction;
     float magnitude;
-    unsigned char reverse, changed, pad26[2];
+    unsigned char reverse, changed;
     float unk28;
     int pad2C;
     float cameraYaw, heading, facing;
-    unsigned char unk3C, unk3D, cameraTurning, pad3F;
+    unsigned char unk3C, unk3D, cameraTurning;
     Math::Vector4f lastMovePoint;
     unsigned int lastMoveTick;
     PlayerSteering(CCCreature *c);
