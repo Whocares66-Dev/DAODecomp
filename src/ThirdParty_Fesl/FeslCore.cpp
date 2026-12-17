@@ -3447,8 +3447,8 @@ namespace Fesl
 // FUNCTION: 0x00420B10
 void UserInfoImpl::SetMasterUserId(__int64 id)
 {
-    if (!sessionId)
-        sessionId = id;
+    if (!masterUserId)
+        masterUserId = id;
 }
 
 // FUNCTION: 0x00420B40
@@ -6744,7 +6744,7 @@ UserInfoImpl::UserInfoImpl()
 {
     name[0] = 0;
     userId = 0;
-    sessionId = 0;
+    masterUserId = 0;
     hasExternalId = 0;
     active = false;
     memset(flags, 0, sizeof(flags));
@@ -6770,7 +6770,7 @@ UserInfoImpl::~UserInfoImpl()
 {
     name[0] = 0;
     userId = 0;
-    sessionId = 0;
+    masterUserId = 0;
     hasExternalId = 0;
     active = false;
     memset(flags, 0, sizeof(flags));

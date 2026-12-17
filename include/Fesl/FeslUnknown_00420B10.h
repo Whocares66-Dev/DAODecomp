@@ -32,7 +32,7 @@ class UserInfoImpl : public UserInfo
 
     char name[0x80];
     unsigned __int64 userId;
-    __int64 sessionId;
+    __int64 masterUserId;
     int sequenceId;
     unsigned char flags[12];
     bool flagA8;
