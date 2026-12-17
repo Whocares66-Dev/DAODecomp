@@ -88,8 +88,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern bool g_frameEffectsEnabled;
 extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects, g_screenFrameBufferEffects;
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
-extern Renderer::TreeNode *DAT_00C1EA84;
-extern int DAT_00C1EA88;
 
 // Free functions defined in FrameBufferEffects.cpp, declared here once for all users.
 namespace Renderer
