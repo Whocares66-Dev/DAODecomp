@@ -621,30 +621,31 @@ void Renderer::SaveQueuedScreenshots()
 } // namespace Renderer
 
 // FUNCTION: 0x0045A7E0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, int a4, unsigned char a5,
-                             unsigned char a6, unsigned char a7, unsigned char a8, bool a9)
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *window, int width, int height, unsigned char a5,
+                             unsigned char createSwapChain, unsigned char clearDepth, unsigned char clearStencil,
+                             bool copyBackBuffer)
     : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
-      flag45(a5), ownSwapChain(a6), frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
-      moviePlayer78(0), sceneRenderingEnabled(1)
+      flag45(a5), ownSwapChain(createSwapChain), frameEffects((InitializeClearColor(clearColor), 3)),
+      savedFrameEffects(0), moviePlayer78(0), sceneRenderingEnabled(1)
 {
     driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
     if (driverManager != 0 && device != 0)
     {
         if (ownSwapChain == 1)
         {
-            surface0C = device->CreateSwapChain(a2, a3, a4, true, 1, a9);
+            surface0C = device->CreateSwapChain(window, width, height, true, 1, copyBackBuffer);
         }
         else
         {
-            surface0C = device->CreateDefaultSwapChain(a9);
+            surface0C = device->CreateDefaultSwapChain(copyBackBuffer);
         }
         clearFlags = D3DCLEAR_TARGET;
-        if (a7 != 0)
+        if (clearDepth != 0)
         {
             clearFlags = D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER;
             device->SetClearDepth(1.0f);
         }
-        if (a8 != 0)
+        if (clearStencil != 0)
         {
             clearFlags |= D3DCLEAR_STENCIL;
             device->SetClearStencil(0x7f);

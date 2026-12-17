@@ -53,7 +53,7 @@ GraphicsStructures::ObjectNodeCrust *GraphicsStructures::ObjectNodeCrust::Create
 // FUNCTION: 0x005B3080
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::Instantiate(
     char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
-    Graphics::GraphicsDriver *readerWord)
+    Graphics::GraphicsDriver *driver)
 {
     if (target != 0)
     {
@@ -65,13 +65,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
             count = map->GetNodeCount(hookId);
             node = ObjectNodeCrust::Create(*cursor, owner, this);
             *cursor += sizeof(ObjectNodeCrust);
-            InitNode(owner, auxiliary, node, readerWord);
+            InitNode(owner, auxiliary, node, driver);
             node->hookId = -1;
         }
 
         for (unsigned int i = 0; i < count; ++i)
         {
-            node->AddChild(InstantiateHook(cursor, auxiliary, owner, target, objectBlueprint, readerWord));
+            node->AddChild(InstantiateHook(cursor, auxiliary, owner, target, objectBlueprint, driver));
         }
         if (count > 0)
         {
@@ -79,22 +79,23 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
         }
         return node;
     }
-    return InstantiateHook(cursor, auxiliary, owner, target, objectBlueprint, readerWord);
+    return InstantiateHook(cursor, auxiliary, owner, target, objectBlueprint, driver);
 }
 
 // FUNCTION: 0x005B3180
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(
-    char **cursor, void *a2, Object *owner, Object *target, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *driver)
 {
     ObjectNodeCrust *node = ObjectNodeCrust::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeCrust);
     node->hookId = hookId;
-    InitNode(owner, a2, node, a6);
+    InitNode(owner, auxiliary, node, driver);
 
     const unsigned childCount = children.size();
     for (unsigned i = 0; i < childCount; ++i)
     {
-        ObjectNode *child = children[i]->Instantiate(cursor, a2, owner, target, a5, a6);
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driver);
         if (child)
         {
             node->AddChild(child);
