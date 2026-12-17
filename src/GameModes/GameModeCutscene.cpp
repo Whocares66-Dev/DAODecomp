@@ -64,11 +64,11 @@ Messages::ClassInfo GameModeCutscene::s_classInfo = {-1, 0};
 
 // The names below are the caller's temporaries, built from the literals at the
 // call.
-static inline void CopyCameraXYZ(float *dst, const Math::Vector4f &src)
+static inline void CopyCameraXYZ(Vector3 &dst, const Math::Vector4f &src)
 {
-    dst[0] = src.x;
-    dst[1] = src.y;
-    dst[2] = src.z;
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
 }
 
 // FUNCTION: 0x00691CF0
@@ -230,16 +230,7 @@ Messages::ClassInfo *GameModeCutscene::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00692340
-GameModeCutscene::GameModeCutscene(const GameModeCutscene &other)
-    : GameMode(other),
-      savedCameraOrientation((savedCameraPosition[0] = other.savedCameraPosition[0],
-                              savedCameraPosition[1] = other.savedCameraPosition[1],
-                              savedCameraPosition[2] = other.savedCameraPosition[2], other.savedCameraOrientation)),
-      savedCameraFov(other.savedCameraFov), subtitleText(other.subtitleText), finished(other.finished),
-      skipTelemetrySent(other.skipTelemetrySent), player(other.player), pendingPlayer(other.pendingPlayer)
-{
-}
+// FUNCTION: 0x00692340 GameModeCutscene::GameModeCutscene(const GameModeCutscene &)
 
 // FUNCTION: 0x00692450
 void GameModeCutscene::Leave(int arg)
@@ -247,7 +238,7 @@ void GameModeCutscene::Leave(int arg)
     g_graphics->EndPillarbox();
     {
         Math::Vector4f position;
-        position.CopyXYZ(savedCameraPosition);
+        position.CopyXYZ(&savedCameraPosition.x);
         cameraRig->SetPosition(&position, 0.0f, 0);
     }
     cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
