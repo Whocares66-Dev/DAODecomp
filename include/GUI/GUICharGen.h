@@ -70,7 +70,6 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     }
     void AddAppearanceSlider(int sliderId, int group,
                              ECBase::ECDynArray<GUIPaperdoll::SliderEntry> *sliderDefs); // 0x00739B10
-    GUICharGen(const GUICharGen &other);                                                 // 0x007399D0
     GUICharGen();                                                                        // 0x0073B460
     bool HandleMessage(const ::CharGenResetCreatureMessage &message);                    // 0x00738410
     bool HandleMessage(const ::CharGenSaveInfoMessage &message);                         // 0x007371C0

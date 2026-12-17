@@ -1598,14 +1598,7 @@ GUI::GUICharGen::~GUICharGen()
 // FUNCTION: 0x007398D0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x00739950 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x007399D0
-GUI::GUICharGen::GUICharGen(const GUICharGen &other)
-    : GUICharGenBase(other), IPaperdollLister(), importEnabled(other.importEnabled),
-      charCreatorRunning(other.charCreatorRunning), tempCharName(other.tempCharName), paperdoll(other.paperdoll),
-      beardSliderIndex(other.beardSliderIndex), appearanceSliderGroups(other.appearanceSliderGroups),
-      appearanceSliders(other.appearanceSliders), beardSliderObserver(other.beardSliderObserver)
-{
-}
+// FUNCTION: 0x007399D0 GUI::GUICharGen::GUICharGen(const GUI::GUICharGen &)
 
 // FUNCTION: 0x00739B10
 void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, ECBase::ECDynArray<AppearanceSliderEntry> *defs)
