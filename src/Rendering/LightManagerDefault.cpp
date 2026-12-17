@@ -1010,25 +1010,10 @@ Renderer::LightManagerDefault::LightManagerDefault(Graphics::ISceneInstance *sce
     unk9C = unkAC;
 }
 
-static inline LightVector *ObjectLights(Graphics::IBaseObject *object)
-{
-    return static_cast<GraphicsStructures::Object *>(object)->GetLightNodes();
-}
-
-static inline GraphicsStructures::ObjectNodeLight *LightNode(GraphicsStructures::ILight *light)
-{
-    return static_cast<GraphicsStructures::ObjectNodeLight *>(light);
-}
-
-static inline bool IsStaticPointLight(GraphicsStructures::ILight *light)
-{
-    return static_cast<GraphicsStructures::ObjectNodePointLight *>(light)->IsStatic();
-}
-
 // FUNCTION: 0x00464E30
 void Renderer::LightManagerDefault::AddObject(Graphics::IBaseObject *object)
 {
-    LightVector *lights = ObjectLights(object);
+    LightVector *lights = static_cast<GraphicsStructures::Object *>(object)->GetLightNodes();
     unsigned count = lights->size();
     unsigned i = 0;
     int added = 0;
@@ -1038,35 +1023,35 @@ void Renderer::LightManagerDefault::AddObject(Graphics::IBaseObject *object)
         {
             if ((*lights)[i]->GetLightType() == 1)
             {
-                if (IsStaticPointLight((*lights)[i]))
-                    figureStatic.Insert(LightNode((*lights)[i]));
+                if (static_cast<GraphicsStructures::ObjectNodePointLight *>(((*lights)[i]))->IsStatic())
+                    figureStatic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
                 else
-                    figureDynamic.Insert(LightNode((*lights)[i]));
+                    figureDynamic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
             }
         }
         else if ((*lights)[i]->GetLightType() == 1)
         {
-            if (IsStaticPointLight((*lights)[i]))
+            if (static_cast<GraphicsStructures::ObjectNodePointLight *>(((*lights)[i]))->IsStatic())
             {
-                levelStatic.Insert(LightNode((*lights)[i]));
+                levelStatic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
                 ++pointLightsOther;
                 ++added;
             }
             else
             {
-                levelDynamic.Insert(LightNode((*lights)[i]));
+                levelDynamic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
                 ++pointLights;
             }
         }
         else if ((*lights)[i]->GetLightType() == 2)
         {
-            ambient.Insert(LightNode((*lights)[i]));
+            ambient.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
             ++lightsOfType2;
             ++added;
         }
         else if ((*lights)[i]->GetLightType() == 3)
         {
-            probes.Insert(LightNode((*lights)[i]));
+            probes.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
             ++lightsOfType3;
             ++added;
         }
@@ -1079,7 +1064,7 @@ void Renderer::LightManagerDefault::AddObject(Graphics::IBaseObject *object)
 // FUNCTION: 0x00465190
 void Renderer::LightManagerDefault::RemoveObject(Graphics::IBaseObject *object)
 {
-    LightVector *lights = ObjectLights(object);
+    LightVector *lights = static_cast<GraphicsStructures::Object *>(object)->GetLightNodes();
     unsigned count = lights->size();
     unsigned i = 0;
     while (i < count)
@@ -1088,33 +1073,33 @@ void Renderer::LightManagerDefault::RemoveObject(Graphics::IBaseObject *object)
         {
             if ((*lights)[i]->GetLightType() == 1)
             {
-                if (IsStaticPointLight((*lights)[i]))
-                    figureStatic.Erase(LightNode((*lights)[i]));
+                if (static_cast<GraphicsStructures::ObjectNodePointLight *>(((*lights)[i]))->IsStatic())
+                    figureStatic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
                 else
-                    figureDynamic.Erase(LightNode((*lights)[i]));
+                    figureDynamic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
             }
         }
         else if ((*lights)[i]->GetLightType() == 1)
         {
-            if (IsStaticPointLight((*lights)[i]))
+            if (static_cast<GraphicsStructures::ObjectNodePointLight *>(((*lights)[i]))->IsStatic())
             {
-                levelStatic.Erase(LightNode((*lights)[i]));
+                levelStatic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
                 --pointLightsOther;
             }
             else
             {
-                levelDynamic.Erase(LightNode((*lights)[i]));
+                levelDynamic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
                 --pointLights;
             }
         }
         else if ((*lights)[i]->GetLightType() == 2)
         {
-            ambient.Erase(LightNode((*lights)[i]));
+            ambient.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
             --lightsOfType2;
         }
         else if ((*lights)[i]->GetLightType() == 3)
         {
-            probes.Erase(LightNode((*lights)[i]));
+            probes.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>(((*lights)[i])));
             --lightsOfType3;
         }
         ++i;
