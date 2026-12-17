@@ -28,7 +28,6 @@ struct Block
 {
     unsigned short offset;
     unsigned char entranceCount;
-    unsigned char unk3;
 };
 struct FloodBits
 {
