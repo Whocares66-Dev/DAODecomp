@@ -756,37 +756,36 @@ void OfferManager::ClearContentLists()
 // FUNCTION: 0x0049CDA0
 AddInItem &AddInItem::operator=(const AddInItem &other)
 {
-    const AddInItem *o = &other;
-    title = o->title;
-    description = o->description;
-    uid = o->uid;
-    extendedModuleUid = o->extendedModuleUid;
-    version = o->version;
-    gameVersion = o->gameVersion;
-    releaseDate = o->releaseDate;
-    rating = o->rating;
-    ratingDescription = o->ratingDescription;
-    url = o->url;
-    image = o->image;
-    presentationFlags = o->presentationFlags;
-    offerType = o->offerType;
-    priority = o->priority;
-    flag140 = o->flag140;
-    isBioWare = o->isBioWare;
-    price = o->price;
-    value148 = o->value148;
-    w14c = o->w14c;
-    publisher = o->publisher;
-    fileSize = o->fileSize;
-    itemFlags = o->itemFlags;
-    hasBeenSeen = o->hasBeenSeen;
-    coreMounted = o->coreMounted;
-    moduleMounted = o->moduleMounted;
-    offerSourceMounted = o->offerSourceMounted;
-    isGameVersionCompatible = o->isGameVersionCompatible;
-    textureQuality = o->textureQuality;
-    prerequisites = o->prerequisites;
-    prcItems = o->prcItems;
+    title = other.title;
+    description = other.description;
+    uid = other.uid;
+    extendedModuleUid = other.extendedModuleUid;
+    version = other.version;
+    gameVersion = other.gameVersion;
+    releaseDate = other.releaseDate;
+    rating = other.rating;
+    ratingDescription = other.ratingDescription;
+    url = other.url;
+    image = other.image;
+    presentationFlags = other.presentationFlags;
+    offerType = other.offerType;
+    priority = other.priority;
+    flag140 = other.flag140;
+    isBioWare = other.isBioWare;
+    price = other.price;
+    value148 = other.value148;
+    w14c = other.w14c;
+    publisher = other.publisher;
+    fileSize = other.fileSize;
+    itemFlags = other.itemFlags;
+    hasBeenSeen = other.hasBeenSeen;
+    coreMounted = other.coreMounted;
+    moduleMounted = other.moduleMounted;
+    offerSourceMounted = other.offerSourceMounted;
+    isGameVersionCompatible = other.isGameVersionCompatible;
+    textureQuality = other.textureQuality;
+    prerequisites = other.prerequisites;
+    prcItems = other.prcItems;
     return *this;
 }
 
