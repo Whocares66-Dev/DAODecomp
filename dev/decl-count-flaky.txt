@@ -272,3 +272,8 @@
 # and Store.h's tail placeholder pad_049C weighs too little; only moving Store.h itself (after CCModule.h,
 # EclipseGame.h, ItemPossessor.h, MemberFunctionMessageHandler.h, SellItemMessage.h or SetFullScreenGUIMessage.h)
 # brings it back.
+# 2026-12-17, after the alias node, the typed user parameter setter, the implicit message copy constructors and the
+# set cursor were all in: only 0x007F3740 ReadPortraitRow differed (window k = 10-37 at top); the two tag strings are
+# back directly after the includes, in front of the rules extern and the table constants. Store::Store 0x007ED830,
+# BuildPrimitiveBlueprint 0x00557590, IAreaLayout::Load 0x005D1290 and ModelAnimation::Load 0x00815FB0 match in this
+# combination without a repair.

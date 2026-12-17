@@ -21,6 +21,10 @@
 #include <dao_x87.h>
 #include "Game/ScriptConstants.h"
 
+ECBase::ECString g_TagPaperdoll(L"paperdoll");
+
+ECBase::ECString g_TagPlayer(L"player");
+
 extern CRules *g_rules;
 
 static const int kPortraitTable = 7;
@@ -75,10 +79,6 @@ static inline Vector3f Cartesian(const Math::Vector4f &point)
     const float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
     return Scaled(point, inverseW);
 }
-
-ECBase::ECString g_TagPaperdoll(L"paperdoll");
-
-ECBase::ECString g_TagPlayer(L"player");
 
 // FUNCTION: 0x007F3130
 void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, float verticalOffset,
