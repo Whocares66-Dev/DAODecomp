@@ -311,3 +311,6 @@
 # 0x0063E5B0 FloatyLayer::Update  the tied symbol is the extern g_floatyBatchUpdateOffscreenYs: the four offscreen
 #   indicator arrays are now declared first among the floaty batch externs (window before: k = 2-3 6-7 ... 60-61 at
 #   top; now 0-3 5-13 ... 57-63).
+# 2026-12-17. CCObject.h and CCCreature.h without their 54 padding members (the compiler aligns them): on top of
+# Resources.h without Aliases.h, 0x006B19B0 ReapplyGoreThreshold and 0x007F3740 ReadPortraitRow match without a
+# repair (on its own the removal moved ReapplyGoreThreshold: k = 1-61 at top, failing at 0, 62, 63).
