@@ -248,8 +248,8 @@ CD3DEnumeration::CD3DEnumeration()
 }
 
 // FUNCTION: 0x0086D710
-int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDeviceInfo *device_info,
-                                           ECBase::ECDynArray<D3DFORMAT> *adapter_format_list)
+HRESULT CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDeviceInfo *device_info,
+                                               ECBase::ECDynArray<D3DFORMAT> *adapter_format_list)
 {
     const D3DFORMAT backBufferFormats[] = {D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10,
                                            D3DFMT_R5G6B5,   D3DFMT_A1R5G5B5, D3DFMT_X1R5G5B5};
@@ -298,7 +298,7 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDevi
             }
         }
     }
-    return 0;
+    return S_OK;
 }
 
 // FUNCTION: 0x0086DA10
@@ -321,7 +321,8 @@ D3DAdapterInfo::~D3DAdapterInfo()
 }
 
 // FUNCTION: 0x0086DAF0
-int CD3DEnumeration::EnumerateDevices(D3DAdapterInfo *pAdapterInfo, ECBase::ECDynArray<D3DFORMAT> *pAdapterFormatList)
+HRESULT CD3DEnumeration::EnumerateDevices(D3DAdapterInfo *pAdapterInfo,
+                                          ECBase::ECDynArray<D3DFORMAT> *pAdapterFormatList)
 {
     const D3DDEVTYPE devTypeArray[] = {D3DDEVTYPE_HAL, D3DDEVTYPE_SW, D3DDEVTYPE_REF};
     const unsigned int devTypeArrayCount = sizeof(devTypeArray) / sizeof(devTypeArray[0]);
@@ -345,7 +346,7 @@ int CD3DEnumeration::EnumerateDevices(D3DAdapterInfo *pAdapterInfo, ECBase::ECDy
         if (!pDeviceInfo->combos.IsEmpty())
             pAdapterInfo->deviceInfoList.push_back(pDeviceInfo);
     }
-    return 0;
+    return S_OK;
 }
 
 // FUNCTION: 0x0086DC10
@@ -367,8 +368,9 @@ void CD3DEnumeration::ClearAdapterInfoList()
 }
 
 // FUNCTION: 0x0086DC80
-int CD3DEnumeration::EnumerateAdapters(IDirect3D9 *pD3D, bool(__stdcall *pConfirmDevice)(IDirect3D9 *, D3DCAPS9 *,
-                                                                                         D3DFORMAT, D3DFORMAT, bool))
+HRESULT CD3DEnumeration::EnumerateAdapters(IDirect3D9 *pD3D,
+                                           bool(__stdcall *pConfirmDevice)(IDirect3D9 *, D3DCAPS9 *, D3DFORMAT,
+                                                                           D3DFORMAT, bool))
 {
     d3d = pD3D;
     confirmDevice = pConfirmDevice;
@@ -413,7 +415,7 @@ int CD3DEnumeration::EnumerateAdapters(IDirect3D9 *pD3D, bool(__stdcall *pConfir
         else
             delete pAdapterInfo;
     }
-    return 0;
+    return S_OK;
 }
 
 // FUNCTION: 0x0086DEF0

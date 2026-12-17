@@ -10,7 +10,7 @@ class D3DDeviceInfo;
 class CD3DEnumeration
 {
   public:
-    void ResetPossiblePresentIntervalList(); // 0x0086CCA0
+    void ResetPossiblePresentIntervalList();                                    // 0x0086CCA0
     void SetFlags(bool software, bool hardware, bool pureHardware, bool mixed); // 0x0086BCC0
     void BuildPresentIntervalList(D3DDeviceInfo *pDeviceInfo,
                                   D3DDeviceCombo *pDeviceCombo); // 0x0086CD30
@@ -20,17 +20,17 @@ class CD3DEnumeration
     void BuildMultiSampleTypeList(D3DDeviceCombo *device_combo); // 0x0086D3A0
     void BuildDSMSConflictList(D3DDeviceCombo *device_combo);    // 0x0086D470
     CD3DEnumeration();                                           // 0x0086D630
-    int EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDeviceInfo *device_info,
-                              ECBase::ECDynArray<D3DFORMAT> *adapter_format_list); // 0x0086D710
-    int EnumerateDevices(D3DAdapterInfo *pAdapterInfo,
-                         ECBase::ECDynArray<D3DFORMAT> *pAdapterFormatList); // 0x0086DAF0
-    ECBase::ECDynArray<D3DAdapterInfo *> *GetAdapterInfoList();              // 0x0054F890 (folded field accessor)
-    void ClearAdapterInfoList();                                             // 0x0086DC10
-    int EnumerateAdapters(IDirect3D9 *d3d,
-                          bool(__stdcall *confirmDevice)(IDirect3D9 *, D3DCAPS9 *, D3DFORMAT, D3DFORMAT,
-                                                         bool)); // 0x0086DC80
-    ~CD3DEnumeration();                                          // 0x0086DEF0
-    static CD3DEnumeration *Get();                               // 0x0086DF60
+    HRESULT EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDeviceInfo *device_info,
+                                  ECBase::ECDynArray<D3DFORMAT> *adapter_format_list); // 0x0086D710
+    HRESULT EnumerateDevices(D3DAdapterInfo *pAdapterInfo,
+                             ECBase::ECDynArray<D3DFORMAT> *pAdapterFormatList); // 0x0086DAF0
+    ECBase::ECDynArray<D3DAdapterInfo *> *GetAdapterInfoList();                  // 0x0054F890 (folded field accessor)
+    void ClearAdapterInfoList();                                                 // 0x0086DC10
+    HRESULT EnumerateAdapters(IDirect3D9 *d3d,
+                              bool(__stdcall *confirmDevice)(IDirect3D9 *, D3DCAPS9 *, D3DFORMAT, D3DFORMAT,
+                                                             bool)); // 0x0086DC80
+    ~CD3DEnumeration();                                              // 0x0086DEF0
+    static CD3DEnumeration *Get();                                   // 0x0086DF60
 
     IDirect3D9 *d3d; // +0x0: EnumerateAdapters stores its first argument (0x0086DCB1)
     // +0x4: EnumerateAdapters stores its second argument (0x0086DCB4);
