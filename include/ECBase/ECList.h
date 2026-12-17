@@ -18,6 +18,7 @@ template <class T> class ECList : public std::list<T>
     };
     void push_back(const T &value);
     void push_front(const T &value);
+    void pop_front(); // 0x00698400 (<unsigned int>)
 
     ~ECList();
     // The list's head node (std::list::_Buynode, out of line), the fallback
@@ -77,6 +78,11 @@ template <class T> void ECList<T>::push_back(const T &value)
 template <class T> void ECList<T>::push_front(const T &value)
 {
     std::list<T>::push_front(value);
+}
+
+template <class T> void ECList<T>::pop_front()
+{
+    std::list<T>::pop_front();
 }
 
 template <class T> unsigned int ECList<T>::GetSize() const

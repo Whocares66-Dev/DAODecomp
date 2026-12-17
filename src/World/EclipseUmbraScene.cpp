@@ -8,7 +8,6 @@
 #include "Umbra/SphereModel.h"
 #include "Umbra/Vector.h"
 #include "ECBase/ECList.h"
-#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -29,6 +28,7 @@
 #include "Renderer/ShadowMaps.h"
 #include "SpeedTree.h"
 #include "TickCount.h"
+#include "Eclipse/IGraphicsInternal.h"
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 

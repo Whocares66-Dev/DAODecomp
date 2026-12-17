@@ -87,9 +87,6 @@ extern const int g_invalidTeamId;
 extern const unsigned char kObjectTypeVisualEffect;
 extern unsigned char g_objectGlowEnabled;
 
-// VC8 calls this list member out of line in PopFront.
-template __declspec(noinline) void std::list<unsigned int>::pop_front();
-
 // SaveToStruct needs the command cursor constructor body here.
 
 // The bool specialization is defined in OnlineFeatures.cpp (0x00489CB0).
@@ -2110,6 +2107,8 @@ void CCObject::RemoveAttachedObject(unsigned int objectId)
     if (n)
         ids->RemoveValue(objectId);
 }
+
+// FUNCTION: 0x00698400 ECBase::ECList<unsigned int>::pop_front
 
 // FUNCTION: 0x00698420 ChunkPool<Command>::ReleaseQueue
 

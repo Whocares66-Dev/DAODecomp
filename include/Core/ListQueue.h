@@ -92,7 +92,7 @@ template <class T> T ListQueue<T>::PopFront()
     if (!this->empty())
     {
         T value = this->std::list<T>::front();
-        this->pop_front();
+        this->std::list<T>::pop_front();
         return value;
     }
     return this->defaultValue;

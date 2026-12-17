@@ -245,17 +245,6 @@ Shared header or class:
 
 ## src/Game
 
-Engine list members:
-- CCObject.cpp `noinline list<unsigned int>::pop_front` for ListQueue<unsigned int>::PopFront 0x00698460 (weight 1/2;
-  the stock member is expanded there). An `ECList<T>::pop_front()` defined below the class, forwarding to the std
-  member, compiles PopFront to the exe's bytes and its own body to the 24 bytes at 0x00698400 (named
-  `std::list<unsigned int>::pop_front`; the only caller); the generic ListQueue::PopFront 0x005671E0 and
-  CNetLayerIdQueue::PopFront 0x00A42010 expand the std member, so they would call `std::list<T>::pop_front()` by
-  name. Its two declarations move five declaration-count ties (--at top, with the member: TreeInstanceArray::Resize
-  0x00A289C0 matches at k = 52-58, IAreaLayout::Load 0x005D1290 at 10-59, ReadPortraitRow 0x007F3740 at 31-58;
-  BuildPrimitiveBlueprint 0x00557590 and DragonAgeGUISystem::UpdateSharedMapCreatures 0x00610D50 differ too), so the
-  member waits for those units' own fixes.
-
 Shared header or class:
 - CCPlaceable.cpp `PositionReference` (holds `const Vector4f &`) for CheckReach / InMeleeReach 0x0074D0A0: the original
   takes a by-value position parameter. `Math::Vector4f` by value: C2719 (aligned type as formal parameter);

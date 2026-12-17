@@ -288,3 +288,13 @@
 # 2026-12-17. ECString::Reserve (0x004C1ED0) and ECString::Resize (0x004C3F90), defined in ECString.cpp and called
 # where the exe calls those bodies, moved 0x00A289C0 TreeInstanceArray::Resize (window k = 56-62 at top): with
 # Gff4/ReadFloatVector4.h back as IRoomLayout.cpp's last include it matches again (now k = 0-5 63).
+# 2026-12-17. ECList<T>::pop_front defined below the class (0x00698400 is ECList<unsigned int>::pop_front; the
+# generic ListQueue::PopFront and CNetLayerIdQueue::PopFront name the std member, as they already do for front)
+# moved three ties; each brought back in its own unit, nothing registered:
+# 0x00A289C0 TreeInstanceArray::Resize  EC/ModelPlacement.h now follows TreeInstance.h and TreeInstanceArray.h
+#   (window before: k = 57-63 at top; now 0-1 59-63).
+# 0x004678F0 EclipseUmbraScene::AddNode  (1777 bytes against 1719) Eclipse/IGraphicsInternal.h is now the unit's last
+#   include (window before: k = 17-59 61 at top, after the includes never; now 0-7 10 29-63).
+# 0x0063E5B0 FloatyLayer::Update  the symbols are among the unit's own externs: the floaty batch arrays now come
+#   before g_graphics, g_scaleformManager and g_floatyLayerMovieName (window before: k = 2-6 8 11-12 14-19 21-23
+#   26-40 42-46 50-52 54-61 at top; now 0 2-6 ... 58-63).

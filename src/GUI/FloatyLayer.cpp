@@ -17,12 +17,6 @@
 #include "LocString.h"
 #include "Math/Math.h"
 
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-extern ECBase::ECString g_floatyLayerMovieName;
-
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 
 extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
@@ -66,6 +60,12 @@ extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+extern ECBase::ECString g_floatyLayerMovieName;
 
 namespace GUI
 {
