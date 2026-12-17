@@ -184,16 +184,7 @@ void GUI::GUIDebugOptions::RegisterClass()
 
 // FUNCTION: 0x0072ACD0 SmartData::Attribute<ECBase::ECDynArray<CCCreature*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0072AD50
-GUI::GUIDebugOptions::GUIDebugOptions(const GUIDebugOptions &other)
-    : GUIScene(other), debugFlag(other.debugFlag), reservedCreatureD0(other.reservedCreatureD0),
-      reservedCreatureE0(other.reservedCreatureE0), reservedCreatureF0(other.reservedCreatureF0),
-      reservedCreature100(other.reservedCreature100), reservedCreatureList110(other.reservedCreatureList110),
-      reservedObjectId12C(other.reservedObjectId12C), reservedObjectId13C(other.reservedObjectId13C),
-      reservedObjectRef14C(other.reservedObjectRef14C), reservedObjectRef15C(other.reservedObjectRef15C),
-      reservedObjectIdList16C(other.reservedObjectIdList16C)
-{
-}
+// FUNCTION: 0x0072AD50 GUI::GUIDebugOptions::GUIDebugOptions(const GUI::GUIDebugOptions &)
 
 // FUNCTION: 0x0072AE90
 SmartData::SmartObject *GUI::GUIDebugOptions::Clone()
