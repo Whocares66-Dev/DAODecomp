@@ -404,26 +404,19 @@ static inline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructR
     reader->MakeListReader(list, reader->GetTemplateView().FindFieldById(id));
 }
 
-static inline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
+static inline Math::Float3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
 {
     Math::Vector4f read;
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
     reader->ReadFloatVector3(&read, reader->GetTemplateView().FindFieldById(id), &zero.x);
-    return Vector3(read.x, read.y, read.z);
-}
-
-static inline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
-{
-    out.x = value.x;
-    out.y = value.y;
-    out.z = value.z;
+    return Math::Float3(read.x, read.y, read.z);
 }
 
 // FUNCTION: 0x00588A60
 bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reader)
 {
     morphName.Assign(ReadNodeString(reader, Gff4::FieldId::Name, 0));
-    AssignReadTranslation(nodeInfo.translation, ReadNodeTranslation(reader, Gff4::FieldId::Position));
+    nodeInfo.translation = ReadNodeTranslation(reader, Gff4::FieldId::Position);
 
     if (owner)
     {
@@ -702,14 +695,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *image)
             if (builder.ReadNode(&reader))
             {
                 Morph::NodeInfo &node = GetMorphNode(morph->nodes, builder.morphName);
-                node.translation.x = builder.nodeInfo.translation.x;
-                node.translation.y = builder.nodeInfo.translation.y;
-                node.translation.z = builder.nodeInfo.translation.z;
-                node.vertexStream = builder.nodeInfo.vertexStream;
-                node.vertexDeclaration = builder.nodeInfo.vertexDeclaration;
-                node.vertexCount = builder.nodeInfo.vertexCount;
-                node.hasVertexDeltas = builder.nodeInfo.hasVertexDeltas;
-                node.material = builder.nodeInfo.material;
+                node = builder.nodeInfo;
             }
             else
             {

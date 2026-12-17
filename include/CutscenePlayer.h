@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "ECBase/ECDynArray.h"
+#include "Math/Float3.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
 #include "Resources.h"
@@ -48,36 +49,14 @@ class CutscenePlayer
     struct BindRecord
     {
         // The record's three vectors are copied float by float (fld/fstp,
-        // BindRecord's copy constructor 0x007D7080 and its assignment 0x007D7100),
-        // which a plain Vector3's member-wise copy (integer moves) does not
-        // produce.
-        struct Float3
-        {
-            float x, y, z;
-            Float3()
-            {
-            }
-            Float3(const Float3 &o)
-            {
-                x = o.x;
-                y = o.y;
-                z = o.z;
-            }
-            Float3 &operator=(const Float3 &o)
-            {
-                x = o.x;
-                y = o.y;
-                z = o.z;
-                return *this;
-            }
-        };
+        // BindRecord's copy constructor 0x007D7080 and its assignment 0x007D7100).
         BindRecord() : finalOri(0.0f, 0.0f, 0.0f, 1.0f)
         {
         }
         unsigned int objectId;                                   // +0x00
-        Float3 position;                                         // +0x04
-        Float3 facing;                                           // +0x10
-        Float3 finalPos;                                         // +0x1C
+        Math::Float3 position;                                   // +0x04
+        Math::Float3 facing;                                     // +0x10
+        Math::Float3 finalPos;                                   // +0x1C
         Quaternion finalOri;                                     // +0x28
         bool putBack;                                            // +0x38
         ECBase::ECDynArray<ECBase::ECString> animationTreeNames; // +0x3C (AppendEntryNames fills it)

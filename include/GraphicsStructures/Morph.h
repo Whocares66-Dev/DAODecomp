@@ -17,7 +17,7 @@
 #include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "WStringMap.h"
-#include "Math/Vector3.h"
+#include "Math/Float3.h"
 
 class WideStringStream;
 
@@ -56,30 +56,18 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
 
     // 0x24 bytes, vftable 0x00AF9CF0 (IMemoryFootprint's deleting destructor,
     // GetMemoryFootprint). The constructor's default value (0x0056EB96): the
-    // Vector3 (0, 0, 0), +0x10..+0x18 0, +0x1C 1, +0x20 0.
+    // translation (0, 0, 0), +0x10..+0x18 0, +0x1C 1, +0x20 0.
     class NodeInfo : public Graphics::IMemoryFootprint
     {
       public:
         // inline: the Morph constructor builds its default value in place
         // (0x0056EB96: fldz, three float stores after both vftable stores, which
-        // only a class-type member with its own constructor gives: a Vector3)
+        // only a class-type member with its own constructor gives); the
+        // implicit assignment 0x005693A0 copies the translation float by float.
         NodeInfo()
             : translation(0.0f, 0.0f, 0.0f), vertexStream(0), vertexDeclaration(0), vertexCount(0),
               hasVertexDeltas(true), material(0)
         {
-        }
-        // 0x005693A0: copies translation x/y/z as floats (fld/fstp), then remaining fields.
-        NodeInfo &operator=(const NodeInfo &other)
-        {
-            translation.x = other.translation.x;
-            translation.y = other.translation.y;
-            translation.z = other.translation.z;
-            vertexStream = other.vertexStream;
-            vertexDeclaration = other.vertexDeclaration;
-            vertexCount = other.vertexCount;
-            hasVertexDeltas = other.hasVertexDeltas;
-            material = other.material;
-            return *this;
         }
         virtual void GetMemoryFootprint(int *main, int *other);                          // 0x005690B0
         void VisitResources(Graphics::MemoryFootprintTally *visitor);                    // 0x00569110
@@ -89,7 +77,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         void WriteXML(WideStringStream *stream,
                       const ECBase::ECString &name);                                                   // 0x0056B500
         ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(const ECBase::ECString *name); // 0x00569090
-        Vector3 translation;                                                                           // +0x04
+        Math::Float3 translation;                                                                      // +0x04
         Graphics::VertexRenderStream *vertexStream; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
         VertexElement *vertexDeclaration;           // +0x14
         unsigned int vertexCount;                   // +0x18

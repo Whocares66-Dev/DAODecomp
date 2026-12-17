@@ -6064,7 +6064,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
 
 // FUNCTION: 0x007DECB0 stdext::hash_map<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree>,ECBase::ECHashParams<ECBase::ECString> >::~hash_map
 
-static inline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
+static inline void CopyPosition(Math::Float3 &dest, const Math::Vector4f &src)
 {
     dest.x = src.x;
     dest.y = src.y;

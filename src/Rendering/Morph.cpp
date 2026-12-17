@@ -415,10 +415,10 @@ namespace GraphicsStructures
 // FUNCTION: 0x0056B500
 void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString &name)
 {
-    if (!Vector3::Equals(&translation, &Vector3::Zero()) || (vertexStream && hasVertexDeltas) || material)
+    if (!Vector3::Equals<Vector3>(&translation, &Vector3::Zero()) || (vertexStream && hasVertexDeltas) || material)
     {
         (*stream << "<MeshHierarchy Name=\"").ResetWideStringStream(name) << "\">\n";
-        if (Vector3::NotEquals(&translation, &Vector3::Zero()))
+        if (Vector3::NotEquals<Vector3>(&translation, &Vector3::Zero()))
         {
             *stream << "<Translation>\n<![CDATA[" << translation.x << " " << translation.y << " " << translation.z
                     << " 1.0 ]]>\n</Translation>\n";
