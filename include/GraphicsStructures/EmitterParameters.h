@@ -41,16 +41,11 @@ class EmitterParameters
     Math::PointUA4f ageMapColorMultiplier; // +0x6C AgeMapColorMultiplier (export tag 28)
     float ageMapScaleXMultiplier;          // +0x7C
     float ageMapScaleYMultiplier;          // +0x80
-    float unk84;                           // +0x84
-    float unk88;                           // +0x88
-    float unk8C;                           // +0x8C
     Math::Vector4f worldAxisAcceleration;  // +0x90
     // Rotated by the owner when options.objectSpaceAcceleration is set (0x0055388E).
     Math::Vector4f worldAcceleration; // +0xA0
     float restitution;                // +0xB0
     float dynamicFriction;            // +0xB4
-    float unkB8;                      // +0xB8
-    float unkBC;                      // +0xBC
     Math::Vector4f defaultTangent;    // +0xC0, blueprint roll axis (0x0053EEB0)
     Math::Vector4f defaultNormal;     // +0xD0, blueprint up axis (0x0053EEB0)
 };
