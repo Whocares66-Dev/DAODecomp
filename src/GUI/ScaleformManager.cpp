@@ -332,10 +332,14 @@ void GUI::ScaleformManager::SetKeyboardFilter(const ECBase::ECString &filter)
     keyboardFilter = filter;
 }
 
+// Update's always-update switch and ResizeView's 4:3 aspect (0x00BF6150, 0x00BF6154): file-scope, since they lie in the
+// unit's plain .data block in front of g_scaleformAllocator, Update's first although its code comes after ResizeView's.
+static bool g_updateAlways = true;
+static float g_aspect4x3 = 4.0f / 3.0f;
+
 // FUNCTION: 0x005111B0
 void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
 {
-    static float s_aspect4x3 = 4.0f / 3.0f;
     static const double s_stageHeight = 768.0;
     if (view == 0)
     {
@@ -368,7 +372,7 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
         const float floatWidth = width;
         const float floatHeight = height;
         const float aspect = floatWidth / floatHeight;
-        if (aspect > s_aspect4x3)
+        if (aspect > g_aspect4x3)
         {
             scale = s_stageHeight / floatHeight;
         }
@@ -1396,7 +1400,6 @@ void GUI::ScaleformManager::RegisterMessageHandlers()
 // FUNCTION: 0x00516760
 void GUI::ScaleformManager::Update(float frameDelta, float worldDelta, bool paused)
 {
-    static bool s_updateAlways = true;
     static bool s_updatePending;
     GUI::ScaleformManager *self = this;
     self->SendKeysAndText();
@@ -1409,7 +1412,7 @@ void GUI::ScaleformManager::Update(float frameDelta, float worldDelta, bool paus
     {
         return;
     }
-    if (!s_updateAlways && !s_updatePending)
+    if (!g_updateAlways && !s_updatePending)
     {
         return;
     }
