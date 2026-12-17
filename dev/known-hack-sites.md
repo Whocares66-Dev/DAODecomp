@@ -503,11 +503,6 @@ Not explained:
 ## src/Input
 
 Shared header or class:
-- InputBinding.cpp `inline __declspec(noinline) InputBinding::FirstKey` / `SecondKey` (0x008910E0 / 0x008910F0): the exe
-  calls them from every caller, also at weight 1 (IntValue, FloatValue), so they are not inline candidates. Defined as
-  plain members (no `inline`) every caller matches except `Input::AxisPair` 0x00892670 (276 bytes against 278): with
-  the body seen it keeps `&axisKey` in edx across the FirstKey call, the exe reloads it (`lea eax,[esp+0x20]`), so
-  AxisPair's translation unit did not see the bodies.
 - InputMapper.cpp `noinline list<unsigned int>::push_back` (engine list append); InputBinding.cpp declares it
   `extern template`. The calls at 0x00892265 and 0x008922FC go to 0x00698C30; the cursor constructor call at
   0x0089237E goes to 0x005389F0.

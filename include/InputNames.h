@@ -56,8 +56,7 @@ class InputNames
                   const ECBase::ECString &name);    // 0x00882010
     ECBase::ECString NameOf(const InputWord *word); // 0x00882070 ("---<ERROR - Unregistered
                                                     // value >---" when absent)
-    InputWord *WordOf(InputWord *out,
-                      const ECBase::ECString &name); // 0x008820F0 (0 when absent)
+    InputWord WordOf(const ECBase::ECString &name); // 0x008820F0 (0 when absent)
 
     NameByWord byWord; // +0x0
     WordByName byName; // +0x2C

@@ -93,10 +93,10 @@ unsigned int InputMapper::AddEntry(const InputWord *word, const InputWord *state
 {
     InputWord index;
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
-    KeyWord key(&word->value, &state->value);
+    KeyWord key(*word, *state);
     if (*flag)
     {
-        key = KeyWord(&word->StripModifiers(&index)->value, &state->value);
+        key = KeyWord(word->StripModifiers(), *state);
         mappings = &byKeyWithoutModifiers.entries;
     }
     unsigned int count = texts.size();
@@ -116,8 +116,7 @@ void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
     KeyWord word = MergeEvent(&key, InputWord(entry.key.state));
     if (entry.ignoreModifiers)
     {
-        InputWord stripped;
-        word = MergeEvent(key.StripModifiers(&stripped), InputWord(entry.key.state));
+        word = MergeEvent(&key.StripModifiers(), InputWord(entry.key.state));
         mappings = &byKeyWithoutModifiers.entries;
     }
     if (word != entry.key)

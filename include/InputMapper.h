@@ -30,7 +30,7 @@ class InputMapper
         KeyWord() : word(InputWord::Unbound()), state(InputWord::Unbound())
         {
         }
-        KeyWord(const unsigned int *first, const unsigned int *second);
+        KeyWord(const InputWord &first, const InputWord &second);
         KeyWord StripModifiers();                   // 0x008807B0
         bool operator<(const KeyWord &other) const; // 0x00880BE0
         bool operator==(const KeyWord &other) const;

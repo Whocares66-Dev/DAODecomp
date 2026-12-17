@@ -164,15 +164,13 @@ void Eclipse::GroupedInputMappings::AddBindingPair(const InputWord &key1, const 
 }
 
 // FUNCTION: 0x00893810
-InputWord *Eclipse::GroupedInputMappings::GroupedInputs::GetKeyWord(InputWord *out, int slot)
+InputWord Eclipse::GroupedInputMappings::GroupedInputs::GetKeyWord(int slot)
 {
     if (slot == 0)
     {
-        *out = keyWord0;
-        return out;
+        return keyWord0;
     }
-    *out = keyWord1;
-    return out;
+    return keyWord1;
 }
 
 // FUNCTION: 0x00893840
@@ -266,8 +264,7 @@ ECBase::ECString Eclipse::GroupedInputMappings::TakeKey(InputWord *key)
         unsigned int slot = 0;
         do
         {
-            InputWord word;
-            if (actions[i]->GetKeyWord(&word, slot)->value == key->value)
+            if (actions[i]->GetKeyWord(slot).value == key->value)
             {
                 InputWord none;
                 none.value = 0;
@@ -516,10 +513,9 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const RawInputMessage &message
 {
     if (name != L"")
     {
-        InputWord param;
         InputWord word;
         word.value = message.inputWord;
-        word.StripModifiers(&param);
+        InputWord param = word.StripModifiers();
         if (param.value != InputWord().MakeMouse(0xd, 0)->value)
         {
             if (param.value != InputWord().MakeMouse(0xc, 0)->value)
@@ -652,10 +648,8 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
     {
         if (!actions[i]->hiddenFromIni)
         {
-            InputWord key0;
-            actions[i]->GetKeyWord(&key0, 0);
-            InputWord key1;
-            actions[i]->GetKeyWord(&key1, 1);
+            InputWord key0 = actions[i]->GetKeyWord(0);
+            InputWord key1 = actions[i]->GetKeyWord(1);
             unsigned int keys = actions[i]->keysToSave;
             if (keys & 1)
             {

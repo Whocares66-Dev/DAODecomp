@@ -50,7 +50,7 @@ class GroupedInputMappings : public SmartData::SmartObject
         void AddInputBindingEntries(const unsigned int *index0, const unsigned int *index1); // 0x008944E0
         void AddMapperEntries(const unsigned int *first,
                               const unsigned int *second); // 0x00894490
-        InputWord *GetKeyWord(InputWord *out, int slot);   // 0x00893810
+        InputWord GetKeyWord(int slot);                    // 0x00893810
         ECBase::ECString GetName();                        // 0x008927F0
         bool IsKeyValid(InputWord *key);                   // 0x00893840
         void SetKey(const InputWord &word, int slot);      // 0x00893A40

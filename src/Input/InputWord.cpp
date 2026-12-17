@@ -69,10 +69,11 @@ InputWord *InputWord::MakeGamepad(const unsigned int &code)
 }
 
 // FUNCTION: 0x008805F0
-InputWord *InputWord::StripModifiers(InputWord *out) const
+InputWord InputWord::StripModifiers() const
 {
-    out->value = word & 0xf00fffff;
-    return out;
+    InputWord stripped;
+    stripped.value = word & 0xf00fffff;
+    return stripped;
 }
 
 // FUNCTION: 0x00880610
@@ -128,17 +129,16 @@ unsigned int InputWord::GetState() const
 }
 
 // FUNCTION: 0x00880790
-InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second)
+InputMapper::KeyWord::KeyWord(const InputWord &first, const InputWord &second)
 {
-    word.value = *first;
-    state.value = *second;
+    word.value = first.value;
+    state.value = second.value;
 }
 
 // FUNCTION: 0x008807B0
 InputMapper::KeyWord InputMapper::KeyWord::StripModifiers()
 {
-    InputWord tmp;
-    return InputMapper::KeyWord(&word.StripModifiers(&tmp)->value, &state.value);
+    return InputMapper::KeyWord(word.StripModifiers(), state);
 }
 
 namespace
@@ -179,7 +179,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
     unsigned convertedState;
     const unsigned &first = key->value;
     if (!first)
-        return KeyWord(&first, &event.value);
+        return KeyWord(*key, event);
 
     const unsigned &second = event.value;
     const InputWord &source = event;
@@ -188,40 +188,40 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
     if (keyDevice == eventDevice)
     {
         if (eventDevice == Keyboard)
-            return KeyWord(&first, &second);
+            return KeyWord(*key, event);
         if ((second & DeviceMask) == Mouse)
         {
             unsigned state = source.GetState();
             if (state == Release || state == Press || state == DoubleClick)
             {
                 if (InputCode::IsMouseButton(key->GetCode()))
-                    return KeyWord(&first, &second);
+                    return KeyWord(*key, event);
                 if (state == Press && (key->GetCode() == WheelUp || key->GetCode() == WheelDown))
                 {
                     convertedState = Wheel;
                     converted.SetMouse(convertedState);
-                    return KeyWord(&first, &converted.value);
+                    return KeyWord(*key, converted);
                 }
             }
             else if (state == MouseMove)
             {
                 if (key->GetCode() == MouseX || key->GetCode() == MouseY)
-                    return KeyWord(&first, &second);
+                    return KeyWord(*key, event);
             }
             else if (state == Wheel)
             {
                 if (key->GetCode() == WheelUp || key->GetCode() == WheelDown)
-                    return KeyWord(&first, &second);
+                    return KeyWord(*key, event);
                 if (InputCode::IsMouseButton(key->GetCode()))
                 {
                     convertedState = Press;
                     converted.SetMouse(convertedState);
-                    return KeyWord(&first, &converted.value);
+                    return KeyWord(*key, converted);
                 }
             }
         }
         if ((second & DeviceMask) == Axis)
-            return KeyWord(&first, &second);
+            return KeyWord(*key, event);
         if ((second & DeviceMask) == Gamepad)
         {
             int code = key->GetCode();
@@ -230,7 +230,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
                 code == 15 || code == 16 || code == 17 || code == 18 || code == 19 || code == 20 || code == 21 ||
                 code == 22 || code == 23 || code == 24 || code == 25 || code == 26 || code == 27 || code == 28 ||
                 code == 29 || code == 30 || code == 31)
-                return KeyWord(&first, &second);
+                return KeyWord(*key, event);
         }
     }
     else if (keyDevice == Keyboard && eventDevice == Mouse)
@@ -239,19 +239,19 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
         {
             convertedState = Press;
             converted.SetKeyboard(convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(*key, converted);
         }
         if (source.GetState() == Release)
         {
             convertedState = Release;
             converted.SetKeyboard(convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(*key, converted);
         }
         if (source.GetState() == Wheel)
         {
             convertedState = Press;
             converted.SetKeyboard(convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(*key, converted);
         }
     }
     else if (keyDevice == Mouse && eventDevice == Keyboard)
@@ -262,20 +262,20 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
             {
                 convertedState = Press;
                 converted.SetMouse(convertedState);
-                return KeyWord(&first, &converted.value);
+                return KeyWord(*key, converted);
             }
             if (source.GetState() == Release)
             {
                 convertedState = Release;
                 converted.SetMouse(convertedState);
-                return KeyWord(&first, &converted.value);
+                return KeyWord(*key, converted);
             }
         }
         else if ((key->GetCode() == WheelUp || key->GetCode() == WheelDown) && source.GetState() == Press)
         {
             convertedState = Wheel;
             converted.SetMouse(convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(*key, converted);
         }
     }
     return KeyWord();
@@ -304,18 +304,19 @@ bool InputMapper::KeyWord::operator!=(const KeyWord &other)
 }
 
 // FUNCTION: 0x00880C40
-InputWord *__cdecl InputWord::Validated(InputWord *out, const InputWord *first, InputWord *word)
+InputWord __cdecl InputWord::Validated(const InputWord *first, InputWord *word)
 {
+    InputWord valid;
     if (word->value != 0 &&
         !((word->value & 0xf0000000) == 0x10000000 && InputCode::IsKeyboardButton(word->GetCode())) &&
         !((word->value & 0xf0000000) == 0x20000000 && InputCode::IsMouseButton(word->GetCode())) &&
         !((word->value & 0xf0000000) == 0x40000000 && InputCode::IsGamepadButton(word->GetCode())))
     {
-        out->value = 0;
-        return out;
+        valid.value = 0;
+        return valid;
     }
-    out->CopyDword(word);
-    return out;
+    valid.CopyDword(word);
+    return valid;
 }
 
 // FUNCTION: 0x00880FF0 Map<int, LocString>::GetOrDefault
@@ -418,15 +419,16 @@ ECBase::ECString InputNames::NameOf(const InputWord *word)
 }
 
 // FUNCTION: 0x008820F0
-InputWord *InputNames::WordOf(InputWord *out, const ECBase::ECString &name)
+InputWord InputNames::WordOf(const ECBase::ECString &name)
 {
+    InputWord word;
     if (byName.map.find(name) == byName.map.end())
     {
-        out->value = 0;
-        return out;
+        word.value = 0;
+        return word;
     }
-    out->value = byName.map[name].value;
-    return out;
+    word.value = byName.map[name].value;
+    return word;
 }
 
 // FUNCTION: 0x00882160
@@ -485,8 +487,7 @@ InputWord *InputWord::Parse(ECBase::ECString *text)
         ECBase::ECString last = parts.Back().Trim(L" \t");
         if (InputNames::Get()->HasName(last))
         {
-            InputWord named;
-            value = InputNames::Get()->WordOf(&named, last)->value | flags;
+            value = InputNames::Get()->WordOf(last).value | flags;
         }
     }
     return this;
@@ -742,9 +743,7 @@ ECBase::ECString InputWord::ToIniText() const
         text.append(L"Alt + ");
     if (value & 0x200000)
         text.append(L"Control + ");
-    InputWord local50;
-    InputWord *word = StripModifiers(&local50);
-    text.append(InputNames::Get()->NameOf(word));
+    text.append(InputNames::Get()->NameOf(&StripModifiers()));
     return text;
 }
 

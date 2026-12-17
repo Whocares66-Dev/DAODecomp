@@ -7,7 +7,7 @@
 
 // FUNCTION: 0x00880520
 ECInput::Event::Event(InputWord *word, InputWord *state, unsigned int timestamp, unsigned int sequence)
-    : key(&word->value, &state->value)
+    : key(*word, *state)
 {
     this->timestamp = timestamp;
     this->sequence = sequence;

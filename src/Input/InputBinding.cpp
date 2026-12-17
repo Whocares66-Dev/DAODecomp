@@ -45,13 +45,13 @@ InputBinding::InputBinding(int key1, int key2)
 }
 
 // FUNCTION: 0x008910E0
-inline __declspec(noinline) InputWord InputBinding::FirstKey()
+InputWord InputBinding::FirstKey()
 {
     return firstKey;
 }
 
 // FUNCTION: 0x008910F0
-inline __declspec(noinline) InputWord InputBinding::SecondKey()
+InputWord InputBinding::SecondKey()
 {
     return secondKey;
 }
@@ -63,8 +63,7 @@ int Input::IsKeyValidForBinding(int *index, InputWord *word)
     InputBinding *b = &bindings[idx];
     if (word->value != 0)
     {
-        InputWord valid;
-        if (InputWord::Validated(&valid, &b->FirstKey(), word)->value == 0)
+        if (InputWord::Validated(&b->FirstKey(), word).value == 0)
             return 0;
     }
     return 1;
