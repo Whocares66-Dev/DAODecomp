@@ -180,14 +180,14 @@ SessionNames &SessionNames::operator=(const SessionNames &other)
 // FUNCTION: 0x00431350
 Fesl::AccountInfo::AccountInfo()
 {
-    flag33C = 0;
-    flag33D = 0;
+    globalOptin = 0;
+    thirdPartyOptin = 0;
     name[0] = 0;
     password[0] = 0;
-    textA0[0] = 0;
+    parentalEmail[0] = 0;
     country[0] = 0;
     language[0] = 0;
-    text128[0] = 0;
+    zipCode[0] = 0;
     text150[0] = 0;
     text183[0] = 0;
     text1B6[0] = 0;
@@ -199,29 +199,29 @@ Fesl::AccountInfo::AccountInfo()
 
 // FUNCTION: 0x004313C0
 Fesl::AccountInfo::AccountInfo(const char *newName, const char *newPassword, const FeslDate *newBirthDate,
-                               const char *newText128, const char *newCountry, const char *newTextA0, bool newFlag33C,
-                               bool newFlag33D)
+                               const char *newZipCode, const char *newCountry, const char *newParentalEmail,
+                               bool newGlobalOptin, bool newThirdPartyOptin)
 {
-    flag33C = newFlag33C;
-    flag33D = newFlag33D;
+    globalOptin = newGlobalOptin;
+    thirdPartyOptin = newThirdPartyOptin;
     name[0] = 0;
     password[0] = 0;
-    textA0[0] = 0;
+    parentalEmail[0] = 0;
     country[0] = 0;
     language[0] = 0;
-    text128[0] = 0;
+    zipCode[0] = 0;
     if (newName)
         strncpy(name, newName, sizeof(name));
     if (newPassword)
         strncpy(password, newPassword, sizeof(password));
-    if (newTextA0)
-        strncpy(textA0, newTextA0, sizeof(textA0));
+    if (newParentalEmail)
+        strncpy(parentalEmail, newParentalEmail, sizeof(parentalEmail));
     if (newCountry)
         strncpy(country, newCountry, sizeof(country));
     if (newBirthDate)
         birthDate = *newBirthDate;
-    if (newText128)
-        strncpy(text128, newText128, sizeof(text128));
+    if (newZipCode)
+        strncpy(zipCode, newZipCode, sizeof(zipCode));
     text150[0] = 0;
     text183[0] = 0;
     text1B6[0] = 0;
@@ -259,13 +259,13 @@ Fesl::AccountInfo &Fesl::AccountInfo::operator=(const AccountInfo &other)
 {
     CopyText(name, other.name, sizeof(name));
     CopyText(password, other.password, sizeof(password));
-    CopyText(textA0, other.textA0, sizeof(textA0));
+    CopyText(parentalEmail, other.parentalEmail, sizeof(parentalEmail));
     CopyText(country, other.country, sizeof(country));
     CopyText(language, other.language, sizeof(language));
     birthDate.SetDate(other.birthDate.month, other.birthDate.day, other.birthDate.year);
-    CopyText(text128, other.text128, sizeof(text128));
-    flag33C = other.flag33C;
-    flag33D = other.flag33D;
+    CopyText(zipCode, other.zipCode, sizeof(zipCode));
+    globalOptin = other.globalOptin;
+    thirdPartyOptin = other.thirdPartyOptin;
     CopyText(text150, other.text150, sizeof(text150));
     CopyText(text183, other.text183, sizeof(text183));
     CopyText(text1B6, other.text1B6, sizeof(text1B6));
@@ -1129,7 +1129,7 @@ void ConnectionState9::vf28(const char *countryCode)
         CountryTableInterface::Entry *entry = countries->GetAt(i);
         if (strcmp(countryCode, entry->code) == 0)
         {
-            account->flag33C = entry->defaultOptIn;
+            account->globalOptin = entry->defaultOptIn;
             break;
         }
     }
@@ -1213,7 +1213,7 @@ ConnectionState11::ConnectionState11(StateMachine *owner) : ConnectionStateHandl
     clearText = false;
     reportError = false;
     error = 0;
-    flag1A = 0;
+    returnEncryptedInfo = 0;
 }
 
 // Clears the pending account text, enters the error state, or enters state 7.
@@ -1222,7 +1222,7 @@ void ConnectionState11::vf50()
 {
     if (clearText)
     {
-        strncpy(GetConnectionStateMachine()->session->account->textA0, "", 128);
+        strncpy(GetConnectionStateMachine()->session->account->parentalEmail, "", 128);
         clearText = 0;
         vf4C();
     }
@@ -2549,7 +2549,7 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
     unsigned int result = response->GetStatus();
     if (result == 0)
     {
-        LoginCredentials login(account->name, account->password, flag1A);
+        LoginCredentials login(account->name, account->password, returnEncryptedInfo);
         dispatcher->EnterState(7, &login);
         return;
     }
@@ -2827,14 +2827,14 @@ void ConnectionState11::NuAddAccount(const AccountInfo *account, char flag)
     if (!pendingRequestId)
     {
         TxnPacket request;
-        flag1A = flag;
+        returnEncryptedInfo = flag;
         if (account != GetConnectionStateMachine()->session->account)
             *GetConnectionStateMachine()->session->account = *account;
         FeslDate dob(account->birthDate);
         AccountService *service = GetAccountService(GetConnectionStateMachine());
-        service->NuAddAccount(&request, account->name, account->password, account->flag33C, account->flag33D,
-                              account->textA0, &dob, 0, 0, 1, 0, 0, 0, 0, account->text128, account->country,
-                              account->language,
+        service->NuAddAccount(&request, account->name, account->password, account->globalOptin,
+                              account->thirdPartyOptin, account->parentalEmail, &dob, 0, 0, 1, 0, 0, 0, 0,
+                              account->zipCode, account->country, account->language,
                               GetConnectionStateMachine()->tosVersion[0] ? GetConnectionStateMachine()->tosVersion : 0);
         void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
         AccountService *accountService = GetAccountService(GetConnectionStateMachine());

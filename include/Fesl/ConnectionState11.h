@@ -41,10 +41,11 @@ class ConnectionState11 : public ConnectionStateHandler
 
     int pendingRequestId;
     int createFlags;
-    bool clearText;   // +0x18
-    bool reportError; // +0x19
-    char flag1A;      // +0x1A, the flag argument of 0x00436020
-    int error;        // +0x1C
+    bool clearText;           // +0x18
+    bool reportError;         // +0x19
+    char returnEncryptedInfo; // +0x1A: the flag argument of 0x00436020; on success 0x00435620 logs in with
+                              // it, which NuLogin sends as the "returnEncryptedInfo" field
+    int error;                // +0x1C
 };
 
 } // namespace Fesl
