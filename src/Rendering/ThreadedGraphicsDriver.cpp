@@ -16,8 +16,6 @@
 #include "CSCommandHandler.h"
 #include <string.h>
 #include "Resources.h"
-#pragma function(memcpy)
-
 Eclipse::IGraphicsInternal *g_graphics;
 
 inline void Renderer::GraphicsCommandRing::Reserve(int bytes)
@@ -50,42 +48,45 @@ Graphics::IViewport * ::Renderer::ThreadedGraphicsDriver::CreateViewport()
 }
 
 // FUNCTION: 0x00A21F40
-Graphics::VertexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateVertexStream(const void *a1, unsigned int a2,
-                                                                                      unsigned int a3, int a4, bool a5,
-                                                                                      bool a6)
+Graphics::VertexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateVertexStream(
+    const void *data, unsigned int size, unsigned int flags, int frequency, bool instanceData, bool indexedData)
 {
-    return wrappedDriver->CreateVertexStream(a1, a2, a3, a4, a5, a6);
+    return wrappedDriver->CreateVertexStream(data, size, flags, frequency, instanceData, indexedData);
 }
 
 // FUNCTION: 0x00A21F50
-Graphics::IndexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateIndexStream(const void *a1, unsigned int a2,
-                                                                                    unsigned int a3, unsigned int a4)
+Graphics::IndexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateIndexStream(const void *initial,
+                                                                                    unsigned int size,
+                                                                                    unsigned int flags,
+                                                                                    unsigned int formatIndex)
 {
-    return wrappedDriver->CreateIndexStream(a1, a2, a3, a4);
+    return wrappedDriver->CreateIndexStream(initial, size, flags, formatIndex);
 }
 
 // FUNCTION: 0x00A21F60
 Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateIndexedBatch(
-    Graphics::RenderStream *a1, ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *a2, unsigned int a3,
-    unsigned int a4, int a5, int a6, int a7, GraphicsStructures::VertexElement *a8, int a9, int a10, bool a11)
+    Graphics::RenderStream *indexBuffer, ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *streams,
+    unsigned int indexCount, unsigned int primitiveType, int firstVertex, int startIndex, int minVertexIndex,
+    GraphicsStructures::VertexElement *elements, int vertexCount, int unused, bool alternateType)
 {
-    return wrappedDriver->CreateIndexedBatch(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
+    return wrappedDriver->CreateIndexedBatch(indexBuffer, streams, indexCount, primitiveType, firstVertex, startIndex,
+                                             minVertexIndex, elements, vertexCount, unused, alternateType);
 }
 
 // FUNCTION: 0x00A21F70
 Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatch(
-    ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *a1, unsigned int a2, unsigned int a3, unsigned int a4,
-    GraphicsStructures::VertexElement *a5, int a6)
+    ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *streams, unsigned int vertexCount, unsigned int primitiveType,
+    unsigned int firstVertex, GraphicsStructures::VertexElement *elements, int unused)
 {
-    return wrappedDriver->CreateBatch(a1, a2, a3, a4, a5, a6);
+    return wrappedDriver->CreateBatch(streams, vertexCount, primitiveType, firstVertex, elements, unused);
 }
 
 // FUNCTION: 0x00A21F80
 Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatchWithPrimitive(
-    ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *a1, int a2, int a3, int a4, int a5,
-    GraphicsStructures::VertexElement *a6, int a7)
+    ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *streams, int count, int primitive, int unused4, int firstVertex,
+    GraphicsStructures::VertexElement *elements, int unused7)
 {
-    return wrappedDriver->CreateBatchWithPrimitive(a1, a2, a3, a4, a5, a6, a7);
+    return wrappedDriver->CreateBatchWithPrimitive(streams, count, primitive, unused4, firstVertex, elements, unused7);
 }
 
 // FUNCTION: 0x00A21F90
@@ -101,11 +102,11 @@ Graphics::PixelShader * ::Renderer::ThreadedGraphicsDriver::CreatePixelShaderFro
 }
 
 // FUNCTION: 0x00A21FB0
-Graphics::PixelShader * ::Renderer::ThreadedGraphicsDriver::CreatePixelShaderFromSource(const ECBase::ECString &a,
-                                                                                        const ECBase::ECString &b,
-                                                                                        const ECBase::ECString &c)
+Graphics::PixelShader * ::Renderer::ThreadedGraphicsDriver::CreatePixelShaderFromSource(const ECBase::ECString &file,
+                                                                                        const ECBase::ECString &entry,
+                                                                                        const ECBase::ECString &profile)
 {
-    return wrappedDriver->CreatePixelShaderFromSource(a, b, c);
+    return wrappedDriver->CreatePixelShaderFromSource(file, entry, profile);
 }
 
 // FUNCTION: 0x00A21FC0
@@ -115,11 +116,10 @@ Graphics::VertexShader * ::Renderer::ThreadedGraphicsDriver::CreateVertexShaderF
 }
 
 // FUNCTION: 0x00A21FD0
-Graphics::VertexShader * ::Renderer::ThreadedGraphicsDriver::CreateVertexShaderFromSource(const ECBase::ECString &a,
-                                                                                          const ECBase::ECString &b,
-                                                                                          const ECBase::ECString &c)
+Graphics::VertexShader * ::Renderer::ThreadedGraphicsDriver::CreateVertexShaderFromSource(
+    const ECBase::ECString &file, const ECBase::ECString &entry, const ECBase::ECString &profile)
 {
-    return wrappedDriver->CreateVertexShaderFromSource(a, b, c);
+    return wrappedDriver->CreateVertexShaderFromSource(file, entry, profile);
 }
 
 // FUNCTION: 0x00A21FE0
@@ -144,18 +144,17 @@ Graphics::Texture2D * ::Renderer::ThreadedGraphicsDriver::CreateTextureFromMemor
 
 // FUNCTION: 0x00A22010
 Graphics::TextureVolume * ::Renderer::ThreadedGraphicsDriver::CreateVolumeTextureFromMemory(
-    unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, int a6, const void *a7,
-    unsigned int a8)
+    unsigned int width, unsigned int height, unsigned int depth, unsigned int mips, unsigned int flags, int formatIndex,
+    const void *data, unsigned int dataSize)
 {
-    return wrappedDriver->CreateVolumeTextureFromMemory(a1, a2, a3, a4, a5, a6, a7, a8);
+    return wrappedDriver->CreateVolumeTextureFromMemory(width, height, depth, mips, flags, formatIndex, data, dataSize);
 }
 
 // FUNCTION: 0x00A22020
-Graphics::TextureCubeMap * ::Renderer::ThreadedGraphicsDriver::CreateTextureCubeMap(unsigned int a1, unsigned int a2,
-                                                                                    unsigned int a3, unsigned int a4,
-                                                                                    unsigned int a5)
+Graphics::TextureCubeMap * ::Renderer::ThreadedGraphicsDriver::CreateTextureCubeMap(
+    unsigned int edge, unsigned int levels, unsigned int flags, unsigned int format, unsigned int pool)
 {
-    return wrappedDriver->CreateTextureCubeMap(a1, a2, a3, a4, a5);
+    return wrappedDriver->CreateTextureCubeMap(edge, levels, flags, format, pool);
 }
 
 // FUNCTION: 0x00A22030
@@ -204,17 +203,19 @@ bool ::Renderer::ThreadedGraphicsDriver::IsInScene()
 }
 
 // FUNCTION: 0x00A220C0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4,
-                                                        const D3DDriver::VertexStreamBinding *a5,
-                                                        Graphics::IndexRenderStream *a6)
+void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int startVertex, int primitiveCount,
+                                                        int instances, int offset,
+                                                        const D3DDriver::VertexStreamBinding *streamBinding,
+                                                        Graphics::IndexRenderStream *indexStream)
 {
 }
 
 // FUNCTION: 0x00A220D0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatchIndexedRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4,
-                                                               int a5, int a6, int a7,
-                                                               const D3DDriver::VertexStreamBinding *a8,
-                                                               Graphics::IndexRenderStream *a9)
+void ::Renderer::ThreadedGraphicsDriver::DrawBatchIndexedRange(Graphics::Batch *batch, int baseVertexIndex,
+                                                               int minVertexIndex, int vertexCount, int startIndex,
+                                                               int primitiveCount, int instances, int offset,
+                                                               const D3DDriver::VertexStreamBinding *streamBinding,
+                                                               Graphics::IndexRenderStream *indexStream)
 {
 }
 
@@ -240,10 +241,10 @@ Graphics::RenderTarget * ::Renderer::ThreadedGraphicsDriver::CreateBackBufferRen
 }
 
 // FUNCTION: 0x00A22130
-Graphics::RenderTarget * ::Renderer::ThreadedGraphicsDriver::CreateTextureRenderTarget(Graphics::TextureInternal *a1,
-                                                                                       int a2, int a3)
+Graphics::RenderTarget * ::Renderer::ThreadedGraphicsDriver::CreateTextureRenderTarget(
+    Graphics::TextureInternal *texture, int depthMode, int formatIndex)
 {
-    return wrappedDriver->CreateTextureRenderTarget(a1, a2, a3);
+    return wrappedDriver->CreateTextureRenderTarget(texture, depthMode, formatIndex);
 }
 
 // FUNCTION: 0x00A22140
@@ -933,8 +934,6 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(Graphics::Texture2D 
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
-#pragma intrinsic(memcpy)
-
 // FUNCTION: 0x00A23BF0
 void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const unsigned short *red, const unsigned short *green,
                                                       const unsigned short *blue)
@@ -949,8 +948,6 @@ void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const unsigned short *red,
     commandRing->PushPtr(buf);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
-
-#pragma function(memcpy)
 
 // FUNCTION: 0x00A23CC0
 void ::Renderer::ThreadedGraphicsDriver::SaveToFile(Graphics::SwapChain *swapChain, const ECBase::ECString &path,
