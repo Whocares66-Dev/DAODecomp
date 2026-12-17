@@ -113,8 +113,6 @@ bool Multithreading::TaskPriorityMap::IsEmpty()
     }
 }
 
-template __declspec(noinline) std::deque<Multithreading::Task *>::reference std::deque<Multithreading::Task *>::front();
-
 // FUNCTION: 0x004BC0F0
 Multithreading::Task *&Multithreading::TaskPriorityMap::Front()
 {
@@ -204,6 +202,11 @@ bool Multithreading::ThreadManager::ClearAllQueues()
         s->mutex.Unlock();
     }
     return true;
+}
+
+Multithreading::Task *&Multithreading::TaskDeque::front()
+{
+    return std::deque<Task *>::front();
 }
 
 // FUNCTION: 0x004BC9D0

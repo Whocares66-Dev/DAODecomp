@@ -210,11 +210,6 @@ Not explained:
 
 ## src/Core
 
-Names:
-- ThreadManager.cpp `noinline deque<Task *>::front`: TaskPriorityMap::Front 0x004BC0F0 calls the deque's `front`
-  (0x004A6380, named `std::deque<DADM::PacketBuffer *>::front`) from a `for` body under one `if` (weight 2), and
-  TaskDeque::PopFront 0x004BC1E0 at weight 1/2, while a stock `deque::front` expands at weight 1: an engine member.
-
 Helpers the exe expands:
 - Pool.cpp `__forceinline GrowInPlacePool` in `ECPrivate::Pool::Reallocate` 0x004BA9D0 (715 bytes): as a member marked
   plain `inline` it stays out of line (501 bytes); with the body written into Reallocate the function is 686 to 690
@@ -526,7 +521,10 @@ Names (the exe calls the resize; the body is the vector's `resize(n)`, expected 
 - MaterialStateBuilderXML2.cpp `#pragma inline_depth(0)` around the sampler stage reset in EndElement 0x0050E4F0: the
   exe calls the four-byte `or eax,-1; ret` at 0x004E13D0 (Stub::ReturnMinusOne, its only caller) where
   `numeric_limits<unsigned int>::max()` is expanded; the engine function returning -1 is not identified. The stack
-  test is `elementStack.IsEmpty()` (0x0051D2C0).
+  test is `elementStack.IsEmpty()` (0x0051D2C0). The call at 0x0050E632 follows AddSamplerState with no `ecx` load, so
+  the callee is a static or free function, not a member of the builder or the material state; the other functions
+  folded at 0x004E13D0 are all virtual members (CreaturePropertyDerived::GetSaveStructType, IRenderableNode::GetRoomId,
+  TextureInternal::GetWidth, streambuf::underflow), so none of them is the callee.
 
 Helpers the exe expands:
 - GraphicsStructures.cpp `__forceinline SetPrimitiveVertexElements` (five call sites): plain `inline` changes
