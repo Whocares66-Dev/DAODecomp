@@ -1762,12 +1762,7 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
         CCArea *area = g_clientExoApp->GetAreaById(areaId);
         if (area != 0)
         {
-            local.resolved = area->areaName.resolved;
-            local.stringId = area->areaName.stringId;
-            local.text = area->areaName.text;
-            local.tlkFlag = area->areaName.tlkFlag;
-            local.hasText = area->areaName.hasText;
-            local.isLiteral = area->areaName.isLiteral;
+            local = area->areaName;
         }
         root.SetStringById(Gff4::FieldId::SavegameMetaAreaName, local.GetText());
         Journal *journal = g_clientExoApp->GetJournal();

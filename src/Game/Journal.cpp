@@ -163,12 +163,7 @@ inline DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo
 // FUNCTION: 0x006EAF40
 void Journal::SetStoryText(LocString *tlkString)
 {
-    storyText.resolved = tlkString->resolved;
-    storyText.stringId = tlkString->stringId;
-    storyText.text.operator=(tlkString->text);
-    storyText.tlkFlag = tlkString->tlkFlag;
-    storyText.hasText = tlkString->hasText;
-    storyText.isLiteral = tlkString->isLiteral;
+    storyText = *tlkString;
 }
 
 // FUNCTION: 0x006EAFE0 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
