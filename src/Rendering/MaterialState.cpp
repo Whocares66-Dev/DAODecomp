@@ -21,9 +21,6 @@
 #include <cstring>
 #include <vector>
 
-extern template class Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>;
-extern template class Multithreading::SynchSafePointer<Graphics::MaterialState>;
-
 // The accessors below survive ICF in other objects' ranges (0x00423DF0, 0x00844A80, 0x00424060).
 // FUNCTION: 0x00423DF0
 ECBase::ECDynArray<Graphics::MaterialSamplerState> &Graphics::MaterialState::GetSamplerStates()

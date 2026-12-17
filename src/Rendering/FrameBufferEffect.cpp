@@ -50,7 +50,6 @@ typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-extern template Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get() const;
 extern template void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
 extern template ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
 

@@ -29,14 +29,13 @@
 #include "Renderer/Renderer.h"
 #include "Graphics/VertexRenderStream.h"
 #include "GraphicsStructures/Morph.h"
+#include "Graphics/Texture.h"
+#include "Graphics/MaterialState.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include <wchar.h>
 
 #undef FindResource
-
-extern template class Multithreading::SynchSafePointer<Graphics::MaterialState>;
-extern template class Multithreading::SynchSafePointer<Graphics::Texture>;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECString g_emptyString;

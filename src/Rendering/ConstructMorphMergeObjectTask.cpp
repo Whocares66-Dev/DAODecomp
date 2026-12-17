@@ -64,10 +64,6 @@
 #include <limits>
 #include "WideStringStream.h"
 
-extern template class Multithreading::SynchSafePointer<GraphicsStructures::Mesh>;
-extern template class Multithreading::SynchSafePointer<GraphicsStructures::Morph>;
-extern template class Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>;
-
 // FUNCTION: 0x00ACF9D0 `dynamic initializer for 'g_triangulateInfinity''
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 

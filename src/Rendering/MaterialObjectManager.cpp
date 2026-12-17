@@ -10,11 +10,9 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
+#include "Graphics/MaterialState.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Renderer/SubmissionQueueProgram.h"
-
-extern template class Multithreading::SynchSafePointer<Graphics::MaterialObject>;
-extern template class Multithreading::SynchSafePointer<Graphics::MaterialState>;
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 

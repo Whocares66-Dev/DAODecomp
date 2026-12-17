@@ -50,9 +50,6 @@
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "Animation/AnimationTree.h"
 
-extern template void Multithreading::SynchSafePointer<Animation::AnimationTree>::CopyFrom(
-    const Multithreading::SynchSafePointer<Animation::AnimationTree> &);
-
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
 
 // The executable calls these iterator-pair constructors out of line.
