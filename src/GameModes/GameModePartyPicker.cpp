@@ -441,11 +441,6 @@ void GameModePartyPicker::DeselectEntry(StageEntry *entry)
     }
 }
 
-static inline GraphicsStructures::Object *EquipmentFromAnimation(AnimBase *animation)
-{
-    return static_cast<GraphicsStructures::Object *>(animation->modelLods->currentModel);
-}
-
 // FUNCTION: 0x007662A0
 CCCreature *GameModePartyPicker::CreateStageClone(CCCreature *sourceCreature)
 {
@@ -492,8 +487,8 @@ CCCreature *GameModePartyPicker::CreateStageClone(CCCreature *sourceCreature)
     }
     else
     {
-        GraphicsStructures::Object *eq1 = EquipmentFromAnimation(a);
-        GraphicsStructures::Object *eq2 = EquipmentFromAnimation(b);
+        GraphicsStructures::Object *eq1 = static_cast<GraphicsStructures::Object *>(a->modelLods->currentModel);
+        GraphicsStructures::Object *eq2 = static_cast<GraphicsStructures::Object *>(b->modelLods->currentModel);
         GUI::CopyEquipmentToPaperCreature(eq1, eq2, creature);
     }
 
