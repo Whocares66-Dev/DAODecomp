@@ -59,7 +59,6 @@ class GameModeLoading : public GameMode
     void BeginFade();                                     // 0x006C60F0
     void FailLoad(int code);                              // 0x006C5A60
     GameModeLoading(GameModeController *a, CameraRig *b); // 0x006C57C0
-    GameModeLoading(const GameModeLoading &other);        // 0x006C61E0
     bool IsAnyObjectLoading();                            // 0x006C6EE0
     void NotifyGuiLoadStarted();                          // 0x006C5EC0
     void PlaceParty();                                    // 0x006C73C0
@@ -79,7 +78,6 @@ class GameModeLoading : public GameMode
     void Worker(float dt);                                // 0x006C6520
 
     unsigned short loadKind;          // +0x84
-    char pad_0086[0xA];               // +0x86 nothing proves a field here
     ArrivalPoint arrivalPoint;        // +0x90
     GameModeLoadingState *state;      // +0x130
     Resources loadingResources;       // +0x134

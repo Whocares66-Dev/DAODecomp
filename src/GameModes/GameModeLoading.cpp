@@ -754,22 +754,7 @@ void GameModeLoading::RegisterClass()
 
 // From
 // src/GameModes/0x006C61E0_GameModeLoading_GameModeLoading_constGameModeLoading.cpp
-// FUNCTION: 0x006C61E0
-GameModeLoading::GameModeLoading(const GameModeLoading &other)
-    : GameMode(other), loadKind(other.loadKind), arrivalPoint(other.arrivalPoint), state(other.state),
-      loadingResources(other.loadingResources)
-{
-    guardArg = other.guardArg;
-    loadPhase = other.loadPhase;
-    phaseStartTick = other.phaseStartTick;
-    loadEndTick = other.loadEndTick;
-    interruptible = other.interruptible;
-    hasStartupOverride = other.hasStartupOverride;
-    saveFailed = other.saveFailed;
-    updateLod = other.updateLod;
-    screen = other.screen;
-    loadStartTick = other.loadStartTick;
-}
+// FUNCTION: 0x006C61E0 GameModeLoading::GameModeLoading(const GameModeLoading &)
 
 // FUNCTION: 0x006C6330
 GameModeLoading::~GameModeLoading()
