@@ -22,7 +22,11 @@
 
 template <> Gff4::Field ECBase::ECDynArray<Gff4::Field>::s_default = {0, 0, 0};
 
-extern const unsigned int DAT_00AF0F9C = 0xFFFFFFFFU;
+// The offset a field holds when it has no child block.
+namespace Gff4
+{
+extern const unsigned int s_noChildOffset = 0xFFFFFFFFU;
+}
 
 typedef Map<unsigned int, Gff4::Block *> BlockMap;
 
@@ -859,7 +863,7 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
             }
             else
             {
-                block->WriteUint32(field, &DAT_00AF0F9C);
+                block->WriteUint32(field, &s_noChildOffset);
             }
             children->Next(cursor);
         }
@@ -1044,7 +1048,7 @@ bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
             children = 0;
         }
     }
-    WriteUint32(offset, &DAT_00AF0F9C);
+    WriteUint32(offset, &s_noChildOffset);
     return true;
 }
 
@@ -1122,7 +1126,7 @@ bool Gff4::Block::SetChild(unsigned int offset, Block *child)
     }
     _ReadWriteBarrier();
 writeOffset:
-    WriteUint32(offset, &DAT_00AF0F9C);
+    WriteUint32(offset, &s_noChildOffset);
     return true;
 }
 
@@ -1148,7 +1152,7 @@ bool Gff4::Block::RemoveChild(unsigned int offset)
             children = 0;
         }
     }
-    WriteUint32(offset, &DAT_00AF0F9C);
+    WriteUint32(offset, &s_noChildOffset);
     return true;
 }
 
