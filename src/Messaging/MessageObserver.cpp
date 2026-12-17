@@ -27,10 +27,7 @@ Messages::ClassInfo *Messages::MessageObserver::GetClassInfo()
 
 // From
 // src/Messaging/0x004C51F0_Messages_MessageObserver_MessageObserver_constMessages_MessageObserver.cpp
-// FUNCTION: 0x004C51F0
-Messages::MessageObserver::MessageObserver(const MessageObserver &source) : MessageReceiver(source), Observer(source)
-{
-}
+// FUNCTION: 0x004C51F0 Messages::MessageObserver::MessageObserver(const Messages::MessageObserver &)
 
 // FUNCTION: 0x004C5270
 Messages::MessageObserver *Messages::MessageObserver::Clone()

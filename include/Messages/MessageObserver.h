@@ -15,7 +15,6 @@ class MessageObserver : public MessageReceiver, public Observer
         return &s_classInfo;
     }
     MessageObserver();
-    MessageObserver(const MessageObserver &source);
     virtual ClassInfo *GetClassInfo();
     virtual MessageObserver *Clone();
     virtual void RegisterClass()
