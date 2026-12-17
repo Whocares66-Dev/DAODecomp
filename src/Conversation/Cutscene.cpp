@@ -693,13 +693,7 @@ FixedArray<ECBase::ECString>::FixedArray(unsigned int count)
         items = new ECBase::ECString[count];
 }
 
-// FUNCTION: 0x007CD7F0
-EC::Cutscene::Actor::ClipRecord::ClipRecord(const ClipRecord &src) : name(src.name), desc(src.desc)
-{
-    startTime = src.startTime;
-    stopTime = src.stopTime;
-    action = src.action;
-}
+// FUNCTION: 0x007CD7F0 EC::Cutscene::Actor::ClipRecord::ClipRecord(const EC::Cutscene::Actor::ClipRecord &)
 
 // FUNCTION: 0x007CD860
 double __cdecl GetDoubleAtOffset(char *base, int offset)
