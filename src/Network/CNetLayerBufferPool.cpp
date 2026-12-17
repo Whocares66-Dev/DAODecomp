@@ -5,9 +5,9 @@
 #include "CNetLayerBufferPage.h"
 #include <string.h>
 
-extern const unsigned int DAT_00B58DF4; // Default endpoint ID
+extern const unsigned int kNetInvalidEndpointId;
 extern const unsigned int DAT_00B58DFC; // Maximum reference count
-extern const unsigned int DAT_00B58E08; // Buffer size in bytes
+extern const unsigned int kNetMaxFrameSize;
 
 static const int kSlotsPerPage = 64;
 static const int kMaxPages = 256;
@@ -55,11 +55,11 @@ CNetLayerBufferPage::CNetLayerBufferPage()
     usedSlots = 0;
     for (int i = 0; i < kSlotsPerPage; ++i)
     {
-        endpointIds[i] = DAT_00B58DF4;
+        endpointIds[i] = kNetInvalidEndpointId;
         refCounts[i] = 0;
         sizes[i] = 0;
     }
-    buffers = new char[DAT_00B58E08 * kSlotsPerPage];
+    buffers = new char[kNetMaxFrameSize * kSlotsPerPage];
 }
 
 // FUNCTION: 0x00A42F50
@@ -144,7 +144,7 @@ unsigned int CNetLayerBufferPage::ChangeRefCount(unsigned char slot, int delta)
 // FUNCTION: 0x00A43040
 void *CNetLayerBufferPage::GetBuffer(unsigned char slot)
 {
-    return slot < kSlotsPerPage ? buffers + slot * DAT_00B58E08 : 0;
+    return slot < kSlotsPerPage ? buffers + slot * kNetMaxFrameSize : 0;
 }
 
 // FUNCTION: 0x00A43060
@@ -154,7 +154,7 @@ int CNetLayerBufferPage::GetSlot(unsigned char slot, void **buffer, unsigned int
     int ok;
     if (slot < kSlotsPerPage)
     {
-        *buffer = buffers + slot * DAT_00B58E08;
+        *buffer = buffers + slot * kNetMaxFrameSize;
         *length = sizes[slot];
         *tag = endpointIds[slot];
         ok = 1;
@@ -175,9 +175,9 @@ int CNetLayerBufferPage::GetSlot(unsigned char slot, void **buffer, unsigned int
 // FUNCTION: 0x00A430E0
 int CNetLayerBufferPage::SetData(unsigned char slot, const void *data, unsigned int size, unsigned int aux, int unused)
 {
-    if (slot < kSlotsPerPage && size <= DAT_00B58E08)
+    if (slot < kSlotsPerPage && size <= kNetMaxFrameSize)
     {
-        memcpy(buffers + slot * DAT_00B58E08, data, size);
+        memcpy(buffers + slot * kNetMaxFrameSize, data, size);
         sizes[slot] = size;
         endpointIds[slot] = aux;
         return 1;

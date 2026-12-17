@@ -12,20 +12,20 @@
 #include "CNetLayerIdQueue.h"
 #include "TickCount.h"
 
-extern const int DAT_00B588F0;
+extern const int kNetDeflateLevel;
 
 extern const int DAT_00B588B4;
 
-extern const unsigned int DAT_00B58DF4;
-extern const int DAT_00B588C0;
-extern const int DAT_00B588C4;
+extern const unsigned int kNetInvalidEndpointId;
+extern const int kNetUpdateClient;
+extern const int kNetUpdateServer;
 extern const int DAT_00B58904;
-extern const unsigned short DAT_00B58EA8;
-extern const unsigned int DAT_00B58E08;
-extern const unsigned int DAT_00B58E10;
-extern const unsigned int DAT_00B58E18;
-extern const unsigned int DAT_00B58E1C;
-extern const unsigned int DAT_00B58E20;
+extern const unsigned short kNetInvalidBufferId;
+extern const unsigned int kNetMaxFrameSize;
+extern const unsigned int kNetFrameHeaderSize;
+extern const unsigned int kNetFrameTypeData;
+extern const unsigned int kNetFrameTypeAck;
+extern const unsigned int kNetFrameTypeNak;
 
 typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;
 // FUNCTION: 0x00A42A10 std::list<unsigned short>::push_back
@@ -39,7 +39,7 @@ void CNetLayerWindow::ResetCompressionStreams()
         deflStream->next_in = 0;
         deflStream->zalloc = 0;
         deflStream->zfree = 0;
-        if (deflateInit(deflStream, DAT_00B588F0) != 0)
+        if (deflateInit(deflStream, kNetDeflateLevel) != 0)
         {
             delete deflStream;
             deflStream = 0;
@@ -237,8 +237,8 @@ void CNetLayerWindow::Reset(CNetLayer *netLayer)
     inUse = 0;
     averagePingMs = 100;
     connectionId = DAT_00B588B4;
-    endpointId = DAT_00B58DF4;
-    endpointAddress = DAT_00B58DF4;
+    endpointId = kNetInvalidEndpointId;
+    endpointAddress = kNetInvalidEndpointId;
     nextSendSeq = 0;
     recvWindowEnd = 0x10;
     sendBase = 0;
@@ -296,19 +296,19 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
     unsigned int size = 0;
     unsigned int aux;
     unsigned int kind = type;
-    if (kind == DAT_00B58E18)
+    if (kind == kNetFrameTypeData)
     {
         unsigned short nextId;
         layer->bufferPool->GetData(frameBufferId, &payload, &size, &aux, &nextId, true);
     }
     else
     {
-        payload = ::operator new(DAT_00B58E10);
+        payload = ::operator new(kNetFrameHeaderSize);
         if (payload == 0)
         {
             return;
         }
-        size = DAT_00B58E10;
+        size = kNetFrameHeaderSize;
         memset(payload, 0, size);
     }
     if (payload != 0 && size > 0)
@@ -324,13 +324,13 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
         ack->acknowledgement[1] = lastReceived & 0xff;
         layer->StampFrameChecksum(payload, size);
         GetFrameHeader(payload)->marker = 'R';
-        if (kind == DAT_00B58E20)
+        if (kind == kNetFrameTypeNak)
         {
             nakAllowed = 0;
         }
         layer->SendToEndpoint(endpointAddress, payload, size, 0, 0);
         StartAckTimer();
-        if (kind == DAT_00B58E18)
+        if (kind == kNetFrameTypeData)
         {
             StartSlotTimer(sequence % windowSize);
             return;
@@ -383,7 +383,7 @@ void CNetLayerWindow::SendQueuedFrame(unsigned short frameBufferId)
 {
     framesInFlight = framesInFlight + 1;
     slotFrameIds[nextSendSeq % windowSize] = frameBufferId;
-    SendFrame(DAT_00B58E18, nextSendSeq, frameBufferId);
+    SendFrame(kNetFrameTypeData, nextSendSeq, frameBufferId);
     nextSendSeq = nextSendSeq + 1;
     if (nextSendSeq > 0xffffu)
         nextSendSeq = 0;
@@ -527,7 +527,7 @@ int CNetLayerWindow::Service(unsigned int code)
             {
                 shrinkPending = 1;
             }
-            SendFrame(DAT_00B58E18, seq, chosenId);
+            SendFrame(kNetFrameTypeData, seq, chosenId);
         }
     }
     if (CanSendNow(now) == 1)
@@ -536,15 +536,15 @@ int CNetLayerWindow::Service(unsigned int code)
     }
     if (IsAckTimerExpired(now) == 1)
     {
-        SendFrame(DAT_00B58E1C, 0, 0);
+        SendFrame(kNetFrameTypeAck, 0, 0);
     }
     if (!IsBeforeIdleDeadline(now))
     {
-        if (code == DAT_00B588C4)
+        if (code == kNetUpdateServer)
         {
             layer->RemovePlayer(connectionId, -1, 1, 1);
         }
-        if (code == DAT_00B588C0)
+        if (code == kNetUpdateClient)
         {
             layer->hostWindowIndex = DAT_00B58904;
             layer->ReturnToStartMenu(0x10532);
@@ -583,7 +583,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         else
             return 0;
     }
-    if (id == DAT_00B58EA8)
+    if (id == kNetInvalidBufferId)
         return 0;
 
     data = 0;
@@ -629,7 +629,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
             }
             else
                 length = (part->payloadLength[0] << 8) + part->payloadLength[1];
-            length += DAT_00B58E10;
+            length += kNetFrameHeaderSize;
             layer->DecodeAndDeliverFrame(connectionId, block, length);
         }
         if (channel == 1)
@@ -640,7 +640,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         return 1;
     }
 
-    void *block = ::operator new(count * DAT_00B58E08 + DAT_00B58E10);
+    void *block = ::operator new(count * kNetMaxFrameSize + kNetFrameHeaderSize);
     length = 0;
     for (index = 1; index <= count; ++index)
     {
@@ -656,7 +656,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         }
         else
         {
-            id = DAT_00B58EA8;
+            id = kNetInvalidBufferId;
             if (channel == 1)
             {
                 if (receivedChannel1.ids.size() != 0)
@@ -668,8 +668,8 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
             }
             data = 0;
             layer->bufferPool->GetData(id, &data, &dataSize, &endpointId, &nextId, true);
-            data = static_cast<char *>(data) + DAT_00B58E10;
-            dataSize -= DAT_00B58E10;
+            data = static_cast<char *>(data) + kNetFrameHeaderSize;
+            dataSize -= kNetFrameHeaderSize;
             memcpy(static_cast<char *>(block) + length, data, dataSize);
             length += dataSize;
             layer->bufferPool->ChangeRefCount(id, -1, 1);
@@ -729,13 +729,13 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
     unsigned int ack = ReadNetworkWord(header->acknowledgement);
     unsigned int moreQueued = header->moreQueued;
 
-    unsigned int dataType = DAT_00B58E18;
+    unsigned int dataType = kNetFrameTypeData;
     if (frameType == dataType)
     {
         unsigned int expected = expectedRecvSeq;
         if (IsInWrappedRange(expected, sequence, recvWindowEnd) == 1 && sequence != expected && nakAllowed == 1)
         {
-            SendFrame(DAT_00B58E20, 0, 0);
+            SendFrame(kNetFrameTypeNak, 0, 0);
         }
         if (IsInWrappedRange(expectedRecvSeq, sequence, recvWindowEnd) == 1)
         {
@@ -744,7 +744,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
             {
                 *received = 1;
                 unsigned short id = GetBufferPool(layer)->AllocateId(1);
-                if (id == DAT_00B58EA8)
+                if (id == kNetInvalidBufferId)
                 {
                     return 0;
                 }
@@ -788,7 +788,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
             }
         }
     }
-    else if (frameType == DAT_00B58E20)
+    else if (frameType == kNetFrameTypeNak)
     {
         sequence = (ack + 1) & 0xffff;
         if (IsInWrappedRange(sendBase, sequence, nextSendSeq) != 0)

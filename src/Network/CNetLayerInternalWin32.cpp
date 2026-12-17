@@ -9,25 +9,25 @@
 #include "CNetLayerInternal.h"
 #include "Multithreading/Task.h"
 
-extern const unsigned int DAT_00B58DE0;
+extern const unsigned int kNetSocketCount;
 
-extern const int DAT_00B58E00;
+extern const int kNetProtocolUdp;
 
-extern const int DAT_00B58DE4;
+extern const int kNetUdpSocketIndex;
 
-extern const int DAT_00B58DE8;
+extern const int kNetUdpBroadcastSocketIndex;
 
-extern const unsigned int DAT_00B58E08;
+extern const unsigned int kNetMaxFrameSize;
 
-extern const unsigned int DAT_00B58DF4;
+extern const unsigned int kNetInvalidEndpointId;
 
-extern const int DAT_00B58E2C;
+extern const int kNetResolvePending;
 
 extern ECBase::ECString g_emptyString;
 
-extern const unsigned char DAT_00B58DF0;
+extern const unsigned char kNetEndpointKindNone;
 
-extern const unsigned char DAT_00B58DF1;
+extern const unsigned char kNetEndpointKindUdp;
 
 namespace Network
 {
@@ -37,7 +37,7 @@ void FormatLastWinSockError();
 // FUNCTION: 0x00A43760
 CNetLayerInternal::~CNetLayerInternal()
 {
-    for (unsigned int i = 0; i < DAT_00B58DE0; ++i)
+    for (unsigned int i = 0; i < kNetSocketCount; ++i)
     {
         if (sockets[i] != INVALID_SOCKET)
         {
@@ -55,17 +55,17 @@ CNetLayerInternal::~CNetLayerInternal()
 // FUNCTION: 0x00A43810
 int CNetLayerInternal::CloseUdpSockets(int kind)
 {
-    if (kind == DAT_00B58E00)
+    if (kind == kNetProtocolUdp)
     {
-        if (sockets[DAT_00B58DE4] != INVALID_SOCKET)
+        if (sockets[kNetUdpSocketIndex] != INVALID_SOCKET)
         {
-            closesocket(sockets[DAT_00B58DE4]);
-            sockets[DAT_00B58DE4] = INVALID_SOCKET;
+            closesocket(sockets[kNetUdpSocketIndex]);
+            sockets[kNetUdpSocketIndex] = INVALID_SOCKET;
         }
-        if (sockets[DAT_00B58DE8] != INVALID_SOCKET)
+        if (sockets[kNetUdpBroadcastSocketIndex] != INVALID_SOCKET)
         {
-            closesocket(sockets[DAT_00B58DE8]);
-            sockets[DAT_00B58DE8] = INVALID_SOCKET;
+            closesocket(sockets[kNetUdpBroadcastSocketIndex]);
+            sockets[kNetUdpBroadcastSocketIndex] = INVALID_SOCKET;
         }
         return 1;
     }
@@ -97,15 +97,15 @@ int CNetLayerInternal::ReceiveDatagram(int kind, SOCKET socket, int unused, int 
 
     sender.sin_family = 0;
     sender.sin_port = 0;
-    if (kind != DAT_00B58E00)
+    if (kind != kNetProtocolUdp)
         return 0;
     senderLength = sizeof(sender);
-    int size = recvfrom(socket, data, DAT_00B58E08, consume ? 0 : MSG_PEEK, (sockaddr *)&sender, &senderLength);
-    if (size == SOCKET_ERROR || kind != DAT_00B58E00)
+    int size = recvfrom(socket, data, kNetMaxFrameSize, consume ? 0 : MSG_PEEK, (sockaddr *)&sender, &senderLength);
+    if (size == SOCKET_ERROR || kind != kNetProtocolUdp)
         return 0;
     unsigned int port = ntohs(sender.sin_port);
     unsigned int endpointId = FindOrAddEndpoint(kind, &sender.sin_addr, 0, port);
-    if (endpointId != DAT_00B58DF4)
+    if (endpointId != kNetInvalidEndpointId)
     {
         QueueReceivedDatagram(data, size, endpointId);
     }
@@ -116,7 +116,7 @@ int CNetLayerInternal::ReceiveDatagram(int kind, SOCKET socket, int unused, int 
 int CNetLayerInternal::FillLocalAddressList(int kind)
 {
     char name[256];
-    if (kind == DAT_00B58E00)
+    if (kind == kNetProtocolUdp)
     {
         localAddressCount = 0;
         u_long addr = htonl(INADDR_LOOPBACK);
@@ -143,7 +143,7 @@ int CNetLayerInternal::PollResolveHost()
     if (resolving == 0)
         result = 0;
     else if (resolveFinished == 0)
-        result = DAT_00B58E2C;
+        result = kNetResolvePending;
     else
         result = resolveSucceeded;
     resolveMutex.Unlock();
@@ -234,26 +234,28 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
     sockaddr_in address;
 
     openUdpFlag = flag;
-    if (kind == DAT_00B58E00 && sockets[DAT_00B58DE4] == INVALID_SOCKET && sockets[DAT_00B58DE8] == INVALID_SOCKET)
+    if (kind == kNetProtocolUdp && sockets[kNetUdpSocketIndex] == INVALID_SOCKET &&
+        sockets[kNetUdpBroadcastSocketIndex] == INVALID_SOCKET)
     {
-        sockets[DAT_00B58DE4] = socket(AF_INET, SOCK_DGRAM, 0);
-        sockets[DAT_00B58DE8] = sockets[DAT_00B58DE4];
-        if (sockets[DAT_00B58DE4] != INVALID_SOCKET && sockets[DAT_00B58DE8] != INVALID_SOCKET)
+        sockets[kNetUdpSocketIndex] = socket(AF_INET, SOCK_DGRAM, 0);
+        sockets[kNetUdpBroadcastSocketIndex] = sockets[kNetUdpSocketIndex];
+        if (sockets[kNetUdpSocketIndex] != INVALID_SOCKET && sockets[kNetUdpBroadcastSocketIndex] != INVALID_SOCKET)
         {
             memset(&address, 0, sizeof(address));
             address.sin_family = AF_INET;
             address.sin_addr.s_addr = htonl(INADDR_ANY);
             address.sin_port = htons(static_cast<unsigned short>(port));
-            if (bind(sockets[DAT_00B58DE4], (sockaddr *)&address, sizeof(address)) != SOCKET_ERROR)
+            if (bind(sockets[kNetUdpSocketIndex], (sockaddr *)&address, sizeof(address)) != SOCKET_ERROR)
             {
                 BOOL broadcast;
-                ReceiveUDPTask *waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], owner);
+                ReceiveUDPTask *waiter = new ReceiveUDPTask(sockets[kNetUdpSocketIndex], owner);
                 if (Multithreading::ThreadManager::Get()->QueueTask(waiter, 0))
                 {
                     if (port == 0)
                     {
                         int addressSize = sizeof(address);
-                        if (getsockname(sockets[DAT_00B58DE4], (sockaddr *)&address, &addressSize) == SOCKET_ERROR)
+                        if (getsockname(sockets[kNetUdpSocketIndex], (sockaddr *)&address, &addressSize) ==
+                            SOCKET_ERROR)
                         {
                             CloseUdpSockets(kind);
                             return 0;
@@ -261,8 +263,8 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                         port = ntohs(address.sin_port);
                     }
                     broadcast = TRUE;
-                    if (setsockopt(sockets[DAT_00B58DE8], SOL_SOCKET, SO_BROADCAST, (const char *)&broadcast,
-                                   sizeof(broadcast)) == SOCKET_ERROR)
+                    if (setsockopt(sockets[kNetUdpBroadcastSocketIndex], SOL_SOCKET, SO_BROADCAST,
+                                   (const char *)&broadcast, sizeof(broadcast)) == SOCKET_ERROR)
                     {
                         CloseUdpSockets(kind);
                         return 0;
@@ -271,8 +273,8 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                     {
                         sockaddr_in secondAddress;
                         int addressSize = sizeof(secondAddress);
-                        if (getsockname(sockets[DAT_00B58DE8], (sockaddr *)&secondAddress, &addressSize) ==
-                            SOCKET_ERROR)
+                        if (getsockname(sockets[kNetUdpBroadcastSocketIndex], (sockaddr *)&secondAddress,
+                                        &addressSize) == SOCKET_ERROR)
                         {
                             CloseUdpSockets(kind);
                             return 0;
@@ -293,8 +295,8 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
 // FUNCTION: 0x00A43F60
 ECBase::ECString *CNetLayerInternal::GetEndpointAddressString(unsigned int endpointId)
 {
-    if (endpointId < endpointCapacity && endpointKinds[endpointId] != DAT_00B58DF0 &&
-        endpointKinds[endpointId] == DAT_00B58DF1)
+    if (endpointId < endpointCapacity && endpointKinds[endpointId] != kNetEndpointKindNone &&
+        endpointKinds[endpointId] == kNetEndpointKindUdp)
     {
         static ECBase::ECString s_text(inet_ntoa(endpointRecords[endpointId].sin_addr));
         return &s_text;
@@ -332,7 +334,7 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
 // FUNCTION: 0x00A44180
 ECBase::ECString *CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
 {
-    if (kind == DAT_00B58E00 && localAddressesFilled != 0 && index < static_cast<unsigned int>(localAddressCount))
+    if (kind == kNetProtocolUdp && localAddressesFilled != 0 && index < static_cast<unsigned int>(localAddressCount))
     {
         unsigned char b0 = localAddresses[index].sin_addr.S_un.S_un_b.s_b1;
         unsigned char b1 = localAddresses[index].sin_addr.S_un.S_un_b.s_b2;
@@ -615,7 +617,7 @@ SOCKET CNetLayerInternal::GetUdpSocket()
 }
 
 // CNetLayerInternal / CNetLayerWindow timeout and sequence constants (GOG .rdata 0x00B58E7C..0x00B58EB3, 56 B).
-// Defined after the methods above so VC8 keeps loading DAT_00B58EA8 from .rdata rather than folding it.
+// Defined after the methods above so VC8 keeps loading kNetInvalidBufferId from .rdata rather than folding it.
 extern const unsigned int DAT_00B58E7C = 0x0000FFFFU;
 extern const unsigned int DAT_00B58E80 = 16U;
 extern const unsigned int DAT_00B58E84 = 0xFFFFDFFFU;
@@ -627,7 +629,7 @@ extern const unsigned int DAT_00B58E98 = 300U;
 extern const unsigned int DAT_00B58E9C = 60000U;
 extern const unsigned int DAT_00B58EA0 = 2U;
 extern const unsigned int DAT_00B58EA4 = 100U;
-extern const unsigned short DAT_00B58EA8 = 0xFFFF;
+extern const unsigned short kNetInvalidBufferId = 0xFFFF;
 extern const unsigned char DAT_00B58EAA = 0xFF;
 extern const unsigned int DAT_00B58EAC = 256U;
 extern const unsigned int DAT_00B58EB0 = 64U;

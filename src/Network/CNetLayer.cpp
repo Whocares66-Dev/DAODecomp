@@ -23,21 +23,21 @@
 #include "TickCount.h"
 struct hostent;
 
-extern const unsigned int DAT_00B58DF4;
+extern const unsigned int kNetInvalidEndpointId;
 
-extern const int DAT_00B58E00;
+extern const int kNetProtocolUdp;
 
-extern const unsigned int DAT_00B58E08;
+extern const unsigned int kNetMaxFrameSize;
 
-extern const unsigned int DAT_00B58E10;
+extern const unsigned int kNetFrameHeaderSize;
 
-extern const unsigned int DAT_00B58E14;
+extern const unsigned int kNetFrameChecksumStart;
 
-extern const unsigned int DAT_00B58E1C;
+extern const unsigned int kNetFrameTypeAck;
 
-extern const int DAT_00B58E2C;
+extern const int kNetResolvePending;
 
-extern const unsigned short DAT_00B58EA8;
+extern const unsigned short kNetInvalidBufferId;
 
 extern ECBase::ECString g_emptyString;
 
@@ -76,9 +76,9 @@ extern const int DAT_00B588B8 = -3;
 
 extern const int DAT_00B588BC = -9;
 
-extern const int DAT_00B588C0 = 4194304;
+extern const int kNetUpdateClient = 4194304;
 
-extern const int DAT_00B588C4 = 8388608;
+extern const int kNetUpdateServer = 8388608;
 
 extern const unsigned char DAT_00B588C8 = 1;
 
@@ -124,7 +124,7 @@ extern const int DAT_00B588E8 = 131072;
 
 extern const int DAT_00B588EC = 128;
 
-extern const int DAT_00B588F0 = 7;
+extern const int kNetDeflateLevel = 7;
 
 extern const int DAT_00B588F4 = 3000;
 
@@ -158,8 +158,8 @@ CNetLayerSessionInfo::CNetLayerSessionInfo()
 // FUNCTION: 0x00A32BE0
 CNetLayerSessionListEntry::CNetLayerSessionListEntry()
 {
-    endpointId = DAT_00B58DF4;
-    portEndpointId = DAT_00B58DF4;
+    endpointId = kNetInvalidEndpointId;
+    portEndpointId = kNetInvalidEndpointId;
     unk24 = 0;
     memset(pingSendTicks, 0, sizeof(pingSendTicks));
     memset(pingReplyTicks, 0, sizeof(pingReplyTicks));
@@ -297,16 +297,16 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     z_stream *stream;
     int result;
 
-    if (length < DAT_00B58E10)
+    if (length < kNetFrameHeaderSize)
         return 0;
     const CNetLayerWindow::FrameHeader *header = CNetLayerWindow::GetFrameHeader(frame);
     unsigned char *bytes = static_cast<unsigned char *>(frame);
     if ((header->messageFlags & 4) == 0)
-        return owner->DeliverFrame(sender, bytes + DAT_00B58E10, length - DAT_00B58E10, 0);
-    if (length < DAT_00B58E10 + 4)
+        return owner->DeliverFrame(sender, bytes + kNetFrameHeaderSize, length - kNetFrameHeaderSize, 0);
+    if (length < kNetFrameHeaderSize + 4)
         return 0;
     {
-        const unsigned char *payload = bytes + DAT_00B58E10;
+        const unsigned char *payload = bytes + kNetFrameHeaderSize;
         decodedLength = payload[0];
         decodedLength += payload[1] << 8;
         decodedLength += payload[2] << 16;
@@ -327,7 +327,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     bool decoded = true;
     if ((header->messageFlags & 1) == 0)
     {
-        result = uncompress(out, &decodedLength, bytes + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
+        result = uncompress(out, &decodedLength, bytes + kNetFrameHeaderSize + 4, length - kNetFrameHeaderSize - 4);
     }
     else if (sender == -2)
         decoded = false;
@@ -342,8 +342,8 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
             if (window.inUse == 1 && window.connectionId == sender && window.inflStream != 0)
             {
                 stream = windows[i].inflStream;
-                stream->next_in = bytes + DAT_00B58E10 + 4;
-                stream->avail_in = length - DAT_00B58E10 - 4;
+                stream->next_in = bytes + kNetFrameHeaderSize + 4;
+                stream->avail_in = length - kNetFrameHeaderSize - 4;
                 usingStream = true;
                 stream->total_in = 0;
                 stream->next_out = out;
@@ -371,12 +371,12 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
             return 0;
         if (!usingStream)
         {
-            result = uncompress(out, &decodedLength, bytes + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
+            result = uncompress(out, &decodedLength, bytes + kNetFrameHeaderSize + 4, length - kNetFrameHeaderSize - 4);
         }
         else
         {
-            stream->next_in = bytes + DAT_00B58E10 + 4;
-            stream->avail_in = length - DAT_00B58E10 - 4;
+            stream->next_in = bytes + kNetFrameHeaderSize + 4;
+            stream->avail_in = length - kNetFrameHeaderSize - 4;
             stream->total_in = 0;
             stream->next_out = out;
             stream->avail_out = size;
@@ -403,7 +403,7 @@ int CNetLayer::QueueFrame(int connection, int channel, const void *frame, unsign
     if (length == 0)
         return 0;
     unsigned short id = bufferPool->AllocateId(1);
-    if (id == DAT_00B58EA8)
+    if (id == kNetInvalidBufferId)
         return 0;
     if (bufferPool->SetData(id, frame, length, 0, 1, 0) == 0)
         return 0;
@@ -458,7 +458,7 @@ int CNetLayer::QueueOutgoingMessage(int target, const void *data, unsigned int s
             unsigned int chunkCount = 0;
             while (remaining > 0 || chunkCount == 0)
             {
-                if (DAT_00B58E10 + remaining + len > DAT_00B58E08)
+                if (kNetFrameHeaderSize + remaining + len > kNetMaxFrameSize)
                 {
                     QueueFrame(i, channel, frame, len, 1);
                     len = 0;
@@ -467,8 +467,8 @@ int CNetLayer::QueueOutgoingMessage(int target, const void *data, unsigned int s
                 }
 
                 unsigned char *hdr = frame + len;
-                len += DAT_00B58E10;
-                memset(hdr, 0, DAT_00B58E10);
+                len += kNetFrameHeaderSize;
+                memset(hdr, 0, kNetFrameHeaderSize);
 
                 if (chunkCount == 0)
                 {
@@ -506,7 +506,7 @@ int CNetLayer::QueueOutgoingMessage(int target, const void *data, unsigned int s
                 }
                 chunkCount += 1;
 
-                unsigned int chunk = DAT_00B58E08 - len;
+                unsigned int chunk = kNetMaxFrameSize - len;
                 if (chunk > remaining)
                 {
                     chunk = remaining;
@@ -749,11 +749,11 @@ int CNetLayer::KeepHostEndpointAlive()
             {
                 CNetLayerInternal *pi = internal;
                 memcpy(address, &pi->listingHostIpv4Address, sizeof(pi->listingHostIpv4Address));
-                FindOrAddEndpoint(DAT_00B58E00, address, 0, pi->listingHostPort);
+                FindOrAddEndpoint(kNetProtocolUdp, address, 0, pi->listingHostPort);
             }
             else
             {
-                internal->IsSocketOpen(DAT_00B58E00);
+                internal->IsSocketOpen(kNetProtocolUdp);
             }
         }
         lastKeepAliveTick = GetTickCount();
@@ -845,7 +845,7 @@ void CNetLayer::ClearSessionPageMarks(unsigned int page)
     {
         do
         {
-            if (sessionEntries[i].endpointId != DAT_00B58DF4)
+            if (sessionEntries[i].endpointId != kNetInvalidEndpointId)
                 sessionEntries[i].mark = 0;
             ++i;
         } while (i <= pageMarkLimit[page]);
@@ -864,7 +864,7 @@ int CNetLayer::GetEndpointAddress(int endpointId, int *outKind, unsigned int **o
 int CNetLayer::FindOrAddEndpoint(int kind, const void *address, void *unused, unsigned int port)
 {
     int result = internal->FindOrAddEndpoint(kind, address, unused, port);
-    if (result == DAT_00B58DF4)
+    if (result == kNetInvalidEndpointId)
     {
         PurgeStaleEndpoints();
         result = internal->FindOrAddEndpoint(kind, address, unused, port);
@@ -914,7 +914,7 @@ ECBase::ECString &CNetLayer::SetSessionName(const ECBase::ECString &name)
 // FUNCTION: 0x00A33ED0
 int CNetLayer::GetLocalPort()
 {
-    return internal->GetBoundPort(DAT_00B58E00);
+    return internal->GetBoundPort(kNetProtocolUdp);
 }
 
 // FUNCTION: 0x00A33EE0
@@ -926,7 +926,7 @@ int CNetLayer::GetSessionEntryPort(unsigned int index)
 // FUNCTION: 0x00A33F00
 CNetLayerSessionListEntry *CNetLayer::GetSessionListEntry(unsigned int index)
 {
-    if (index >= sessionEntryCount || sessionEntries[index].endpointId == DAT_00B58DF4)
+    if (index >= sessionEntryCount || sessionEntries[index].endpointId == kNetInvalidEndpointId)
         return 0;
     return sessionEntries + index;
 }
@@ -974,8 +974,8 @@ int CNetLayer::CancelJoin()
     joinInProgress = 0;
     joinResultReady = 0;
     joinResult = 0;
-    field431e8 = DAT_00B58DF4;
-    joinEndpointId = DAT_00B58DF4;
+    field431e8 = kNetInvalidEndpointId;
+    joinEndpointId = kNetInvalidEndpointId;
     joinDeadlineTick = 0;
     return 1;
 }
@@ -1101,7 +1101,7 @@ int CNetLayer::PollResolveHost(unsigned int *outAddress)
     }
     if (resolveFinished != 1)
     {
-        if (internal->PollResolveHost() == DAT_00B58E2C)
+        if (internal->PollResolveHost() == kNetResolvePending)
             return 2;
         resolveFinished = 1;
         int r = internal->PollResolveHost();
@@ -1246,14 +1246,14 @@ unsigned int CNetLayer::ComputeCrc32(unsigned char *data, unsigned int length)
 
 static inline unsigned short ComputeFrameChecksum(CNetLayer *layer, void *packet, unsigned int length)
 {
-    const unsigned int skip = DAT_00B58E14;
+    const unsigned int skip = kNetFrameChecksumStart;
     return layer->ComputeCrc32(static_cast<unsigned char *>(packet) + skip, length - skip);
 }
 
 // FUNCTION: 0x00A346A0
 void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
 {
-    if (length >= DAT_00B58E10)
+    if (length >= kNetFrameHeaderSize)
     {
         const unsigned short checksum = ComputeFrameChecksum(this, packet, length);
         CNetLayerWindow::FrameHeader *header = CNetLayerWindow::GetFrameHeader(packet);
@@ -1265,7 +1265,7 @@ void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
 // FUNCTION: 0x00A346D0
 int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
 {
-    if (length < DAT_00B58E10)
+    if (length < kNetFrameHeaderSize)
         return 0;
     const unsigned short checksum = ComputeFrameChecksum(this, packet, length);
     const CNetLayerWindow::FrameHeader *header = CNetLayerWindow::GetFrameHeader(packet);
@@ -1379,7 +1379,7 @@ void CNetLayer::ProcessDatagrams(unsigned int flush)
                 }
                 if (windows[i].ackPending == 1)
                 {
-                    windows[i].SendFrame(DAT_00B58E1C, 0, 0);
+                    windows[i].SendFrame(kNetFrameTypeAck, 0, 0);
                     windows[i].ackPending = 0;
                 }
             }
@@ -1417,11 +1417,11 @@ int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int
 {
     unsigned int fragments = 1;
     unsigned int countLength = length;
-    unsigned int available = DAT_00B58E08 - DAT_00B58E10;
+    unsigned int available = kNetMaxFrameSize - kNetFrameHeaderSize;
     while (countLength > available)
     {
-        countLength -= DAT_00B58E08;
-        countLength += DAT_00B58E10;
+        countLength -= kNetMaxFrameSize;
+        countLength += kNetFrameHeaderSize;
         ++fragments;
     }
     if (fragments == 1)
@@ -1439,7 +1439,7 @@ int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int
     unsigned int remaining = length;
     while (remaining > 0)
     {
-        unsigned int header = DAT_00B58E10;
+        unsigned int header = kNetFrameHeaderSize;
         memset(frame, 0, header);
         if (fragment == 0)
         {
@@ -1454,7 +1454,7 @@ int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int
         }
         if (channel == 1)
             frame[7] |= 8;
-        unsigned int count = DAT_00B58E08 - header;
+        unsigned int count = kNetMaxFrameSize - header;
         if (count > remaining)
             count = remaining;
         if (count > 0)
@@ -1495,7 +1495,7 @@ int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int
 // FUNCTION: 0x00A34BE0
 int CNetLayer::SendDatagram(int endpointId, const void *data, unsigned int length, int kind, int port)
 {
-    if (length <= DAT_00B58E08)
+    if (length <= kNetMaxFrameSize)
     {
         return SendToEndpoint(endpointId, data, length, kind, port);
     }
@@ -1656,7 +1656,7 @@ ECBase::ECString *CNetLayer::GetHostAddressPortString()
     if (active == 0)
         return &g_emptyString;
     unsigned int endpointId = windows[idx].endpointId;
-    if (endpointId == DAT_00B58DF4)
+    if (endpointId == kNetInvalidEndpointId)
         return &g_emptyString;
     static ECBase::ECString s_text;
     s_text = *internal->GetEndpointAddressString(endpointId);
@@ -1811,7 +1811,7 @@ inline CNetLayerPlayerInfo *CNetLayer::GetPlayerInfo(unsigned int index)
 // FUNCTION: 0x00A35660
 inline int CNetLayer::HasSessionListEntries()
 {
-    if (sessionEntries != 0 && sessionEntries->endpointId != DAT_00B58DF4)
+    if (sessionEntries != 0 && sessionEntries->endpointId != kNetInvalidEndpointId)
         return 1;
     return 0;
 }
@@ -1918,7 +1918,7 @@ extern const int DAT_00B58E30;
 
 extern const int DAT_00B58E34;
 
-int g_udpNetworkHandle = DAT_00B58E00;
+int g_udpNetworkHandle = kNetProtocolUdp;
 
 int DAT_00c4be8c = DAT_00B58E04;
 

@@ -19,7 +19,7 @@
 #include "INetLayer.h"
 #include "TickCount.h"
 
-extern const unsigned short DAT_00B58EA8;
+extern const unsigned short kNetInvalidBufferId;
 
 extern int g_udpNetworkHandle;
 
@@ -57,8 +57,8 @@ CNetLayerInternal::CNetLayerInternal(CClientExoApp *owner) : endpointMutex(true,
     StartWinSock();
     bufferPool = new CNetLayerBufferPool();
     reading = 0;
-    readCurrentId = DAT_00B58EA8;
-    readNextId = DAT_00B58EA8;
+    readCurrentId = kNetInvalidBufferId;
+    readNextId = kNetInvalidBufferId;
     openUdpFlag = -1;
 }
 
@@ -111,7 +111,7 @@ int CNetLayerInternal::BeginReadDatagrams()
     reading = 1;
     bufferPool->Lock();
     readCurrentId = bufferPool->GetFirstUsedId(1);
-    readNextId = DAT_00B58EA8;
+    readNextId = kNetInvalidBufferId;
     return 1;
 }
 
@@ -139,8 +139,8 @@ int CNetLayerInternal::AdvanceDatagramRead()
 int CNetLayerInternal::EndReadDatagrams()
 {
     reading = 0;
-    readCurrentId = DAT_00B58EA8;
-    readNextId = DAT_00B58EA8;
+    readCurrentId = kNetInvalidBufferId;
+    readNextId = kNetInvalidBufferId;
     bufferPool->Unlock();
     return 1;
 }
@@ -472,7 +472,7 @@ void CNetLayerInternal::QueueReceivedDatagram(const void *data, int size, unsign
     bufferPool->Lock();
     TouchEndpoint(endpointId);
     unsigned short id = bufferPool->AllocateId(1);
-    if (id != DAT_00B58EA8)
+    if (id != kNetInvalidBufferId)
     {
         int r = bufferPool->SetData(id, data, size, endpointId, false, 1);
         if (r == 1)
@@ -522,47 +522,47 @@ AddressTranslationTask::AddressTranslationTask(CClientExoApp *owner, const ECBas
 
 // CNetLayerInternal socket, endpoint, and framing constants (GOG .rdata 0x00B58DE0..0x00B58E37, 88 B).
 // Defined after the methods above so VC8 keeps loading them from .rdata rather than folding them.
-extern const unsigned int DAT_00B58DE0 = 8U;
+extern const unsigned int kNetSocketCount = 8U;
 
-extern const int DAT_00B58DE4 = 1;
+extern const int kNetUdpSocketIndex = 1;
 
-extern const int DAT_00B58DE8 = 3;
+extern const int kNetUdpBroadcastSocketIndex = 3;
 
 extern const int DAT_00B58DEC = 4;
 
-extern const unsigned char DAT_00B58DF0 = 0;
+extern const unsigned char kNetEndpointKindNone = 0;
 
-extern const unsigned char DAT_00B58DF1 = 1;
+extern const unsigned char kNetEndpointKindUdp = 1;
 
-extern const unsigned int DAT_00B58DF4 = 0xFFFFFFFDU;
+extern const unsigned int kNetInvalidEndpointId = 0xFFFFFFFDU;
 
 extern const int DAT_00B58DF8 = -1;
 
 extern const unsigned int DAT_00B58DFC = 0x400U;
 
-extern const int DAT_00B58E00 = 1;
+extern const int kNetProtocolUdp = 1;
 
 extern const int DAT_00B58E04 = 8;
 
-extern const unsigned int DAT_00B58E08 = 0x3C0U;
+extern const unsigned int kNetMaxFrameSize = 0x3C0U;
 
 extern const unsigned int DAT_00B58E0C = 512;
 
-extern const unsigned int DAT_00B58E10 = 0xCU;
+extern const unsigned int kNetFrameHeaderSize = 0xCU;
 
-extern const unsigned int DAT_00B58E14 = 3U;
+extern const unsigned int kNetFrameChecksumStart = 3U;
 
-extern const unsigned int DAT_00B58E18 = 0U;
+extern const unsigned int kNetFrameTypeData = 0U;
 
-extern const unsigned int DAT_00B58E1C = 1U;
+extern const unsigned int kNetFrameTypeAck = 1U;
 
-extern const unsigned int DAT_00B58E20 = 2U;
+extern const unsigned int kNetFrameTypeNak = 2U;
 
 extern const unsigned int DAT_00B58E24 = 900U;
 
 extern const int DAT_00B58E28 = -1;
 
-extern const int DAT_00B58E2C = 2;
+extern const int kNetResolvePending = 2;
 
 extern const int DAT_00B58E30 = 0;
 
