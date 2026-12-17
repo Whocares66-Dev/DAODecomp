@@ -148,26 +148,23 @@ class CutscenePlayer
     bool LoadSoundProject(const ECBase::ECString &name);                                    // 0x007D8140
     void ApplyHenchmanActions();                                                            // 0x007DF120
 
-    CCArea *area;      // +0x000
-    float fps;         // +0x004
-    float runTime;     // +0x008
-    float clock;       // +0x00C
-    float accumulator; // +0x010 (SeekToNextSkipMarker 0x007CF2E0 compares the
-                       // skip markers with it)
-    int lastFrame;     // +0x014
-    bool ended;        // +0x018
-    char unk019[3];
+    CCArea *area;                               // +0x000
+    float fps;                                  // +0x004
+    float runTime;                              // +0x008
+    float clock;                                // +0x00C
+    float accumulator;                          // +0x010 (SeekToNextSkipMarker 0x007CF2E0 compares the
+                                                // skip markers with it)
+    int lastFrame;                              // +0x014
+    bool ended;                                 // +0x018
     Graphics::ISceneInstance *scene;            // +0x01C
     Graphics::ISceneInstance *savedScene;       // +0x020
     float savedShadowRangeSq;                   // +0x024
     bool lightOcclusion;                        // +0x028
-    char unk029[3];                             // +0x029
     ECBase::ECString name;                      // +0x02C (constructor 0x007E26E0 builds it with
                                                 // ECString's default constructor 0x004C0D90 at
                                                 // 0x007E2742 and assigns the name argument)
     ECBase::ECString stageResRef;               // +0x048 (Load 0x007E1A8C assigns it from field
                                                 // 5017; SetStage tests its length)
-    char unk064[0x70 - 0x64];                   // +0x064 nothing proven
     Math::Vector4f viewPosition;                // +0x070 (SetView 0x007CD05F movaps)
     Quaternion viewOrientation;                 // +0x080 (SetView; the constructor stores
                                                 // identity at 0x007E2769..0x007E277D)
@@ -175,7 +172,6 @@ class CutscenePlayer
     int state;                                  // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
     unsigned char ownsScene;                    // +0x098 (Update 0x007E3D30 case 2 tests it)
     unsigned char flags;                        // +0x099 (Update tests 2 and 4)
-    char unk09A[0xA0 - 0x9A];                   // +0x09A
     Math::Vector4f stagePosition;               // +0x0A0 (SetStage 0x007CDC55 movaps)
     Quaternion stageOrientation;                // +0x0B0 (SetStage 0x007CDC5E..)
     Resources stageResource;                    // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
@@ -192,41 +188,37 @@ class CutscenePlayer
     Resources cutsceneResource;                 // +0x10C (0x007E26E0 loads the cutscene resource)
     bool holdAtEnd;                             // +0x110
     bool yieldWhileBinding;                     // +0x111
-    char unk112[2];
-    int warmUp;                                          // +0x114
-    bool seekMode;                                       // +0x118 (Update 0x007E3D30 case 5 tests it)
-    bool playedThrough;                                  // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
-                                                         // clears it)
-    bool showLoadingScene;                               // +0x11A
-    bool animSoundEvents;                                // +0x11B (Load 0x007E20E1 from field 5012)
-    bool playUntilVoCompletes;                           // +0x11C (Load 0x007E210A from field 5018)
-    bool stageAtCurrentLocation;                         // +0x11D
-    unsigned char periodicRealignment;                   // +0x11E
-    char unk11F;                                         // +0x11F
-    unsigned int stageSpeakerId;                         // +0x120 (SetStageSpeaker 0x007CD044 stores it)
-    ECBase::ECString animatic;                           // +0x124 (Update: the movie name, ".bik" appended)
-    ECBase::ECString blendtree;                          // +0x140 (Actor::Bind passes its address to
-                                                         // AddAnimationTree)
-    ECBase::ECString blendtreeName;                      // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
-    int unk178;                                          // +0x178
-    int henchmanCounter;                                 // +0x17C
-    Math::Vector4f conversationTurnOffset;               // +0x180 (MakeLineCutscene 0x007F0B20
-                                                         // movaps from Conversation +0x80; the
-                                                         // constructor zeroes x, y, z)
-    ECBase::ECDynArray<float> skipMarkers;               // +0x190 (ActionSkipMarker::ActionSkipMarker 0x007DCCCD adds
-                                                         // its start time)
+    int warmUp;                                 // +0x114
+    bool seekMode;                              // +0x118 (Update 0x007E3D30 case 5 tests it)
+    bool playedThrough;                         // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
+                                                // clears it)
+    bool showLoadingScene;                      // +0x11A
+    bool animSoundEvents;                       // +0x11B (Load 0x007E20E1 from field 5012)
+    bool playUntilVoCompletes;                  // +0x11C (Load 0x007E210A from field 5018)
+    bool stageAtCurrentLocation;                // +0x11D
+    unsigned char periodicRealignment;          // +0x11E
+    unsigned int stageSpeakerId;                // +0x120 (SetStageSpeaker 0x007CD044 stores it)
+    ECBase::ECString animatic;                  // +0x124 (Update: the movie name, ".bik" appended)
+    ECBase::ECString blendtree;                 // +0x140 (Actor::Bind passes its address to
+                                                // AddAnimationTree)
+    ECBase::ECString blendtreeName;             // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
+    int unk178;                                 // +0x178
+    int henchmanCounter;                        // +0x17C
+    Math::Vector4f conversationTurnOffset;      // +0x180 (MakeLineCutscene 0x007F0B20
+                                                // movaps from Conversation +0x80; the
+                                                // constructor zeroes x, y, z)
+    ECBase::ECDynArray<float> skipMarkers;      // +0x190 (ActionSkipMarker::ActionSkipMarker 0x007DCCCD adds
+                                                // its start time)
     ECBase::ECDynArray<ECBase::ECString> soundProjects;  // +0x1A0 (constructor 0x007E28C6 calls
                                                          // ECDynArray<ECString>(unsigned) 0x0040D670;
                                                          // LoadSoundProject 0x007D815C push_back)
     float jumpTarget;                                    // +0x1B0 (SeekToNextSkipMarker sets it)
     bool skipped;                                        // +0x1B4
-    char unk1B5[3];                                      // +0x1B5
     ECBase::ECDynArray<Resources> preloads;              // +0x1B8: Load appends FindNoWait handles
     ECBase::ECDynArray<EC::Cutscene::Actor *> actors;    // +0x1C8 (AddActor 0x007E0D84 push_back)
     EC::Cutscene::Actor *cameraActor;                    // +0x1D8
     ECBase::ECDynArray<EC::Cutscene::Curve *> lodCurves; // +0x1DC (Load 0x007E1EBD resizes it and fills it with new
                                                          // Curve, operator new 0x2C)
-    char unk1EC[4];                                      // +0x1EC
     Math::Vector4f lodOriginPos;                         // +0x1F0 (Load 0x007E1FB0 movaps;
                                                          // SampleLodPosition 0x007D2E29)
     Quaternion lodOriginOri;                             // +0x200 (Load 0x007E1FD3..0x007E1FFA; the default
@@ -236,9 +228,8 @@ class CutscenePlayer
     EC::Cutscene::Actor *henchmanActor;                  // +0x22C (BindObjectToActor 0x007E31C9)
     Gff4::ListPtr henchmanActions;                       // +0x230, list, image and image size
     Conversation *conversation;                          // +0x23C (Conversation::MakeLineCutscene 0x007F0B0D)
-    int lineId;                 // +0x240 (MakeLineCutscene 0x007F0B13; the constructor sets -1,
-                                // 0x007E2976)
-    unsigned int ownerId;       // +0x244 (MakeLineCutscene 0x007F0B07; ResolveTag
-                                // 0x007CD0AA reads it; the constructor sets -1)
-    char unk248[0x250 - 0x248]; // +0x248
+    int lineId;           // +0x240 (MakeLineCutscene 0x007F0B13; the constructor sets -1,
+                          // 0x007E2976)
+    unsigned int ownerId; // +0x244 (MakeLineCutscene 0x007F0B07; ResolveTag
+                          // 0x007CD0AA reads it; the constructor sets -1)
 };
