@@ -47,22 +47,6 @@
 // FUNCTION: 0x00ACF9B0 `dynamic initializer for 'ECBase::ECDynArray<GUI::HeadPreset::Texture>::s_default''
 // FUNCTION: 0x00AD5EE0 `dynamic atexit destructor for 'ECBase::ECDynArray<GUI::HeadPreset::Texture>::s_default''
 
-typedef GraphicsStructures::Morph::TargetMap::Base MorphTargetTable;
-
-// The hash reset expands the VC8 bucket assignment into erase and insert.
-template <>
-__forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::size_type count,
-                                                    const MorphTargetTable::_Myvec::value_type &value)
-{
-    value_type copy = value;
-    iterator last = end();
-    iterator first = begin();
-    erase(first, last);
-    insert(begin(), count, copy);
-}
-
-template __forceinline void MorphTargetTable::_Mybase::clear();
-
 typedef Map<unsigned int, TexManager::TextureManager::TexturePtr> TextureParameterMap;
 
 // MaterialObjectInstance emits the vector size used at both loop guards in WriteXML.
@@ -869,12 +853,8 @@ Morph::~Morph()
 {
     if (manager)
     {
-        NodeMap::Cursor pos = nodes.First();
-        while (pos.second)
-        {
+        for (NodeMap::Cursor pos = nodes.First(); pos.second; nodes.Next(pos))
             nodes.GetValue(pos).Release(manager);
-            nodes.Next(pos);
-        }
     }
     partNames.Clear(false);
     tintFileNames.Clear(false);
