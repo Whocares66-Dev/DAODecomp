@@ -198,7 +198,7 @@ extern const float kCreatureMapIconMinSpeed = 5.0f;  // 0x00B0F2A0 (UpdateMapIco
 extern const float kCreatureTuningSixty = 60.0f;     // 0x00B0F2A8
 extern const float kCreatureTuningHalf = 0.5f;       // 0x00B0F2AC
 
-extern const float DAT_00B58750;
+extern const float kRoomSeenDarknessLevel;
 
 CRules *g_rules;
 
@@ -11473,7 +11473,7 @@ void CCCreature::AIUpdate(float arg)
     UpdateCorpseDecay(arg * 1000.0);
     if (notHeldByCutscene)
     {
-        SetShownInRoom(room != 0 && (room)->GetDarknessLevel() < DAT_00B58750);
+        SetShownInRoom(room != 0 && (room)->GetDarknessLevel() < kRoomSeenDarknessLevel);
     }
     unsigned count = meleeRings.rings.InlineSize();
     for (unsigned int i = 0; i < count; ++i)

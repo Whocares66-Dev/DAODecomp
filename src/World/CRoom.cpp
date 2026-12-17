@@ -57,7 +57,7 @@ extern const float kRoomHalfDarkness = 0.5f;         // 0x00AFFFA8
 extern const float kRoomDarknessFadeDuration = 0.7f; // 0x00AFFFAC (StartDarknessFade)
 extern const float kRoomFullDarkness = 1.0f;         // 0x00AFFFB0
 
-extern const float DAT_00B58750;
+extern const float kRoomSeenDarknessLevel;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -167,7 +167,7 @@ void CRoom::StartDarknessFade(int seen, bool immediate)
         target = 1.0f;
         break;
     case 2:
-        target = DAT_00B58750;
+        target = kRoomSeenDarknessLevel;
         break;
     }
     float dur = kRoomDarknessFadeDuration;
