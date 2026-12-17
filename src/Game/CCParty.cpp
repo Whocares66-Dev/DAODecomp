@@ -108,9 +108,9 @@ extern CTlkTable *g_tlkTable;
 
 extern ECBase::ECString g_partyPickerName;
 
-extern const bool DAT_00AF1110;
+extern const bool g_tlkGenderMale;
 
-extern const bool DAT_00AF1111;
+extern const bool g_tlkGenderFemale;
 
 static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m, const unsigned int &key)
 {
@@ -2326,9 +2326,9 @@ void CCParty::SetLeader(unsigned int id)
     {
         leader.Set(id);
         if (creature->appearance->gender == ScriptConst::GENDER_FEMALE)
-            g_tlkTable->SetGender(DAT_00AF1111);
+            g_tlkTable->SetGender(g_tlkGenderFemale);
         else
-            g_tlkTable->SetGender(DAT_00AF1110);
+            g_tlkTable->SetGender(g_tlkGenderMale);
         ECBase::ECDynArray<unsigned int> &ids = activePartyIds;
         if (ids.VectorContains(id))
         {

@@ -226,9 +226,9 @@ extern ECBase::ECString g_emptyString;
 
 extern CTlkTable *g_tlkTable;
 
-extern const bool DAT_00AF1110;
+extern const bool g_tlkGenderMale;
 
-extern const bool DAT_00AF1111;
+extern const bool g_tlkGenderFemale;
 
 namespace EC
 {
@@ -1443,11 +1443,11 @@ void GameModeLoading::UpdateGameLoad()
         }
         if (female)
         {
-            g_tlkTable->SetGender(DAT_00AF1111);
+            g_tlkTable->SetGender(g_tlkGenderFemale);
         }
         else
         {
-            g_tlkTable->SetGender(DAT_00AF1110);
+            g_tlkTable->SetGender(g_tlkGenderMale);
         }
         int loaded = module->Load();
         if (loaded)

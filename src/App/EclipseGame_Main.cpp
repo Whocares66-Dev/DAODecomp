@@ -258,18 +258,18 @@ extern CClientExoApp *g_clientExoApp;
 
 extern CTlkTable *g_tlkTable;
 
-extern const bool DAT_00AF1110;
+extern const bool g_tlkGenderMale;
 
 static void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
-    table->tlkFlag = DAT_00AF1110;
+    table->tlkFlag = g_tlkGenderMale;
     table->GetString(id, out, 0);
 }
 
 ECBase::ECString LookupText(int id)
 {
     ECBase::ECString text;
-    g_tlkTable->tlkFlag = DAT_00AF1110;
+    g_tlkTable->tlkFlag = g_tlkGenderMale;
     g_tlkTable->GetString(id, &text, 0);
     return text;
 }

@@ -20,8 +20,8 @@ Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
 
-extern const bool DAT_00AF1110 = false;
-extern const bool DAT_00AF1111 = true;
+extern const bool g_tlkGenderMale = false;
+extern const bool g_tlkGenderFemale = true;
 
 extern const int DAT_00AF0464;
 extern const unsigned int DAT_00AF046C;

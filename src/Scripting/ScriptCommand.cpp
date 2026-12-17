@@ -1122,11 +1122,11 @@ Messages::ClassInfo OpenStoreMessage::s_classInfo = {-1, 0};
 
 CTlkTable *g_tlkTable;
 
-extern const bool DAT_00AF1110;
+extern const bool g_tlkGenderMale;
 
 static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
-    table->tlkFlag = DAT_00AF1110;
+    table->tlkFlag = g_tlkGenderMale;
     table->GetString(id, out, 0);
 }
 
@@ -1167,7 +1167,7 @@ static inline ScriptVariableTable *GetVariables(CCObject *object)
 
 extern CRules *g_rules;
 
-extern const bool DAT_00AF1111;
+extern const bool g_tlkGenderFemale;
 
 static inline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
 {
@@ -3872,8 +3872,8 @@ int CVirtualMachineCommands::GETTLKTABLESTRING(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return VMError::StackUnderflow;
-    if (flag != DAT_00AF1110 && flag != DAT_00AF1111)
-        flag = DAT_00AF1110;
+    if (flag != g_tlkGenderMale && flag != g_tlkGenderFemale)
+        flag = g_tlkGenderMale;
     SetTlkFlagAndGet(g_tlkTable, flag, id, &s1);
     s2 = s1;
     if (g_pVirtualMachine->StackPushString(&s2) == 0)

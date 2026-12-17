@@ -204,9 +204,9 @@ CRules *g_rules;
 
 extern CTlkTable *g_tlkTable;
 
-extern const bool DAT_00AF1111; // true (1): female gender argument for CTlkTable::SetGender
+extern const bool g_tlkGenderFemale;
 
-extern const bool DAT_00AF1110; // false (0): male gender argument for CTlkTable::SetGender
+extern const bool g_tlkGenderMale;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -4316,10 +4316,10 @@ void CCCreature::SetGender(unsigned char gender)
         return;
     if (appearance->gender == ScriptConst::GENDER_FEMALE)
     {
-        g_tlkTable->SetGender(DAT_00AF1111); // 1 (female)
+        g_tlkTable->SetGender(g_tlkGenderFemale);
         return;
     }
-    g_tlkTable->SetGender(DAT_00AF1110); // 0 (male)
+    g_tlkTable->SetGender(g_tlkGenderMale);
 }
 
 // FUNCTION: 0x006A6940

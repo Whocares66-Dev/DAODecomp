@@ -314,11 +314,11 @@ extern const float g_lineOfSightEyeHeight;
 
 extern CTlkTable *g_tlkTable;
 
-extern const bool DAT_00AF1110;
+extern const bool g_tlkGenderMale;
 
 static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
-    table->tlkFlag = DAT_00AF1110;
+    table->tlkFlag = g_tlkGenderMale;
     table->GetString(id, out, 0);
 }
 
