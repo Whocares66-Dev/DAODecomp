@@ -127,7 +127,7 @@ inline __declspec(noinline) TokenRoots *RootAttribute::GetValueAddress()
 }
 
 // FUNCTION: 0x005C6550
-unsigned int SmartData::TokenManager::FindKeyOfObject(void *object)
+unsigned int SmartData::TokenManager::FindKeyOfObject(SmartObject *object)
 {
     TokenRoots *roots = tokens.GetValueAddress();
     TokenRoots::Cursor pos = roots->First();

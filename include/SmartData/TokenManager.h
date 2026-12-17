@@ -49,7 +49,7 @@ class TokenManager
     IAttribute *FindRoot(unsigned int key);
     SmartObject *GetObject(unsigned int key);             // 0x005C6230: FindRoot(key), then its Get
     SmartObject *GetObjectByName(ECBase::ECString *name); // 0x00650F70: tokens.GetMemberId(key), then GetObject
-    unsigned int FindKeyOfObject(void *object);           // 0x005C6550: 0xFFFFFFFF when absent
+    unsigned int FindKeyOfObject(SmartObject *object);    // 0x005C6550: 0xFFFFFFFF when absent
                                                           // (~SmartObject 0x005C5B30)
     void SetPlaceholderObject(unsigned int key);          // 0x005C6750: SetObject(key, &placeholder)
     // 0x005C6F20: the member names of every lookup (push_back 0x0040AB40,
