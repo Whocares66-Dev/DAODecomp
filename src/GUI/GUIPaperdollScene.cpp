@@ -2331,30 +2331,7 @@ void GUI::GUIPaperdoll::RegisterClass()
 
 // FUNCTION: 0x007BDB90 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray
 
-// FUNCTION: 0x007BDEE0
-GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll &other)
-    : SmartObject(other), sourceCreature(other.sourceCreature), paperCreature(other.paperCreature),
-      ownsPaperCreature(other.ownsPaperCreature), lightRig(other.lightRig), lightProbe(other.lightProbe),
-      renderTargetHandle(other.renderTargetHandle), renderer(other.renderer), scene(other.scene),
-      sceneCamera(other.sceneCamera), tokenObserver(other.tokenObserver),
-      morphUpdatesSuspended(other.morphUpdatesSuspended), updatesPortrait(other.updatesPortrait), tree(other.tree),
-      abilityIds(other.abilityIds), seededCharacters(other.seededCharacters), rotationSpeed(other.rotationSpeed),
-      creatureOrientation(other.creatureOrientation), creaturePosition(other.creaturePosition),
-      paperdollMode(other.paperdollMode), cameraMode(other.cameraMode), hasTattoo(other.hasTattoo),
-      cameraPitch(other.cameraPitch), cameraPosition(other.cameraPosition),
-      cameraTargetPosition(other.cameraTargetPosition), cameraPivot(other.cameraPivot),
-      cameraOrientation(other.cameraOrientation), cameraTargetOrientation(other.cameraTargetOrientation),
-      cameraBlendActive(other.cameraBlendActive), snapNextCameraPreset(other.snapNextCameraPreset),
-      cameraBlendElapsed(other.cameraBlendElapsed), idleAnimationTimer(other.idleAnimationTimer),
-      headMorphModel(other.headMorphModel), headMorphPartNames(other.headMorphPartNames),
-      morphRecipe(other.morphRecipe), keptMorphWeights(other.keptMorphWeights), sliderValues(other.sliderValues),
-      tattoos(other.tattoos), lister2d0(other.lister2d0), renderTargetWidth(other.renderTargetWidth),
-      renderTargetHeight(other.renderTargetHeight), commands(other.commands), lastMorph(other.lastMorph),
-      creatureRequestId(other.creatureRequestId), morphApplyRequestId(other.morphApplyRequestId),
-      morphSub2f8(other.morphSub2f8), morphSub2fc(other.morphSub2fc), screenshotPaperdoll(other.screenshotPaperdoll),
-      sync310(other.sync310), creatureSelectionMode(other.creatureSelectionMode)
-{
-}
+// FUNCTION: 0x007BDEE0 GUI::GUIPaperdoll::GUIPaperdoll(const GUI::GUIPaperdoll &)
 
 // FUNCTION: 0x007BE420
 SmartData::SmartObject *GUI::GUIPaperdoll::Clone()
