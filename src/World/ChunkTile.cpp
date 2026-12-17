@@ -186,7 +186,7 @@ static inline float MinimumDetailDistance(double distance, float minimum)
 // FUNCTION: 0x005CBD00
 void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
 {
-    _mm_store_ps(&boundsSphere.x, sphere->v);
+    boundsSphere = Vector3f(sphere->v);
     boundsRadius = radius;
     radiusSq = radius * radius;
 
