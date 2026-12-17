@@ -1980,7 +1980,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
     }
     else
     {
-        if (!field_0x299)
+        if (!skipUnauthorizedAddInCheck)
         {
             ECBase::ECString unauthList;
             AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
@@ -2019,7 +2019,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414946, name, 0);
     }
     addInWarningAccepted = false;
-    field_0x299 = false;
+    skipUnauthorizedAddInCheck = false;
     GameMode::ResetTimeInModes();
     return 1;
 }
@@ -2182,8 +2182,6 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
     return true;
 }
 
-// From
-// src/App/0x005DAD90_CClientExoApp_HandleMessage_LoadModuleSkipUnauthorizedMessage.cpp
 // FUNCTION: 0x005DAD90
 bool CClientExoApp::HandleMessage(const ::LoadModuleSkipUnauthorizedMessage &message)
 {
@@ -2195,7 +2193,7 @@ bool CClientExoApp::HandleMessage(const ::LoadModuleSkipUnauthorizedMessage &mes
     }
     if (moduleName.size() != 0)
     {
-        field_0x299 = true;
+        skipUnauthorizedAddInCheck = true;
         LoadModule(moduleName, false);
     }
     return true;
@@ -2233,8 +2231,8 @@ CClientExoApp::CClientExoApp(const CClientExoApp &o)
       pendingLoadSlotKind(o.pendingLoadSlotKind), disabledAddInNames(o.disabledAddInNames),
       disabledAddInUids(o.disabledAddInUids), missingAddInNames(o.missingAddInNames),
       unauthorizedAddInNames(o.unauthorizedAddInNames), addInWarningAccepted(o.addInWarningAccepted),
-      field_0x299(o.field_0x299), moduleName(o.moduleName), moduleId(o.moduleId), timeScale(o.timeScale),
-      timeScaleHolds(o.timeScaleHolds)
+      skipUnauthorizedAddInCheck(o.skipUnauthorizedAddInCheck), moduleName(o.moduleName), moduleId(o.moduleId),
+      timeScale(o.timeScale), timeScaleHolds(o.timeScaleHolds)
 {
 }
 
@@ -2380,8 +2378,8 @@ CClientExoApp::CClientExoApp()
       nameRegistry(0), scriptCommands(0), netHostState(0), v1ec(0), reserved1FC(0), reserved200(0),
       playStartupMovies(1), reserved208(0), reserved20C(DAT_00B5940C), conversationParameter(0), conversationAmbient(0),
       pendingLoadPath(), pendingLoadCharacter(), disabledAddInNames(0), disabledAddInUids(0), missingAddInNames(0),
-      unauthorizedAddInNames(0), addInWarningAccepted(false), field_0x299(false), moduleName(), moduleId(-1),
-      timeScaleHolds(0)
+      unauthorizedAddInNames(0), addInWarningAccepted(false), skipUnauthorizedAddInCheck(false), moduleName(),
+      moduleId(-1), timeScaleHolds(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"CClientExoApp", this);
     if (StaticClassInfo()->id == -1)

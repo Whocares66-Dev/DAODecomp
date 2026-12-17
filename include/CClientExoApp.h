@@ -286,13 +286,13 @@ class CClientExoApp : public SmartData::SmartObject
     ECBase::ECDynArray<ECBase::ECString> missingAddInNames;  // +0x278: 0x005DC7A7
     ECBase::ECDynArray<ECBase::ECString> unauthorizedAddInNames; // +0x288: 0x005DC7B8
     bool addInWarningAccepted;                                   // +0x298: cleared 0x005DC7C8
-    bool field_0x299;                                            // +0x299: 0x005DAE19 in
-                                                                 // HandleMessage_LoadModuleSkipUnauthorizedMessage
-    ECBase::ECString moduleName;                                 // +0x29C: 0x005DC7D4
-    unsigned int moduleId;                                       // +0x2B8: 0x005D4FD4 in GetModule
-    Math::SineFade timeScale;                                    // +0x2BC: 0x005D77AA in FrameUpdate
-    ECBase::ECDynArray<unsigned int> timeScaleHolds;             // +0x2DC: 0x005DC80F
-    int reserved2EC;                                             // +0x2EC
+    bool skipUnauthorizedAddInCheck; // +0x299: set by HandleMessage(LoadModuleSkipUnauthorizedMessage) 0x005DAE19
+                                     // before LoadModule, which then skips its unauthorized add-in list
+    ECBase::ECString moduleName;     // +0x29C: 0x005DC7D4
+    unsigned int moduleId;           // +0x2B8: 0x005D4FD4 in GetModule
+    Math::SineFade timeScale;        // +0x2BC: 0x005D77AA in FrameUpdate
+    ECBase::ECDynArray<unsigned int> timeScaleHolds; // +0x2DC: 0x005DC80F
+    int reserved2EC;                                 // +0x2EC
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
