@@ -144,4 +144,4 @@ void GraphicsStructures::ObjectNodeEmitter::vf94()
 {
 }
 
-extern const int DAT_00AF7EA0 = 5;
+extern const int kSplatGridDimension = 5;

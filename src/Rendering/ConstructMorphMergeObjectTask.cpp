@@ -71,9 +71,9 @@ extern template class Multithreading::SynchSafePointer<GraphicsStructures::Objec
 // FUNCTION: 0x00ACF9D0 `dynamic initializer for 'g_triangulateInfinity''
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
-// FUNCTION: 0x00ACF9E0 `dynamic initializer for 'DAT_00C31D8C''
-// FUNCTION: 0x00AD5F30 `dynamic atexit destructor for 'DAT_00C31D8C''
-ECBase::ECString DAT_00C31D8C(L".mor");
+// FUNCTION: 0x00ACF9E0 `dynamic initializer for 'g_morExtension''
+// FUNCTION: 0x00AD5F30 `dynamic atexit destructor for 'g_morExtension''
+ECBase::ECString g_morExtension(L".mor");
 
 // FUNCTION: 0x00ACFA00 `dynamic initializer for 'g_mmhExtension''
 // FUNCTION: 0x00AD5F40 `dynamic atexit destructor for 'g_mmhExtension''
@@ -1346,8 +1346,8 @@ Multithreading::SynchSafePointer<Morph> LoadMorph(const ECBase::ECString *name, 
 {
     Multithreading::SynchSafePointer<Morph> result(0);
     ECBase::ECString lower = name->ToLowerAscii();
-    unsigned int extension = lower.find(DAT_00C31D8C, 0);
-    const ECBase::ECString &suffix = extension != ECBase::ECString::npos ? g_emptyString : DAT_00C31D8C;
+    unsigned int extension = lower.find(g_morExtension, 0);
+    const ECBase::ECString &suffix = extension != ECBase::ECString::npos ? g_emptyString : g_morExtension;
     ECBase::ECString morphName = lower + suffix;
     ECBase::ECString xmlName = morphName + g_xmlExtension;
     if (ECResMan::IsValidResourceName(xmlName, false))

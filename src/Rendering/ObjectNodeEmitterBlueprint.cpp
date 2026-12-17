@@ -12,7 +12,7 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "GraphicsStructures/TriangleIndices16.h"
 
-extern const int DAT_00AF7EA0;
+extern const int kSplatGridDimension;
 
 // FUNCTION: 0x00ACF870 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::s_default''
 // FUNCTION: 0x00AD5E70 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::s_default''
@@ -384,8 +384,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     }
     if (splat.width > 0.0f)
     {
-        node->splatObject =
-            new SplatObject(splat.name, splat.gridColumns, splat.gridRows, DAT_00AF7EA0, &splat.colourMultiplier);
+        node->splatObject = new SplatObject(splat.name, splat.gridColumns, splat.gridRows, kSplatGridDimension,
+                                            &splat.colourMultiplier);
         if (splat.flip.type != 0)
         {
             int w = splat.flip.columns;
