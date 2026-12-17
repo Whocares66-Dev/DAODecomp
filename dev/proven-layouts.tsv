@@ -19118,7 +19118,6 @@ CameraControllerBase	0x25	3	bool	resetPending	1	1	src/GameModes/0x006C5950_GameM
 CameraControllerBase	0x25	3	unsigned char	resetPending	1	1	src/GameModes/0x006C60F0_GameModeLoading_BeginFade.cpp	used
 CameraControllerBase	0x26	1	unsigned char	blocked	4	3	src/Camera/0x007EDBD0_CameraControllerBase_ApplyZoomDelta.cpp	own
 CameraControllerBase	0x26	1	unsigned char	blocked	1	1	src/Camera/0x0076FAA0_CameraControllerExplore_OnZoomChanged.cpp	base-of-matched
-CameraControllerBase	0x27	1	unsigned char	unk27	2	0	src/Camera/0x007EDBD0_CameraControllerBase_ApplyZoomDelta.cpp	own
 CameraControllerBase	0x28	4	float	field_0x28	1	1	src/Camera/0x007EE680_CameraControllerBase_OnZoomChanged.cpp	own
 CameraControllerBase	0x28	4	float	field28	1	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x28	4	float	unk28	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
@@ -19141,14 +19140,9 @@ CameraControllerBase	0x58	4	unsigned char	targetChanged	1	1	src/Camera/0x007EE84
 CameraControllerBase	0x58	1	unsigned char	targetChanged	2	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x59	3	unsigned char	lastInputAnalog	1	0	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x59	1	unsigned char	lastInputAnalog	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
-CameraControllerBase	0x5A	1	unsigned char	unk5a	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
-CameraControllerBase	0x5B	1	unsigned char	unk5b	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
 CameraControllerBase	0x5C	4	int	pitchLock	2	2	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x60	4	unsigned char	hadInput	1	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x60	1	unsigned char	hadInput	1	1	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
-CameraControllerBase	0x61	1	unsigned char	unk61	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
-CameraControllerBase	0x62	1	unsigned char	unk62	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
-CameraControllerBase	0x63	1	unsigned char	unk63	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
 CameraControllerBase	0x64	4	float	zoomLeast	6	6	src/Camera/0x007EE680_CameraControllerBase_OnZoomChanged.cpp	own
 CameraControllerBase	0x68	4	float	zoomMost	6	5	src/Camera/0x007EE680_CameraControllerBase_OnZoomChanged.cpp	own
 CameraControllerBase	0x6C	4	float	keyTurnRate	2	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own

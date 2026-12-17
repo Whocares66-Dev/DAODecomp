@@ -74,7 +74,6 @@ class CameraControllerBase
     unsigned char field24;                         // +0x24
     unsigned char resetPending;                    // +0x25
     unsigned char blocked;                         // +0x26
-    unsigned char unk27;                           // +0x27
     float field_0x28;                              // +0x28
     float targetHeight;                            // +0x2C
     float field30;                                 // +0x30
@@ -86,13 +85,8 @@ class CameraControllerBase
     float field54;                                 // +0x54
     unsigned char targetChanged;                   // +0x58
     unsigned char lastInputAnalog;                 // +0x59
-    unsigned char unk5a;                           // +0x5A
-    unsigned char unk5b;                           // +0x5B
     int pitchLock;                                 // +0x5C
     unsigned char hadInput;                        // +0x60
-    unsigned char unk61;                           // +0x61
-    unsigned char unk62;                           // +0x62
-    unsigned char unk63;                           // +0x63
     float zoomLeast;                               // +0x64
     float zoomMost;                                // +0x68
     float keyTurnRate;                             // +0x6C
