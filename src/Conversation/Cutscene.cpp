@@ -448,7 +448,7 @@ void CutscenePlayer::SetStageSpeaker(unsigned int speakerId)
 // FUNCTION: 0x007CD050
 void CutscenePlayer::SetView(const Math::Vector4f *position, const Quaternion *orientation, float fov)
 {
-    viewPosition.v = position->v;
+    viewPosition = *position;
     viewOrientation = *orientation;
     viewFov = fov;
 }
@@ -716,7 +716,7 @@ void CutscenePlayer::SetStage(const Math::Vector4f *position, const Quaternion *
 {
     if (stageResRef.size() != 0)
     {
-        stagePosition.v = position->v;
+        stagePosition = *position;
         stageOrientation = *orientation;
     }
 }
@@ -1708,7 +1708,8 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 GameModeController *controller = g_clientExoApp->gameModeController;
                 if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
                 {
-                    GameModeCutscene *mode = static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
+                    GameModeCutscene *mode =
+                        static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
                     mode->SetSubtitle(line, isSpeaking);
                 }
                 else if (controller->GetGameMode() == ScriptConst::GM_DIALOG)
@@ -1756,7 +1757,8 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                     GameModeController *controller = g_clientExoApp->gameModeController;
                     if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
                     {
-                        GameModeCutscene *mode = static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
+                        GameModeCutscene *mode =
+                            static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
                         mode->ClearSubtitle(*text.GetText());
                     }
                     else if (controller->GetGameMode() == ScriptConst::GM_DIALOG)
@@ -5879,7 +5881,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         Math::Vector4f origin(0.0f, 0.0f, 0.0f);
         Math::Vector4f position;
         reader->ReadFloatVector3(&position, FieldById(reader, Gff4::FieldId::CutsceneLodOriginPos), &origin.x);
-        lodOriginPos.v = position.v;
+        lodOriginPos = position;
         lodOriginOri = reader->ReadFloatVector4ById(Gff4::FieldId::CutsceneLodOriginOri, *Quaternion::UnitW());
     }
     henchmanActions = ReadActionList(reader, Gff4::FieldId::CutsceneHenchmanActions);

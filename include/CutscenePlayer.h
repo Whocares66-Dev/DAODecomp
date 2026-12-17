@@ -3,6 +3,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Math/Float3.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include "Quaternion.h"
 #include "Resources.h"
 #include "ECBase/ECString.h"
@@ -144,14 +145,14 @@ class CutscenePlayer
                                                 // 0x007E2742 and assigns the name argument)
     ECBase::ECString stageResRef;               // +0x048 (Load 0x007E1A8C assigns it from field
                                                 // 5017; SetStage tests its length)
-    Math::Vector4f viewPosition;                // +0x070 (SetView 0x007CD05F movaps)
+    Pathfinding::Vector4f viewPosition;         // +0x070 (SetView 0x007CD05F movaps)
     Quaternion viewOrientation;                 // +0x080 (SetView; the constructor stores
                                                 // identity at 0x007E2769..0x007E277D)
     float viewFov;                              // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
     int state;                                  // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
     unsigned char ownsScene;                    // +0x098 (Update 0x007E3D30 case 2 tests it)
     unsigned char flags;                        // +0x099 (Update tests 2 and 4)
-    Math::Vector4f stagePosition;               // +0x0A0 (SetStage 0x007CDC55 movaps)
+    Pathfinding::Vector4f stagePosition;        // +0x0A0 (SetStage 0x007CDC55 movaps)
     Quaternion stageOrientation;                // +0x0B0 (SetStage 0x007CDC5E..)
     Resources stageResource;                    // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
                                                 // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
@@ -198,7 +199,7 @@ class CutscenePlayer
     EC::Cutscene::Actor *cameraActor;                    // +0x1D8
     ECBase::ECDynArray<EC::Cutscene::Curve *> lodCurves; // +0x1DC (Load 0x007E1EBD resizes it and fills it with new
                                                          // Curve, operator new 0x2C)
-    Math::Vector4f lodOriginPos;                         // +0x1F0 (Load 0x007E1FB0 movaps;
+    Pathfinding::Vector4f lodOriginPos;                  // +0x1F0 (Load 0x007E1FB0 movaps;
                                                          // SampleLodPosition 0x007D2E29)
     Quaternion lodOriginOri;                             // +0x200 (Load 0x007E1FD3..0x007E1FFA; the default
                                                          // is UnitW)
