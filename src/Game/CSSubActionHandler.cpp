@@ -67,7 +67,7 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 extern CRules *g_rules;
 extern const float kSubActionEpsilon;
-extern const float DAT_00B596AC;
+extern const float kMovementTurnDoneDegrees;
 
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
 float CSSubActionHandler::s_flyMaxDistance = 30.0f;
@@ -1780,13 +1780,13 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, Math::V
         float turnDegrees = fabsf(turnAngle);
         if (arrays->GetFlag(0) == 0)
         {
-            if (turnDegrees <= DAT_00B596AC)
+            if (turnDegrees <= kMovementTurnDoneDegrees)
             {
                 return 1;
             }
             arrays->SetFlag(0, 1);
         }
-        if (turnDegrees > DAT_00B596AC && (owner->GetEffectsFlags() & 2) != 0)
+        if (turnDegrees > kMovementTurnDoneDegrees && (owner->GetEffectsFlags() & 2) != 0)
         {
             return -8;
         }
@@ -1809,7 +1809,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, Math::V
                 mc->Update(&snap);
                 obj->SetOrientation(&snap.direction);
             }
-            if (turnDegrees <= DAT_00B596AC)
+            if (turnDegrees <= kMovementTurnDoneDegrees)
             {
                 mc->ClearMoveTarget();
                 mc->RequestStop();
@@ -1819,7 +1819,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, Math::V
         else
         {
             owner->SetFacingAngle(Vector3::ToAngle(in));
-            if (turnDegrees <= DAT_00B596AC)
+            if (turnDegrees <= kMovementTurnDoneDegrees)
                 return 1;
         }
     }
