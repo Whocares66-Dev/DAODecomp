@@ -721,11 +721,11 @@ inline IAreaLayout::~IAreaLayout()
 
 // FUNCTION: 0x005C9FD0
 EC::ChunkManager::ChunkManager()
-    : pendingRoomsMutex(true, 0), pendingRoomIds(0), scene(0), layoutPolicy(0), viewers(0), activeViewers(0), f508(0),
-      f50C(0), initialized(false), field520(0, 0, 0), layoutChunk(0), speedTreeLibrary(0), skydomeObject(0),
-      speedTreeWind(0), lastUpdateTicks(0), streamPoint(0, 0, 0), useViewers(true), forceFullDetail(false),
-      lodPosition(0, 0, 0), useLodPosition(false), teleportLoading(false), pausedBeforeTeleport(0),
-      loadingSceneShown(false), lodUpdateDone(false)
+    : pendingRoomsMutex(true, 0), pendingRoomIds(0), scene(0), layoutPolicy(0), viewers(0), activeViewers(0),
+      overridePolicy(0), overrideViewer(0), initialized(false), field520(0, 0, 0), layoutChunk(0), speedTreeLibrary(0),
+      skydomeObject(0), speedTreeWind(0), lastUpdateTicks(0), streamPoint(0, 0, 0), useViewers(true),
+      forceFullDetail(false), lodPosition(0, 0, 0), useLodPosition(false), teleportLoading(false),
+      pausedBeforeTeleport(0), loadingSceneShown(false), lodUpdateDone(false)
 {
 }
 
@@ -843,7 +843,7 @@ void EC::ChunkManager::Update()
             room->Update(dt, this);
     }
 
-    if (f508)
+    if (overridePolicy)
     {
         int state;
         for (unsigned int i = 0; i < count; ++i)
@@ -851,12 +851,12 @@ void EC::ChunkManager::Update()
             IRoomLayout *room = roomList[i];
             if (room && room->loadState != 3)
             {
-                f508->Decide(this, 0, room, &state);
+                overridePolicy->Decide(this, 0, room, &state);
                 room->SetState(state, this, 0);
             }
         }
     }
-    else if (f50C)
+    else if (overrideViewer)
     {
         int state = 0;
         for (unsigned int i = 0; i < count; ++i)
@@ -864,8 +864,8 @@ void EC::ChunkManager::Update()
             IRoomLayout *room = roomList[i];
             if (room && room->loadState != 3)
             {
-                f50C->Update(this);
-                f50C->DecideRoomState(this, room, &state);
+                overrideViewer->Update(this);
+                overrideViewer->DecideRoomState(this, room, &state);
                 if (state)
                     room->SetState(state, this, 0);
             }

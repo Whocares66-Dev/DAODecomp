@@ -95,8 +95,11 @@ class ChunkManager : public IAreaLayout
     // +0x4F8: the active viewers, refilled from viewers by SetViewer (0x005C9968
     // Clear, 0x005C998B push_back of each one whose +0x20 is set)
     ECBase::ECDynArray<EC::ChunkViewer *> activeViewers;
-    ILayoutPolicy *f508;                                    // +0x508
-    EC::ChunkViewer *f50C;                                  // +0x50C
+    // +0x508 / +0x50C: when set, Update (0x005CA1B0) asks this policy (Decide), else this viewer
+    // (DecideRoomState), for each room's state instead of running UpdateRoomStates; the constructor
+    // clears both and nothing else stores them
+    ILayoutPolicy *overridePolicy;                          // +0x508
+    EC::ChunkViewer *overrideViewer;                        // +0x50C
     bool initialized;                                       // +0x510
     Math::Vector4f field520;                                // +0x520 (movaps [esi+0x520] in
                                                             // Initialize, 0x005C970A)
