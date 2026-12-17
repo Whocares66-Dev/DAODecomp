@@ -7141,10 +7141,7 @@ inline Fesl::AchievementService::AchievementService(ServiceHubImpl *hub) : HubSe
 // FUNCTION: 0x00426140
 Fesl::AchievementService *FUN_00426140(ServiceHubImpl *hub)
 {
-    void *memory = FeslAllocImpl(sizeof(Fesl::AchievementService));
-    if (memory)
-        return new (memory) Fesl::AchievementService(hub);
-    return 0;
+    return new Fesl::AchievementService(hub);
 }
 
 // Reads the next achievement record and advances the iterator.
@@ -7955,10 +7952,7 @@ inline Fesl::GameSummaryService::GameSummaryService(::ServiceHubImpl *hub) : Hub
 // FUNCTION: 0x00427DB0
 Fesl::GameSummaryService *FUN_00427DB0(ServiceHubImpl *param)
 {
-    void *mem = FeslAllocImpl(sizeof(Fesl::GameSummaryService));
-    if (mem)
-        return new (mem) Fesl::GameSummaryService(param);
-    return 0;
+    return new Fesl::GameSummaryService(param);
 }
 
 // FUNCTION: 0x00427E20
@@ -8273,8 +8267,7 @@ inline Fesl::RankingService::RankingService(::ServiceHubImpl *hub) : HubService(
 // FUNCTION: 0x00428870
 Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub)
 {
-    void *memory = FeslAllocImpl(sizeof(Fesl::RankingService));
-    return memory ? new (memory) Fesl::RankingService(hub) : 0;
+    return new Fesl::RankingService(hub);
 }
 
 namespace Fesl
@@ -8749,8 +8742,7 @@ inline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : HubService(
 // FUNCTION: 0x004297C0
 Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
 {
-    void *memory = FeslAllocImpl(sizeof(Fesl::TheaterService));
-    return memory ? new (memory) Fesl::TheaterService(hub) : 0;
+    return new Fesl::TheaterService(hub);
 }
 
 inline Fesl::ServiceRegistrar::~ServiceRegistrar()
@@ -9756,8 +9748,7 @@ inline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hu
 // FUNCTION: 0x0042B8B0
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
 {
-    void *memory = FeslAllocImpl(sizeof(Fesl::AccountService));
-    return memory ? new (memory) Fesl::AccountService(hub) : 0;
+    return new Fesl::AccountService(hub);
 }
 
 namespace Fesl
@@ -11518,8 +11509,7 @@ void CoreServicesRegistration::Initialize()
     ServiceHubImpl *first = DAT_00C1D9E4;
     first->services[6] = FUN_00427400(DAT_00C1D9E4);
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    void *mem = FeslAllocImpl(sizeof(ChunkService));
-    DAT_00C1D9E4->services[4] = mem ? new (mem) ChunkService(hub) : 0;
+    DAT_00C1D9E4->services[4] = new ChunkService(hub);
     ServiceHubImpl *second = DAT_00C1D9E4;
     second->services[0] = FUN_0042B8B0(DAT_00C1D9E4);
     ServiceHubImpl *third = DAT_00C1D9E4;

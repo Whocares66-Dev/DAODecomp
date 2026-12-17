@@ -19,12 +19,6 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
   public:
     // The factory 0x00427400 inlines the construction: the flags, then the shared command table (0x00422740).
     explicit SystemService(::ServiceHubImpl *owner);
-    static void *operator new(size_t size)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        return DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(size, 0) : malloc(size);
-    }
 
     virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460 (folded): the hub's transactor
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x00426FE0
