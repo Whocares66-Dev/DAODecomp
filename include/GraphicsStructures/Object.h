@@ -169,7 +169,7 @@ class Object : public Graphics::IAnimatable,
                                          const ECBase::ECString *treeName); // slot 29, 0x005473C0
     virtual unsigned char IsAnimationNodeLooping(const ECBase::ECString *clipName,
                                                  const ECBase::ECString *treeName); // slot 30, 0x005474A0
-    virtual unsigned int slot31();                                                  // slot 31, 0x004431A0 (unk30)
+    virtual unsigned int slot31();                                                  // slot 31, 0x004431A0 (objectId)
     virtual bool HasAnimationNode(const ECBase::ECString &treeName,
                                   const ECBase::ECString &nodeName); // slot 32, 0x00546C50
     virtual void AddDependent(Dependency *dependency);      // slot 33, 0x0054DCA0 (push_back on dependents +0x264;
@@ -461,9 +461,13 @@ class Object : public Graphics::IAnimatable,
 
     ECBase::ECString modelName; // +0x14 (Object::Object 0x0054F990 copies its
                                 // name argument here)
-    unsigned int unk30;         // +0x30 (Object::Object 0x0054FA1E stores its second argument;
+    unsigned int objectId;      // +0x30 (Object::Object 0x0054FA1E stores its second argument, the game
+                                // object's id: ModelAnimationTree 0x00814260 fires its events for it,
+                                // AnimModelLods::ReleaseModelLod 0x00A67CF0 recycles under it;
                                 // CreateCopy 0x0054FE63 passes it to ObjectBlueprint::Instantiate)
-    unsigned int unk34;         // +0x34 (Object::Object 0x0054FA2A stores its third argument)
+    unsigned int actorObjectId; // +0x34 (Object::Object 0x0054FA2A stores its third argument; read
+                                // through vf20 for the physics actors' object id, PhysicsActor
+                                // 0x00820470 SetActorObjectId, PhysicsObject 0x00839DA0)
     unsigned int groupsMask;    // +0x38
     bool groupsMaskPending;     // +0x3C
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x40, weak byte +0x44 (~Object 0x0054F230 clears it

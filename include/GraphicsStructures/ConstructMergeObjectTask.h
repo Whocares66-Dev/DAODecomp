@@ -25,6 +25,7 @@ class ConstructMergeObjectTask : public ConstructTask
     Multithreading::Event *completionEvent;
     ECBase::ECDynArray<ECBase::ECString> *mergePartNames;
     ECBase::ECString name;
-    int unk40, unk44, groupsMask, limit, memoryPoolId;
+    int objectId, actorObjectId, groupsMask, limit, memoryPoolId; // +0x40..+0x50 (Reset 0x00577070; Execute
+                                                                  // 0x00572E90 passes them to CreateMergeObjectDirect)
 };
 } // namespace GraphicsStructures

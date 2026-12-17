@@ -1012,7 +1012,7 @@ ECBase::ECString *GraphicsStructures::Object::slot02()
 // folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
 int GraphicsStructures::Object::slot15()
 {
-    return unk30;
+    return objectId;
 }
 
 // folded in the exe with Stub::GetAddress_0x40 (0x00571500)
@@ -1029,7 +1029,7 @@ void GraphicsStructures::Object::slot70(float *)
 // folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
 unsigned int GraphicsStructures::Object::vf20()
 {
-    return unk34;
+    return actorObjectId;
 }
 
 // FUNCTION: 0x00543F80 ECBase::ECDynArray<MeshLightmapRecord>::IsEmpty
@@ -4922,21 +4922,21 @@ inline unsigned int GraphicsStructures::Object::GetRenderableNodeCount()
 // FUNCTION: 0x0054F990
 GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int objectId, unsigned int actorObjectId,
                                    unsigned int groupsMask, bool flag)
-    : modelName(name), unk30(objectId), unk34(actorObjectId), groupsMask(groupsMask), groupsMaskPending(false),
-      blueprint(0), parts(0), rootNode(0), scale(1.0f), renderableNodes(0), lightNodes(0), boneNodes(0),
-      attachedObjects(0), emitters(0), physicsNodes(0), snapToPointNodes(0), usePointNodes(0), physicsNodesBuilt(false),
-      snapToPointsBuilt(false), usePointsBuilt(false), headBaseNodeIndex(-1), trackedNode(0), transformsPending(true),
-      forceUpdate(false), hasEmitterBindRules(false), place(0.0f, 0.0f, 0.0f, 1.0f), lastPlace(0.0f, 0.0f, 0.0f, 1.0f),
-      orientation(0.0f, 0.0f, 0.0f, 1.0f), lastOrientation(0.0f, 0.0f, 0.0f, 1.0f), boundsMin(0.0f, 0.0f, 0.0f),
-      boundsMax(0.0f, 0.0f, 0.0f), animationTrees(0), clipKeyCursors(0), trackRowsInUse(0), controllers(0),
-      physicsObject(0), facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0), completedPhases(0),
-      dependencies(0), blendNodes(0), overrideClips(0), additiveClips(0), boundingShapeObjects(0), triggerSubObject(0),
-      simulatableUserData(0), boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001), dependents(0), crustMap(0),
-      isCrustEffect(false), hasInstantiatedCrustHooks(false), morphRef(0), animationScale(1.0f, 1.0f, 1.0f),
-      applyAnimationTrees(true), boundingSphereCenter(0.0f, 0.0f, 0.0f, 0.0f), boundingSphereRadius(0.0f),
-      tintColor(0.0f, 0.0f, 0.0f, 0.0f), variationTint(1.0f, 1.0f, 1.0f, 1.0f), animationSpeed(1.0), soundMaterial(-1),
-      remoteMaterial(0), appliedRemoteMaterial(0), hasAppliedRemoteMaterial(false), umbraProxy(0), roomId1(-1),
-      roomId2(-1), lightState(0)
+    : modelName(name), objectId(objectId), actorObjectId(actorObjectId), groupsMask(groupsMask),
+      groupsMaskPending(false), blueprint(0), parts(0), rootNode(0), scale(1.0f), renderableNodes(0), lightNodes(0),
+      boneNodes(0), attachedObjects(0), emitters(0), physicsNodes(0), snapToPointNodes(0), usePointNodes(0),
+      physicsNodesBuilt(false), snapToPointsBuilt(false), usePointsBuilt(false), headBaseNodeIndex(-1), trackedNode(0),
+      transformsPending(true), forceUpdate(false), hasEmitterBindRules(false), place(0.0f, 0.0f, 0.0f, 1.0f),
+      lastPlace(0.0f, 0.0f, 0.0f, 1.0f), orientation(0.0f, 0.0f, 0.0f, 1.0f), lastOrientation(0.0f, 0.0f, 0.0f, 1.0f),
+      boundsMin(0.0f, 0.0f, 0.0f), boundsMax(0.0f, 0.0f, 0.0f), animationTrees(0), clipKeyCursors(0), trackRowsInUse(0),
+      controllers(0), physicsObject(0), facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0),
+      completedPhases(0), dependencies(0), blendNodes(0), overrideClips(0), additiveClips(0), boundingShapeObjects(0),
+      triggerSubObject(0), simulatableUserData(0), boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001),
+      dependents(0), crustMap(0), isCrustEffect(false), hasInstantiatedCrustHooks(false), morphRef(0),
+      animationScale(1.0f, 1.0f, 1.0f), applyAnimationTrees(true), boundingSphereCenter(0.0f, 0.0f, 0.0f, 0.0f),
+      boundingSphereRadius(0.0f), tintColor(0.0f, 0.0f, 0.0f, 0.0f), variationTint(1.0f, 1.0f, 1.0f, 1.0f),
+      animationSpeed(1.0), soundMaterial(-1), remoteMaterial(0), appliedRemoteMaterial(0),
+      hasAppliedRemoteMaterial(false), umbraProxy(0), roomId1(-1), roomId2(-1), lightState(0)
 {
     animationTask = new Animation::AnimationTask(this);
     flags |= 0x80000;
@@ -4959,8 +4959,9 @@ Graphics::IBaseObject *GraphicsStructures::Object::CreateCopy(ECBase::ECString *
     {
         Object *inst;
         {
-            inst = blueprint.Get()->Instantiate(
-                *name, unk30, groupsMask, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
+            inst =
+                blueprint.Get()->Instantiate(*name, objectId, groupsMask, 0,
+                                             ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
         }
         if (inst != 0)
         {
@@ -4981,13 +4982,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::Object::slot26()
 // folded in the exe with 0x004431A0
 unsigned int GraphicsStructures::Object::slot31()
 {
-    return unk30;
+    return objectId;
 }
 
 // folded in the exe with Stub::SetDword_0x28 (0x0054F750)
 void GraphicsStructures::Object::slot16(int value)
 {
-    unk30 = value;
+    objectId = value;
 }
 
 // folded in the exe with Stub::GetAddress_0x68 (0x00439320)
@@ -4999,7 +5000,7 @@ ECBase::ECDynArray<GraphicsStructures::ILight *> *GraphicsStructures::Object::sl
 // folded in the exe with Stub::SetDword_0x28 (0x0054F750)
 void GraphicsStructures::Object::vf1C(unsigned int value)
 {
-    unk34 = value;
+    actorObjectId = value;
 }
 
 // folded in the exe with G2DA::GetColumnCount (0x004ECF70)

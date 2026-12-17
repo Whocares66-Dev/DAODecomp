@@ -184,7 +184,7 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
     constructedObject = mgr->CreateObjectDirect(
-        &objectParams.name, &objectParams.name2, limit, memoryPoolId, objectParams.objectId, objectParams.detailParam,
+        &objectParams.name, &objectParams.name2, limit, memoryPoolId, objectParams.objectId, objectParams.actorObjectId,
         objectParams.groupsMask, &objectParams.word, &objectParams.pool, &objectParams.meshes);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
@@ -221,8 +221,8 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    constructedObject =
-        mgr->CreateMergeObjectDirect(mergePartNames, &objectName, field58, memoryPoolId, field4C, field50, field54);
+    constructedObject = mgr->CreateMergeObjectDirect(mergePartNames, &objectName, limit, memoryPoolId, objectId,
+                                                     actorObjectId, groupsMask);
     constructedObject->SetMorph(&morph, highLod);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
@@ -243,7 +243,7 @@ int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
     constructedObject =
-        mgr->CreateMergeObjectDirect(mergePartNames, &name, limit, memoryPoolId, unk40, unk44, groupsMask);
+        mgr->CreateMergeObjectDirect(mergePartNames, &name, limit, memoryPoolId, objectId, actorObjectId, groupsMask);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (completionEvent != 0)
@@ -264,7 +264,7 @@ int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
     this->constructedObject =
         mgr->CreateCrustObjectDirect(&this->first, &this->second, this->crustTarget, this->maxLimit, this->poolId,
-                                     this->paramA, this->paramB, this->groupsMask);
+                                     this->objectId, this->actorObjectId, this->groupsMask);
     Multithreading::SynchSafeDeleteQueue *q1 = Multithreading::SynchSafeDeleteQueue::Get();
     q1->drainMutex.Unlock();
     if (this->doneEvent != 0)
@@ -598,8 +598,8 @@ GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(
     const ECBase::ECString &nameArg, int limit, int pool, int objectId, int actorObjectId, int groupsMask)
     : GraphicsStructures::ConstructTask(), completionEvent(event), mergePartNames(0), name(nameArg)
 {
-    unk40 = objectId;
-    unk44 = actorObjectId;
+    this->objectId = objectId;
+    this->actorObjectId = actorObjectId;
     this->groupsMask = groupsMask;
     this->limit = limit;
     memoryPoolId = pool;
@@ -624,8 +624,8 @@ void GraphicsStructures::ConstructMergeObjectTask::Reset(Multithreading::Event *
     name = nameArg;
     this->limit = limit;
     memoryPoolId = pool;
-    unk40 = objectId;
-    unk44 = actorObjectId;
+    this->objectId = objectId;
+    this->actorObjectId = actorObjectId;
     this->groupsMask = groupsMask;
 }
 
@@ -837,7 +837,7 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const EC
 // FUNCTION: 0x00578080 ChunkPool<Renderer::LightStateOwner>::Acquire
 
 // FUNCTION: 0x00578170
-GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), detailParam(-1), groupsMask(0), meshes(0)
+GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), actorObjectId(-1), groupsMask(0), meshes(0)
 {
 }
 
@@ -859,7 +859,7 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Eve
     objectParams.name = *name;
     objectParams.name2 = *objectName;
     objectParams.objectId = objectId;
-    objectParams.detailParam = actorObjectId;
+    objectParams.actorObjectId = actorObjectId;
     objectParams.groupsMask = groupsMask;
     objectParams.word = *replaceNode;
     objectParams.pool = *variant;
@@ -883,7 +883,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
         return s_task.constructedObject;
     }
     ObjectParams *o = objectParams;
-    return this->CreateObjectDirect(&o->name, &o->name2, GetMaxInt(), PoolIdTop(), o->objectId, o->detailParam,
+    return this->CreateObjectDirect(&o->name, &o->name2, GetMaxInt(), PoolIdTop(), o->objectId, o->actorObjectId,
                                     o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
@@ -897,7 +897,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
     params.name = *name;
     params.name2 = *name2;
     params.objectId = objectId;
-    params.detailParam = actorObjectId;
+    params.actorObjectId = actorObjectId;
     params.groupsMask = groupsMask;
     params.word = *replaceNode;
     params.pool = *v;
@@ -1116,14 +1116,14 @@ Renderer::LightStateOwner *GraphicsStructures::GraphicsStructuresManager::Acquir
 // FUNCTION: 0x005794F0
 GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask(
     Multithreading::Event *event, ECBase::ECDynArray<ECBase::ECString> *partNames,
-    Multithreading::SynchSafePointer<Morph> morphHandle, bool flag, const ECBase::ECString &name, int w58, int pool,
-    int w4c, int w50, int w54)
+    Multithreading::SynchSafePointer<Morph> morphHandle, bool flag, const ECBase::ECString &name, int limit, int pool,
+    int objectId, int actorObjectId, int groupsMask)
     : ConstructTask(), completionEvent(event), mergePartNames(0), morph(morphHandle), highLod(flag), objectName(name)
 {
-    field4C = w4c;
-    field50 = w50;
-    field54 = w54;
-    field58 = w58;
+    this->objectId = objectId;
+    this->actorObjectId = actorObjectId;
+    this->groupsMask = groupsMask;
+    this->limit = limit;
     memoryPoolId = pool;
     mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(*partNames);
 }

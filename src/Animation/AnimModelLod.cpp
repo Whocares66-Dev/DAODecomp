@@ -169,7 +169,8 @@ AnimModelLod::Entry::Entry(const ECBase::ECString &name) : name(name), resources
 }
 
 // FUNCTION: 0x00A6DA00
-AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, const ECBase::ECString *d)
+AnimModelLod::AnimModelLod(const ECBase::ECString &name, int objectId, int actorObjectId, int groupsMask,
+                           const ECBase::ECString *objectName)
     : entries(1), taskFinishedEvent(1, 1)
 {
     flags = 0;
@@ -177,14 +178,15 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, co
     taskFinished = false;
     Entry *entry = new Entry(name);
     entries[0] = entry;
-    constructTask = new GraphicsStructures::ConstructObjectTask(&taskFinishedEvent, &name, d, GetMaxInt(), PoolIdTop(),
-                                                                a, b, c, &g_emptyString, &g_emptyString);
+    constructTask = new GraphicsStructures::ConstructObjectTask(&taskFinishedEvent, &name, objectName, GetMaxInt(),
+                                                                PoolIdTop(), objectId, actorObjectId, groupsMask,
+                                                                &g_emptyString, &g_emptyString);
 }
 
 // FUNCTION: 0x00A6DB20
 AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
-                           Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph, bool p4, int p5, int p6,
-                           int p7, const ECBase::ECString *p8)
+                           Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph, bool highLod,
+                           int objectId, int actorObjectId, int groupsMask, const ECBase::ECString *objectName)
     : entries(0), taskFinishedEvent(1, 1)
 {
     flags = 0;
@@ -197,13 +199,14 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
     }
     if (morph.target == 0)
     {
-        constructTask = new GraphicsStructures::ConstructMergeObjectTask(&taskFinishedEvent, *models, *p8, GetMaxInt(),
-                                                                         PoolIdTop(), p5, p6, p7);
+        constructTask = new GraphicsStructures::ConstructMergeObjectTask(
+            &taskFinishedEvent, *models, *objectName, GetMaxInt(), PoolIdTop(), objectId, actorObjectId, groupsMask);
     }
     else
     {
         constructTask = new GraphicsStructures::ConstructMorphMergeObjectTask(
-            &taskFinishedEvent, models, morph, p4, *p8, GetMaxInt(), PoolIdTop(), p5, p6, p7);
+            &taskFinishedEvent, models, morph, highLod, *objectName, GetMaxInt(), PoolIdTop(), objectId, actorObjectId,
+            groupsMask);
     }
 }
 

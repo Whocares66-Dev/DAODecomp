@@ -35,7 +35,8 @@ class ObjectParams
     ECBase::ECString name;                         // +0x00
     ECBase::ECString name2;                        // +0x1C
     int objectId;                                  // +0x38: -1 in the constructor
-    int detailParam;                               // +0x3C: -1 in the constructor
+    int actorObjectId;                             // +0x3C: -1 in the constructor (CreateObjectDirect 0x0057B370
+                                                   // passes it on as Object's actor object id)
     int groupsMask;                                // +0x40: 0 in the constructor
     ECBase::ECString word;                         // +0x44
     ECBase::ECString pool;                         // +0x60

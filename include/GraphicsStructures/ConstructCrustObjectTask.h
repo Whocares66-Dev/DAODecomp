@@ -22,8 +22,8 @@ class ConstructCrustObjectTask : public ConstructTask
     ECBase::ECString first;
     ECBase::ECString second;
     Graphics::IBaseObject *crustTarget;
-    int paramA;
-    int paramB;
+    int objectId;      // +0x5C (SetParameters 0x005724A0; Execute 0x00572F50 passes it to CreateCrustObjectDirect)
+    int actorObjectId; // +0x60 (SetParameters 0x005724A0; Execute 0x00572F50 passes it to CreateCrustObjectDirect)
     int groupsMask;
     int maxLimit;
     int poolId;

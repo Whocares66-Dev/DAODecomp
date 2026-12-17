@@ -577,7 +577,7 @@ void GraphicsStructures::ConstructCrustObjectTask::SetParameters(Multithreading:
     crustTarget = target;
     maxLimit = maxInt;
     poolId = pool;
-    paramA = objectId;
-    paramB = actorObjectId;
+    this->objectId = objectId;
+    this->actorObjectId = actorObjectId;
     groupsMask = mask;
 }

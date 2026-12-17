@@ -20551,10 +20551,10 @@ ConstructCrustObjectTask	0x3C	28	?	second	1	1	src/Rendering/ConstructCrustObject
 ConstructCrustObjectTask	0x3C	28	?	second	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
 ConstructCrustObjectTask	0x58	4	?	unk58	1	1	src/Rendering/ConstructCrustObjectTask.cpp	own
 ConstructCrustObjectTask	0x58	4	?	unk58	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
-ConstructCrustObjectTask	0x5C	4	?	unk5C	1	1	src/Rendering/ConstructCrustObjectTask.cpp	own
-ConstructCrustObjectTask	0x5C	4	?	unk5C	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
-ConstructCrustObjectTask	0x60	4	?	unk60	1	1	src/Rendering/ConstructCrustObjectTask.cpp	own
-ConstructCrustObjectTask	0x60	4	?	unk60	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
+ConstructCrustObjectTask	0x5C	4	?	objectId	1	1	src/Rendering/ConstructCrustObjectTask.cpp	own
+ConstructCrustObjectTask	0x5C	4	?	objectId	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
+ConstructCrustObjectTask	0x60	4	?	actorObjectId	1	1	src/Rendering/ConstructCrustObjectTask.cpp	own
+ConstructCrustObjectTask	0x60	4	?	actorObjectId	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
 ConstructCrustObjectTask	0x64	4	?	unk64	1	1	src/Rendering/ConstructCrustObjectTask.cpp	own
 ConstructCrustObjectTask	0x64	4	?	unk64	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
 ConstructCrustObjectTask	0x68	4	?	unk68	1	1	src/Rendering/ConstructCrustObjectTask.cpp	own
@@ -20567,10 +20567,10 @@ ConstructMergeObjectTask	0x20	4	?	unk20	1	1	src/Rendering/ConstructMergeObjectTa
 ConstructMergeObjectTask	0x20	4	?	unk20	1	0	src/Rendering/0x005771B0_GraphicsStructures_GraphicsStructuresManager_CreateMergeObject.cpp	used
 ConstructMergeObjectTask	0x24	28	?	name	1	1	src/Rendering/ConstructMergeObjectTask.cpp	own
 ConstructMergeObjectTask	0x24	28	?	name	1	0	src/Rendering/0x005771B0_GraphicsStructures_GraphicsStructuresManager_CreateMergeObject.cpp	used
-ConstructMergeObjectTask	0x40	4	?	unk40	1	1	src/Rendering/ConstructMergeObjectTask.cpp	own
-ConstructMergeObjectTask	0x40	4	?	unk40	1	0	src/Rendering/0x005771B0_GraphicsStructures_GraphicsStructuresManager_CreateMergeObject.cpp	used
-ConstructMergeObjectTask	0x44	4	?	unk44	1	1	src/Rendering/ConstructMergeObjectTask.cpp	own
-ConstructMergeObjectTask	0x44	4	?	unk44	1	0	src/Rendering/0x005771B0_GraphicsStructures_GraphicsStructuresManager_CreateMergeObject.cpp	used
+ConstructMergeObjectTask	0x40	4	?	objectId	1	1	src/Rendering/ConstructMergeObjectTask.cpp	own
+ConstructMergeObjectTask	0x40	4	?	objectId	1	0	src/Rendering/0x005771B0_GraphicsStructures_GraphicsStructuresManager_CreateMergeObject.cpp	used
+ConstructMergeObjectTask	0x44	4	?	actorObjectId	1	1	src/Rendering/ConstructMergeObjectTask.cpp	own
+ConstructMergeObjectTask	0x44	4	?	actorObjectId	1	0	src/Rendering/0x005771B0_GraphicsStructures_GraphicsStructuresManager_CreateMergeObject.cpp	used
 ConstructMergeObjectTask	0x48	4	?	unk48	1	1	src/Rendering/ConstructMergeObjectTask.cpp	own
 ConstructMergeObjectTask	0x48	4	?	unk48	1	0	src/Rendering/0x005771B0_GraphicsStructures_GraphicsStructuresManager_CreateMergeObject.cpp	used
 ConstructMergeObjectTask	0x4C	4	?	unk4C	1	1	src/Rendering/ConstructMergeObjectTask.cpp	own
@@ -20582,10 +20582,10 @@ ConstructMorphMergeObjectTask	0x20	4	?	field20	1	1	src/Rendering/ConstructMorphM
 ConstructMorphMergeObjectTask	0x24	8	?	field24	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
 ConstructMorphMergeObjectTask	0x2C	1	?	field2C	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
 ConstructMorphMergeObjectTask	0x30	28	?	field30	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
-ConstructMorphMergeObjectTask	0x4C	4	?	field4C	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
-ConstructMorphMergeObjectTask	0x50	4	?	field50	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
-ConstructMorphMergeObjectTask	0x54	4	?	field54	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
-ConstructMorphMergeObjectTask	0x58	4	?	field58	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructMorphMergeObjectTask	0x4C	4	?	objectId	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructMorphMergeObjectTask	0x50	4	?	actorObjectId	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructMorphMergeObjectTask	0x54	4	?	groupsMask	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructMorphMergeObjectTask	0x58	4	?	limit	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
 ConstructMorphMergeObjectTask	0x5C	4	?	field5C	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
 ConstructObjectTask	0x1C	4	?	completionEvent	3	1	src/Animation/AnimModelLod.cpp	used
 ConstructObjectTask	0x1C	4	?	completionEvent	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
@@ -38724,7 +38724,7 @@ GraphicsStructures::Object	0x1C	4	int	unk300	1	1	src/ThirdParty_Fesl/0x0041F170_
 GraphicsStructures::Object	0x28	4	unsigned int	unk28	1	1	src/Rendering/0x0054FE20_GraphicsStructures_Object_CreateCopy.cpp	own
 GraphicsStructures::Object	0x2C	4	unsigned int	unk2C	1	0	src/Rendering/0x0054FE20_GraphicsStructures_Object_CreateCopy.cpp	own
 GraphicsStructures::Object	0x30	16	Hdr	hdr	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
-GraphicsStructures::Object	0x30	4	unsigned int	unk30	1	1	src/Rendering/0x0054FE20_GraphicsStructures_Object_CreateCopy.cpp	own
+GraphicsStructures::Object	0x30	4	unsigned int	objectId	1	1	src/Rendering/0x0054FE20_GraphicsStructures_Object_CreateCopy.cpp	own
 GraphicsStructures::Object	0x38	4	Ref	blueprintRef	1	1	src/Rendering/0x00542FC0_GraphicsStructures_Object_GetModelName.cpp	own
 GraphicsStructures::Object	0x38	4	unsigned int	groupsMask	1	1	src/Rendering/0x00543EB0_GraphicsStructures_Object_ResetRemoteMaterial.cpp	own
 GraphicsStructures::Object	0x38	4	int	blueprintRef	1	1	src/Rendering/0x00548320_GraphicsStructures_Object_PresimulateEmitters.cpp	own
