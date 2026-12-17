@@ -21,7 +21,6 @@ class GUIScene : public SmartData::SmartObject
     DAO_DECLARE_CLASS_INFO(SmartData::SmartObject::StaticClassInfo())
     GUIScene(const ECBase::ECString &name, const ECBase::ECString &filename, int layer, unsigned int behaviourMask,
              unsigned int movieFlags);           // 0x00A55AC0
-    GUIScene(const GUIScene &other);             // 0x0061C9D0
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x0061CAE0 (a jmp to StaticClassInfo)
     virtual SmartData::SmartObject *Clone();     // slot 1, 0x0061CAF0
     virtual void RegisterClass();                // slot 2, 0x0061C9B0

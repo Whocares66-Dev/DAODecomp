@@ -981,13 +981,7 @@ inline void GUI::GUIScene::RegisterClass()
     }
 }
 
-// FUNCTION: 0x0061C9D0
-GUI::GUIScene::GUIScene(const GUIScene &other)
-    : SmartData::SmartObject(other), name(other.name), filename(other.filename), layer(other.layer),
-      behaviourMask(other.behaviourMask), movieFlags(other.movieFlags), cached(other.cached), system(other.system),
-      shown(other.shown), hiddenKept(other.hiddenKept), field_0xBE(other.field_0xBE), field_0xBF(other.field_0xBF)
-{
-}
+// FUNCTION: 0x0061C9D0 GUI::GUIScene::GUIScene(const GUI::GUIScene &)
 
 // The GUIScene deleting destructor and its three thunks also serve GUICharGenBase.
 // FUNCTION: 0x0061CAD0 [thunk]:GUI::GUIScene::`vector deleting destructor'
