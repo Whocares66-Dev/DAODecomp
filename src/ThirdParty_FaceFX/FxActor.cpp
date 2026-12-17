@@ -51,7 +51,7 @@ void FxAnimGroupNode::CopyConstruct(FxAnimGroupNode *dest, const FxAnimGroupNode
 }
 
 // FUNCTION: 0x00A0A210
-void FUN_00A0A210()
+void FxActor::Startup()
 {
     if (!FxActor::actorList)
     {
@@ -178,17 +178,15 @@ static inline void DestroyActors(FxList<FxActor *> *actors)
     FxActor::actorList = 0;
 }
 
-void FUN_00A0A7A0();
-
 // FUNCTION: 0x00A0B4D0
-void FUN_00A0B4D0()
+void FxActor::Shutdown()
 {
-    FUN_00A0A7A0();
+    FxActor::RemoveAllActors();
     DestroyActors(FxActor::actorList);
 }
 
 // FUNCTION: 0x00A0A7A0
-void FUN_00A0A7A0()
+void FxActor::RemoveAllActors()
 {
     if (FxActor::actorList)
     {
@@ -426,12 +424,10 @@ bool FxActor::UnmountAnimSet(const FxName &name, bool stop, int *result)
     return true;
 }
 
-FxClass *FUN_00A0B410();
-
 static inline FxClass *ActorClass()
 {
     if (!g_fxActorClass)
-        g_fxActorClass = FUN_00A0B410();
+        g_fxActorClass = FxActor::ConstructClassDesc();
     return g_fxActorClass;
 }
 
@@ -448,18 +444,18 @@ void FxActor::vf04()
 }
 
 // FUNCTION: 0x00A0B3A0
-FxObject *FUN_00A0B3A0()
+FxObject *FxActor::CreateObject()
 {
     return new FxActor;
 }
 
 // FUNCTION: 0x00A0B410
-FxClass *FUN_00A0B410()
+FxClass *FxActor::ConstructClassDesc()
 {
     return new FxClass("FxActor", 3,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
                                             : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxActor), FUN_00A0B3A0);
+                       sizeof(FxActor), FxActor::CreateObject);
 }
 
 // Emitted with the FxActor vftable.

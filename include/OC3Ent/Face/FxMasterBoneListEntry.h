@@ -62,7 +62,7 @@ template <> inline FxArray<FxMasterBonePose>::~FxArray()
 {
 }
 
-void FUN_00A186E0(FxMasterBonePose *storage);
+void ConstructAtFxMasterBonePose(FxMasterBonePose *storage);
 void ConstructMasterBonePose(FxMasterBonePose *destination, const FxMasterBonePose *source);
 
 struct FxMasterBoneListEntry

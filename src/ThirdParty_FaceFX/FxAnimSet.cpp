@@ -31,14 +31,12 @@ void FxAnimSet::Serialize(FxArchive &arc)
 
 // FUNCTION: 0x00A0B780 OC3Ent::Face::FxAnimSet::`scalar deleting destructor'
 
-FxClass *FUN_00A0B6F0();
-
 // FUNCTION: 0x00A0B7A0
 FxClass *FxAnimSet::vf00()
 {
     FxClass *type = g_fxAnimSetClass;
     if (!type)
-        g_fxAnimSetClass = type = FUN_00A0B6F0();
+        g_fxAnimSetClass = type = FxAnimSet::ConstructClassDesc();
     return type;
 }
 
@@ -47,23 +45,23 @@ void FxAnimSet::vf04()
 {
     FxClass *type = g_fxAnimSetClass;
     if (!type)
-        g_fxAnimSetClass = type = FUN_00A0B6F0();
+        g_fxAnimSetClass = type = FxAnimSet::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A0B680
-FxObject *FUN_00A0B680()
+FxObject *FxAnimSet::CreateObject()
 {
     return new FxAnimSet;
 }
 
 // FUNCTION: 0x00A0B6F0
-FxClass *FUN_00A0B6F0()
+FxClass *FxAnimSet::ConstructClassDesc()
 {
     return new FxClass("FxAnimSet", 0,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
                                             : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxAnimSet), FUN_00A0B680);
+                       sizeof(FxAnimSet), FxAnimSet::CreateObject);
 }
 
 // Folded with Stub::GetAddress_0xC at 0x00403C70.

@@ -21,6 +21,9 @@ class FxObject;
 class FxClass
 {
   public:
+    static void Startup();                             // 0x00A0DD00
+    static void Shutdown();                            // 0x00A0DD80
+    static FxClass *FindClassDesc(const FxName &name); // 0x00A0DBC0
     static void *operator new(size_t size)
     {
         return FxAlloc(size);
@@ -68,7 +71,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-FxClass * FUN_00A0DBC0(const FxName &);
 } // namespace Face
 } // namespace OC3Ent
 
@@ -76,7 +78,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-void FUN_00A0DD00();
 } // namespace Face
 } // namespace OC3Ent
 
@@ -84,6 +85,5 @@ namespace OC3Ent
 {
 namespace Face
 {
-void FUN_00A0DD80();
 } // namespace Face
 } // namespace OC3Ent

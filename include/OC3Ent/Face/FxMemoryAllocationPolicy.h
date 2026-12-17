@@ -43,10 +43,10 @@ class FxMemoryAllocationPolicy
     Free userFree;                   // +0x10
 };
 
-void *FUN_00A084C0(unsigned int size, const char *system);
-void FUN_00A084D0(void *, unsigned int);
-void FUN_00A08590();
-void FUN_00A08650(const FxMemoryAllocationPolicy *);
+void *AllocateDebugWithNew(unsigned int size, const char *system);
+void FreeWithDelete(void *, unsigned int);
+void FxClearMemoryPools();
+void FxSetMemoryAllocationPolicy(const FxMemoryAllocationPolicy *);
 
 } // namespace Face
 } // namespace OC3Ent

@@ -12,6 +12,9 @@
 #include "OC3Ent/Face/FxCurrentTimeNode.h"
 #include "OC3Ent/Face/FxDeltaNode.h"
 #include "OC3Ent/Face/FxGenericTargetNode.h"
+#include "OC3Ent/Face/FxBonePoseNode.h"
+#include "OC3Ent/Face/FxMorphTargetNode.h"
+#include "OC3Ent/Face/FxEmotionsWeightNode.h"
 #include "OC3Ent/Face/FxQuat.h"
 #include <new>
 #include <math.h>
@@ -51,21 +54,17 @@ void(__cdecl *PTR_NoOp_00C1C08C)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreF
 
 void(__cdecl *PTR_NoOp_00C1C090)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
 
-FxObject *FUN_00A15080(); // FxBonePoseNode's create function
-FxObject *FUN_00A17F60(); // FxMorphTargetNode's
-FxObject *FUN_00A18390(); // FxEmotionsWeightNode's
-
 // The compiled face graph's node types (FxCompiledFaceGraphNode::GetCompiledNodeType 0x00A19AC0).
 extern const FxCompiledNodeType g_fxCompiledNodeTypes[9] = {
     {0, "FxCombinerNode", &FxCombinerNode::Create},
     {1, "FxDeltaNode", &FxDeltaNode::Create},
     {2, "FxCurrentTimeNode", &FxCurrentTimeNode::Create},
     {3, "FxGenericTargetNode", &FxGenericTargetNode::Create},
-    {4, "FxBonePoseNode", &FUN_00A15080},
-    {5, "FxMorphTargetNode", &FUN_00A17F60},
+    {4, "FxBonePoseNode", &FxBonePoseNode::CreateObject},
+    {5, "FxMorphTargetNode", &FxMorphTargetNode::CreateObject},
     {6, "FUnrealFaceFXMaterialParameterNode", 0},
     {7, "FUnrealFaceFXMorphNode", 0},
-    {8, "FxEmotionsWeightNode", &FUN_00A18390},
+    {8, "FxEmotionsWeightNode", &FxEmotionsWeightNode::CreateObject},
 };
 
 // Folded with the interned name append at 0x00A15D40.
@@ -389,7 +388,7 @@ FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)
 }
 
 // FUNCTION: 0x00A1A880
-FxArchive &FUN_00A1A880(FxArchive &archive, FxCompiledFaceGraphLink &link)
+FxArchive &operator<<(FxArchive &archive, FxCompiledFaceGraphLink &link)
 {
     unsigned int type = link.linkFnType;
     FxLinkFnParameters::Serialize(archive << link.nodeIndex << type, link.params);
@@ -430,13 +429,13 @@ template <> bool FxCompiledFaceGraphHash::Contains(const char *text)
 }
 
 // FUNCTION: 0x00A1AA50
-void FUN_00A1AA50(FxCompiledFaceGraphLink *destination, const FxCompiledFaceGraphLink *source)
+void CopyConstructCompiledFaceGraphLink(FxCompiledFaceGraphLink *destination, const FxCompiledFaceGraphLink *source)
 {
     new (destination) FxCompiledFaceGraphLink(*source);
 }
 
 // FUNCTION: 0x00A1AAB0
-void FUN_00A1AAB0(FxCompiledFaceGraphLink *storage)
+void ConstructAtFxCompiledFaceGraphLink(FxCompiledFaceGraphLink *storage)
 {
     new (storage) FxCompiledFaceGraphLink;
 }
@@ -515,13 +514,13 @@ template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFace
             new (destination) FxCompiledFaceGraphLink(*source);
             ++replacement.count;
         }
-        FUN_00A1AA50(replacement.data + replacement.count, &value);
+        CopyConstructCompiledFaceGraphLink(replacement.data + replacement.count, &value);
         ++replacement.count;
         Swap(replacement);
     }
     else
     {
-        FUN_00A1AA50(data + count, &value);
+        CopyConstructCompiledFaceGraphLink(data + count, &value);
         ++count;
     }
 }
@@ -534,15 +533,15 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
     if (archive.IsSaving())
     {
         for (unsigned i = 0; i < length; ++i)
-            FUN_00A1A880(archive, data[i]);
+            archive << data[i];
     }
     else
     {
         FxArrayStorage<FxCompiledFaceGraphLink> pending(length);
         for (unsigned i = 0; i < length; ++i)
         {
-            FUN_00A1AAB0(pending.data + i);
-            FUN_00A1A880(archive, pending.data[i]);
+            ConstructAtFxCompiledFaceGraphLink(pending.data + i);
+            archive << pending.data[i];
         }
         pending.count = length;
         Swap(pending);
@@ -696,7 +695,7 @@ FxCompiledFaceGraphNode::FxCompiledFaceGraphNode()
 }
 
 // FUNCTION: 0x00A1B870
-FxArchive &FUN_00A1B870(FxArchive &archive, FxCompiledFaceGraphNode &node)
+FxArchive &operator<<(FxArchive &archive, FxCompiledFaceGraphNode &node)
 {
     unsigned int type = node.nodeType;
     unsigned int operation = node.operation;
@@ -712,13 +711,13 @@ FxArchive &FUN_00A1B870(FxArchive &archive, FxCompiledFaceGraphNode &node)
 template FxCompiledFaceGraphHash::~FxHashTable();
 
 // FUNCTION: 0x00A1B970
-void FUN_00A1B970(FxCompiledFaceGraphNode *destination, const FxCompiledFaceGraphNode &source)
+void CopyConstructCompiledFaceGraphNode(FxCompiledFaceGraphNode *destination, const FxCompiledFaceGraphNode &source)
 {
     new (destination) FxCompiledFaceGraphNode(source);
 }
 
 // FUNCTION: 0x00A1B9C0
-void FUN_00A1B9C0(FxCompiledFaceGraphNode *storage)
+void ConstructAtFxCompiledFaceGraphNode(FxCompiledFaceGraphNode *storage)
 {
     new (storage) FxCompiledFaceGraphNode;
 }
@@ -771,20 +770,20 @@ template <> void FxArray<FxCompiledFaceGraphNode>::PushBack(const FxCompiledFace
             new (destination) FxCompiledFaceGraphNode(*source);
             ++temp.count;
         }
-        FUN_00A1B970(temp.data + temp.count, value);
+        CopyConstructCompiledFaceGraphNode(temp.data + temp.count, value);
         ++temp.count;
         Swap(temp);
     }
     else
     {
-        FUN_00A1B970(data + count, value);
+        CopyConstructCompiledFaceGraphNode(data + count, value);
         ++count;
     }
 }
 
 template <> inline void SerializeArrayElement(FxCompiledFaceGraphNode *item, FxArchive &arc)
 {
-    FUN_00A1B870(arc, *item);
+    arc << *item;
 }
 
 // FUNCTION: 0x00A1BCA0
@@ -792,7 +791,8 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray<FxArrayStorage<FxCompiledFaceGraphNode> >(*this, arc, length, FUN_00A1B9C0);
+    return SerializeObjectArray<FxArrayStorage<FxCompiledFaceGraphNode> >(*this, arc, length,
+                                                                          ConstructAtFxCompiledFaceGraphNode);
 }
 
 // FUNCTION: 0x00A1BE00 OC3Ent::Face::FxArray<OC3Ent::Face::FxCompiledFaceGraphNode>::~FxArray

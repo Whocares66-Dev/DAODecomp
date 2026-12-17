@@ -21,6 +21,8 @@ class FxArchiveStore;
 class FxArchive
 {
   public:
+    static void Startup();                                             // 0x00A0E830
+    static void Shutdown();                                            // 0x00A0FE40
     FxArchive(FxArchiveStore *store, int mode, int byteOrder);         // 0x00A0DE30
     void SetProgressCallback(void (*callback)(float), float interval); // 0x00A0DE80
     ~FxArchive();                                                      // 0x00A0FDA0
@@ -193,9 +195,6 @@ inline FxArchive &operator<<(FxArchive &arc, FxObject &object)
     object.Serialize(arc);
     return arc;
 }
-
-void FUN_00A0E830();
-void FUN_00A0FE40();
 
 } // namespace Face
 } // namespace OC3Ent

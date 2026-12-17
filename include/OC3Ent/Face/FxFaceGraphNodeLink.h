@@ -28,6 +28,7 @@ struct FxLinkFnParameters
 class FxFaceGraphNodeLink : public FxObject, public FxDataContainer
 {
   public:
+    static FxObject *CreateObject();                  // 0x00A131B0
     static FxClass *ConstructClassDesc();             // 0x00A13220
     void SetNode(FxFaceGraphNode *node);              // 0x00A12EB0
     virtual void Serialize(FxArchive &arc);           // 0x00A13080

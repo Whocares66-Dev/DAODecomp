@@ -299,7 +299,7 @@ FxArchive::NameEntry::~NameEntry()
 }
 
 // FUNCTION: 0x00A0E6C0
-void FUN_00A0E6C0(FxArchive::NameEntry *entry)
+void ConstructAtArchiveNameEntry(FxArchive::NameEntry *entry)
 {
     new (entry) FxArchive::NameEntry;
 }
@@ -318,7 +318,7 @@ void FxArchive::NameDirectory::InternNames()
 }
 
 // FUNCTION: 0x00A0E830
-void FUN_00A0E830()
+void FxArchive::Startup()
 {
     if (!g_fxArchiveRegistry)
     {
@@ -472,7 +472,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
         FxArchive::NameEntry *p = temp.data;
         do
         {
-            FUN_00A0E6C0(p);
+            ConstructAtArchiveNameEntry(p);
             ReadNameVersion(stream);
             p->text.Serialize(&stream);
             ++itemIndex;
@@ -607,7 +607,7 @@ void FxArchive::NameDirectory::CacheClassVersion(const char *name)
     FxClass *type;
     {
         FxName key(name);
-        type = FUN_00A0DBC0(key);
+        type = FxClass::FindClassDesc(key);
     }
     unsigned short version = type->GetCurrentVersion();
     versions.Insert(name, version);
@@ -712,14 +712,14 @@ void FxArchive::Open()
 
     if (IsSaving())
     {
-        version = FUN_00A09F70();
-        HeaderString first(FUN_00A09F90().c_str());
+        version = FxSDKGetVersion();
+        HeaderString first(FxSDKGetLicenseeName().c_str());
         licenseeName = first.Release();
         licenseeNameLength = first.size - 1;
-        HeaderString second(FUN_00A09FC0().c_str());
+        HeaderString second(FxSDKGetLicenseeProjectName().c_str());
         licenseeProjectName = second.Release();
         licenseeProjectNameLength = second.size - 1;
-        licenseeVersion = FUN_00A09F80();
+        licenseeVersion = FxSDKGetLicenseeVersion();
 
         store->vf08();
         if (!store->vfunction1())
@@ -776,7 +776,7 @@ void FxArchive::Open()
                 byteOrder = 1;
 
             *this << version;
-            if (version > FUN_00A09F70())
+            if (version > FxSDKGetVersion())
             {
                 store->vf0C();
                 totalBytes = 0.0f;
@@ -887,7 +887,7 @@ void FUN_00A0FDB0(bool destroy)
 }
 
 // FUNCTION: 0x00A0FE40
-void FUN_00A0FE40()
+void FxArchive::Shutdown()
 {
     FUN_00A0FDB0(false);
     DestroyArchiveRegistry(g_fxArchiveRegistry);

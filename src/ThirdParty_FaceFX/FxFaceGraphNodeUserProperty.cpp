@@ -189,7 +189,7 @@ void FxFaceGraphNodeUserProperty::Serialize(FxArchive &arc)
 }
 
 // FUNCTION: 0x00A13C70
-FxObject *FUN_00A13C70()
+FxObject *FxFaceGraphNodeUserProperty::CreateObject()
 {
     return new FxFaceGraphNodeUserProperty(0);
 }
@@ -200,7 +200,7 @@ FxClass *FxFaceGraphNodeUserProperty::ConstructClassDesc()
     return new FxClass("FxFaceGraphNodeUserProperty", 0,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
                                             : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxFaceGraphNodeUserProperty), FUN_00A13C70);
+                       sizeof(FxFaceGraphNodeUserProperty), FxFaceGraphNodeUserProperty::CreateObject);
 }
 
 // FUNCTION: 0x00A13D70

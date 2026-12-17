@@ -48,7 +48,7 @@ bool FxClass::IsKindOf(const FxClass *ancestor) const
 }
 
 // FUNCTION: 0x00A0DBC0
-FxClass *FUN_00A0DBC0(const FxName &name)
+FxClass *FxClass::FindClassDesc(const FxName &name)
 {
     if (g_fxClassRegistry)
     {
@@ -73,14 +73,14 @@ FxClass::FxClass(const char *className, unsigned short classVersion, FxClass *pa
                  FxObject *(*construct)())
     : name(className), version(classVersion), base(parent), numChildren(0), size(objectSize), constructObject(construct)
 {
-    FUN_00A0DBC0(className);
+    FxClass::FindClassDesc(className);
     if (base)
         ++base->numChildren;
     g_fxClassRegistry->PushBack(this);
 }
 
 // FUNCTION: 0x00A0DD00
-void FUN_00A0DD00()
+void FxClass::Startup()
 {
     if (!g_fxClassRegistry)
     {
@@ -91,7 +91,7 @@ void FUN_00A0DD00()
 }
 
 // FUNCTION: 0x00A0DD80
-void FUN_00A0DD80()
+void FxClass::Shutdown()
 {
     if (g_fxClassRegistry)
     {

@@ -31,6 +31,7 @@ struct FxFaceGraphNodeGroup
 class FxFaceGraph : public FxObject
 {
   public:
+    static FxObject *CreateObject();        // 0x00A162A0
     static FxClass *ConstructClassDesc();   // 0x00A16310
     virtual FxClass *vf00();                // 0x00A166D0
     virtual void vf04();                    // 0x00A166F0

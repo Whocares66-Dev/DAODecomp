@@ -178,7 +178,7 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
 
 // Serializes a node pointer using its archive index and type name.
 // FUNCTION: 0x00A11620
-FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
+FxArchive &operator<<(FxArchive &archive, FxFaceGraphNode *&node)
 {
     if (archive.IsLoading())
     {
@@ -198,14 +198,14 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
             {
                 FxName name;
                 archive << name;
-                item = FUN_00A0DBC0(name);
+                item = FxClass::FindClassDesc(name);
             }
             else
             {
                 FxString text;
                 text.Serialize(&archive);
                 FxName name(text.c_str());
-                item = FUN_00A0DBC0(name);
+                item = FxClass::FindClassDesc(name);
             }
 
             unsigned version;
@@ -258,7 +258,7 @@ FxArchive &FxLinkFnParameters::Serialize(FxArchive &archive, FxArray<float> &par
     if (archive.IsLoading() && version < 1)
     {
         FxFaceGraphNode *node = 0;
-        FUN_00A11620(archive, node);
+        archive << node;
         if (node)
             delete node;
     }
@@ -862,7 +862,7 @@ FxClass *CreateFxClampedLinearLinkFnClass()
 }
 
 // FUNCTION: 0x00A12450
-void FUN_00A12450()
+void FxLinkFn::Startup()
 {
     if (!g_fxLinkFnRegistry)
     {
@@ -910,7 +910,7 @@ void FUN_00A12450()
 }
 
 // FUNCTION: 0x00A12960
-void FUN_00A12960()
+void FxLinkFn::Shutdown()
 {
     if (g_fxLinkFnRegistry)
     {

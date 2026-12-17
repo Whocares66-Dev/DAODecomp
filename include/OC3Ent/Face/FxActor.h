@@ -81,17 +81,22 @@ class FxAnimSet;
 class FxActor : public FxNamedObject
 {
   public:
-    char unk8;                       // +0x08
-    char unk9;                       // +0x09
-    char padA[2];                    // +0x0A
-    FxMasterBoneList bones;          // +0x0C
-    FxFaceGraph graph;               // +0x1C
-    FxCompiledFaceGraph compiled;    // +0x3C
-    FxAnimGroup defaultGroup;        // +0x6058
-    FxArray<FxAnimGroup> animGroups; // +0x606C
-    FxAnimGroupList animGroupList;   // +0x6078
-    FxActorInstanceList instances;   // +0x6080
-    FxPhonemeMap phonemeMap;         // +0x6088
+    static FxObject *CreateObject();      // 0x00A0B3A0
+    static FxClass *ConstructClassDesc(); // 0x00A0B410
+    static void Startup();                // 0x00A0A210
+    static void Shutdown();               // 0x00A0B4D0
+    static void RemoveAllActors();        // 0x00A0A7A0
+    char unk8;                            // +0x08
+    char unk9;                            // +0x09
+    char padA[2];                         // +0x0A
+    FxMasterBoneList bones;               // +0x0C
+    FxFaceGraph graph;                    // +0x1C
+    FxCompiledFaceGraph compiled;         // +0x3C
+    FxAnimGroup defaultGroup;             // +0x6058
+    FxArray<FxAnimGroup> animGroups;      // +0x606C
+    FxAnimGroupList animGroupList;        // +0x6078
+    FxActorInstanceList instances;        // +0x6080
+    FxPhonemeMap phonemeMap;              // +0x6088
 
     static FxActor *FindActor(const FxName &name);            // 0x00A0A6B0
     static bool AddActor(FxActor *actor);                     // 0x00A0A760
@@ -178,9 +183,6 @@ class FxActor : public FxNamedObject
     static FxName defaultActorName;      // 0x00C4BD48: the name FxActor::FxActor gives
                                          // a new actor
 };
-
-void FUN_00A0A210();
-void FUN_00A0B4D0();
 
 } // namespace Face
 } // namespace OC3Ent

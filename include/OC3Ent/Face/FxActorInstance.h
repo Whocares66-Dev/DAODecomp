@@ -33,10 +33,11 @@ struct FxActorInstancePlaybackState
 class FxActorInstance : public FxNamedObject
 {
   public:
-    FxActorInstance(FxActor *actor); // 0x00A0C6C0
-    virtual FxClass *vf00();         // 0x00A0C060
-    virtual void vf04();             // 0x00A0C080
-    virtual ~FxActorInstance();      // body 0x00A0BFC0, deleting 0x00A0C5C0
+    static FxClass *ConstructClassDesc(); // 0x00A0B8A0
+    FxActorInstance(FxActor *actor);      // 0x00A0C6C0
+    virtual FxClass *vf00();              // 0x00A0C060
+    virtual void vf04();                  // 0x00A0C080
+    virtual ~FxActorInstance();           // body 0x00A0BFC0, deleting 0x00A0C5C0
     virtual void Serialize(FxArchive &)
     {
     } // folded 0x00455850, slot 3
@@ -68,8 +69,6 @@ class FxActorInstance : public FxNamedObject
     char pad_0045[3];                     // the allocation pushes 0x48 (trace of the constructor's
                                           // callers)
 };
-
-FxClass *FUN_00A0B8A0();
 
 } // namespace Face
 } // namespace OC3Ent

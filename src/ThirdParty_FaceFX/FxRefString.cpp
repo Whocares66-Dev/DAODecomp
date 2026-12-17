@@ -7,25 +7,22 @@ namespace Face
 {
 
 extern FxClass *g_fxRefObjectClass;
-FxObject *FUN_00A0FFC0();
-
-FxClass *FUN_00A10030();
 
 FxClass *g_fxRefStringClass;
 
 // FUNCTION: 0x00A0FFC0
-FxObject *FUN_00A0FFC0()
+FxObject *FxRefString::CreateObject()
 {
     return new FxRefString;
 }
 
 // FUNCTION: 0x00A10030
-FxClass *FUN_00A10030()
+FxClass *FxRefString::ConstructClassDesc()
 {
     return new FxClass("FxRefString", 0,
                        g_fxRefObjectClass ? g_fxRefObjectClass
                                           : (g_fxRefObjectClass = FxRefObject::ConstructClassDesc()),
-                       sizeof(FxRefString), FUN_00A0FFC0);
+                       sizeof(FxRefString), FxRefString::CreateObject);
 }
 
 // FUNCTION: 0x00A0FEA0
@@ -50,7 +47,7 @@ FxClass *FxRefString::vf00()
 {
     FxClass *type = g_fxRefStringClass;
     if (!type)
-        g_fxRefStringClass = type = FUN_00A10030();
+        g_fxRefStringClass = type = FxRefString::ConstructClassDesc();
     return type;
 }
 
@@ -59,7 +56,7 @@ void FxRefString::vf04()
 {
     FxClass *type = g_fxRefStringClass;
     if (!type)
-        g_fxRefStringClass = type = FUN_00A10030();
+        g_fxRefStringClass = type = FxRefString::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

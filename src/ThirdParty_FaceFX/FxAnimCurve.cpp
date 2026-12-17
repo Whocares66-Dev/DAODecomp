@@ -20,7 +20,7 @@ template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length) : FxArrayStorage
 }
 
 // FUNCTION: 0x00A16840
-void FUN_00A16840(FxAnimCurve::Key *p)
+void ConstructAtFxAnimCurveKey(FxAnimCurve::Key *p)
 {
     new (p) FxAnimCurve::Key;
 }
@@ -141,7 +141,7 @@ template <> FxArchive &FxArray<FxAnimCurve::Key>::Serialize(FxArchive &arc)
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray(*this, arc, length, FUN_00A16840);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnimCurveKey);
 }
 
 // FUNCTION: 0x00A16ED0

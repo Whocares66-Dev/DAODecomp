@@ -14,6 +14,8 @@ namespace Face
 class FxAnimSet : public FxNamedObject
 {
   public:
+    static FxObject *CreateObject();         // 0x00A0B680
+    static FxClass *ConstructClassDesc();    // 0x00A0B6F0
     FxAnimSet();                             // 0x00A0B560
     virtual FxClass *vf00();                 // 0x00A0B7A0
     virtual void vf04();                     // 0x00A0B7C0

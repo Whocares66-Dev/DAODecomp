@@ -22,6 +22,8 @@ namespace Face
 class FxLinkFn : public FxNamedObject
 {
   public:
+    static void Startup();   // 0x00A12450
+    static void Shutdown();  // 0x00A12960
     virtual FxClass *vf00(); // 0x00A10D20
     virtual void vf04();     // 0x00A10D40
     struct Param
@@ -47,10 +49,8 @@ class FxLinkFn : public FxNamedObject
 
 class FxFaceGraphNode;
 
-FxArchive &FUN_00A11620(FxArchive &, FxFaceGraphNode *&);
+FxArchive &operator<<(FxArchive &, FxFaceGraphNode *&); // 0x00A11620
 int GetLinkFunctionType(const FxName &);
-void FUN_00A12450();
-void FUN_00A12960();
 
 } // namespace Face
 } // namespace OC3Ent

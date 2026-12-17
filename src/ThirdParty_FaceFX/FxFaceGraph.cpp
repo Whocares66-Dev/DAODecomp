@@ -128,13 +128,13 @@ template <> FxArchive &FxArray<FxFaceGraphNode *>::Serialize(FxArchive &archive)
     if (archive.IsSaving())
     {
         for (unsigned i = 0; i < length; ++i)
-            FUN_00A11620(archive, data[i]);
+            archive << data[i];
     }
     else
     {
         FxArray pending(length);
         for (unsigned i = 0; i < length; ++i)
-            FUN_00A11620(archive, pending.data[i]);
+            archive << pending.data[i];
         pending.count = length;
         Swap(pending);
     }
@@ -229,7 +229,7 @@ void FxFaceGraph::RebuildNodeGroups(bool clear)
 template FxFaceGraphNodeHash::FxHashTable();
 
 // FUNCTION: 0x00A162A0
-FxObject *FUN_00A162A0()
+FxObject *FxFaceGraph::CreateObject()
 {
     return new FxFaceGraph;
 }
@@ -239,7 +239,7 @@ FxClass *FxFaceGraph::ConstructClassDesc()
 {
     return new FxClass("FxFaceGraph", 1,
                        g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
-                       sizeof(FxFaceGraph), FUN_00A162A0);
+                       sizeof(FxFaceGraph), FxFaceGraph::CreateObject);
 }
 
 // FUNCTION: 0x00A163A0

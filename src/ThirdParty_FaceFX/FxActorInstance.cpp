@@ -44,7 +44,7 @@ FxActorInstancePlaybackState::FxActorInstancePlaybackState()
 }
 
 // FUNCTION: 0x00A0B8A0
-FxClass *FUN_00A0B8A0()
+FxClass *FxActorInstance::ConstructClassDesc()
 {
     return new FxClass("FxActorInstance", 0,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
@@ -250,7 +250,7 @@ FxClass *FxActorInstance::vf00()
 {
     FxClass *type = g_fxActorInstanceClass;
     if (!type)
-        g_fxActorInstanceClass = type = FUN_00A0B8A0();
+        g_fxActorInstanceClass = type = FxActorInstance::ConstructClassDesc();
     return type;
 }
 
@@ -259,7 +259,7 @@ void FxActorInstance::vf04()
 {
     FxClass *type = g_fxActorInstanceClass;
     if (!type)
-        g_fxActorInstanceClass = type = FUN_00A0B8A0();
+        g_fxActorInstanceClass = type = FxActorInstance::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

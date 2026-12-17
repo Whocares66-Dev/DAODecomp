@@ -22,6 +22,8 @@ namespace Face
 class FxBonePoseNode : public FxFaceGraphNode
 {
   public:
+    static FxObject *CreateObject();               // 0x00A15080
+    static FxClass *ConstructClassDesc();          // 0x00A150F0
     virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A151C0
     virtual FxFaceGraphNode *Clone();              // 0x00A14FE0
     FxBonePoseNode();                              // 0x00A14F70

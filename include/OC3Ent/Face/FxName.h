@@ -17,6 +17,8 @@ class FxRefString;
 class FxName
 {
   public:
+    static void Startup();                   // 0x00A09B50
+    static void Shutdown();                  // 0x00A09BB0
     FxName(const char *text);                // 0x00A098E0
     FxName();                                // 0x00A08BA0
     FxName(const FxName &other);             // 0x00A08BC0
@@ -58,9 +60,6 @@ class FxName
 
     mutable FxRefString **entry; // +0x0 the name-table slot
 };
-
-void FUN_00A09B50();
-void FUN_00A09BB0();
 
 } // namespace Face
 } // namespace OC3Ent

@@ -14,7 +14,7 @@ namespace Face
 {
 
 // FUNCTION: 0x00A186E0
-void FUN_00A186E0(FxMasterBonePose *storage)
+void ConstructAtFxMasterBonePose(FxMasterBonePose *storage)
 {
     new (storage) FxMasterBonePose;
 }
@@ -90,7 +90,7 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
 {
     unsigned int length;
     SerializeArrayLength(archive, count, length);
-    return SerializeObjectArray(*this, archive, length, FUN_00A186E0);
+    return SerializeObjectArray(*this, archive, length, ConstructAtFxMasterBonePose);
 }
 
 // Copies an array of bone poses.
@@ -133,12 +133,11 @@ FxMasterBoneListEntry::FxMasterBoneListEntry()
 
 extern FxClass *g_fxBonePoseNodeClass;
 extern FxClass *g_fxFaceGraphNodeClass;
-FxClass *FUN_00A150F0();
 
 static inline FxClass *BonePoseClass()
 {
     if (!g_fxBonePoseNodeClass)
-        g_fxBonePoseNodeClass = FUN_00A150F0();
+        g_fxBonePoseNodeClass = FxBonePoseNode::ConstructClassDesc();
     return g_fxBonePoseNodeClass;
 }
 
@@ -296,7 +295,7 @@ void CopyConstructMasterBoneEntry(FxMasterBoneListEntry *destination, const FxMa
 }
 
 // FUNCTION: 0x00A193F0
-void FUN_00A193F0(FxMasterBoneListEntry *storage)
+void ConstructAtFxMasterBoneListEntry(FxMasterBoneListEntry *storage)
 {
     new (storage) FxMasterBoneListEntry;
 }
@@ -358,7 +357,7 @@ template <> FxArchive &FxArray<FxMasterBoneListEntry>::Serialize(FxArchive &arc)
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray(*this, arc, length, FUN_00A193F0);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxMasterBoneListEntry);
 }
 
 // FUNCTION: 0x00A19870

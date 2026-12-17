@@ -76,7 +76,7 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
 }
 
 // FUNCTION: 0x00A131B0
-FxObject *FUN_00A131B0()
+FxObject *FxFaceGraphNodeLink::CreateObject()
 {
     return new FxFaceGraphNodeLink;
 }
@@ -86,7 +86,7 @@ FxClass *FxFaceGraphNodeLink::ConstructClassDesc()
 {
     return new FxClass("FxFaceGraphNodeLink", 0,
                        g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
-                       sizeof(FxFaceGraphNodeLink), FUN_00A131B0);
+                       sizeof(FxFaceGraphNodeLink), FxFaceGraphNodeLink::CreateObject);
 }
 
 // FUNCTION: 0x00A132B0

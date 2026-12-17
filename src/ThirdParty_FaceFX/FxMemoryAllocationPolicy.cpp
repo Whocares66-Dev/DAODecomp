@@ -77,7 +77,7 @@ FxMemoryAllocationPolicy::~FxMemoryAllocationPolicy()
 }
 
 // FUNCTION: 0x00A084A0
-void *__cdecl FUN_00A084A0(size_t size)
+void *__cdecl AllocateWithCRT(size_t size)
 {
     return malloc(size);
 }
@@ -95,19 +95,19 @@ void __cdecl FreeWithCRT(void *p, size_t)
 }
 
 // FUNCTION: 0x00A084B0
-void *__cdecl FUN_00A084B0(size_t size)
+void *__cdecl AllocateWithNew(size_t size)
 {
     return ::operator new(size);
 }
 
 // FUNCTION: 0x00A084C0
-void *__cdecl FUN_00A084C0(unsigned int size, const char *)
+void *__cdecl AllocateDebugWithNew(unsigned int size, const char *)
 {
     return ::operator new(size);
 }
 
 // FUNCTION: 0x00A084D0
-void FUN_00A084D0(void *p, size_t)
+void FreeWithDelete(void *p, size_t)
 {
     ::operator delete(p);
 }
@@ -148,7 +148,7 @@ void FxUnknown_00A08540::Initialize(unsigned int stride, unsigned char count)
 }
 
 // FUNCTION: 0x00A08590
-void FUN_00A08590()
+void FxClearMemoryPools()
 {
     if (gAllocationPolicy.useMemoryPools)
     {
@@ -196,18 +196,18 @@ void __cdecl FxFree(void *p, unsigned size)
 
 // Installs the allocation callbacks and initializes the small-object pools when enabled.
 // FUNCTION: 0x00A08650
-void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
+void FxSetMemoryAllocationPolicy(const FxMemoryAllocationPolicy *policy)
 {
     gAllocationPolicy = *policy;
     switch (gAllocationPolicy.allocationType)
     {
     case 0:
-        gAllocationPolicy.userAllocate = FUN_00A084B0;
-        gAllocationPolicy.userAllocateDebug = FUN_00A084C0;
-        gAllocationPolicy.userFree = FUN_00A084D0;
+        gAllocationPolicy.userAllocate = AllocateWithNew;
+        gAllocationPolicy.userAllocateDebug = AllocateDebugWithNew;
+        gAllocationPolicy.userFree = FreeWithDelete;
         break;
     case 1:
-        gAllocationPolicy.userAllocate = FUN_00A084A0;
+        gAllocationPolicy.userAllocate = AllocateWithCRT;
         gAllocationPolicy.userAllocateDebug = AllocateDebugWithCRT;
         gAllocationPolicy.userFree = FreeWithCRT;
         break;

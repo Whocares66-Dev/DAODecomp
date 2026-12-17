@@ -49,18 +49,18 @@ void FxBonePoseNode::Serialize(FxArchive &arc)
 }
 
 // FUNCTION: 0x00A15080
-FxObject *FUN_00A15080()
+FxObject *FxBonePoseNode::CreateObject()
 {
     return new FxBonePoseNode;
 }
 
 // FUNCTION: 0x00A150F0
-FxClass *FUN_00A150F0()
+FxClass *FxBonePoseNode::ConstructClassDesc()
 {
     return new FxClass("FxBonePoseNode", 0,
                        g_fxFaceGraphNodeClass ? g_fxFaceGraphNodeClass
                                               : (g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc()),
-                       sizeof(FxBonePoseNode), FUN_00A15080);
+                       sizeof(FxBonePoseNode), FxBonePoseNode::CreateObject);
 }
 
 // FUNCTION: 0x00A15180
@@ -68,7 +68,7 @@ FxClass *FxBonePoseNode::vf00()
 {
     FxClass *type = g_fxBonePoseNodeClass;
     if (!type)
-        g_fxBonePoseNodeClass = type = FUN_00A150F0();
+        g_fxBonePoseNodeClass = type = FxBonePoseNode::ConstructClassDesc();
     return type;
 }
 
@@ -77,7 +77,7 @@ void FxBonePoseNode::vf04()
 {
     FxClass *type = g_fxBonePoseNodeClass;
     if (!type)
-        g_fxBonePoseNodeClass = type = FUN_00A150F0();
+        g_fxBonePoseNodeClass = type = FxBonePoseNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 
@@ -88,7 +88,7 @@ void FxBonePoseNode::vfunction6(FxFaceGraphNode *node)
     {
         FxFaceGraphNode::vfunction6(node);
         if (!g_fxBonePoseNodeClass)
-            g_fxBonePoseNodeClass = FUN_00A150F0();
+            g_fxBonePoseNodeClass = FxBonePoseNode::ConstructClassDesc();
         FxClass *type = g_fxBonePoseNodeClass;
         FxClass *actual = node->vf00();
         if (actual && actual->IsKindOf(type))

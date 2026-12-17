@@ -474,7 +474,7 @@ FxName::~FxName()
 
 // Creates the interned name list and the three predefined names once per SDK startup.
 // FUNCTION: 0x00A09B50
-void FUN_00A09B50()
+void FxName::Startup()
 {
     if (!g_fxNameList)
     {
@@ -490,7 +490,7 @@ void FUN_00A09B50()
 // Releases each distinct string once, clears duplicate references, and frees
 // the name table.
 // FUNCTION: 0x00A09BB0
-void FUN_00A09BB0()
+void FxName::Shutdown()
 {
     g_fxNameHashTable.Clear();
     FxListNode<FxRefString *> *node = g_fxNameList->Begin().node;

@@ -13,8 +13,6 @@ namespace Face
 {
 extern FxClass *g_fxNamedObjectClass;
 
-FxObject *FUN_00A149D0();
-
 FxClass *g_fxBoneClass;
 
 // FUNCTION: 0x00A148D0
@@ -43,7 +41,7 @@ void FxBone::Serialize(FxArchive &arc)
 
 // Allocates and initializes a bone.
 // FUNCTION: 0x00A149D0
-FxObject *FUN_00A149D0()
+FxObject *FxBone::CreateObject()
 {
     return new FxBone;
 }
@@ -54,7 +52,7 @@ FxClass *FxBone::ConstructClassDesc()
     return new FxClass("FxBone", 0,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
                                             : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxBone), FUN_00A149D0);
+                       sizeof(FxBone), FxBone::CreateObject);
 }
 
 // FUNCTION: 0x00A14AE0 OC3Ent::Face::FxBone::`scalar deleting destructor'

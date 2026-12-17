@@ -8,7 +8,6 @@ namespace Face
 {
 
 extern FxClass *g_fxGenericTargetNodeClass;
-FxObject *FUN_00A18390();
 
 FxClass *g_fxEmotionsWeightNodeClass;
 
@@ -55,7 +54,7 @@ FxFaceGraphNode *FxEmotionsWeightNode::Clone()
 }
 
 // FUNCTION: 0x00A18390
-FxObject *FUN_00A18390()
+FxObject *FxEmotionsWeightNode::CreateObject()
 {
     return new FxEmotionsWeightNode;
 }
@@ -67,7 +66,7 @@ FxClass *FxEmotionsWeightNode::ConstructClassDesc()
                        g_fxGenericTargetNodeClass
                            ? g_fxGenericTargetNodeClass
                            : (g_fxGenericTargetNodeClass = FxGenericTargetNode::ConstructClassDesc()),
-                       sizeof(FxEmotionsWeightNode), FUN_00A18390);
+                       sizeof(FxEmotionsWeightNode), FxEmotionsWeightNode::CreateObject);
 }
 
 // FUNCTION: 0x00A18490

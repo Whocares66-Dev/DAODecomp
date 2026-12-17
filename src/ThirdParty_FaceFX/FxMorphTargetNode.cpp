@@ -8,7 +8,6 @@ namespace Face
 {
 
 extern FxClass *g_fxGenericTargetNodeClass;
-FxObject *FUN_00A17F60();
 
 FxClass *g_fxMorphTargetNodeClass;
 
@@ -41,7 +40,7 @@ FxFaceGraphNode *FxMorphTargetNode::Clone()
 }
 
 // FUNCTION: 0x00A17F60
-FxObject *FUN_00A17F60()
+FxObject *FxMorphTargetNode::CreateObject()
 {
     return new FxMorphTargetNode;
 }
@@ -53,7 +52,7 @@ FxClass *FxMorphTargetNode::ConstructClassDesc()
                        g_fxGenericTargetNodeClass
                            ? g_fxGenericTargetNodeClass
                            : (g_fxGenericTargetNodeClass = FxGenericTargetNode::ConstructClassDesc()),
-                       sizeof(FxMorphTargetNode), FUN_00A17F60);
+                       sizeof(FxMorphTargetNode), FxMorphTargetNode::CreateObject);
 }
 
 // FUNCTION: 0x00A18060
