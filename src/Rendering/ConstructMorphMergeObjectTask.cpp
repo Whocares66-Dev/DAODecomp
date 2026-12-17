@@ -107,7 +107,7 @@ extern template GraphicsStructures::Array<Vector3f>::~Array() throw();
 
 extern ECBase::ECString g_emptyString;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 extern unsigned char g_vfxModelLoadInProgress;
 
@@ -1206,7 +1206,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
     const ECBase::ECString &extension = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
     ECBase::ECString meshName = lower + extension;
     Multithreading::SynchSafePointer<GraphicsStructures::Mesh> result(0);
-    Resources res = Resources::Find(meshName + g_xmlExtension, DAT_00AF046C);
+    Resources res = Resources::Find(meshName + g_xmlExtension, kReadPriorityHigh);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
@@ -1352,7 +1352,7 @@ Multithreading::SynchSafePointer<Morph> LoadMorph(const ECBase::ECString *name, 
     ECBase::ECString xmlName = morphName + g_xmlExtension;
     if (ECResMan::IsValidResourceName(xmlName, false))
     {
-        Resources res = Resources::Find(xmlName, DAT_00AF046C);
+        Resources res = Resources::Find(xmlName, kReadPriorityHigh);
         if (res.resource)
         {
             XMLParser3000::ExpatParser parser;
@@ -1366,7 +1366,7 @@ Multithreading::SynchSafePointer<Morph> LoadMorph(const ECBase::ECString *name, 
     }
     if (!result.target)
     {
-        Resources res = Resources::Find(morphName, DAT_00AF046C);
+        Resources res = Resources::Find(morphName, kReadPriorityHigh);
         if (res.resource)
         {
             MorphBuilderXML builder(device);
@@ -1403,7 +1403,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     ECBase::ECString path = lower + ext;
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    Resources res = Resources::Find(path + g_xmlExtension, DAT_00AF046C);
+    Resources res = Resources::Find(path + g_xmlExtension, kReadPriorityHigh);
     if (res.resource != 0)
     {
         unsigned char *mmhData = 0;

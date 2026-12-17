@@ -20,7 +20,7 @@ typedef Graphics::MaterialObjectManager::Handle Handle;
 
 typedef WStringMap<Handle> MaterialMap;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x00ACF000 `dynamic initializer for 's_defaultMaterialName''
 // FUNCTION: 0x00AD59B0 `dynamic atexit destructor for 's_defaultMaterialName''
@@ -104,11 +104,11 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString &name)
         b = a;
     }
     a = a + L".xml";
-    Resources res = Resources::Find(a, DAT_00AF046C);
+    Resources res = Resources::Find(a, kReadPriorityHigh);
     if (!res.resource)
     {
         a = b;
-        res = Resources::Find(a, DAT_00AF046C);
+        res = Resources::Find(a, kReadPriorityHigh);
     }
     ECBase::ECString name2(name);
     Handle obj(0);

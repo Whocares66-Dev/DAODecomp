@@ -12,7 +12,7 @@
 Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
 extern template SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
@@ -92,7 +92,7 @@ void GUI::GUICredits::OnShow()
     {
         text = *g_ClientOptions->locale.GetValueAddress();
     }
-    Resources res = Resources::Find(credits, DAT_00AF046C);
+    Resources res = Resources::Find(credits, kReadPriorityHigh);
     if (res.resource != 0)
     {
         ECBase::ECString line;

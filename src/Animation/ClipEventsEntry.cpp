@@ -10,7 +10,7 @@
 #include "Gff4/ReadList.h"
 #include "Gff4/StructReader.h"
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x00A38550
 AnimBase::ClipEventsEntry::~ClipEventsEntry()
@@ -21,7 +21,7 @@ AnimBase::ClipEventsEntry::~ClipEventsEntry()
 AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, unsigned id)
     : events(0, 0, 0, 0), animId(id), valid(0)
 {
-    resource = Resources::Find(clipName + L".evt", DAT_00AF046C);
+    resource = Resources::Find(clipName + L".evt", kReadPriorityHigh);
     if (resource.resource)
     {
         const unsigned size = resource.Size();

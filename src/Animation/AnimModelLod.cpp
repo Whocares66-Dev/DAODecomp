@@ -9,7 +9,7 @@
 #include "ECMemory/PoolScope.h"
 #include "IntLimits.h"
 
-extern const unsigned int DAT_00AF0468;
+extern const unsigned int kReadPriorityMedium;
 
 extern ECBase::ECString g_emptyString;
 
@@ -148,7 +148,7 @@ void AnimModelLod::Entry::RequestResources()
                     }
                 }
                 Resources res;
-                res = Resources::FindNoWait(s_fileName, DAT_00AF0468);
+                res = Resources::FindNoWait(s_fileName, kReadPriorityMedium);
                 if (res.resource != 0)
                 {
                     res.State();

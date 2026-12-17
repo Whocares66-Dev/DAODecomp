@@ -592,7 +592,7 @@ bool PlotManager::LoadPlotResources()
     while (it.second)
     {
         ECBase::ECString &name = it.second ? *it.first : names.defaultValue;
-        Resources res = Resources::Find(name, DAT_00AF046C);
+        Resources res = Resources::Find(name, kReadPriorityHigh);
         if (!res.resource)
             continue;
         unsigned resourceIndex = resources.size();

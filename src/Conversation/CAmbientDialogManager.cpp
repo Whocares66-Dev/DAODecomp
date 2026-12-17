@@ -56,7 +56,7 @@ static inline void UnloadBank(const ECBase::ECString &bank)
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
 // different callers.
 
-extern const unsigned int DAT_00AF0468;
+extern const unsigned int kReadPriorityMedium;
 
 // FUNCTION: 0x006FE200
 AmbientDialogEntry::AmbientDialogEntry(unsigned int owner, Conversation *conversation, double time)
@@ -378,11 +378,11 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, unsigned int speakerI
         entry->line = line;
         LocString loc = entry->conversation->GetLineLocString(line);
         ECBase::ECString faceName = ECBase::ECString(static_cast<unsigned long>(loc.stringId), 0) + L"_m.fxe";
-        entry->faceResource = Resources::FindNoWait(faceName, DAT_00AF0468);
+        entry->faceResource = Resources::FindNoWait(faceName, kReadPriorityMedium);
         if (!entry->projectLoaded)
         {
             ECBase::ECString bankName = ECBase::ECString(entry->conversation->GetVOBank()) + L".fev";
-            entry->bankResource = Resources::FindNoWait(bankName, DAT_00AF0468);
+            entry->bankResource = Resources::FindNoWait(bankName, kReadPriorityMedium);
         }
         entry->armed = true;
     }

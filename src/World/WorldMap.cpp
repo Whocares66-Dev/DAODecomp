@@ -61,7 +61,7 @@ Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 
 extern ECBase::ECString g_emptyString;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 
@@ -746,7 +746,7 @@ void WorldMap::LoadMapResources()
             do
             {
                 ECBase::ECString &name = *it.first;
-                Resources res = Resources::Find(name, DAT_00AF046C);
+                Resources res = Resources::Find(name, kReadPriorityHigh);
                 if (res.resource == 0)
                     continue;
                 MapObject *map = new MapObject(&name);

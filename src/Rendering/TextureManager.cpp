@@ -127,7 +127,7 @@ extern ECBase::ECString g_emptyString;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern const unsigned int DAT_00AF0468;
+extern const unsigned int kReadPriorityMedium;
 
 // FUNCTION: 0x00844ED0
 void TexManager::SetThreadLoadingName(unsigned int threadId, const ECBase::ECString &name)
@@ -631,7 +631,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
             for (unsigned int i = 0; i < 4; ++i)
             {
                 resName = name + s_extensions[i];
-                res = Resources::FindNoWait(resName, DAT_00AF0468);
+                res = Resources::FindNoWait(resName, kReadPriorityMedium);
                 if (res.resource != 0)
                 {
                     break;
@@ -640,7 +640,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
         }
         else
         {
-            res = Resources::FindNoWait(resName, DAT_00AF0468);
+            res = Resources::FindNoWait(resName, kReadPriorityMedium);
         }
 
         if (res.resource != 0)
@@ -915,7 +915,7 @@ void TexManager::TextureManager::ReloadTextures(bool all)
             {
                 resourceName.append(L".dds");
             }
-            Resources resource = Resources::Find(resourceName, DAT_00AF046C);
+            Resources resource = Resources::Find(resourceName, kReadPriorityHigh);
             if (resource.resource)
             {
                 LoadTextureResource(name, &resource, &texture, 1);

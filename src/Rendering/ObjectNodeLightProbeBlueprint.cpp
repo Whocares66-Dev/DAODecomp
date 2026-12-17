@@ -13,7 +13,7 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Animation/RandomWaveController.h"
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x0055F340 GraphicsStructures::GetZeroVector4
 
@@ -162,7 +162,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprin
 // FUNCTION: 0x0055FCB0
 bool GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadIrradianceFile(const ECBase::ECString &fileName)
 {
-    Resources res = Resources::Find(fileName, DAT_00AF046C);
+    Resources res = Resources::Find(fileName, kReadPriorityHigh);
     if (res.resource != 0)
     {
         void *data = res.Data();

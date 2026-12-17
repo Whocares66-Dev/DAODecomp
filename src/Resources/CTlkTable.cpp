@@ -23,8 +23,8 @@ extern CClientOptions *g_ClientOptions;
 extern const bool g_tlkGenderMale = false;
 extern const bool g_tlkGenderFemale = true;
 
-extern const int DAT_00AF0464;
-extern const unsigned int DAT_00AF046C;
+extern const int kReadPriorityLow;
+extern const unsigned int kReadPriorityHigh;
 
 extern CTlkTable *g_tlkTable;
 
@@ -81,7 +81,7 @@ TlkFile::TlkFile(ECBase::ECString name) : image(0, 0)
 TlkFile *CTlkTable::Create(ECBase::ECString path)
 {
     TlkFile *result = 0;
-    Resource *res = ECResMan::Manager()->FindResource((path + ".tlk"), DAT_00AF0464, 0, false);
+    Resource *res = ECResMan::Manager()->FindResource((path + ".tlk"), kReadPriorityLow, 0, false);
     if (res != 0 && res->UpdateLoadState() == 2)
     {
         result = new TlkFile(path);
@@ -264,7 +264,7 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
     if (!female)
         text = "";
     ECBase::ECString path = stem + name + text;
-    Resources res = Resources::Find(path + ".tlk", DAT_00AF046C);
+    Resources res = Resources::Find(path + ".tlk", kReadPriorityHigh);
     if (res.State() == 2)
     {
         TlkFile *tlk = new TlkFile(stem);

@@ -13,7 +13,7 @@ extern const unsigned int kFileAccessRead;
 
 extern const unsigned int kFileOpenExisting;
 
-extern const int DAT_00AF0464;
+extern const int kReadPriorityLow;
 
 extern const unsigned char kFileSeekBegin;
 
@@ -453,7 +453,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *inputName, unsigned int size)
     {
         if (!closed)
         {
-            Resource *resource = Manager()->FindResourceInSource(inputName, &name, DAT_00AF0464, 0);
+            Resource *resource = Manager()->FindResourceInSource(inputName, &name, kReadPriorityLow, 0);
             if (resource != 0)
             {
                 result = true;

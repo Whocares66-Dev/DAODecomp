@@ -26,7 +26,7 @@ static inline void ClearList(Gff4::ListReader &list)
     list.elementType = 0xffffffff;
 }
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 bool G2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
 {
@@ -249,7 +249,7 @@ bool G2DA::Load()
         return true;
     if (tableResource.resource == 0)
     {
-        tableResource = Resources::Find(name, DAT_00AF046C);
+        tableResource = Resources::Find(name, kReadPriorityHigh);
         if (tableResource.resource == 0)
         {
             return false;

@@ -13,7 +13,7 @@
 #include "XMLParser2/IXMLParser.h"
 #include "Gff4/FlatFile.h"
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x00ACF690 `dynamic initializer for 's_defaultFontFace''
 // FUNCTION: 0x00AD5D80 `dynamic atexit destructor for 's_defaultFontFace''
@@ -102,7 +102,7 @@ void GraphicsStructures::Font::LoadDefinition()
 {
     ECBase::ECString name(s_defaultDefinitionName);
     name.append(L".xml");
-    Resources res = Resources::Find(name, DAT_00AF046C);
+    Resources res = Resources::Find(name, kReadPriorityHigh);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

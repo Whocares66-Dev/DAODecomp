@@ -258,7 +258,7 @@ void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<G
     registeredStates.Back().MakeWeak();
 }
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x004FC720
 Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(
@@ -276,7 +276,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     }
 
     Multithreading::SynchSafePointer<MaterialState> result(0);
-    Resources resource = Resources::Find(fileName, DAT_00AF046C);
+    Resources resource = Resources::Find(fileName, kReadPriorityHigh);
     if (resource.resource)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());

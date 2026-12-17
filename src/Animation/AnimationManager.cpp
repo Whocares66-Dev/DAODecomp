@@ -93,7 +93,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     Resources res;
     unsigned int extension = clipName.find_last_of(L".", ECBase::ECString::npos);
     ECBase::ECString evtName = clipName.CheckedSubstring(0, extension) + L".evt";
-    res = Resources::Find(evtName, DAT_00AF046C);
+    res = Resources::Find(evtName, kReadPriorityHigh);
     if (res.resource != 0)
     {
         unsigned int size = res.Size();
@@ -205,7 +205,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
     bool result = false;
     void *converted = 0;
     int convertedSize = 0;
-    Resources resource = Resources::Find(treeName, DAT_00AF046C);
+    Resources resource = Resources::Find(treeName, kReadPriorityHigh);
     if (resource.resource)
     {
         const unsigned int size = resource.Size();
@@ -365,7 +365,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
 Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::AnimationManager::LoadAnimation(
     const ECBase::ECString &name)
 {
-    Resources animRes = Resources::Find(name, DAT_00AF046C);
+    Resources animRes = Resources::Find(name, kReadPriorityHigh);
     if (animRes.resource == 0)
     {
         return Multithreading::SynchSafePointer<ModelAnimation>(0);
@@ -375,7 +375,7 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
         Multithreading::SynchSafePointer<ModelAnimation> result(0);
         unsigned pos = name.find_last_of(L".", ECBase::ECString::npos);
         ECBase::ECString evtName = name.CheckedSubstring(0, pos) + L".evt";
-        Resources evtRes = Resources::Find(evtName, DAT_00AF046C);
+        Resources evtRes = Resources::Find(evtName, kReadPriorityHigh);
         result = new ModelAnimation(&animRes, &evtRes);
         HandleArgument<ModelAnimation> arg = {&result};
         RegisterAnimation(arg, name);
@@ -444,7 +444,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     Multithreading::SynchSafePointer<AnimationTree> tree = FindTree(name);
     if (tree.IsValid())
         return tree;
-    Resources res = Resources::Find(name, DAT_00AF046C);
+    Resources res = Resources::Find(name, kReadPriorityHigh);
     if (res.resource)
     {
         Gff4::ImageView image;

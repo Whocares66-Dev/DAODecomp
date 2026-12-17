@@ -47,7 +47,7 @@
 #include "SmartData/Attribute.h"
 #include "Diagnostics.h"
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 static inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
 {
@@ -283,7 +283,7 @@ unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, con
     name = *dlgName;
     if (name.Find(L".dlg", 0) < 0)
         name.append(L".dlg");
-    resourceHandle = Resources::Find(name, DAT_00AF046C);
+    resourceHandle = Resources::Find(name, kReadPriorityHigh);
     if (resourceHandle.resource != 0)
     {
         unsigned int size = resourceHandle.Size();

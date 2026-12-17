@@ -44,7 +44,7 @@ static inline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase
 
 extern CRules *g_rules;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x00A5C7F0
 void AnimBase::AddModelToScene(Graphics::IBaseObject *model)
@@ -1680,7 +1680,7 @@ bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString 
         AnimClip *entry = cache->FindValue(hash);
         if (entry == 0)
         {
-            Resources res = Resources::Find(clip + L".gad", DAT_00AF046C);
+            Resources res = Resources::Find(clip + L".gad", kReadPriorityHigh);
             if (res.resource != 0)
             {
                 entry = new AnimClip(res, hash);

@@ -61,7 +61,7 @@ extern const float kRoomSeenDarknessLevel;
 
 extern CClientExoApp *g_clientExoApp;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
 {
@@ -706,7 +706,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     if (!filename.IsNotEmpty())
         return false;
     Gff4::ListReader placements;
-    Resources res = Resources::Find(ECBase::ECString(filename.ToCString()), DAT_00AF046C);
+    Resources res = Resources::Find(ECBase::ECString(filename.ToCString()), kReadPriorityHigh);
     if (!res.resource)
         return false;
     unsigned int size = res.Size();

@@ -414,7 +414,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int areaId)
     const ECBase::ECString &layout = *name;
     layoutName = layout;
     this->areaId = areaId;
-    layoutResource = Resources::Find(layout + L".arl", DAT_00AF046C);
+    layoutResource = Resources::Find(layout + L".arl", kReadPriorityHigh);
     if (!layoutResource.resource)
         return false;
 

@@ -154,7 +154,7 @@ inline void Graphics::MaterialManager::PurgeExpired()
 
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x004F7FF0
 Graphics::MaterialManager::MaterialManager() : materials(0), lock(true, 0)
@@ -199,7 +199,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(const ECBase::E
     }
 
     MaterialHandle result(0);
-    Resources res = Resources::Find(path, DAT_00AF046C);
+    Resources res = Resources::Find(path, kReadPriorityHigh);
     if (res.resource)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

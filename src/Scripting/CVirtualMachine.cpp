@@ -26,8 +26,8 @@
 #include <cstring>
 #include <vector>
 
-extern const unsigned int DAT_00AF046C;
-extern const unsigned int DAT_00AF0468;
+extern const unsigned int kReadPriorityHigh;
+extern const unsigned int kReadPriorityMedium;
 
 template <class T> __forceinline void GrowArrayForElement(ECBase::ECDynArray<T> &array, unsigned int element)
 {
@@ -576,7 +576,7 @@ int CVirtualMachine::LoadScript(const ECBase::ECString *scriptName)
     }
     ECBase::ECString fullName;
     ECBase::ECString::Format(&fullName, L"%ls%ls", scriptName->c_str(), compiledExtension.c_str());
-    Resources res = Resources::Find(fullName, DAT_00AF046C);
+    Resources res = Resources::Find(fullName, kReadPriorityHigh);
     if (!res.resource)
     {
         --nestingLevel;
@@ -866,7 +866,7 @@ void ScriptCache::Preload(ECBase::ECString *name)
     const wchar_t *ext = extension.c_str();
     const wchar_t *nm = name->c_str();
     ECBase::ECString::Format(&tmp, L"%ls%ls", nm, ext);
-    Resources res = Resources::FindNoWait(tmp, DAT_00AF0468);
+    Resources res = Resources::FindNoWait(tmp, kReadPriorityMedium);
     if (res.resource != 0)
     {
         preloaded.push_back(res);

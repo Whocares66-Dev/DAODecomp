@@ -79,7 +79,7 @@ void CAppearance::SetSkinTint(int value)
     skinTint = value;
 }
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 using ECBase::ECString;
 
@@ -931,7 +931,7 @@ bool CAppearance::LoadTint(TintBlock *block, ECBase::ECString *name)
 {
     if (!name->empty())
     {
-        Resources res = Resources::Find(*name, DAT_00AF046C);
+        Resources res = Resources::Find(*name, kReadPriorityHigh);
         if (res.resource != 0)
         {
             unsigned int size = res.Size();

@@ -32,7 +32,7 @@
 
 int Graphics::MaterialObject::s_instanceCount;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
@@ -681,9 +681,9 @@ void Graphics::MaterialObject::Load()
     }
 
     Resources res;
-    res = Resources::Find(name + L".xml", DAT_00AF046C);
+    res = Resources::Find(name + L".xml", kReadPriorityHigh);
     if (res.resource == 0)
-        res = Resources::Find(name, DAT_00AF046C);
+        res = Resources::Find(name, kReadPriorityHigh);
     if (res.resource == 0)
         return;
 

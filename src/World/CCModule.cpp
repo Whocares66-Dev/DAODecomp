@@ -103,7 +103,7 @@ extern const unsigned char kObjectTypeWaypoint;
 
 extern const bool DAT_00B59409;
 
-extern const unsigned int DAT_00AF0468;
+extern const unsigned int kReadPriorityMedium;
 
 extern int g_timeBeforeDecay;
 
@@ -964,7 +964,7 @@ void CCModule::PreloadCifResources(const ECBase::ECString *name)
             Resources cif;
             ECBase::ECString filename(addInNames[i]);
             filename.append(L".cif");
-            cif = Resources::FindNoWait(filename, DAT_00AF0468);
+            cif = Resources::FindNoWait(filename, kReadPriorityMedium);
             if (cif.resource)
                 cifs.push_back(cif);
         }
@@ -979,7 +979,7 @@ void CCModule::PreloadCifResources(const ECBase::ECString *name)
                 Resources cif;
                 ECBase::ECString filename(addInUids[i]);
                 filename.append(L".cif");
-                cif = Resources::FindNoWait(filename, DAT_00AF0468);
+                cif = Resources::FindNoWait(filename, kReadPriorityMedium);
                 if (cif.resource)
                     cifs.push_back(cif);
             }
@@ -1062,12 +1062,12 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
     ECBase::ECString filename(name);
     filename.RemoveInvalidCharacters(true, false, false);
     filename.append(L".cif");
-    res = Resources::FindNoWait(filename, DAT_00AF0468);
+    res = Resources::FindNoWait(filename, kReadPriorityMedium);
     if (res.resource == 0)
     {
         filename.Assign(L"campaign.cif");
         res.Release();
-        res = Resources::FindNoWait(filename, DAT_00AF0468);
+        res = Resources::FindNoWait(filename, kReadPriorityMedium);
     }
     PreloadCifResources(&name);
 }

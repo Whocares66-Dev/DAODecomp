@@ -52,7 +52,7 @@ Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
 
 extern CRules *g_rules;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 extern const unsigned char kObjectTypeItem;
 
@@ -988,7 +988,7 @@ int CCItem::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tagI
         int type = 0x7e9;
         name.append(ECFileAccess::Aliases::Get()->GetExtensionForType(type));
     }
-    Resources res = Resources::Find(name, DAT_00AF046C);
+    Resources res = Resources::Find(name, kReadPriorityHigh);
     if (res.resource == 0)
         return 0;
     Gff4::ImageView view(res.Data(), res.Size());

@@ -36,7 +36,7 @@
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
 const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 namespace
 {
@@ -1658,7 +1658,7 @@ void __cdecl GUI::CharGenMorphConfig::StartElementCallback(void *userData, const
 bool GUI::CharGenMorphConfig::Load(const ECBase::ECString &resourceName)
 {
     bool result = false;
-    Resources res = Resources::Find(resourceName, DAT_00AF046C);
+    Resources res = Resources::Find(resourceName, kReadPriorityHigh);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
@@ -3202,7 +3202,7 @@ void GUI::GUIPaperdoll::KeepNonSliderTargets()
 // FUNCTION: 0x0080AB80
 void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
 {
-    Resources name = Resources::Find(*key, DAT_00AF046C);
+    Resources name = Resources::Find(*key, kReadPriorityHigh);
     if (name.resource == 0)
         return;
     {

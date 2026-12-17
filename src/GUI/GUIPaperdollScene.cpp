@@ -1197,7 +1197,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(ECBase::ECString *fileName)
             model->ClearMorph();
         }
         ResetMorphEditor();
-        Resources res = Resources::Find(*fileName, DAT_00AF046C);
+        Resources res = Resources::Find(*fileName, kReadPriorityHigh);
         if (!res.resource)
             return;
         {
@@ -1770,7 +1770,7 @@ void __fastcall GUI::WriteHeroStatsXml(GUIPaperdoll *paperdoll)
 void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
 {
     const ECBase::ECString &name = *fileName;
-    Resources resource = Resources::Find(name, DAT_00AF046C);
+    Resources resource = Resources::Find(name, kReadPriorityHigh);
     if (!resource.resource)
         return;
     unsigned int size = resource.Size();

@@ -4,7 +4,7 @@
 
 Messages::ClassInfo GUI::GUIAchievementUnlocked::s_classInfo = {-1, 0};
 
-extern const unsigned int DAT_00AF0468;
+extern const unsigned int kReadPriorityMedium;
 
 // FUNCTION: 0x00707460
 void GUI::GUIAchievementUnlocked::Close()
@@ -31,7 +31,7 @@ void GUI::GUIAchievementUnlocked::SetAchievement(const ECBase::ECString &name, c
         this->text.Set(text);
         this->icon.Set(icon.ToLowerAscii() + L".dds");
         this->displayTime.Set(displayTime);
-        iconRes = Resources::FindNoWait(*this->icon.GetValueAddress(), DAT_00AF0468);
+        iconRes = Resources::FindNoWait(*this->icon.GetValueAddress(), kReadPriorityMedium);
     }
 }
 

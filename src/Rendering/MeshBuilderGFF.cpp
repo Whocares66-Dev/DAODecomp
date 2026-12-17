@@ -227,7 +227,7 @@ GraphicsStructures::MeshBuilderGFF::MeshBuilderGFF(Graphics::GraphicsDriver *own
 // FUNCTION: 0x0057F2A0
 bool GraphicsStructures::MeshBuilderGFF::Load(const ECBase::ECString *resourceName)
 {
-    Resources res = Resources::Find(*resourceName, DAT_00AF046C);
+    Resources res = Resources::Find(*resourceName, kReadPriorityHigh);
     bool result = false;
     if (res.resource)
     {

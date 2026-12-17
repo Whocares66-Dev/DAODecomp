@@ -24,7 +24,7 @@
 #include <string.h>
 
 extern ECBase::ECString g_mmhExtension;
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 namespace
 {
@@ -662,7 +662,7 @@ bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
 // FUNCTION: 0x0058BF00
 bool GraphicsStructures::PHYLoader::LoadFromResource(const ECBase::ECString *name, int type)
 {
-    Resources res = Resources::Find(*name, DAT_00AF046C);
+    Resources res = Resources::Find(*name, kReadPriorityHigh);
     if (res.resource != 0)
     {
         return LoadPHY(res.Data(), res.Size(), type);

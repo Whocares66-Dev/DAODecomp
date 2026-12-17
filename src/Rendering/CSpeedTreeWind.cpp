@@ -54,7 +54,7 @@ static inline unsigned char ReadByteId(StructReader &reader, unsigned id, unsign
 }
 } // namespace Gff4
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // Folded in the exe with 0x005BDE60 (EclipsePrivate::CContent::SetOcclusion / Stub::SetFloatPair_0x10).
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a, float b)
@@ -771,7 +771,7 @@ static inline Math::Vector4f ReadOscillation(Gff4::StructReader &reader, Gff4::F
 bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
 {
     static const float s_defaultGustFrequency = 9.96f;
-    Resources resource = Resources::Find(*name, DAT_00AF046C);
+    Resources resource = Resources::Find(*name, kReadPriorityHigh);
     if (!resource.resource)
         return false;
     unsigned size = resource.Size();

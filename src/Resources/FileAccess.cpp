@@ -541,8 +541,8 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool deleteFiles, bool rem
 }
 } // namespace ECFileAccess
 
-// File access modes and open dispositions (0x00AF0440..0x00AF046C, immediately before ECFileAccess::FileAccess::vftable
-// at 0x00AF0474).
+// File access modes, open dispositions, seek origins and resource read priorities (0x00AF0440..0x00AF046C, immediately
+// before ECFileAccess::FileAccess::vftable at 0x00AF0474).
 extern const unsigned int kFileAccessWrite = GENERIC_WRITE;
 extern const unsigned int kFileAccessRead = GENERIC_READ;
 extern const unsigned int kFileAccessReadWrite = GENERIC_READ | GENERIC_WRITE;
@@ -554,6 +554,8 @@ extern const unsigned int kFileOpenAlways = OPEN_ALWAYS;
 extern const unsigned char kFileSeekBegin = FILE_BEGIN;
 extern const unsigned char kFileSeekCurrent = FILE_CURRENT;
 extern const unsigned char kFileSeekEnd = FILE_END;
-extern const int DAT_00AF0464 = 1;
-extern const unsigned int DAT_00AF0468 = 2U;
-extern const unsigned int DAT_00AF046C = 3U;
+// The read request's task queue priority (Resources::Find / FindNoWait -> ResMan::FindResource -> Resource::StartLoad
+// -> RequestRead -> ReadRequestTask::queuePriority); the task queues run the highest key first (std::greater).
+extern const int kReadPriorityLow = 1;
+extern const unsigned int kReadPriorityMedium = 2U;
+extern const unsigned int kReadPriorityHigh = 3U;

@@ -23,7 +23,7 @@ static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int 
     return s[s.length()];
 }
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 extern const unsigned short g_consoleToggleKey;
 
 extern const wchar_t g_consoleLineBreak[]; // "["
@@ -934,7 +934,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
                     quiet = true;
                 }
             }
-            Resources res = Resources::Find(name, DAT_00AF046C);
+            Resources res = Resources::Find(name, kReadPriorityHigh);
             if (res.resource != 0)
             {
                 ECBase::ECString text(static_cast<const char *>(res.Data()), res.Size());

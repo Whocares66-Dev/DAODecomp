@@ -13,7 +13,7 @@
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "FxSDK.h"
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 namespace OC3Ent
 {
@@ -429,7 +429,7 @@ FacialAnimation::FacialAnimationBlueprint *FacialAnimation::FacialAnimationManag
             return 0;
         {
             ECBase::ECString full = key + s_fxaExtension;
-            Resources res = Resources::Find(full, DAT_00AF046C);
+            Resources res = Resources::Find(full, kReadPriorityHigh);
             if (!res.resource)
             {
                 delete actor;
@@ -570,7 +570,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetInternal(const ECBase::
         return true;
     }
     ECBase::ECString full = lower + s_fxeExtension;
-    Resources res = Resources::Find(full, DAT_00AF046C);
+    Resources res = Resources::Find(full, kReadPriorityHigh);
     if (!res.resource)
     {
         return false;

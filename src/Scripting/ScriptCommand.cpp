@@ -14593,7 +14593,7 @@ int CVirtualMachineCommands::LOADCUTSCENE(int, int)
     if (g_pVirtualMachine->StackPopInteger(&lastOption) == 0)
         return VMError::StackUnderflow;
 
-    Resources res = Resources::Find(copy, DAT_00AF046C);
+    Resources res = Resources::Find(copy, kReadPriorityHigh);
     if (res.resource == 0)
         return 0;
     {

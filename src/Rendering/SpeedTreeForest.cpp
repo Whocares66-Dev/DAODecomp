@@ -170,7 +170,7 @@ void SpeedTreeModel::ScaleExtent(float *colors, float scale)
 
 } // namespace GraphicsStructures
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 extern ECBase::ECString g_emptyString;
 
 unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
@@ -2395,7 +2395,7 @@ bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, 
     this->name = name;
     ECBase::ECString path(name);
     EnsureSptExtension(&path);
-    Resources res = Resources::Find(path, DAT_00AF046C);
+    Resources res = Resources::Find(path, kReadPriorityHigh);
     if (!res.resource)
     {
         return false;

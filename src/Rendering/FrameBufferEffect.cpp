@@ -1141,7 +1141,7 @@ int Renderer::FrameBufferEffect::LoadEffectFile(const ECBase::ECString &name,
     ::Renderer::FBEffectBuilderXML2 *builder = 0;
     int before = effects.size();
     ECBase::ECString path = name + L".ffx.xml";
-    Resources res = Resources::Find(path, DAT_00AF046C);
+    Resources res = Resources::Find(path, kReadPriorityHigh);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

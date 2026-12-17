@@ -1183,7 +1183,7 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
         int type = resType;
         base.append(ECFileAccess::Aliases::Get()->GetExtensionForType(type));
     }
-    resourceAC = Resources::Find(base, DAT_00AF046C);
+    resourceAC = Resources::Find(base, kReadPriorityHigh);
     if (resourceAC.resource != 0)
     {
         header = static_cast<Header *>(resourceAC.Data());

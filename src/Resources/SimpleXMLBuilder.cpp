@@ -9,7 +9,7 @@
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 extern const unsigned int kFileOpenExisting;
 extern const unsigned int kFileAccessRead;
 
@@ -44,7 +44,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(const ECBase::ECStrin
     xmlParser = 0;
     if (fromResources == true)
     {
-        xmlResource = Resources::Find(name, DAT_00AF046C);
+        xmlResource = Resources::Find(name, kReadPriorityHigh);
         if (xmlResource.resource != 0)
         {
             xmlParser = XMLParser2::CreateXMLParser(xmlResource.Data(), xmlResource.Size());

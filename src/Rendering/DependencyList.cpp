@@ -10,7 +10,7 @@
 #include "Gff4/ReadList.h"
 #include "Gff4/StructReader.h"
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x005ABAF0 ECBase::ECHashMap<wchar_t const *, DependencyEntry>::FindCursor
 
@@ -26,7 +26,7 @@ DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECS
 // FUNCTION: 0x005AC3D0
 bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
 {
-    Resources resource = Resources::Find(name, DAT_00AF046C);
+    Resources resource = Resources::Find(name, kReadPriorityHigh);
     if (resource.resource == 0)
         return false;
     {

@@ -1144,7 +1144,7 @@ EC::ChunkTile::ChunkTile(EC::CExteriorChunk *owner)
     coarseDetailModel = 0;
 }
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // Using ReadListField for LoadRml's scatter list changes VC8 register allocation.
 static __forceinline Gff4::ListReader ReadScatterList(Gff4::StructReader &root)
@@ -1165,7 +1165,7 @@ static __forceinline Gff4::ListReader ReadScatterList(Gff4::StructReader &root)
 // FUNCTION: 0x005CEA80
 void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
 {
-    Resources res = Resources::Find(name + L".rml", DAT_00AF046C);
+    Resources res = Resources::Find(name + L".rml", kReadPriorityHigh);
     if (res.resource == 0)
     {
         return;
@@ -1268,7 +1268,7 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkM
     if (!resource.IsNotEmpty())
         return false;
     const ResRef *name = &resource;
-    Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
+    Resources res = Resources::Find(ECBase::ECString(name->ToCString()), kReadPriorityHigh);
     if (!res.resource)
         return false;
     int size = res.Size();

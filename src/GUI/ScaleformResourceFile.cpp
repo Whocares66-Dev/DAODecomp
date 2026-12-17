@@ -5,7 +5,7 @@
 #include "GUI/ScaleformResourceFile.h"
 #include <string.h>
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 namespace GUI
 {
@@ -134,13 +134,13 @@ ECBase::ECString ScaleformResourceFile::ReplaceExtension(const ECBase::ECString 
 ScaleformResourceFile::ScaleformResourceFile(const char *path) : name(path), begin(0), cursor(0)
 {
     ECBase::ECString fileName(path);
-    res = Resources::Find(fileName, DAT_00AF046C);
+    res = Resources::Find(fileName, kReadPriorityHigh);
     (void)(res.resource && fileName.Right(4) == L".swf");
     if (!res.resource)
     {
         if (fileName.Right(4) == L".swf")
         {
-            res = Resources::Find(ReplaceExtension(fileName, L".gfx"), DAT_00AF046C);
+            res = Resources::Find(ReplaceExtension(fileName, L".gfx"), kReadPriorityHigh);
         }
     }
     if (res.resource)

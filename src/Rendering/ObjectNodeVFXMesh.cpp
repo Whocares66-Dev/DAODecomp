@@ -736,7 +736,7 @@ Graphics::MaterialObjectInstance *ObjectNodeMesh::GetMaterialInstance()
 
 } // namespace GraphicsStructures
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 static inline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
                                           ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned vertices,
@@ -929,7 +929,7 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(ECBase::ECString *resourceN
     {
         if (name.EndsWithNoCase("xml", 3))
         {
-            Resources resource = Resources::Find(name, DAT_00AF046C);
+            Resources resource = Resources::Find(name, kReadPriorityHigh);
             if (!resource.resource)
                 return;
             XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());

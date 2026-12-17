@@ -257,7 +257,7 @@ static inline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
     node->SetRenderFlag(0x400, hidden);
 }
 
-extern const unsigned int DAT_00AF0468;
+extern const unsigned int kReadPriorityMedium;
 
 // Keep these VC8 calls out of line, as in the sound set's hash table constructor.
 typedef CCCreature::SoundSetMap SoundSetMap;
@@ -11410,7 +11410,7 @@ void CCCreature::ForScript_SetSoundSet(const ECBase::ECString *name, bool update
                         ECBase::ECString fxe = ECBase::ECString(static_cast<long>(entryId), 0) + L"_m.fxe";
                         if (!soundSetData.Contains(fxe))
                         {
-                            Resources res = Resources::FindNoWait(fxe, DAT_00AF0468);
+                            Resources res = Resources::FindNoWait(fxe, kReadPriorityMedium);
                             if (res.State() != 3)
                             {
                                 soundSetData.Insert(fxe, res);

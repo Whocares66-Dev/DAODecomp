@@ -67,7 +67,7 @@ void AnimTbi::Release()
 // FUNCTION: 0x00A69460
 AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
 {
-    file = Resources::Find(n, DAT_00AF046C);
+    file = Resources::Find(n, kReadPriorityHigh);
     if (file.resource != 0)
     {
         unsigned int size = file.Size();

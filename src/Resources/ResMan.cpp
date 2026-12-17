@@ -212,7 +212,7 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
 // FUNCTION: 0x004C5C60 Core::ListQueue<ECResMan::ResourceSource *>::ListQueue
 
 // FUNCTION: 0x004C5C80
-Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, Multithreading::Task *continuation,
+Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int priority, Multithreading::Task *continuation,
                                          bool wait)
 {
     ECBase::ECList<ResourceSource *>::Cursor cursor;
@@ -252,7 +252,7 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
             if (resource->source->Lock(false))
             {
                 if (resource->UpdateLoadState() == 0)
-                    resource->StartLoad(type, continuation, wait);
+                    resource->StartLoad(priority, continuation, wait);
                 resource->source->Unlock();
             }
         }

@@ -55,7 +55,7 @@ extern template void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned
 extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
                                                                           GraphicsStructures::ModelExport);
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 static inline unsigned int ReadEntryDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback = 0)
 {
@@ -2809,7 +2809,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadGff4(void *image, unsigned in
 bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(ECBase::ECString *id)
 {
     bool result = false;
-    Resources resource = Resources::Find(*id, DAT_00AF046C);
+    Resources resource = Resources::Find(*id, kReadPriorityHigh);
     if (resource.resource != 0)
         result = ReadGff4(resource.Data(), resource.Size());
     return result;

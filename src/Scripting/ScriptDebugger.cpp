@@ -14,7 +14,7 @@
 #include <windows.h>
 #include <xstring>
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 inline int PreviousFrame(int count)
 {
@@ -572,7 +572,7 @@ int ScriptSourceHandle::LoadResource(const ECBase::ECString &resourceName, char 
     {
         fullName.append(ownerArg->sourceExtension);
     }
-    Resources::operator=(Resources::Find(fullName, DAT_00AF046C));
+    Resources::operator=(Resources::Find(fullName, kReadPriorityHigh));
     if (resource == 0)
     {
         return -603;

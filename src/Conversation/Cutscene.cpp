@@ -95,8 +95,8 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
 extern CRules *g_rules;
 extern LodManager g_lodManager;
-extern const unsigned int DAT_00AF0468;
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityMedium;
+extern const unsigned int kReadPriorityHigh;
 extern float g_shadowRangeOverrideSq;
 
 bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, unsigned id);
@@ -2905,7 +2905,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
             Quaternion rotation;
             SetStage(&position, rotation.FromAxisAngle(&up.x, angle));
         }
-        stageResource = Resources::Find(stageResRef, DAT_00AF046C);
+        stageResource = Resources::Find(stageResRef, kReadPriorityHigh);
         if (stageResource.resource != 0)
         {
             unsigned int sz = stageResource.Size();
@@ -2972,7 +2972,7 @@ float *CutscenePlayer::SampleLodPosition(float *out, float time)
 char __cdecl EC::Cutscene::ReadAreaTagAndLodPosition(ECBase::ECString *resourceName, ECBase::ECString *outAreaTag,
                                                      Math::Vector4f *outLodPosition)
 {
-    Resources res = Resources::Find(*resourceName, DAT_00AF046C);
+    Resources res = Resources::Find(*resourceName, kReadPriorityHigh);
     if (res.resource != 0)
     {
         unsigned int size = res.Size();
@@ -4941,7 +4941,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     {
         ECBase::ECString path(name44);
         path.ReplaceAll(L".ani", L".evt");
-        Resources resource = Resources::Find(path, DAT_00AF046C);
+        Resources resource = Resources::Find(path, kReadPriorityHigh);
         if (resource.resource)
         {
             unsigned size = resource.Size();
@@ -5860,7 +5860,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         for (; i < list.Count(); ++i, offset += 4, data = list.data)
         {
             const wchar_t *filename = Gff4::ReadStringPtrAt(data, offset);
-            Resources handle = Resources::FindNoWait(filename, DAT_00AF0468);
+            Resources handle = Resources::FindNoWait(filename, kReadPriorityMedium);
             if (handle.resource)
             {
                 preloads.push_back(handle);
@@ -5868,7 +5868,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
             else
             {
                 ECString resourceName(filename);
-                handle = Resources::FindNoWait(resourceName + L".xml", DAT_00AF0468);
+                handle = Resources::FindNoWait(resourceName + L".xml", kReadPriorityMedium);
                 if (handle.resource)
                     preloads.push_back(handle);
             }
@@ -6623,7 +6623,7 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
         }
     }
     name = resourceName;
-    cutsceneResource = Resources::Find(resourceName, DAT_00AF046C);
+    cutsceneResource = Resources::Find(resourceName, kReadPriorityHigh);
     if (!cutsceneResource.resource)
     {
         state = 6;

@@ -324,7 +324,7 @@ extern CClientExoApp *g_clientExoApp;
 
 extern LodManager g_lodManager;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 extern const float DAT_00B0F268;
 
@@ -1845,7 +1845,7 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
         unsigned int dot = name.find_last_of(L".", name.npos);
         ECBase::ECString file = name.Left(dot);
         file.append(L".OPF");
-        Resources physics = Resources::Find(file, DAT_00AF046C);
+        Resources physics = Resources::Find(file, kReadPriorityHigh);
         if (physics.resource)
         {
             scene->GetPhysicsScene(0)->LoadStaticPhysics(physics.Data(), true);
@@ -5349,7 +5349,7 @@ int CCArea::Load()
     minimapWidth.Set(1.0f);
     minimapHeight.Set(1.0f);
 
-    Resources mmi = Resources::Find(layoutName + L"_mmi.gff", DAT_00AF046C);
+    Resources mmi = Resources::Find(layoutName + L"_mmi.gff", kReadPriorityHigh);
     if (mmi.resource != 0)
     {
         unsigned int sz = mmi.Size();

@@ -33,7 +33,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 extern CTlkTable *g_tlkTable;
 
-extern const unsigned int DAT_00AF046C;
+extern const unsigned int kReadPriorityHigh;
 
 // FUNCTION: 0x005FB800
 void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString &texturesFolder,
@@ -319,7 +319,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
         ECBase::ECString path(moduleName);
         path.RemoveInvalidCharacters(true, false, false);
         path.append(L".cif");
-        Resources res = Resources::FindNoWait(path, DAT_00AF046C);
+        Resources res = Resources::FindNoWait(path, kReadPriorityHigh);
         if (g_rules != 0)
         {
             GdaStore *store = g_rules->gdaStore;

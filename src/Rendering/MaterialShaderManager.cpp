@@ -159,7 +159,7 @@ PixelShaderPointer Graphics::MaterialShaderManager::LoadPixelShader(const ECBase
     {
         fileName.Assign(L"DefaultPixelShader.psh.fxo");
     }
-    Resources res = Resources::Find(fileName, DAT_00AF046C);
+    Resources res = Resources::Find(fileName, kReadPriorityHigh);
     if (res.resource != 0)
     {
         if (existing != 0)
@@ -189,7 +189,7 @@ VertexShaderPointer Graphics::MaterialShaderManager::LoadVertexShader(const ECBa
         fileName.Assign(L"DefaultVertexShader.vsh.fxo");
     }
     WorldDatabase::Get();
-    Resources resource(ResourceReference(Resources::Find(fileName, DAT_00AF046C)));
+    Resources resource(ResourceReference(Resources::Find(fileName, kReadPriorityHigh)));
     if (resource.resource != 0)
     {
         if (existing != 0)

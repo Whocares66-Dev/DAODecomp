@@ -224,12 +224,12 @@ void WorldDatabase::IdPool::Save(Gff4::BlockRef *writer, unsigned int group)
 }
 
 // FUNCTION: 0x004D5A50
-Resources Resources::FindNoWait(const ECBase::ECString &name, unsigned int mode)
+Resources Resources::FindNoWait(const ECBase::ECString &name, unsigned int priority)
 {
     Resource *value = 0;
     if (name.size() != 0)
     {
-        value = ECResMan::Manager()->FindResource(name, mode, 0, false);
+        value = ECResMan::Manager()->FindResource(name, priority, 0, false);
     }
     return Resources(value);
 }
@@ -240,8 +240,8 @@ Resources Resources::FindFast(const ECBase::ECString &name)
     Resource *result = 0;
     if (name.size() != 0)
     {
-        int type = DAT_00AF0464;
-        result = ECResMan::Manager()->FindResource(name, type, 0, true);
+        int priority = kReadPriorityLow;
+        result = ECResMan::Manager()->FindResource(name, priority, 0, true);
     }
     return Resources(result);
 }
@@ -269,7 +269,7 @@ void WorldDatabase::WriteToSave(Gff4::BlockRef *saveRef)
 }
 
 // FUNCTION: 0x004D5BA0
-Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
+Resources Resources::Find(const ECBase::ECString &name, unsigned int priority)
 {
     bool graphics = Multithreading::GetCurrentThreadId() == g_graphicsThreadId;
     if (graphics && g_clientExoApp)
@@ -278,7 +278,7 @@ Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
             g_clientExoApp->GetGameMode() == ScriptConst::GM_COMBAT)
             return FindFast(name);
     }
-    Resources local = FindNoWait(name, mode);
+    Resources local = FindNoWait(name, priority);
     if (local.resource != 0)
         WaitLoaded(&local);
     return local;

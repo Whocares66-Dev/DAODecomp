@@ -18,8 +18,8 @@ namespace Multithreading
 void Yield();
 unsigned int GetCurrentThreadId();
 } // namespace Multithreading
-extern const int DAT_00AF0464;
-extern const unsigned int DAT_00AF046C;
+extern const int kReadPriorityLow;
+extern const unsigned int kReadPriorityHigh;
 class CClientExoApp; // the real class: CClientExoApp.h, included where its
                      // members are used
 extern unsigned int g_graphicsThreadId;
@@ -47,10 +47,10 @@ class Resources
     Resources(const Resources &other); // 0x004D58E0
     explicit Resources(Resource *raw); // folded: stores the pointer (0x008C9290)
     Resources();
-    static Resources FindNoWait(const ECBase::ECString &name, unsigned int mode); // 0x004D5A50
-    static Resources FindFast(const ECBase::ECString &name);                      // 0x004D5A90
+    static Resources FindNoWait(const ECBase::ECString &name, unsigned int priority); // 0x004D5A50
+    static Resources FindFast(const ECBase::ECString &name);                          // 0x004D5A90
     static Resources Find(const ECBase::ECString &name,
-                          unsigned int mode); // 0x004D5BA0
+                          unsigned int priority); // 0x004D5BA0
     static unsigned s_coreRimCount;
     static int s_coreRimTags[4];
     static const wchar_t *s_coreRimNames[4];
