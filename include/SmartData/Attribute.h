@@ -335,13 +335,15 @@ namespace Detail
 // All 89 Attribute vtables use two distinct read-only tag addresses at
 // slot 14. GUIDebugOptions::OnShow compares the pointers. Most getters
 // fold to 0x0072A510, while the specializations below and named attributes
-// share IAttribute's tag at 0x005C6280.
+// share IAttribute's tag at 0x005C6280. Each generic getter returns its own
+// static int 0, which the linker folds with the other identical read-only
+// data (the float 0.0 constant at 0x00B190A4), so the getters fold too.
 template <class A> struct AttributeTag
 {
     static const int *Get(IAttribute *)
     {
-        extern const int DAT_00B190A4;
-        return &DAT_00B190A4;
+        static const int s_tag = 0;
+        return &s_tag;
     }
 };
 
