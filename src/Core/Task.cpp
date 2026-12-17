@@ -14,8 +14,8 @@ Multithreading::Task::Task(int kind)
     queuePriority = 100;
     statusTask = 0;
     priority = kind;
-    unk10[0] = PoolIdTop();
-    unk10[1] = GetMaxInt();
+    poolId = PoolIdTop();
+    unk14 = GetMaxInt();
 }
 
 // FUNCTION: 0x004C4DE0

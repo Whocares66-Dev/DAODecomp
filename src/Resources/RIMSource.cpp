@@ -627,7 +627,7 @@ bool ECResMan::RIMSource::AttachBlock()
 // FUNCTION: 0x004CE970
 int ECResMan::RIMSource::Execute(float dt)
 {
-    ECMemory::PoolScope scope(unk10[0]);
+    ECMemory::PoolScope scope(Task::poolId);
     unsigned int status = 0;
     if (!TryBeginRun(&status))
     {

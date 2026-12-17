@@ -35,7 +35,10 @@ class Task
         unsigned int index;
         int priority;
     };
-    int unk10[2];
+    // +0x10: the memory pool current at construction (PoolIdTop, 0x004C4DBE); RIMSource::Execute 0x004CE970 makes
+    // it current again for the run (PoolScope)
+    int poolId;
+    int unk14; // +0x14: GetMaxInt() at construction (0x004C4DC6)
 };
 
 // 0x004C4E10: the queue-key extractor (reads its argument's queuePriority, ignores its this).
