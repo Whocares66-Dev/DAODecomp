@@ -36650,8 +36650,6 @@ GameModeDialog	0x170	4	unsigned int	ownerId	1	1	src/GameModes/0x0068D270_GameMod
 GameModeDialog	0x170	4	?	ownerId	2	1	src/GameModes/0x0068F470_GameModeDialog_AbortConversation.cpp	own
 GameModeDialog	0x174	4	int	shownLine	3	2	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
 GameModeDialog	0x174	4	?	shownLine	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x178	4	?	unk178	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x17C	4	int speakerId,ownerId,shownLine,unk178,	unk17C	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x180	16	Math::Vector4f	savedCameraPosition	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x180	16	?	savedCameraPosition	1	1	src/GameModes/0x006910D0_GameModeDialog_Leave.cpp	own
 GameModeDialog	0x180	4	float	camPosX	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
@@ -36671,15 +36669,6 @@ GameModeDialog	0x1A4	16	std::vector<unsigned>	offeredReplies	1	1	src/GameModes/0
 GameModeDialog	0x1A4	16	std::vector<void*>	offeredReplies	1	0	src/GameModes/0x0068EF10_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x1A8	8	UIntVec	offeredReplies	1	1	src/GameModes/0x0068D020_GameModeDialog_QueueReply.cpp	own
 GameModeDialog	0x1B4	1	bool	continueWaitsForClick	8	7	src/GameModes/0x0068D050_GameModeDialog_HandleMessage_SelectResponseMessage.cpp	own
-GameModeDialog	0x1B5	1	char	unk1B5	3	0	src/GameModes/0x0068D050_GameModeDialog_HandleMessage_SelectResponseMessage.cpp	own
-GameModeDialog	0x1B5	1	unsigned char	unk1B5	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x1B5	1	?	unk1B5	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x1B6	1	char	unk1B6	3	0	src/GameModes/0x0068D050_GameModeDialog_HandleMessage_SelectResponseMessage.cpp	own
-GameModeDialog	0x1B6	1	unsigned char	unk1B6	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x1B6	1	?	unk1B6	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x1B7	1	char	unk1B7	3	0	src/GameModes/0x0068D050_GameModeDialog_HandleMessage_SelectResponseMessage.cpp	own
-GameModeDialog	0x1B7	1	unsigned char	unk1B7	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x1B7	1	?	unk1B7	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x1B8	16	std::vector<unsigned>	deactivatedHostiles	2	1	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
 GameModeDialog	0x1B8	1	std::vector<void*>	deactivatedHostiles	1	1	src/GameModes/0x0068F6B0_GameModeDialog_DeactivateHostiles.cpp	own
 GameModeDialog	0x1B8	16	ECBase::ECDynArray<unsigned int>	deactivatedHostiles	1	1	src/GameModes/0x0068F7A0_GameModeDialog_ReactivateHostiles.cpp	own
@@ -36700,12 +36689,6 @@ GameModeDialog	0x20C	1	?	lineHasCut	1	1	src/GameModes/0x00690E70_GameModeDialog_
 GameModeDialog	0x20D	1	bool	forced	3	2	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
 GameModeDialog	0x20D	1	bool lineHasCut,	forced	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x20D	1	char	unk20D	2	0	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
-GameModeDialog	0x20E	1	unsigned char	unk20E	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x20E	1	char	unk20E	2	0	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
-GameModeDialog	0x20E	1	?	unk20E	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x20F	1	unsigned char	unk20F	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x20F	1	char	unk20F	2	0	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
-GameModeDialog	0x20F	1	?	unk20F	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x210	16	Math::Vector4f	unk210	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x210	4	float	f210	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
 GameModeDialog	0x214	4	float	f214	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
@@ -36725,8 +36708,6 @@ GameModeDialog	0x234	1	char unk230,unk231,unk232,unk233,	unk234	1	0	src/GameMode
 GameModeDialog	0x235	1	bool	wasPaused	2	2	src/GameModes/0x0068FE40_GameModeDialog_Enter.cpp	own
 GameModeDialog	0x235	1	?	wasPaused	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x235	3	bool	wasPaused	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
-GameModeDialog	0x236	1	?	unk236	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x237	1	?	unk237	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x238	28	std::wstring	field238	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
 GameModeDialog	0x238	28	WStr	unk238	1	0	src/GameModes/0x0068EF10_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x238	28	std::wstring	unk238	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
@@ -36750,8 +36731,6 @@ GameModeDialog	0x2BD	1	?	guiShown	1	1	src/GameModes/0x00690E70_GameModeDialog_Ga
 GameModeDialog	0x2BE	1	bool	began	2	1	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
 GameModeDialog	0x2BE	1	bool finished,guiShown,	began	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x2BE	2	bool	began	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
-GameModeDialog	0x2BF	1	unsigned char	unk2BF	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x2BF	1	?	unk2BF	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x2C0	4	int	npcLine	4	4	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
 GameModeDialog	0x2C4	4	float	lineTimer	4	3	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
 GameModeDialog	0x2C4	4	?	lineTimer	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
@@ -36761,12 +36740,6 @@ GameModeDialog	0x2C9	1	bool	skipped	2	1	src/GameModes/0x0068DDD0_GameModeDialog_
 GameModeDialog	0x2C9	3	bool	skipped	1	1	src/GameModes/0x0068FE40_GameModeDialog_Enter.cpp	own
 GameModeDialog	0x2C9	1	bool revertAnim,	skipped	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x2C9	1	char	unk2C9	2	0	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
-GameModeDialog	0x2CA	1	unsigned char	unk2CA	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x2CA	1	char	unk2CA	2	0	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
-GameModeDialog	0x2CA	1	?	unk2CA	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x2CB	1	unsigned char	unk2CB	1	0	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
-GameModeDialog	0x2CB	1	char	unk2CB	2	0	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
-GameModeDialog	0x2CB	1	?	unk2CB	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x2CC	4	Renderer::FrameBufferEffect*	depthOfFieldEffect	5	5	src/GameModes/0x0068DDD0_GameModeDialog_Update.cpp	own
 GameModeDialog	0x2CC	4	FrameBufferEffect*	depthOfFieldEffect	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
 GameModeDialog	0x2D0	4	float	boundsMinX	2	2	src/GameModes/0x0068CCF0_GameModeDialog_IsPointInBounds.cpp	own
@@ -36796,8 +36769,6 @@ GameModeDialog	0x308	8	bool	leaving	1	1	src/GameModes/0x006910D0_GameModeDialog_
 GameModeDialog	0x308	1	bool	leaving	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
 GameModeDialog	0x309	1	bool leaving,	lineSkippedOnce	1	1	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x309	1	bool	lineSkippedOnce	1	1	src/GameModes/0x006918F0_GameModeDialog_GameModeDialog_constGameModeDialog.cpp	own
-GameModeDialog	0x30A	1	?	unk30A	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
-GameModeDialog	0x30B	1	?	unk30B	1	0	src/GameModes/0x00690E70_GameModeDialog_GameModeDialog.cpp	own
 GameModeDialog	0x30C	4	unsigned int	skippedCount	3	2	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
 GameModeDialog	0x30C	4	?	skippedCount	2	2	src/GameModes/0x0068F470_GameModeDialog_AbortConversation.cpp	own
 GameModeDialog	0x310	4	unsigned int	watchedCount	3	2	src/GameModes/0x0068F420_GameModeDialog_ResetConversationState.cpp	own
