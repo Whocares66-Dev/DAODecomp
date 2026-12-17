@@ -104,6 +104,11 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     void FUN_0043D390(TxnPacket *, AchievementGrantList *); // 0x0043D390
     void FUN_0043DA00(TxnPacket *response, int unused);     // 0x0043DA00
 
+    static void *operator new(size_t size)
+    {
+        return FUN_0041E210(size);
+    }
+
     static void operator delete(void *p, unsigned int size)
     {
         FESL::Free(p, size);

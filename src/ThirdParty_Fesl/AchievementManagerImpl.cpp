@@ -3022,10 +3022,7 @@ Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 // FUNCTION: 0x004405D0
 Fesl::AchievementManagerImpl *FUN_004405D0(ServiceHubImpl *hub)
 {
-    void *p = FUN_0041E210(sizeof(Fesl::AchievementManagerImpl));
-    if (p != 0)
-        return new (p) Fesl::AchievementManagerImpl(hub);
-    return 0;
+    return new Fesl::AchievementManagerImpl(hub);
 }
 
 // FUNCTION: 0x00440600
