@@ -48,7 +48,6 @@ class World
         Physics::ISimulatable *ownerSimulatable; // +0x20
         int collisionFlags;                      // +0x24
         int soundMaterial;                       // +0x28
-        int unk2C;                               // +0x2C
     };
 
     World();  // 0x0079AF30 (the shared return-this stub; new 1 in CClientExoApp::Initialize 0x005DB8A6)
