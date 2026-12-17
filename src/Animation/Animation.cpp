@@ -158,7 +158,7 @@ const Quaternion &GraphicsStructures::ExportValue::GetNeutralRotation()
 }
 
 // FUNCTION: 0x00811330
-float Animation::KeyTrack::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
+float Animation::KeyTrack::SampleFloatTrack(unsigned int time, unsigned short *cache, const float *scale)
 {
     float key0;
     float key1;
@@ -258,7 +258,7 @@ void DecodeRotation64(unsigned __int64 packed, Quaternion &out)
 } // namespace Animation
 
 // FUNCTION: 0x008118D0
-Quaternion Animation::KeyTrack::SampleRotation(unsigned short time, unsigned short *cache, const void *entry)
+Quaternion Animation::KeyTrack::SampleRotation(unsigned short time, unsigned short *cache, const float *scale)
 {
     float blend;
     Quaternion key0(0.0f, 0.0f, 0.0f, 1.0f);
@@ -318,7 +318,7 @@ Vector3f Animation::KeyTrack::SampleVector3Track(unsigned int time, unsigned sho
 }
 
 // FUNCTION: 0x00811B20
-Math::PointUA4f Animation::KeyTrack::SampleVector4Track(unsigned int time, unsigned short *cache, void *entry)
+Math::PointUA4f Animation::KeyTrack::SampleVector4Track(unsigned int time, unsigned short *cache, const float *scale)
 {
     Math::Float4 key0;
     Math::Float4 key1;

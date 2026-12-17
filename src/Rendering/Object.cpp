@@ -1151,7 +1151,7 @@ float GraphicsStructures::ExportValue::AccumulateOverrideFloat(float *out, ::Ani
             ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
-                sample = keys->SampleFloatTrack(entries[i].time, &track->key, &entries[i]);
+                sample = keys->SampleFloatTrack(entries[i].time, &track->key, entries[i].scale);
                 AccumulateWeightedFloat(out, &sample, &total, weight);
             }
         }
@@ -1174,7 +1174,7 @@ void GraphicsStructures::ExportValue::ApplyAdditiveFloat(float *out, ::Animation
             ::Animation::KeyTrack *track = slot->keys;
             if (track != 0)
             {
-                value = track->SampleFloatTrack(entries[i].time, &slot->key, &entries[i]);
+                value = track->SampleFloatTrack(entries[i].time, &slot->key, entries[i].scale);
                 AddScaledFloat(out, &value, scale);
             }
         }
@@ -1232,7 +1232,7 @@ float GraphicsStructures::ExportValue::BlendRotations(Quaternion *out, ::Animati
             ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
-                sample = keys->SampleRotation(entries[i].time, &track->key, &entries[i]);
+                sample = keys->SampleRotation(entries[i].time, &track->key, entries[i].scale);
                 AccumulateWeightedRotation(out, &sample, &total, weight);
             }
         }
@@ -1255,7 +1255,7 @@ void GraphicsStructures::ExportValue::ApplyAdditiveRotation(Quaternion *output, 
             ::Animation::KeyTrack *keys = track->keys;
             if (keys)
             {
-                sample = keys->SampleRotation(entries[i].time, &track->key, &entries[i]);
+                sample = keys->SampleRotation(entries[i].time, &track->key, entries[i].scale);
                 ComposeAdditiveRotation(output, &sample, weight);
             }
         }
@@ -1336,7 +1336,7 @@ float GraphicsStructures::ExportValue::AccumulateOverrideVector4(Math::PointUA4f
             ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
-                sample = keys->SampleVector4Track(layers[i].time, &track->key, &layers[i]);
+                sample = keys->SampleVector4Track(layers[i].time, &track->key, layers[i].scale);
                 AccumulateWeightedVector4(out, &sample, &total, weight);
             }
         }
@@ -1359,7 +1359,7 @@ void GraphicsStructures::ExportValue::ApplyAdditiveVector4(Math::PointUA4f *out,
             ::Animation::KeyTrack *track = slot->keys;
             if (track != 0)
             {
-                value = track->SampleVector4Track(entries[i].time, &slot->key, &entries[i]);
+                value = track->SampleVector4Track(entries[i].time, &slot->key, entries[i].scale);
                 this->AddScaledVector4(out, &value, scale);
             }
         }
