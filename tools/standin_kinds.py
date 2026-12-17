@@ -77,6 +77,9 @@ KINDS = (
     "forced volatile",
     "forced noinline",
     "forced inline",
+    "slot placement",
+    "explicit constructor call",
+    "dead branch",
     "duplicate definition",
 )
 

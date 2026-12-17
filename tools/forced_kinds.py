@@ -23,6 +23,13 @@ last resort; counting them keeps the total from growing.
                      cast write     a volatile cast at one store (the cast operand is assigned)
                      member         a volatile data member / global / static data member (incl. union views and
                                     members of file-local structs)
+  slot placement   a placement `new (&name) T...` at the address of a named local, parameter or member: begins a
+                   second object in another variable's storage to get the exe's stack-slot reuse
+  explicit constructor call
+                   `object.T::T(...)` / `p->T::T(...)`: re-runs a constructor on a live object (an assignment or
+                   a by-value result written another way)
+  dead branch      `if (0)` / `if (false)`: code kept only for what the compiler emits around it (unwind states,
+                   frame size)
 """
 import re
 
@@ -58,6 +65,9 @@ FORCEINLINE = re.compile(r"\b__forceinline\b")
 # the Scaleform SDK's own headers force inlining as the SDK does; everything else is ours to justify
 INLINE_EXEMPT = ("include/gfx/",)
 BARRIER = re.compile(r"\b(_ReadWriteBarrier|_ReadBarrier|_WriteBarrier)\s*\(\s*(void)?\s*\)")
+SLOT_PLACEMENT = re.compile(r"\bnew\s*\(\s*&\s*([A-Za-z_][\w.\->\[\]]*)\s*\)")
+CTOR_CALL = re.compile(r"(?:\.|->)\s*(?:\w+::)*([A-Za-z_]\w*)::\1\s*\(")
+DEAD_BRANCH = re.compile(r"\bif\s*\(\s*(?:0|false)\s*\)")
 VOLATILE = re.compile(r"\bvolatile\b")
 OPEN = re.compile(r"\b(namespace|class|struct|union|enum)\b[^;{}()]*\{")
 
@@ -208,8 +218,16 @@ def check_file(text, rel):
     rel = rel.replace("\\", "/")
     code = classdb.strip(text)
     funcs = _funcs(code)
-    out = {"forced barrier": [], "forced volatile": [], "forced noinline": [], "forced inline": []}
+    out = {"forced barrier": [], "forced volatile": [], "forced noinline": [], "forced inline": [],
+           "slot placement": [], "explicit constructor call": [], "dead branch": []}
     line = lambda p: code.count("\n", 0, p) + 1
+    if not rel.startswith(INLINE_EXEMPT):
+        for m in SLOT_PLACEMENT.finditer(code):
+            out["slot placement"].append("%s:%d %s" % (rel, line(m.start()), m.group(1)))
+        for m in CTOR_CALL.finditer(code):
+            out["explicit constructor call"].append("%s:%d %s" % (rel, line(m.start()), m.group(1)))
+        for m in DEAD_BRANCH.finditer(code):
+            out["dead branch"].append("%s:%d" % (rel, line(m.start())))
     if not rel.startswith(INLINE_EXEMPT):
         for kind, rx in (("forced noinline", NOINLINE), ("forced inline", FORCEINLINE)):
             for m in rx.finditer(code):
