@@ -614,7 +614,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 }
                 Math::Vector4f arrivalPosition(arrivalPoint.position.x, arrivalPoint.position.y,
                                                arrivalPoint.position.z);
-                Math::Vector4f facing(arrivalPoint.facing.x, arrivalPoint.facing.y, arrivalPoint.facing.z);
+                Pathfinding::Vector4f facing(arrivalPoint.facing);
                 Math::Vector4f creaturePosition;
                 CCCreature *creature = player->GetControlledCreature();
 
@@ -902,8 +902,8 @@ void GameModeLoading::Worker(float dt)
                 CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
                 if (hero != 0)
                 {
-                    Math::Vector4f pos(hero->position.x, hero->position.y, hero->position.z);
-                    Math::Vector4f ori(hero->orientation.x, hero->orientation.y, hero->orientation.z);
+                    Pathfinding::Vector4f pos(hero->position);
+                    Pathfinding::Vector4f ori(hero->orientation);
                     C2DASource *table = g_rules->gdaStore->FindTable(0x120);
                     if (table != 0)
                     {

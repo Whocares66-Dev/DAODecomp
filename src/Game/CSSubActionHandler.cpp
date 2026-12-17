@@ -2367,11 +2367,11 @@ int CSSubActionHandler::TurnToObject(SubAction *subAction, CCObject *owner)
             CCObject *target = g_clientExoApp->GetObjectById(id);
             if (target != 0)
             {
-                Math::Vector4f point(target->position.x, target->position.y, target->position.z);
+                Pathfinding::Vector4f point(target->position);
                 bool flag = false;
                 if (!creature->HasRangedWeapon())
                 {
-                    point.v = target->GetStrikePoint(&point, &creature->position)->v;
+                    point = *target->GetStrikePoint(&point, &creature->position);
                     flag = true;
                 }
                 point.v = _mm_sub_ps(point.v, creature->position.v);
@@ -3384,7 +3384,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
             else
             {
                 int standing = data->GetFlag(8);
-                const Math::Vector4f pos(creature->position.x, creature->position.y, creature->position.z);
+                const Pathfinding::Vector4f pos(creature->position);
                 if (Math::Vector4f::DistanceSquaredXY(pos, goalAndPrevious.second) < s_stalledMoveDistanceSquared)
                 {
                     if (standing == 1 && creature->aiLevel > 1)
@@ -3441,7 +3441,7 @@ int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
     if (arrays->GetFlag(0) == 0)
     {
         Math::Vector4f goal;
-        Math::Vector4f position(creature->position.x, creature->position.y, creature->position.z);
+        Pathfinding::Vector4f position(creature->position);
         arrays->SetVector(2, &position);
 
         const Vector3f *destination = arrays->GetVector(0);

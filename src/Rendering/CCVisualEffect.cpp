@@ -163,11 +163,11 @@ void CCVisualEffect::AIUpdate(float dt)
 {
     if (durationSound != 0)
     {
-        Math::Vector4f pos(position.x, position.y, position.z);
+        Pathfinding::Vector4f pos(position);
         AnimBase *anim = GetAnimation();
         if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f)
         {
-            pos.v = anim->GetPosition().v;
+            pos = anim->GetPosition();
         }
         durationSound->Set3DPosition(&pos);
     }

@@ -467,11 +467,11 @@ void MovementController::HardStop()
 // FUNCTION: 0x00A63B20
 void MovementController::TurnTowardMovement(MoveUpdateFrame *frame)
 {
-    Math::Vector4f desiredDirection(desiredFacing.x, desiredFacing.y, desiredFacing.z);
+    Pathfinding::Vector4f desiredDirection(desiredFacing);
     Math::Vector4f rotatedDirection;
     if (hasMoveTarget)
     {
-        desiredDirection.v = DirectionToTarget(&rotatedDirection, frame)->v;
+        desiredDirection = *DirectionToTarget(&rotatedDirection, frame);
     }
     if ((desiredDirection.x == 0.0f && desiredDirection.y == 0.0f && desiredDirection.z == 0.0f) || state == 0)
     {
