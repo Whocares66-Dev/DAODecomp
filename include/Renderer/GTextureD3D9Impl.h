@@ -16,10 +16,12 @@ class GRenderer;
 
 namespace Renderer
 {
+class ScaleformRenderer;
+
 class GTextureD3D9Impl : public GTextureImplNode
 {
   public:
-    GTextureD3D9Impl(GRenderer *renderer);                                          // 0x00A27B60
+    GTextureD3D9Impl(ScaleformRenderer *renderer);                                  // 0x00A27B60
     virtual ~GTextureD3D9Impl();                                                    // 0x00A283B0
     virtual bool InitTexture(GImageBase *image, int targetWidth, int targetHeight); // 0x00A27D10
     virtual GRenderer *GetRenderer() const;                                         // 0x0086A210

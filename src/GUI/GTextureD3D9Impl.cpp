@@ -71,9 +71,8 @@ void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *
 }
 
 // FUNCTION: 0x00A27B60
-Renderer::GTextureD3D9Impl::GTextureD3D9Impl(GRenderer *renderer)
-    : GTextureImplNode(&static_cast<ScaleformRenderer *>(renderer)->textures), uvLeft(0.0f), uvTop(0.0f), uvRight(1.0f),
-      uvBottom(1.0f)
+Renderer::GTextureD3D9Impl::GTextureD3D9Impl(ScaleformRenderer *renderer)
+    : GTextureImplNode(&renderer->textures), uvLeft(0.0f), uvTop(0.0f), uvRight(1.0f), uvBottom(1.0f)
 {
     this->renderer = renderer;
     height = 0;
