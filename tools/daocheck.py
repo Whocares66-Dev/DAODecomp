@@ -29,6 +29,8 @@ How references are checked: every call, jump and data address inside your functi
   A name with an address in it (FUN_00412340, DAT_00b0c0d0, g_00b0c0d0) must be that address. One symbol must
   learn one address. A direct call may reach that address through a verified single-jump thunk.
   --bind writes what was learned on a MATCH into build/symbols.json.
+- To a static variable of your file: learned the same way (first from its annotated dynamic initializer or atexit
+  destructor), never from its offset to another symbol of its section; two statics must not learn one address.
 - Code the compiler put in another section of your object (exception-handling funclets, __ehhandler$ stubs) is
   learned the same way and its bytes compared at the learned address.
 """
@@ -428,6 +430,7 @@ class Checker:
         self.learned_where = {}
         self.learned_by = {}  # symbol -> labels of the functions referencing it
         self.unit_statics = set()  # learned symbols that are statics of this unit (no scope in the object)
+        self.static_at = {}  # address -> the static data object of this unit learned there (one address, one static)
         self.thunk_alternative = {}  # all uses so far called this same thunk
         self.section_offsets = {}  # SECREL symbol offsets in the linked output section
         self.problems = []  # (symbol, message)
@@ -467,6 +470,44 @@ class Checker:
             return dest
         return None
 
+    def static_variable(self, sym):
+        """A named static variable of this unit (a file-scope `static`, a function's local static: writable data).
+        It is bound by its own evidence, like a global, not by its offset from another symbol of its section: VC8
+        lays out a unit's .bss and .data in an order of its own, not definition order, that depends on the unit's
+        other names (the same four key text maps lie in different orders in different units of the exe), so while
+        names are still placeholders our order differs from the original's although every reference reaches the
+        right object. Its evidence: its own annotated dynamic initializer or atexit destructor
+        (bind_own_statics), else its references. What each reference reaches is still checked: one static, one
+        address; one address, one static (static_at: a variable is never folded); the address library's name.
+        Read-only statics (EH tables, which the linker folds when identical), labels and section symbols stay bound
+        by their section (target_of)."""
+        return (
+            sym["section"] > 0
+            and sym["storage"] == 3
+            and not sym["name"].startswith(("$", "."))
+            and self.coff.sections[sym["section"]]["flags"] & 0x80000020 == 0x80000000
+        )
+
+    def bind_own_statics(self, annotated):
+        """Bind each static variable whose dynamic initializer or atexit destructor is annotated to the address the
+        exe's function at that annotation uses for it (the object it constructs or destroys), before any other
+        reference is compared: a use that names another static then fails at the use, not at the initializer.
+        A disagreement between the two is reported when they are compared."""
+        for addr, (fn, _dem, _line) in annotated:
+            if not fn.startswith(("??__E", "??__F")):
+                continue
+            key = fn[5:].split("@@")[0]
+            for name, target in reloc_targets(self.coff, self.pe, fn, addr):
+                # ?x@N@@3HA (a static in a namespace) or _x (VC8 names a file-scope static like a C symbol)
+                own = name[1:].split("@@")[0] if name.startswith("?") else name[1:]
+                s = self.coff.defined(name)
+                if own != key or s is None or not self.static_variable(s) or name in self.learned:
+                    continue
+                self.learned[name] = target
+                self.learned_where[name] = fn
+                self.unit_statics.add(name)
+                self.static_at.setdefault(target, name)
+
     def target_of(self, sym, addend, observed, where, thunk=None):
         """The address your relocation means. observed: what the original holds there."""
         if (
@@ -489,10 +530,13 @@ class Checker:
             and name.startswith(("$SG", "??_C@", "__real@", "__xmm@"))
         ):
             return self.literal(sym, addend, observed)
-        if sym["section"] > 0 and sym["storage"] == 3 and not name.startswith("$"):
-            pass
-        # section-local label (jump table, $LN): relative to the function containing it
-        if sym["section"] > 0 and (name.startswith("$") or sym["storage"] == 3):
+        own_object = self.static_variable(sym)
+        # section-local label (jump table, $LN) or section symbol: relative to the function containing it
+        if (
+            sym["section"] > 0
+            and not own_object
+            and (name.startswith("$") or sym["storage"] == 3)
+        ):
             owner = self.section_owner(sym["section"])
             if owner is not None:
                 base_sym, base_addr = owner
@@ -514,7 +558,22 @@ class Checker:
             del self.thunk_alternative[name]
             if guess == alternate:
                 self.learned[name] = prev = guess
-        if prev is not None and prev != guess:
+        if prev is not None and prev != guess and own_object:
+            self.problems.append(
+                (
+                    name,
+                    "%s: your static %s is two objects of the original (0x%08x, at %s, and 0x%08x, here): one of "
+                    "the two references names the wrong object"
+                    % (
+                        where,
+                        daodb.demangle(name) or name,
+                        prev,
+                        self.learned_where.get(name, "?"),
+                        guess,
+                    ),
+                )
+            )
+        elif prev is not None and prev != guess:
             pure = 0x008E17D6 in (prev, guess)
             self.problems.append(
                 (
@@ -542,6 +601,22 @@ class Checker:
         self.learned.setdefault(name, guess)
         if sym["storage"] == 3 and sym["section"] > 0:
             self.unit_statics.add(name)
+        if own_object:
+            other = self.static_at.setdefault(guess, name)
+            if other != name:
+                self.problems.append(
+                    (
+                        name,
+                        "%s: your statics %s and %s are one object of the original (0x%08x): one of them is "
+                        "referenced where the original uses the other"
+                        % (
+                            where,
+                            daodb.demangle(other) or other,
+                            daodb.demangle(name) or name,
+                            guess,
+                        ),
+                    )
+                )
         agree = self.name_agrees(name, guess)
         if agree is False:
             t = daodb.table().get(guess, {})
@@ -1413,6 +1488,7 @@ def _run_check(args, src, pe, work, *, record_attempt=False):
                     % (addr, len(cands), best[0])
                 )
     ck = Checker(coff, pe, annotated, bound)
+    ck.bind_own_statics(annotated)
     names = {a: t["name"] for a, t in daodb.table().items() if t["name"]}
     results, allok, all_problems = [], not errors, []
     passed = allok  # allok: every function matches; passed: every function matches or is NONMATCHING (the exit code)
@@ -1633,7 +1709,10 @@ def _run_check(args, src, pe, work, *, record_attempt=False):
     if allok and args.bind and ck.learned:
         cur = json.loads(SYMBOLS.read_text()) if SYMBOLS.exists() else {}
         for k, v in ck.learned.items():
-            if not k.startswith(("$", "__ehhandler$", "__unwindfunclet$", "__catch$")):
+            # a static is this unit's own object: other units' statics of the same name are other objects
+            if k not in ck.unit_statics and not k.startswith(
+                ("$", "__ehhandler$", "__unwindfunclet$", "__catch$")
+            ):
                 cur.setdefault(k, "0x%08x" % v)
         SYMBOLS.parent.mkdir(exist_ok=True)
         SYMBOLS.write_text(json.dumps(dict(sorted(cur.items())), indent=1) + "\n")

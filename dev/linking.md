@@ -69,6 +69,16 @@ count), `--tsv FILE` lists every split with its names and the files using each (
 `<stem>.types.tsv` beside it). Fix the declaration (the real type, the real name, the one owning
 definition); a fold the address library does not know yet goes to `folds.csv` through its owner.
 
+A unit's static variables (a file-scope `static`, a function's local static: writable, internal linkage) are bound
+by `daocheck.py` by their own evidence, never by their offset from another symbol of their section: first the
+static's annotated dynamic initializer or atexit destructor (the exe's function at that address constructs or
+destroys exactly that object), else its first reference. Every other reference must reach the same address, two
+statics may not share one address, and the address library's name is checked. VC8 orders a unit's `.bss` and `.data`
+in an order of its own, not definition order (the same four key text maps lie in different orders in different
+units of the exe: it depends on the unit's other names), so while some names are placeholders our order differs from
+the exe's although each reference is right. Read-only statics (EH tables, which the linker folds), labels and
+section symbols stay bound relative to their section.
+
 ### Recurring link errors
 
 | Diagnostic | Cause | Fix |
