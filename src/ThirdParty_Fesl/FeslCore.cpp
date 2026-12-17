@@ -11310,19 +11310,19 @@ Fesl::TxnService *ServiceHubImpl::GetService17()
 }
 
 // FUNCTION: 0x0042F9D0
-void *ServiceHubImpl::GetManager1()
+Fesl::ManagerBase *ServiceHubImpl::GetManager1()
 {
     return managers[1];
 }
 
 // FUNCTION: 0x0042F9E0
-void *ServiceHubImpl::GetManager3()
+Fesl::ManagerBase *ServiceHubImpl::GetManager3()
 {
     return managers[3];
 }
 
 // FUNCTION: 0x0042F9F0
-void *ServiceHubImpl::GetManager4()
+Fesl::ManagerBase *ServiceHubImpl::GetManager4()
 {
     return managers[4];
 }
@@ -11334,13 +11334,13 @@ Fesl::UserManager *ServiceHubImpl::GetManager5()
 }
 
 // FUNCTION: 0x0042FA10
-void *ServiceHubImpl::GetManager8()
+Fesl::ManagerBase *ServiceHubImpl::GetManager8()
 {
     return managers[8];
 }
 
 // FUNCTION: 0x0042FA20
-void *ServiceHubImpl::GetManager6()
+Fesl::ManagerBase *ServiceHubImpl::GetManager6()
 {
     return managers[6];
 }
@@ -11973,7 +11973,7 @@ Fesl::AchievementManager *ServiceHubImpl::GetManager0()
     return static_cast<Fesl::AchievementManager *>(managers[0]);
 }
 
-void *ServiceHubImpl::GetManager2()
+Fesl::ManagerBase *ServiceHubImpl::GetManager2()
 {
     return managers[2];
 }

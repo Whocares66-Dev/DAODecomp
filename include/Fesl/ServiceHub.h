@@ -8,6 +8,7 @@ namespace Fesl
 class AccountService;
 class AchievementManager;
 class ChunkService;
+class ManagerBase;
 class RankingService;
 class TelemetryManagerImpl;
 class TxnService;
@@ -36,15 +37,15 @@ class ServiceHub
     virtual TxnService *GetService9() = 0;
     virtual TxnService *GetService15() = 0;
     virtual TxnService *GetService7() = 0;
-    virtual void *GetManager3() = 0;
-    virtual void *GetManager4() = 0;
-    virtual void *GetManager6() = 0;
+    virtual ManagerBase *GetManager3() = 0;
+    virtual ManagerBase *GetManager4() = 0;
+    virtual ManagerBase *GetManager6() = 0;
     virtual AchievementManager *GetManager0() = 0;
     virtual TelemetryManagerImpl *GetManager7() = 0;
-    virtual void *GetManager1() = 0;
+    virtual ManagerBase *GetManager1() = 0;
     virtual UserManager *GetManager5() = 0;
-    virtual void *GetManager8() = 0;
-    virtual void *GetManager2() = 0;
+    virtual ManagerBase *GetManager8() = 0;
+    virtual ManagerBase *GetManager2() = 0;
     virtual DomainPartition *GetDomainPartition() = 0;
     virtual TitleParametersImpl *GetTitleParameters() = 0;
     virtual void RemoveRegistrations(int value) = 0; // slot 23 (::ServiceHubImpl: 0x00430B70)
