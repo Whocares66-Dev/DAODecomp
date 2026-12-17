@@ -1146,7 +1146,8 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             }
             else
             {
-                if (holdLastFrame && float(splat.flipbookPosition + delta) >= 1.0f)
+                const float next = splat.flipbookPosition + delta;
+                if (holdLastFrame && next >= 1.0f)
                     splat.flipbookPosition = lastFrame;
                 else
                     splat.flipbookPosition += delta;
