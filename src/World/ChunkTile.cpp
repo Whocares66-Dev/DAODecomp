@@ -1242,7 +1242,7 @@ EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &othe
     defaultAnimation = other.defaultAnimation;
     blendTreeName = other.blendTreeName;
     overrides = other.overrides;
-    objectParams.operator=(other.objectParams);
+    objectParams = other.objectParams;
     cutAwayOverride = other.cutAwayOverride;
     isProp = other.isProp;
     return *this;
