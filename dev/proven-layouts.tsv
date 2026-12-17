@@ -52724,7 +52724,7 @@ ReadRequestTask	0x18	4	ECFileAccess::FileAccess *	file	1	1	src/Resources/ReadReq
 ReadRequestTask	0x1C	28	ECBase::ECString	name	1	1	src/Resources/ReadRequestTask.cpp	own
 ReadRequestTask	0x38	4	Multithreading::Task *	waiter	1	1	src/Resources/ReadRequestTask.cpp	own
 ReadRequestTask	0x3C	4	unsigned int	poolId	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x40	4	unsigned int	unk40	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x40	4	unsigned int	limit	1	1	src/Resources/ReadRequestTask.cpp	own
 ReadRequestTask	0x44	4	int	accessHint	1	1	src/Resources/ReadRequestTask.cpp	own
 ReadResult	0x0	4	?	value	1	1	src/ThirdParty_Scaleform/GASDoInitAction.cpp	used
 ReadText	0x0	28	char[sizeof(std::wstring)]	storage	2	0	src/GUI/0x007B4210_GUI_GUIPaperdoll_LoadHeadFromCharFile.cpp	used

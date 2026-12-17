@@ -36,7 +36,7 @@ class ReadRequestTask : public Multithreading::Task
     ECBase::ECString name;          // +0x1C
     Multithreading::Task *waiter;   // +0x38
     unsigned int poolId;            // +0x3C
-    unsigned int unk40;             // +0x40
+    unsigned int limit;             // +0x40 (Init 0x004E9BF0; CreateForFile 0x004EA310 passes GetMaxInt())
     int accessHint;                 // +0x44
 };
 } // namespace ECResMan

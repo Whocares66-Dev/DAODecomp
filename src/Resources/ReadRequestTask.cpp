@@ -27,7 +27,7 @@ ECResMan::ReadRequestTask::ReadRequestTask() : Multithreading::Task(3)
     file = 0;
     waiter = 0;
     poolId = 0;
-    unk40 = 0;
+    limit = 0;
     accessHint = 2;
 }
 
@@ -43,7 +43,7 @@ void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int priorit
     this->file = file;
     this->waiter = waiter;
     this->poolId = poolId;
-    unk40 = limit;
+    this->limit = limit;
     this->accessHint = accessHint;
     queuePriority = priority;
 }
@@ -56,7 +56,7 @@ void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int p
     name = path;
     this->waiter = waiter;
     this->poolId = poolId;
-    unk40 = limit;
+    this->limit = limit;
     this->accessHint = accessHint;
     queuePriority = priority;
 }
