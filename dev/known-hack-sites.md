@@ -94,7 +94,11 @@ Not explained:
 Shared header or class:
 - MovementAnimController.cpp `noinline ECDynArray<MovementAnimId>(const T *, unsigned)`: without it the
   s_runAnimIds / s_walkAnimIds initializers expand the constructor the exe calls (0x00A6CA90); ECDynArray.h defines it
-  in the class.
+  in the class. Its only callers are the four MovementAnimController initializers (0x00AD513C, 0x00AD515C for
+  <MovementAnimId>, 0x00AD517C, 0x00AD519C for the <ECBase::ECString> copy 0x00A6CA10). Declared in the class and
+  defined below it (not inline), all four call it and the unit matches without the line, but the declaration-count ties
+  TreeInstanceArray::Resize 0x00A289C0 (--at top then matches at k = 54-60) and IAreaLayout::Load 0x005D1290 (k =
+  14-63) flip.
 - include/MovementAnimController.h `__forceinline Data::Data(AnimBase *)`: the MovementAnimController constructor
   0x00A69EC0 is 132 bytes against 453 without it.
 - `extern template` declarations of `PoolString::resize`, `vector<...>::resize` and `SynchSafePointer::Get` in the
@@ -540,6 +544,10 @@ Helpers the exe expands:
   ReadSpawnVolumeMeshData): as a plain function its caller uses the callee's register usage (465 bytes against 477).
 
 Not explained:
+- ExportValue.cpp `inline __declspec(noinline)` on the four `Init(T *)` overloads (0x005657D0, 0x00565A30,
+  0x00565A50, 0x00565A70), each called only by its `Init(T *, const wchar_t *)` overload later in the unit: as plain
+  definitions the callers use what VC8 knows of the callees' registers (0x00565A00 33 bytes against 39, 0x00565E50
+  42/51, 0x00565E90 51/57, 0x00565ED0 53/57); as plain `inline` they are expanded (34, 45, 70, 70 bytes).
 - Morph.cpp CheckedMorphVector's byte-offset view in NodeInfo::WriteXML 0x0056B500: `value[i]` (or
   `RawFirstRef()[i]`) in a `for` or in the `if` + `do`/`while` loop gives `add ecx, eax` for the exe's
   `lea edx, [eax + ecx]` (3945 bytes against 3948, 1833 differ).
