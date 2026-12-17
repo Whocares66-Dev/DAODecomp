@@ -510,8 +510,53 @@ Names (the exe calls the resize; the body is the vector's `resize(n)`, expected 
 - SpeedTreeForest.cpp `noinline vector<float>::resize` 0x00534B10 (named `std::vector<float>::resize`).
 - GraphicsStructures.cpp `extern template vector<unsigned int>::resize` (0x0063D330): BuildPrimitiveBlueprint
   0x00557590 flips (dev/decl-count-flaky.txt) when it is removed.
+- ModelHierarchyReader.cpp `noinline vector<AgeMapKey>::resize`, `<TriangleIndices16>`, `<ModelExport>` (0x0058E340,
+  0x0058E290, 0x0058E370): `Resize` at the four sites gives 0 bytes differing in ReadNodeAgeMaps 0x0058EB90, ReadExport
+  0x0058F690 and ReadSpawnVolumeMeshData 0x0058F8E0; the targets are named `std::vector<...>::resize`.
+- MaterialObjectInstance.cpp `noinline vector<VectorUA4f>::resize` and `vector<MaterialTextureDeclaration>::empty()`:
+  `Resize` and `IsEmpty` give 0 bytes differing in SetVector4ArrayParameter 0x004F4780 and HasTextureParameters
+  0x004F2990; the targets 0x0046C420 and 0x00648C30 are named `std::vector<Math::Float4>::resize(unsigned int)` and
+  `std::vector<Math::CollisionOutputParameter>::empty`.
+- ISceneInstance.cpp `#pragma inline_depth(0)` around ClearObjectList: `objects.Clear()` (`ECList::Clear`) gives 0 bytes
+  differing in DetachAllObjects 0x00538C00; the target 0x005484B0 is named `std::list<?>::clear`. A plain
+  `objects.clear()` after the detach loop is expanded (128 bytes against 89).
+- MaterialStateBuilderXML2.cpp `#pragma inline_depth(0)` in EndElement 0x0050E4F0: the exe calls Stub::ReturnMinusOne
+  0x004E13D0 for the sampler stage reset and `std::vector<ECBase::ECString>::empty` 0x0051D2C0 (the folded
+  `IsEmpty`) for the stack test.
+- IGraphicsInternal.cpp `__pragma(inline_depth(0))` before the DefaultSet iterator pairs in Find 0x00528A30, Erase
+  0x005293D0 and MarkMixGuiMoviesDirty 0x0052BBA0: the pair's default constructor is called out of line (the cursor
+  blocker under "Engine list members").
+
+Helpers the exe expands:
+- GraphicsStructures.cpp `__forceinline SetPrimitiveVertexElements` (five call sites): plain `inline` changes
+  BuildTriangleMeshBlueprint 0x00556D50, BuildPrimitiveBlueprint 0x00557590 and CreateCapsuleMesh 0x00557B50.
+- Morph.cpp `__forceinline AllocStringList` (two call sites): as plain `inline` the first site, weight 1/2 after the
+  `name.empty()` return, is called (Write 0x0056FA20, 1456 bytes against 1483); the second, after the part-name `for`
+  loop, is expanded.
+- MorphBuilderXML.cpp `__forceinline AppendMorphName`: plain `inline`, with or without the tint branch, is called in
+  Load 0x005895D0 (918 bytes against 974). A plain `inline` entry helper taking the list and the string by value is
+  expanded but computes the list address before the string's (20 bytes); `push_back` of a named local string: 32 bytes
+  (the string's slot +0x50 against +0x40).
+- ModelHierarchyReader.cpp `inline __declspec(noinline) ReadUInt16At` 0x0058C600 (three calls, all in
+  ReadSpawnVolumeMeshData): as a plain function its caller uses the callee's register usage (465 bytes against 477).
 
 Not explained:
+- Morph.cpp CheckedMorphVector's byte-offset view in NodeInfo::WriteXML 0x0056B500: `value[i]` (or
+  `RawFirstRef()[i]`) in a `for` or in the `if` + `do`/`while` loop gives `add ecx, eax` for the exe's
+  `lea edx, [eax + ecx]` (3945 bytes against 3948, 1833 differ).
+- MorphBuilderXML.cpp MaterialObjectInstancePropertiesBuilder::StartChildElement 0x005882D0, the first attribute
+  iterator built from `end()._Mynode()->_Next`: `Cursor(attributeMap->begin(), true)` (also through a named iterator or
+  a member assignment) loads the list head into ecx for eax (6 bytes); `First()` and `Begin()` are out by 250+.
+- MorphBuilderXML.cpp `float *__restrict dst` in CopyFloatVector3 0x00587F00: without it the first source load is
+  scheduled before the destination load (7 bytes). ReadFloatVector3 0x00587F20 passes its own return pointer through
+  and returns it, as a by-value return of both would; not tried (signature change in Gff4/StructReader.h and
+  Gff4/ReadFloatVector3.h).
+- Graphics_ProvideMatrixParameter.cpp ProvideRemoteMaterialParams 0x004F8F50, `alpha` placed with `new` in the
+  `renderContext` argument's slot: a plain local, declared first, last or between the other two floats, gets its own
+  slot (frame 0x28 against 0x24; 41 to 106 bytes).
+- Graphics_ProvideMatrixParameter.cpp ProvideTextureParameter 0x004F8CE0 and IGenericMeshFrustumCuller.cpp
+  CShadowCasterCuller::TestNode 0x00A24E80, `goto`: a `return` in place of each `goto` changes both (227 bytes against
+  162; 732 against 715).
 - ObjectNodeEmitterBlueprint.cpp EvaluateAgeMap 0x005607C0, `volatile upperBlue`: the exe copies w, z and y of the lower
   and upper key to float slots before the first store to `outRgba` (which may alias a key) and computes each blend at
   its store; only the z blend loads the upper term first, and its two slots are exchanged the same way. Without the
