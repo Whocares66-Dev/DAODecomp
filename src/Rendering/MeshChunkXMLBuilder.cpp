@@ -28,17 +28,13 @@
 #include <string.h>
 #include <wchar.h>
 
-// Use the stream readers and the attribute map insertion already instantiated
-// in other translation units.
+// Use the stream readers already instantiated in other translation units.
 extern template std::wistream &std::wistream::get(wchar_t &ch);
 extern template std::wistream &std::wistream::operator>>(int &);
 extern template std::wistream &std::wistream::operator>>(unsigned int &);
 extern template std::wistream &std::wistream::operator>>(short &);
 extern template std::wistream &std::wistream::operator>>(unsigned short &);
 extern template std::wistream &std::wistream::operator>>(float &);
-
-extern template std::pair<Online::NameValueMap::_Mybase::iterator, bool> Online::NameValueMap::_Mybase::insert(
-    const Online::NameValueMap::_Mybase::value_type &);
 
 static inline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
