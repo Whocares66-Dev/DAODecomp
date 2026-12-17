@@ -47,6 +47,15 @@ class HostResolverImpl : public HostResolver, public IdleListener
     virtual void SetDomainPartition(const DomainPartition &path); // 0x004281A0
     virtual void Idle(int value);                                 // 0x00428290: finishes completed lookups
 
+    static void *operator new(size_t size)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            return DAT_00C1D9E0->vf07_Allocate(size, 0);
+        return malloc(size);
+    }
+
     // The scalar deleting destructor (0x00428380) frees through the FESL allocator.
     static void operator delete(void *memory)
     {

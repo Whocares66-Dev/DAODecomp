@@ -8151,8 +8151,7 @@ void Fesl::HostResolverImpl::Idle(int)
 // FUNCTION: 0x00428400
 Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub)
 {
-    void *memory = FeslAllocImpl(sizeof(Fesl::HostResolverImpl));
-    return memory ? new (memory) Fesl::HostResolverImpl(hub) : 0;
+    return new Fesl::HostResolverImpl(hub);
 }
 
 // FUNCTION: 0x00428460
