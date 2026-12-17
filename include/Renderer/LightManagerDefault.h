@@ -66,7 +66,6 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     int lightsStamp;                // +0xD0
     int layoutStamp;                // +0xD4
     int frameStamp;                 // +0xD8
-    float unkDC;                    // +0xDC
     Math::Vector4f unkE0;           // +0xE0, inferred. 0x00464D2C zeros xyz and leaves the fourth word alone.
     Math::Vector4f sunDirection;    // +0xF0
     Math::Vector4f sunColorLevel;   // +0x100
