@@ -2167,12 +2167,11 @@ static inline CCCreature *ReadCreatureEntry(IKDNode *node, CreatureTreeEntry &en
 }
 
 // FUNCTION: 0x0067E420
-RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
+RoomMask KDCreatureBranch::GetNodeMasks(IKDNode *node)
 {
     if (node->vf04() == 1)
     {
-        *out = static_cast<KDCreatureBranch *>(node)->roomMask;
-        return out;
+        return static_cast<KDCreatureBranch *>(node)->roomMask;
     }
     CreatureTreeEntry entryBuf;
     CCObject *entry = ReadCreatureEntry(node, entryBuf);
@@ -2184,8 +2183,7 @@ RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
     {
         tmp = entry->room->masks;
     }
-    *out = tmp;
-    return out;
+    return tmp;
 }
 
 // FUNCTION: 0x0067E4D0 stdext::unchecked_copy<AreaEntry *,AreaEntry *>
@@ -2395,14 +2393,12 @@ int CCArea::ResortObjectByX(CGameObject *object)
 // FUNCTION: 0x0067F960
 void KDCreatureBranch::Set(IKDNode *leftChild, IKDNode *rightChild, int splitAxis, float splitPosition)
 {
-    RoomMask leftMask;
-    RoomMask rightMask;
     split = splitPosition;
     left = leftChild;
     axis = splitAxis;
     right = rightChild;
-    GetNodeMasks(&leftMask, leftChild);
-    GetNodeMasks(&rightMask, rightChild);
+    RoomMask leftMask = GetNodeMasks(leftChild);
+    RoomMask rightMask = GetNodeMasks(rightChild);
     Bits4 &visibility = roomMask.vis;
     visibility.a |= leftMask.vis.a;
     visibility.b |= leftMask.vis.b;
