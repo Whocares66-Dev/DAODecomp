@@ -2271,7 +2271,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         const Math::PointUA4f fallback(1.0f, 1.0f, 1.0f, 1.0f);
         Math::VectorUA4f value;
         const Math::VectorUA4f *color = reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, fallback);
-        memcpy(&node->vfxColor, color, sizeof(value));
+        node->vfxColor = *color;
     }
 
     {

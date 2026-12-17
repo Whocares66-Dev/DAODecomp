@@ -207,7 +207,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         ObjectNodeVFXMesh *vfxNode = ObjectNodeVFXMesh::Construct(*cursor, owner, this);
         node = vfxNode;
         *cursor += sizeof(ObjectNodeVFXMesh);
-        memcpy(&vfxNode->vfxColor, &vfxColor, sizeof(vfxColor));
+        vfxNode->vfxColor = vfxColor;
     }
     node->castRuntimeShadow = castRuntimeShadow;
 
@@ -398,11 +398,6 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
 // FUNCTION: 0x0057D7D0
 ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 0.0f)
 {
-    Math::Float4 tint;
-    tint.x = 1.0f;
-    tint.y = 1.0f;
-    tint.z = 1.0f;
-    tint.w = 1.0f;
     boundingShape = 0;
     vertexCount = 0;
     castRuntimeShadow = 0;
@@ -413,8 +408,7 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
     punchThrough = 0;
     meshIndex = 0;
     isVFXMesh = 0;
-    Math::Vector4f *destination = &vfxColor;
-    memcpy(destination, &tint, sizeof(tint));
+    vfxColor = Math::PointUA4f(1.0f, 1.0f, 1.0f, 1.0f);
     useVariationTint = 0;
     defaultHidden = 0;
 }

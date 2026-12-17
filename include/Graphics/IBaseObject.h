@@ -192,7 +192,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void PresimulateEmitters() = 0;                                                 // slot 85, 0x00548320
     virtual void ReloadEmitterParameters() = 0;                                             // slot 86, 0x005483B0
     virtual void ResetRemoteMaterial() = 0;                                                 // slot 87, 0x00543EB0
-    virtual void SetVfxMeshColorOnNodes(const void *color) = 0;                             // slot 88, 0x005465F0
+    virtual void SetVfxMeshColorOnNodes(const Math::VectorUA4f *color) = 0;                 // slot 88, 0x005465F0
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor) = 0;     // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount() = 0;                                      // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts() = 0;                                          // slot 91, 0x00546210

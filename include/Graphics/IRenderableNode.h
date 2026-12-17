@@ -50,7 +50,7 @@ class IRenderableNode
     virtual int GetKind() = 0;                                           // 0x1C
     virtual unsigned char GetCastRuntimeShadow();                        // 0x20, base: ReturnFalse
     virtual bool SetTintColor(Math::VectorUA4f *color);                  // 0x24
-    virtual void SetClearColor(const void *)
+    virtual void SetClearColor(const Math::VectorUA4f *)
     {
     } // slot 0x28, NoOp_4 in the base
     virtual bool slot0B(void *);                          // 0x2C, ReturnFalse_4

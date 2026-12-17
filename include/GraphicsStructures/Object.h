@@ -320,7 +320,7 @@ class Object : public Graphics::IAnimatable,
     virtual void ClearEmittersOnNextUpdate();                                           // slot 84, 0x005482C0
     virtual void PresimulateEmitters();                                                 // slot 85, 0x00548320
     virtual void ReloadEmitterParameters();                                             // slot 86, 0x005483B0
-    virtual void SetVfxMeshColorOnNodes(const void *color);                             // slot 88, 0x005465F0
+    virtual void SetVfxMeshColorOnNodes(const Math::VectorUA4f *color);                 // slot 88, 0x005465F0
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor);     // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount();                                      // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts();                                          // slot 91, 0x00546210

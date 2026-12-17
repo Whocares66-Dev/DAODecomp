@@ -1986,7 +1986,7 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(Graphics::IBaseObject *mat
 }
 
 // FUNCTION: 0x005465F0
-void GraphicsStructures::Object::SetVfxMeshColorOnNodes(const void *color)
+void GraphicsStructures::Object::SetVfxMeshColorOnNodes(const Math::VectorUA4f *color)
 {
     unsigned int count = renderableNodes.InlineSize();
     for (unsigned int i = 0; i < count; ++i)

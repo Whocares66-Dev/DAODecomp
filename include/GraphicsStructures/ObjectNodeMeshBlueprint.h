@@ -7,7 +7,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "Math/Vector4f.h"
+#include "Math/PointUA4f.h"
 #include <stddef.h>
 #include <vector>
 
@@ -78,7 +78,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     unsigned char useVariationTint;                                   // +0x1AA
     unsigned char defaultHidden;                                      // +0x1AB
     unsigned char isVFXMesh;                                          // +0x1AC
-    Math::Vector4f vfxColor;                                          // +0x1B0
+    Math::PointUA4f vfxColor;                                         // +0x1B0
     ECBase::ECDynArray<unsigned int> boneIndices;                     // +0x1C0
 };
 } // namespace GraphicsStructures
