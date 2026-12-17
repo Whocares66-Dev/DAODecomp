@@ -186,10 +186,11 @@ class MaterialObjectInstance : public IMemoryFootprint
                                                   // instance, then its technique)
     void SetTextureParameterFromHandle(const ECBase::ECString *,
                                        Multithreading::SynchSafePointer<Texture> *); // 0x004F5D80 (a SynchSafePointer*)
-    void CopyParametersFrom(MaterialObjectInstance *source); // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)
-    static int s_constructDestructCount;                     // 0x00C30314
-    static ECBase::ECString s_lightmapTextureParamName;      // 0x00C30388
-    static ECBase::ECString s_fallbackMaterialObjectName;    // 0x00C303C0
+    void CopyParametersFrom(MaterialObjectInstance *source);   // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)
+    static int s_constructDestructCount;                       // 0x00C30314
+    static ECBase::ECString s_lightmapTextureParamName;        // 0x00C30388
+    static ECBase::ECString s_lightmapOffsetAndScaleParamName; // 0x00C303A4
+    static ECBase::ECString s_fallbackMaterialObjectName;      // 0x00C303C0
 
     Multithreading::SynchSafePointer<MaterialObject> materialObject; // +0x04 (0x004F50BD SynchSafePointer(0))
     MaterialSemantic *semantic;                                      // +0x0C (0x004F50CF)

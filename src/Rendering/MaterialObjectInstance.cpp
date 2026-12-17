@@ -74,9 +74,9 @@ static ECBase::ECString s_emitterMaterialTag(L"Emitter");
 // FUNCTION: 0x00AD5920 `dynamic atexit destructor for 'Graphics::MaterialObjectInstance::s_lightmapTextureParamName''
 ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"mml_tLightmap");
 
-// FUNCTION: 0x00ACEF40 `dynamic initializer for 'DAT_00c303a4''
-// FUNCTION: 0x00AD5930 `dynamic atexit destructor for 'DAT_00c303a4''
-ECBase::ECString DAT_00c303a4(L"mml_vLightmapOffsetAndScale");
+// FUNCTION: 0x00ACEF40 `dynamic initializer for 'Graphics::MaterialObjectInstance::s_lightmapOffsetAndScaleParamName''
+// FUNCTION: 0x00AD5930 `dynamic atexit destructor for 'Graphics::MaterialObjectInstance::s_lightmapOffsetAndScaleParamName''
+ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapOffsetAndScaleParamName(L"mml_vLightmapOffsetAndScale");
 
 int Graphics::MaterialObjectInstance::s_constructDestructCount;
 
@@ -790,7 +790,7 @@ template Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &
 // FUNCTION: 0x004F4760
 void Graphics::MaterialObjectInstance::SetLightmapOffsetAndScale(const Math::VectorUA4f *value)
 {
-    SetParameter(DAT_00c303a4, *value, false);
+    SetParameter(s_lightmapOffsetAndScaleParamName, *value, false);
 }
 
 // FUNCTION: 0x004F4780
