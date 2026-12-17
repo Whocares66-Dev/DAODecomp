@@ -46,7 +46,6 @@ class PathBase
     int cornerPassCount;                     // +0x40
     int smoothingStartIndex;                 // +0x44
     int incompleteLegCount;                  // +0x48
-    int unk4C;                               // +0x4C
     // +0x50, +0x60: Setup 0x00A4D8E0 copies each whole with movaps; the
     // constructor zeroes x, y and z only
     Pathfinding::Vector4f startPosition; // +0x50
