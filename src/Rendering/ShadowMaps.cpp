@@ -69,6 +69,10 @@ float s_cameraNear = 0.01f;
 
 float s_cameraFar = 10000.0f;
 
+// CreateBlurFilters' first blur width; it lies in the unit's plain .data block between s_cameraFar and
+// s_unusedArgument, so it is not a static local to CreateBlurFilters.
+float s_initialBlurWidth = 0.35f;
+
 float s_unusedArgument = 1.0f;
 
 float s_farReachSquared = 900.0f;
@@ -82,6 +86,12 @@ int s_mapFormat = Graphics::FormatG16R16;
 int s_mapFormatCopy = Graphics::FormatG16R16;
 
 float s_splitBlendReach = 20.0f;
+
+// SetCamera's thresholds for a camera move that redoes the partitions (0x00BF20D8, 0x00BF20DC): in the unit's plain
+// .data block before s_detailLevel, so not statics local to SetCamera.
+float s_cameraMoveThresholdSq = 25.0f;
+
+float s_cameraTurnThresholdCos = 0.95f;
 
 int s_detailLevel = 2;
 
@@ -479,8 +489,6 @@ void ResetPartitions()
 // FUNCTION: 0x00452960
 void SetCamera(ICameraInternal *camera)
 {
-    static float s_cameraMoveThresholdSq = 25.0f;
-    static float s_cameraTurnThresholdCos = 0.95f;
     static __m128 s_previousCameraPosition;
     static __m128 s_previousCameraForward;
     Math::Vector4f pos(0.0f, 0.0f, 0.0f);
@@ -1042,7 +1050,6 @@ static inline Renderer::FBRenderTargetResource *CreateShadowTarget(const wchar_t
 // FUNCTION: 0x00454510
 void Renderer::ShadowMaps::CreateBlurFilters()
 {
-    static float s_initialBlurWidth = 0.35f;
     if (s_partitions && s_effect && !s_temporaryTarget)
     {
         s_temporaryTarget = CreateShadowTarget(L"ISMTemporaryTarget");
