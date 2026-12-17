@@ -15,6 +15,7 @@ class AchievementHistoryList : public Collection<AchievementHistoryEntry>
     virtual unsigned Count() const;                 // 0x0043FB10
     virtual AchievementHistoryEntry *At(int index); // 0x00438D40
     virtual void Sort(Compare compare);             // 0x004383A0
+    static Compare s_compare; // 0x00BF1E0C: the comparison Sort uses, the default restored after each sort
 
     eastl::list<AchievementHistoryEntry> values;
 };

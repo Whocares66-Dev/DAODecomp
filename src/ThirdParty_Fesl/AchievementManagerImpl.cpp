@@ -111,19 +111,21 @@ bool __cdecl FUN_004395A0(AchievementGrant a, AchievementGrant b);
 
 bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b);
 
-AchievementGrantList::Compare PTR_FUN_00BF1E00 = ::CompareGrants;
+AchievementGrantList::Compare AchievementGrantList::s_compare = ::CompareGrants;
 
 } // namespace Fesl
 
-Fesl::AchievementGroupList::Compare DAT_00BF1E04 = CompareAchievementNames<Fesl::AchievementGroup>;
+Fesl::AchievementGroupList::Compare Fesl::AchievementGroupList::s_compare =
+    CompareAchievementNames<Fesl::AchievementGroup>;
 
-Fesl::AchievementAwardList::Compare DAT_00BF1E08 = CompareAchievementNames<Fesl::AchievementAward>;
+Fesl::AchievementAwardList::Compare Fesl::AchievementAwardList::s_compare =
+    CompareAchievementNames<Fesl::AchievementAward>;
 
 namespace Fesl
 {
-AchievementHistoryList::Compare PTR_FUN_00BF1E0C = CompareHistoryDates<AchievementHistoryEntry>;
+AchievementHistoryList::Compare AchievementHistoryList::s_compare = CompareHistoryDates<AchievementHistoryEntry>;
 
-AwardHistoryList::Compare DAT_00BF1E10 = CompareHistoryDates<AwardHistoryRecord>;
+AwardHistoryList::Compare AwardHistoryList::s_compare = CompareHistoryDates<AwardHistoryRecord>;
 
 } // namespace Fesl
 
@@ -556,13 +558,13 @@ void __cdecl FUN_00437B40(Fesl::MemberCallback *callback, int status, int value)
 // FUNCTION: 0x00437BB0
 bool __cdecl Fesl::FUN_00437BB0(AchievementHistoryEntry a, AchievementHistoryEntry b)
 {
-    return PTR_FUN_00BF1E0C(&a, &b) < 0;
+    return Fesl::AchievementHistoryList::s_compare(&a, &b) < 0;
 }
 
 // FUNCTION: 0x00437BD0
 bool __cdecl Fesl::FUN_00437BD0(AwardHistoryRecord a, AwardHistoryRecord b)
 {
-    return DAT_00BF1E10(&a, &b) < 0;
+    return Fesl::AwardHistoryList::s_compare(&a, &b) < 0;
 }
 
 // FUNCTION: 0x00437BF0
@@ -728,18 +730,18 @@ Fesl::AchievementAward *Fesl::AchievementAwardList::FindOwned(const char *name, 
 void Fesl::AchievementHistoryList::Sort(Compare compare)
 {
     if (compare)
-        PTR_FUN_00BF1E0C = compare;
+        s_compare = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_00437BB0);
-    PTR_FUN_00BF1E0C = CompareHistoryDates<AchievementHistoryEntry>;
+    s_compare = CompareHistoryDates<AchievementHistoryEntry>;
 }
 
 // FUNCTION: 0x004383E0
 void Fesl::AwardHistoryList::Sort(Compare compare)
 {
     if (compare)
-        DAT_00BF1E10 = compare;
+        s_compare = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_00437BD0);
-    DAT_00BF1E10 = CompareHistoryDates<AwardHistoryRecord>;
+    s_compare = CompareHistoryDates<AwardHistoryRecord>;
 }
 
 // FUNCTION: 0x00438420 TransactorImpl::QueueMemberError<Fesl::AchievementGrant>
@@ -987,13 +989,13 @@ namespace Fesl
 // FUNCTION: 0x004395A0
 bool __cdecl Fesl::FUN_004395A0(AchievementGrant a, AchievementGrant b)
 {
-    return PTR_FUN_00BF1E00(&a, &b) < 0;
+    return Fesl::AchievementGrantList::s_compare(&a, &b) < 0;
 }
 
 // FUNCTION: 0x004395E0
 bool __cdecl Fesl::FUN_004395E0(AchievementAward a, AchievementAward b)
 {
-    return DAT_00BF1E08(&a, &b) < 0;
+    return Fesl::AchievementAwardList::s_compare(&a, &b) < 0;
 }
 
 // FUNCTION: 0x00439620 Fesl::AchievementGrant::`scalar deleting destructor'
@@ -1362,9 +1364,9 @@ bool Fesl::AchievementGrant::HasDate()
 void Fesl::AchievementGrantList::Sort(Compare compare)
 {
     if (compare)
-        PTR_FUN_00BF1E00 = compare;
+        s_compare = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_004395A0);
-    PTR_FUN_00BF1E00 = ::CompareGrants;
+    s_compare = ::CompareGrants;
 }
 
 namespace Fesl
@@ -1373,9 +1375,9 @@ namespace Fesl
 void AchievementAwardList::Sort(Compare compare)
 {
     if (compare)
-        DAT_00BF1E08 = compare;
+        s_compare = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_004395E0);
-    DAT_00BF1E08 = CompareAchievementNames<Fesl::AchievementAward>;
+    s_compare = CompareAchievementNames<Fesl::AchievementAward>;
 }
 
 // Updates owned awards from an achievement response.
@@ -1883,7 +1885,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGra
 // FUNCTION: 0x0043CD40
 bool FUN_0043CD40(Fesl::AchievementGroup a, Fesl::AchievementGroup b)
 {
-    return DAT_00BF1E04(&a, &b) < 0;
+    return Fesl::AchievementGroupList::s_compare(&a, &b) < 0;
 }
 
 // FUNCTION: 0x0043CDA0
@@ -2742,9 +2744,9 @@ void Fesl::AchievementAward::vf28()
 void Fesl::AchievementGroupList::Sort(Compare p)
 {
     if (p)
-        DAT_00BF1E04 = p;
+        s_compare = p;
     eastl::insertion_sort(values.begin(), values.end(), FUN_0043CD40);
-    DAT_00BF1E04 = CompareAchievementNames<AchievementGroup>;
+    s_compare = CompareAchievementNames<AchievementGroup>;
 }
 
 namespace Fesl

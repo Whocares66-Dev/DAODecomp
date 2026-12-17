@@ -30,6 +30,7 @@ class AwardHistoryList : public Collection<AwardHistoryRecord>
     virtual unsigned Count() const;            // 0x0043FB10
     virtual AwardHistoryRecord *At(int index); // 0x00438D40
     virtual void Sort(Compare compare);        // 0x004383E0
+    static Compare s_compare; // 0x00BF1E10: the comparison Sort uses, the default restored after each sort
 
     eastl::list<AwardHistoryRecord> values;
 };

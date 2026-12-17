@@ -17,6 +17,7 @@ class AchievementGrantList : public NamedCollection<AchievementGrant>
     virtual AchievementGrant *Find(const char *name); // 0x00438280
     virtual AchievementGrant *At(int index);          // 0x00438D40
     virtual void Sort(Compare compare);               // 0x0043AED0
+    static Compare s_compare; // 0x00BF1E00: the comparison Sort uses, the default restored after each sort
 
     eastl::list<AchievementGrant> values;
 };

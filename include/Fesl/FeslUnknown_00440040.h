@@ -18,6 +18,7 @@ class AchievementGroupList : public NamedCollection<AchievementGroup>
     virtual AchievementGroup *Find(const char *name); // 0x00438280
     virtual AchievementGroup *At(int index);          // 0x00438D40
     virtual void Sort(Compare compare);               // 0x0043FAD0
+    static Compare s_compare; // 0x00BF1E04: the comparison Sort uses, the default restored after each sort
 
     eastl::list<AchievementGroup> values;
 };
