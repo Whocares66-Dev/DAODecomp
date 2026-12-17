@@ -32,7 +32,7 @@ class OfferManager
                                  ECBase::ECString *out); // 0x0049B7B0
     ECBase::ECDynArray<Offer> *GetOfferList();           // 0x00497B60
     ECBase::ECDynArray<AddInItem> *GetAddInItems();      // 0x004621C0 (Stub::GetDword_0x0 / &addIns0)
-    ECBase::ECDynArray<AddInItem *> *GetU30();           // 0x0050FC90 (Stub::GetAddress_0x30 / &u30)
+    ECBase::ECDynArray<AddInItem *> *GetU30();           // 0x0050FC90 (Stub::GetAddress_0x30 / &presentationFlag1Items)
     static ECBase::ECString GetOfferXmlText(const TiXmlElement *xmlElement); // 0x0049B420
     void HandlePurchaseResponse(ECBase::ECString *response);                 // 0x004A18D0
     void HandleWalletResponse(ECBase::ECString *responseText);               // 0x0049B5B0
@@ -62,14 +62,16 @@ class OfferManager
     ECBase::ECDynArray<AddInItem> addIns0; // +0x0
     ECBase::ECDynArray<AddInItem> addIns;  // +0x10: the destructor clears it with ECDynArray::Clear
     ECBase::ECDynArray<AddInItem> addIns2; // +0x20
-    ECBase::ECDynArray<AddInItem *> u30;   // +0x30
-    ECBase::ECDynArray<AddInItem *> u40;   // +0x40
-    ECBase::ECDynArray<AddInItem *> u50;   // +0x50
-    ECBase::ECDynArray<AddInItem *> u60;   // +0x60
-    ECBase::ECDynArray<Offer> offers;      // +0x70
-    ECBase::ECDynArray<Offer> offers80;    // +0x80
-    unsigned char addInTelemetryPending;   // +0x90
-    unsigned char offerAlertPending;       // +0x91
+    // +0x30..+0x60: BuildPresentationLists 0x0049E4C0 appends each add-in of addIns0 whose
+    // presentationFlags (AddInItem::HasFlag 0x00497560) has bit 1, 2, 4 or 8 set
+    ECBase::ECDynArray<AddInItem *> presentationFlag1Items; // +0x30
+    ECBase::ECDynArray<AddInItem *> presentationFlag2Items; // +0x40
+    ECBase::ECDynArray<AddInItem *> presentationFlag4Items; // +0x50
+    ECBase::ECDynArray<AddInItem *> presentationFlag8Items; // +0x60
+    ECBase::ECDynArray<Offer> offers;                       // +0x70
+    ECBase::ECDynArray<Offer> offers80;                     // +0x80
+    unsigned char addInTelemetryPending;                    // +0x90
+    unsigned char offerAlertPending;                        // +0x91
     char pad_0092[2];
     int entitlementStatus;         // +0x94: 404, the response title, or 200 for a content list
     unsigned char sourcesReleased; // +0x98

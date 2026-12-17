@@ -49010,21 +49010,21 @@ OfferManager	0x10	16	std::vector<AddInItem>	addIns1	1	1	src/Online/0x004A48C0_Of
 OfferManager	0x10	16	std::vector<AddInItem>	addIn10	1	0	src/Online/0x004A2AE0_OfferManager_OfferManager.cpp	own
 OfferManager	0x20	16	std::vector<AddInItem>	addIns2	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
 OfferManager	0x20	16	std::vector<AddInItem>	addIn20	1	0	src/Online/0x004A2AE0_OfferManager_OfferManager.cpp	own
-OfferManager	0x30	16	ECBase::ECDynArray<unsigned int>	u30	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
-OfferManager	0x30	12	std::vector<unsigned int>	u30	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
-OfferManager	0x30	16	std::vector<unsigned int>	u30	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
+OfferManager	0x30	16	ECBase::ECDynArray<unsigned int>	presentationFlag1Items	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
+OfferManager	0x30	12	std::vector<unsigned int>	presentationFlag1Items	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
+OfferManager	0x30	16	std::vector<unsigned int>	presentationFlag1Items	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
 OfferManager	0x30	16	std::vector<void*>	ptr30	1	0	src/Online/0x004A2AE0_OfferManager_OfferManager.cpp	own
-OfferManager	0x40	16	ECBase::ECDynArray<unsigned int>	u40	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
-OfferManager	0x40	12	std::vector<unsigned int>	u40	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
-OfferManager	0x40	16	std::vector<unsigned int>	u40	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
+OfferManager	0x40	16	ECBase::ECDynArray<unsigned int>	presentationFlag2Items	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
+OfferManager	0x40	12	std::vector<unsigned int>	presentationFlag2Items	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
+OfferManager	0x40	16	std::vector<unsigned int>	presentationFlag2Items	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
 OfferManager	0x40	16	std::vector<void*>	ptr40	1	0	src/Online/0x004A2AE0_OfferManager_OfferManager.cpp	own
-OfferManager	0x50	16	ECBase::ECDynArray<unsigned int>	u50	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
-OfferManager	0x50	12	std::vector<unsigned int>	u50	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
-OfferManager	0x50	16	std::vector<unsigned int>	u50	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
+OfferManager	0x50	16	ECBase::ECDynArray<unsigned int>	presentationFlag4Items	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
+OfferManager	0x50	12	std::vector<unsigned int>	presentationFlag4Items	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
+OfferManager	0x50	16	std::vector<unsigned int>	presentationFlag4Items	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
 OfferManager	0x50	16	std::vector<void*>	ptr50	1	0	src/Online/0x004A2AE0_OfferManager_OfferManager.cpp	own
-OfferManager	0x60	16	ECBase::ECDynArray<unsigned int>	u60	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
-OfferManager	0x60	12	std::vector<unsigned int>	u60	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
-OfferManager	0x60	16	std::vector<unsigned int>	u60	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
+OfferManager	0x60	16	ECBase::ECDynArray<unsigned int>	presentationFlag8Items	1	1	src/Online/0x0049B870_OfferManager_ClearContentLists.cpp	own
+OfferManager	0x60	12	std::vector<unsigned int>	presentationFlag8Items	1	1	src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp	own
+OfferManager	0x60	16	std::vector<unsigned int>	presentationFlag8Items	1	1	src/Online/0x004A48C0_OfferManager_OfferManager.cpp	own
 OfferManager	0x60	16	std::vector<void*>	ptr60	1	0	src/Online/0x004A2AE0_OfferManager_OfferManager.cpp	own
 OfferManager	0x70	16	ECBase::ECDynArray<Offer>	offers70	2	2	src/Online/0x0049A730_OfferManager_SetOfferSeen.cpp	own
 OfferManager	0x70	4	int	unk70	1	1	src/Online/0x00497B60_OfferManager_GetOfferList.cpp	own

@@ -694,21 +694,21 @@ bool OfferManager::GetDecodedOfferTextById(int offerId, ECBase::ECString *out)
 // FUNCTION: 0x0049B870
 void OfferManager::ClearContentLists()
 {
-    while (u30.InlineSize() != 0)
+    while (presentationFlag1Items.InlineSize() != 0)
     {
-        u30.RemoveAt(0);
+        presentationFlag1Items.RemoveAt(0);
     }
-    while (u40.InlineSize() != 0)
+    while (presentationFlag2Items.InlineSize() != 0)
     {
-        u40.RemoveAt(0);
+        presentationFlag2Items.RemoveAt(0);
     }
-    while (u50.InlineSize() != 0)
+    while (presentationFlag4Items.InlineSize() != 0)
     {
-        u50.RemoveAt(0);
+        presentationFlag4Items.RemoveAt(0);
     }
-    while (u60.InlineSize() != 0)
+    while (presentationFlag8Items.InlineSize() != 0)
     {
-        u60.RemoveAt(0);
+        presentationFlag8Items.RemoveAt(0);
     }
 }
 
@@ -827,13 +827,13 @@ void OfferManager::BuildPresentationLists()
     for (unsigned int i = 0; i < addIns0.GetCount(); ++i)
     {
         if (addIns0[i].HasFlag(1))
-            u30.push_back(&addIns0[i]);
+            presentationFlag1Items.push_back(&addIns0[i]);
         if (addIns0[i].HasFlag(2))
-            u40.push_back(&addIns0[i]);
+            presentationFlag2Items.push_back(&addIns0[i]);
         if (addIns0[i].HasFlag(4))
-            u50.push_back(&addIns0[i]);
+            presentationFlag4Items.push_back(&addIns0[i]);
         if (addIns0[i].HasFlag(8))
-            u60.push_back(&addIns0[i]);
+            presentationFlag8Items.push_back(&addIns0[i]);
     }
 }
 
@@ -1528,7 +1528,7 @@ void OfferManager::ReleaseAllOfferSources()
 
 ECBase::ECDynArray<AddInItem *> *OfferManager::GetU30()
 {
-    return &u30;
+    return &presentationFlag1Items;
 }
 
 float DAT_00c2b088 = std::numeric_limits<float>::infinity();
@@ -1689,7 +1689,9 @@ void OfferManager::ReloadOffers()
 }
 
 // FUNCTION: 0x004A48C0
-OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0), u50(0), u60(0), offers(0), offers80(0)
+OfferManager::OfferManager()
+    : addIns0(0), addIns(0), addIns2(0), presentationFlag1Items(0), presentationFlag2Items(0),
+      presentationFlag4Items(0), presentationFlag8Items(0), offers(0), offers80(0)
 {
     offersLoaded = 0;
     LoadOffers();
