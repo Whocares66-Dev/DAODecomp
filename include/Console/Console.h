@@ -11,9 +11,9 @@
 #include "WStringMap.h"
 #include "Map.h"
 #include "InputNames.h"
-namespace Graphics
+namespace GraphicsStructures
 {
-class IFont;
+class Font;
 }
 namespace Renderer
 {
@@ -59,7 +59,7 @@ class Console : public IConsole
     virtual int PrintAt(const ECBase::ECString &text, int row, int fromBottom,
                         float seconds);                         // 0x008431A0
     virtual void vfunction14(int value);                        // 0x00844120
-    virtual void SetFont(Graphics::IFont *font);                // 0x00840D30
+    virtual void SetFont(GraphicsStructures::Font *font);       // 0x00840D30
     virtual void SetField_0x7C(Renderer::RenderContext *value); // 0x00840D20
     virtual void RemoveMessage(int id);                         // 0x00841BF0
 
@@ -95,7 +95,7 @@ class Console : public IConsole
     Map<int, ConsoleString *> treeB;   // +0x44
     ECBase::ECDynArray<ConsoleString *> messages;
     ECBase::ECDynArray<MessagePosition *> messagePositions;
-    Graphics::IFont *font;
+    GraphicsStructures::Font *font; // the renderer's console font (0x0045AB20); SetViewportHeight calls its SetSizeA
     Renderer::RenderContext *renderContext;
     InputNames::TextTable<unsigned short> keyBindingTable; // +0x80
     ECBase::ECDynArray<ECBase::ECString> queuedLines;

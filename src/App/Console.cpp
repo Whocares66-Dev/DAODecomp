@@ -72,14 +72,13 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
     switch (mode)
     {
     case 0: {
-        float lineHeight = static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight();
+        float lineHeight = font->GetGlyphBatch()->GetLineHeight();
         y = lineHeight * index;
         break;
     }
     case 1: {
-        GraphicsStructures::Font *consoleFont = static_cast<GraphicsStructures::Font *>(font);
-        float height = consoleFont->GetViewportHeight();
-        float lineHeight = consoleFont->GetGlyphBatch()->GetLineHeight();
+        float height = font->GetViewportHeight();
+        float lineHeight = font->GetGlyphBatch()->GetLineHeight();
         y = height - lineHeight * (index + 1);
         break;
     }
@@ -95,7 +94,7 @@ void Console::Console::SetField_0x7C(Renderer::RenderContext *value)
 }
 
 // FUNCTION: 0x00840D30
-void Console::Console::SetFont(Graphics::IFont *font)
+void Console::Console::SetFont(GraphicsStructures::Font *font)
 {
     this->font = font;
 }
@@ -105,7 +104,7 @@ int Console::Console::GetLineHeight()
 {
     if (font != 0)
     {
-        return static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight();
+        return font->GetGlyphBatch()->GetLineHeight();
     }
     return 0;
 }
@@ -113,7 +112,7 @@ int Console::Console::GetLineHeight()
 // FUNCTION: 0x00840D60
 void Console::Console::SetViewportHeight(int height)
 {
-    static_cast<GraphicsStructures::Font *>(font)->SetSizeA(height);
+    font->SetSizeA(height);
 }
 
 // FUNCTION: 0x00840D70
