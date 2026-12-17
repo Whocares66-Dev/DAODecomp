@@ -77,7 +77,6 @@
 #include "WorldDatabase.h"
 #include "Resources.h"
 #include "CTlkTable.h"
-#include "MapWithDescriptor.h"
 #include "ECBase/ECHashMap.h"
 #include "Gff4/FlatFile.h"
 #include <math.h>
@@ -128,14 +127,16 @@ EclipseGame *g_eclipseGame;
 float EclipseGame::s_infinity = std::numeric_limits<float>::infinity();
 
 double DAT_00c1d0a8 = std::numeric_limits<double>::infinity();
-
-MapWithDescriptor DAT_00c1d0b0((LocString()));
-
-MapWithDescriptor DAT_00c1d120((LocString()));
-
-MapWithDescriptor DAT_00c1d158((LocString()));
-
-MapWithDescriptor DAT_00c1d0e8((LocString()));
+#include "KeyTexts.h"
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00ACE100 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00ACE130 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00ACE160 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00ACE190 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD5220 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD5230 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD5240 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD5250 `dynamic atexit destructor for 'g_triggerTexts''
 
 ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames(0);
 
@@ -277,14 +278,6 @@ ECBase::ECString LookupText(int id)
 extern EclipseGame *g_eclipseGame;
 
 extern double DAT_00c1d0a8;
-
-extern MapWithDescriptor DAT_00c1d0b0;
-
-extern MapWithDescriptor DAT_00c1d0e8;
-
-extern MapWithDescriptor DAT_00c1d120;
-
-extern MapWithDescriptor DAT_00c1d158;
 
 extern AddInsManager g_addInsManager;
 
@@ -2297,14 +2290,6 @@ bool EclipseGame::IsConsoleEnabled()
 
 // FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''
 // FUNCTION: 0x00ACE0F0 `dynamic initializer for 'DAT_00c1d0a8''
-// FUNCTION: 0x00ACE100 `dynamic initializer for 'DAT_00c1d0b0''
-// FUNCTION: 0x00AD5220 `dynamic atexit destructor for 'DAT_00c1d0b0''
-// FUNCTION: 0x00ACE130 `dynamic initializer for 'DAT_00c1d120''
-// FUNCTION: 0x00AD5230 `dynamic atexit destructor for 'DAT_00c1d120''
-// FUNCTION: 0x00ACE160 `dynamic initializer for 'DAT_00c1d158''
-// FUNCTION: 0x00AD5240 `dynamic atexit destructor for 'DAT_00c1d158''
-// FUNCTION: 0x00ACE190 `dynamic initializer for 'DAT_00c1d0e8''
-// FUNCTION: 0x00AD5250 `dynamic atexit destructor for 'DAT_00c1d0e8''
 // FUNCTION: 0x00ACE1C0 `dynamic initializer for 'g_resourceSourceSkipNames''
 // FUNCTION: 0x00AD5210 `dynamic atexit destructor for 'g_resourceSourceSkipNames''
 // FUNCTION: 0x00ACE1E0 `dynamic initializer for 'DAT_00c1d1a4''

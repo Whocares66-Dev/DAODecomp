@@ -58,7 +58,7 @@
 #include "Journal.h"
 #include "LocString.h"
 #include "LodManager.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "Math/MathEpsilon.h"
 #include "Math/Plane.h"
 #include "Math/VectorUA4f.h"
@@ -76,6 +76,16 @@
 #include <string.h>
 #include <utility>
 #include <vector>
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD1230 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD1260 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1290 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD12C0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7040 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7050 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7060 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7070 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
@@ -3313,26 +3323,6 @@ void CCObject::vfC0()
 void CCObject::OnCommandCleared()
 {
 }
-
-// FUNCTION: 0x00AD1230 `dynamic initializer for 'DAT_00c35260''
-// FUNCTION: 0x00AD1260 `dynamic initializer for 'DAT_00c35298''
-// FUNCTION: 0x00AD1290 `dynamic initializer for 'DAT_00c352d0''
-// FUNCTION: 0x00AD12C0 `dynamic initializer for 'DAT_00c35308''
-MapWithDescriptor DAT_00c35260((LocString()));
-
-MapWithDescriptor DAT_00c35298((LocString()));
-
-MapWithDescriptor DAT_00c352d0((LocString()));
-
-MapWithDescriptor DAT_00c35308((LocString()));
-
-// FUNCTION: 0x00AD7040 `dynamic atexit destructor for 'DAT_00c35260''
-
-// FUNCTION: 0x00AD7050 `dynamic atexit destructor for 'DAT_00c35298''
-
-// FUNCTION: 0x00AD7060 `dynamic atexit destructor for 'DAT_00c352d0''
-
-// FUNCTION: 0x00AD7070 `dynamic atexit destructor for 'DAT_00c35308''
 
 // FUNCTION: 0x0069B7A0
 void SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template *builder, Gff4::RootedFile *arg)

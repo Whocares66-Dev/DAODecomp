@@ -4,7 +4,7 @@
 #include "Math/Vector3Scale.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "CameraRig.h"
 #include "Input.h"
 #include "EclipseGame.h"
@@ -24,6 +24,16 @@
 #include "World.h"
 #include "Math/Plane.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD2D30 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD2D60 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD2D90 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD2DC0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7E40 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7E50 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7E60 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7E70 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1309,19 +1319,3 @@ void CameraControllerExplore::vf18()
 {
     CameraControllerBase::vf18();
 }
-
-// FUNCTION: 0x00AD2D30 `dynamic initializer for 'DAT_00c379a4''
-// FUNCTION: 0x00AD7E40 `dynamic atexit destructor for 'DAT_00c379a4''
-MapWithDescriptor DAT_00c379a4((LocString()));
-
-// FUNCTION: 0x00AD2D60 `dynamic initializer for 'DAT_00c379dc''
-// FUNCTION: 0x00AD7E50 `dynamic atexit destructor for 'DAT_00c379dc''
-MapWithDescriptor DAT_00c379dc((LocString()));
-
-// FUNCTION: 0x00AD2D90 `dynamic initializer for 'DAT_00c37a14''
-// FUNCTION: 0x00AD7E60 `dynamic atexit destructor for 'DAT_00c37a14''
-MapWithDescriptor DAT_00c37a14((LocString()));
-
-// FUNCTION: 0x00AD2DC0 `dynamic initializer for 'DAT_00c37a4c''
-// FUNCTION: 0x00AD7E70 `dynamic atexit destructor for 'DAT_00c37a4c''
-MapWithDescriptor DAT_00c37a4c((LocString()));

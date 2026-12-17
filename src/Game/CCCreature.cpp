@@ -106,7 +106,6 @@
 #include "LodManager.h"
 #include "LookAt.h"
 #include "Map.h"
-#include "MapWithDescriptor.h"
 #include "Math/MathEpsilon.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3f.h"
@@ -172,6 +171,18 @@
 #include <utility>
 #include <vector>
 #include "TickCount.h"
+
+ECBase::ECString DAT_00c354d8[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+#include "KeyTexts.h"
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD1390 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD13C0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD13F0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1420 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7180 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7190 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD71A0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD71B0 `dynamic atexit destructor for 'g_triggerTexts''
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -1864,7 +1875,6 @@ void __cdecl ApplyFacialHairColor(CAppearance *appearance, AnimBase *model, cons
 }
 
 // FUNCTION: 0x00AD1310 `dynamic initializer for 'DAT_00c354d8''
-ECBase::ECString DAT_00c354d8[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
 
 // FUNCTION: 0x006A1090
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj, unsigned char part)
@@ -13124,19 +13134,6 @@ int CCCreature::s_stealthCrustVfxId = 90284;
 int g_timeBeforeDecay = 60000;
 int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;
-
-// FUNCTION: 0x00AD1390 `dynamic initializer for 'DAT_00c353bc''
-// FUNCTION: 0x00AD7180 `dynamic atexit destructor for 'DAT_00c353bc''
-MapWithDescriptor DAT_00c353bc((LocString()));
-// FUNCTION: 0x00AD13C0 `dynamic initializer for 'DAT_00c353f4''
-// FUNCTION: 0x00AD7190 `dynamic atexit destructor for 'DAT_00c353f4''
-MapWithDescriptor DAT_00c353f4((LocString()));
-// FUNCTION: 0x00AD13F0 `dynamic initializer for 'DAT_00c3542c''
-// FUNCTION: 0x00AD71A0 `dynamic atexit destructor for 'DAT_00c3542c''
-MapWithDescriptor DAT_00c3542c((LocString()));
-// FUNCTION: 0x00AD1420 `dynamic initializer for 'DAT_00c35464''
-// FUNCTION: 0x00AD71B0 `dynamic atexit destructor for 'DAT_00c35464''
-MapWithDescriptor DAT_00c35464((LocString()));
 
 // FUNCTION: 0x00AD1450 `dynamic initializer for 'CCCreature::s_tintMaskColoursParamName''
 // FUNCTION: 0x00AD70A0 `dynamic atexit destructor for 'CCCreature::s_tintMaskColoursParamName''

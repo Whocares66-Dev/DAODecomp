@@ -206,9 +206,19 @@
 #include "GameModeDialog.h"
 #include "Response.h"
 #include "SelectResponseMessage.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "Gff4/ReadFloatVector3.h"
 #include "Gff4/FieldTypeCode.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0DB0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0DE0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0E10 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD0E40 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'g_triggerTexts''
 
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
@@ -359,14 +369,6 @@ typedef WStringMap<float> PresetWeights;
 
 extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 extern template void ECBase::ECDynArray<unsigned int>::Clear(bool);
-
-MapWithDescriptor DAT_00c34bd8((LocString()));
-
-MapWithDescriptor DAT_00c34c10((LocString()));
-
-MapWithDescriptor DAT_00c34c48((LocString()));
-
-MapWithDescriptor DAT_00c34c80((LocString()));
 
 AreaEntry DAT_00c34cb8;
 
@@ -5549,22 +5551,6 @@ void CCArea::RemoveVfx(int handle, bool immediate)
     VfxManager::Get()->Remove(handle, immediate);
 }
 
-// FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''
-
-// FUNCTION: 0x00AD0DE0 `dynamic initializer for 'DAT_00c34c10''
-
-// FUNCTION: 0x00AD0E10 `dynamic initializer for 'DAT_00c34c48''
-
-// FUNCTION: 0x00AD0E40 `dynamic initializer for 'DAT_00c34c80''
-
 // FUNCTION: 0x00AD0E70 `dynamic initializer for 'DAT_00c34cb8''
 
 // FUNCTION: 0x00AD6E60 `dynamic atexit destructor for 'DAT_00c34cb8''
-
-// FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'DAT_00c34bd8''
-
-// FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
-
-// FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''
-
-// FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'DAT_00c34c80''

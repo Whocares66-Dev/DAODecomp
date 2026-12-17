@@ -2,9 +2,21 @@
 // (DeviceStates.h).
 #include "PCH/CorePCH.h"
 #include <limits>
-#include "MapWithDescriptor.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
+
+float DAT_00c3b430 = std::numeric_limits<float>::infinity();
+double DAT_00c3b348 = std::numeric_limits<double>::infinity();
+#include "KeyTexts.h"
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD3DD0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD3E00 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD3E30 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD3E60 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD8D30 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD8D40 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD8D50 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD8D60 `dynamic atexit destructor for 'g_triggerTexts''
 
 // FUNCTION: 0x0087D9E0
 void Input::DeviceStates::Poll(ECBase::ECDynArray<ECInput::Event> *events)
@@ -56,20 +68,5 @@ Input::DeviceStates::DeviceStates() : ECBase::ECList<ECInput::Event>(ECInput::Ev
     AddRawInputDevice();
 }
 
-float DAT_00c3b430 = std::numeric_limits<float>::infinity();
-double DAT_00c3b348 = std::numeric_limits<double>::infinity();
-
 // FUNCTION: 0x00AD3DB0 `dynamic initializer for 'DAT_00c3b430''
 // FUNCTION: 0x00AD3DC0 `dynamic initializer for 'DAT_00c3b348''
-// FUNCTION: 0x00AD3DD0 `dynamic initializer for 'DAT_00c3b350''
-// FUNCTION: 0x00AD8D30 `dynamic atexit destructor for 'DAT_00c3b350''
-MapWithDescriptor DAT_00c3b350((LocString()));
-// FUNCTION: 0x00AD3E00 `dynamic initializer for 'DAT_00c3b3c0''
-// FUNCTION: 0x00AD8D40 `dynamic atexit destructor for 'DAT_00c3b3c0''
-MapWithDescriptor DAT_00c3b3c0((LocString()));
-// FUNCTION: 0x00AD3E30 `dynamic initializer for 'DAT_00c3b3f8''
-// FUNCTION: 0x00AD8D50 `dynamic atexit destructor for 'DAT_00c3b3f8''
-MapWithDescriptor DAT_00c3b3f8((LocString()));
-// FUNCTION: 0x00AD3E60 `dynamic initializer for 'DAT_00c3b388''
-// FUNCTION: 0x00AD8D60 `dynamic atexit destructor for 'DAT_00c3b388''
-MapWithDescriptor DAT_00c3b388((LocString()));
