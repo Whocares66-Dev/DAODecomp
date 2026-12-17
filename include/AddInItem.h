@@ -49,11 +49,9 @@ class AddInItem
 
     ~AddInItem();                                       // 0x004844D0
     AddInItem();                                        // 0x00485EF0
-    AddInItem(const AddInItem &other);                  // 0x0049D330
     bool HasFlag(unsigned int mask) const;              // 0x00497560
     bool CheckGameVersion();                            // 0x00497570
     bool IsComplete();                                  // 0x00498D90
-    AddInItem &operator=(const AddInItem &other);       // 0x0049CDA0
     void ParsePRCItem(const TiXmlAttribute *attribute); // 0x0049E130
     void ParsePrereqItem(const TiXmlAttribute *attribute,
                          const TiXmlElement *element); // 0x0049E290

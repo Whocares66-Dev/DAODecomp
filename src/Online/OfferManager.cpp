@@ -720,41 +720,7 @@ void OfferManager::ClearContentLists()
 
 // FUNCTION: 0x0049C800 ECBase::ECDynArray<PRCItem>::operator=
 
-// FUNCTION: 0x0049CDA0
-AddInItem &AddInItem::operator=(const AddInItem &other)
-{
-    title = other.title;
-    description = other.description;
-    uid = other.uid;
-    extendedModuleUid = other.extendedModuleUid;
-    version = other.version;
-    gameVersion = other.gameVersion;
-    releaseDate = other.releaseDate;
-    rating = other.rating;
-    ratingDescription = other.ratingDescription;
-    url = other.url;
-    image = other.image;
-    presentationFlags = other.presentationFlags;
-    offerType = other.offerType;
-    priority = other.priority;
-    flag140 = other.flag140;
-    isBioWare = other.isBioWare;
-    price = other.price;
-    value148 = other.value148;
-    w14c = other.w14c;
-    publisher = other.publisher;
-    fileSize = other.fileSize;
-    itemFlags = other.itemFlags;
-    hasBeenSeen = other.hasBeenSeen;
-    coreMounted = other.coreMounted;
-    moduleMounted = other.moduleMounted;
-    offerSourceMounted = other.offerSourceMounted;
-    isGameVersionCompatible = other.isGameVersionCompatible;
-    textureQuality = other.textureQuality;
-    prerequisites = other.prerequisites;
-    prcItems = other.prcItems;
-    return *this;
-}
+// FUNCTION: 0x0049CDA0 AddInItem::operator=
 
 // FUNCTION: 0x0049CFE0
 inline bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
@@ -766,19 +732,7 @@ inline bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
 
 // FUNCTION: 0x0049D290 std::vector<OfferTag>::push_back
 
-// FUNCTION: 0x0049D330
-AddInItem::AddInItem(const AddInItem &other)
-    : title(other.title), description(other.description), uid(other.uid), extendedModuleUid(other.extendedModuleUid),
-      version(other.version), gameVersion(other.gameVersion), releaseDate(other.releaseDate), rating(other.rating),
-      ratingDescription(other.ratingDescription), url(other.url), image(other.image),
-      presentationFlags(other.presentationFlags), offerType(other.offerType), priority(other.priority),
-      flag140(other.flag140), isBioWare(other.isBioWare), price(other.price), value148(other.value148),
-      w14c(other.w14c), publisher(other.publisher), fileSize(other.fileSize), itemFlags(other.itemFlags),
-      hasBeenSeen(other.hasBeenSeen), coreMounted(other.coreMounted), moduleMounted(other.moduleMounted),
-      offerSourceMounted(other.offerSourceMounted), isGameVersionCompatible(other.isGameVersionCompatible),
-      textureQuality(other.textureQuality), prerequisites(other.prerequisites), prcItems(other.prcItems)
-{
-}
+// FUNCTION: 0x0049D330 AddInItem::AddInItem(const AddInItem &)
 
 // FUNCTION: 0x0049DA50 ECBase::ECDynArray<Offer>::Clear
 
