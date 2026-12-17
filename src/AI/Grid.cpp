@@ -433,7 +433,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 {
-    return (static_cast<unsigned>(h.collisionMask) >> bit) & 1;
+    return (h.collisionMask >> bit) & 1;
 }
 
 // FUNCTION: 0x00A49890
@@ -475,7 +475,7 @@ bool Pathfinding::Grid::TraceGround(Math::Vector4f *position, Graphics::ISceneIn
                     position->v = candidate.v;
                     highest = position->z;
                     if (flags)
-                        *flags = static_cast<unsigned char>(material);
+                        *flags = material;
                 }
             }
         }

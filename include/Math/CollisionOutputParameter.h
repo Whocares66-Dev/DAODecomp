@@ -105,7 +105,7 @@ class CollisionOutputParameter
         };
     };
     union {
-        int collisionMask;
+        unsigned int collisionMask;
         struct
         {
             unsigned flags0 : 2;
