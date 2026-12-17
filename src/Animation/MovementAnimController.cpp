@@ -666,7 +666,7 @@ void MovementAnimController::EnterStart()
             starting = false;
         else
         {
-            float angle = Vector3::AngleBetween(&data.input.movementDirection, &data.input.facing);
+            float angle = Vector3::AngleBetween<Math::Vector4f>(&data.input.movementDirection, &data.input.facing);
             const bool turnLeft = TestFlag(data.moveFlags, 2);
             bool running = IsRunSpeed(data.input.targetSpeed);
             if (angle < s_straightStartMaxDegrees)
@@ -711,7 +711,7 @@ void MovementAnimController::EnterStart()
 // FUNCTION: 0x00A6AFF0
 void MovementAnimController::EnterTurnInPlace()
 {
-    float angle = Vector3::AngleBetween(&data.input.desiredFacing, &data.input.facing);
+    float angle = Vector3::AngleBetween<Math::Vector4f>(&data.input.desiredFacing, &data.input.facing);
     if (angle > kMoveAnimTurnMinDegrees)
     {
         MovementAnimId id;
@@ -765,19 +765,19 @@ static const MovementAnimController::MovementAnimId s_walkAnimIdList[8] = {
 // FUNCTION: 0x00A6B180
 void MovementAnimController::SetInput(const MovementInput *in)
 {
-    _mm_store_ps(&data.previousInput.position.x, data.input.position.v);
-    _mm_store_ps(&data.previousInput.movementDirection.x, data.input.movementDirection.v);
-    _mm_store_ps(&data.previousInput.desiredFacing.x, data.input.desiredFacing.v);
-    _mm_store_ps(&data.previousInput.facing.x, data.input.facing.v);
-    _mm_store_ps(&data.previousInput.groundNormal.x, data.input.groundNormal.v);
+    data.previousInput.position = data.input.position;
+    data.previousInput.movementDirection = data.input.movementDirection;
+    data.previousInput.desiredFacing = data.input.desiredFacing;
+    data.previousInput.facing = data.input.facing;
+    data.previousInput.groundNormal = data.input.groundNormal;
     data.previousInput.speed = data.input.speed;
     data.previousInput.targetSpeed = data.input.targetSpeed;
     data.previousInput.remainingDistance = data.input.remainingDistance;
-    data.input.position.v = in->position.v;
-    data.input.movementDirection.v = in->movementDirection.v;
-    data.input.desiredFacing.v = in->desiredFacing.v;
-    data.input.facing.v = in->facing.v;
-    data.input.groundNormal.v = in->groundNormal.v;
+    data.input.position = in->position;
+    data.input.movementDirection = in->movementDirection;
+    data.input.desiredFacing = in->desiredFacing;
+    data.input.facing = in->facing;
+    data.input.groundNormal = in->groundNormal;
     data.input.speed = in->speed;
     data.input.targetSpeed = in->targetSpeed;
     data.input.remainingDistance = in->remainingDistance;
