@@ -196,12 +196,7 @@ inline void FilteredGroupedItemView::RegisterClass()
 
 // FUNCTION: 0x007FB3A0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
 
-// FUNCTION: 0x007FB400
-FilteredGroupedItemView::FilteredGroupedItemView(const FilteredGroupedItemView &other)
-    : SmartObject(other), itemSource(other.itemSource), activeFilter(other.activeFilter), entries(other.entries),
-      creatureId(other.creatureId), filters(other.filters)
-{
-}
+// FUNCTION: 0x007FB400 FilteredGroupedItemView::FilteredGroupedItemView(const FilteredGroupedItemView &)
 
 // FUNCTION: 0x007FB4B0
 FilteredGroupedItemView::~FilteredGroupedItemView()
