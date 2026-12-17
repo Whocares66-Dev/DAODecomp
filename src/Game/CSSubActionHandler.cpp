@@ -1263,8 +1263,8 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                     {
                         ArrivalPoint ap;
                         ap.areaTag = area->tag;
-                        ap.position.v = outPos.v;
-                        ap.facing.v = facing.v;
+                        ap.position = outPos;
+                        ap.facing = facing;
                         g_clientExoApp->SetGameMode(ScriptConst::GM_LOADING, 1, new GameModeLoadingData(5, &ap));
                         return 1;
                     }
