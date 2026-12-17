@@ -38,6 +38,11 @@ Messages::Observable *AttributeTable::GetObservable()
     return ObserverNotification::GetObservable();
 }
 
+AttributeMembers *AttributeTable::GetValueAddressForChange()
+{
+    return &value;
+}
+
 template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
 

@@ -273,11 +273,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *GetValueAddress();
     // the address for a change; folded at 0x00403C70 with GetValueAddress:
     // TokenManager::SetObject calls it after checking key presence (0x005C6650)
-    inline __declspec(noinline) ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *
-    GetValueAddressForChange()
-    {
-        return &this->value;
-    }
+    ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *GetValueAddressForChange();
     // 0x004134C0, __cdecl (SetFromText pops 8): parses the text and assigns the
     // result to *out (self-checked operator=, _Hash::_Copy 0x0040ABF0)
     static void MembersFromString(
