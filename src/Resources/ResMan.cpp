@@ -16,14 +16,10 @@
 
 extern unsigned int g_streamingThreadId;
 
-template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
-
 template void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 typedef Core::ListQueue<ECResMan::ResourceSource *> SourceList;
 typedef ECBase::ECHashMap<ECBase::ECString, SourceList *> SourceTypeMap;
-
-template __declspec(noinline) void std::list<ECResMan::ResourceSource *>::push_back(ECResMan::ResourceSource *const &);
 
 typedef ECResMan::RimMap::Base RimTable;
 

@@ -53,8 +53,6 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
 template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
     ECFileAccess::DirectoryEntry>::size() const;
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
 extern template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
 

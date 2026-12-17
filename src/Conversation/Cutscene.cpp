@@ -105,8 +105,6 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, 
 
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
 
-template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
-
 namespace
 {
 static inline float RoundFloat(volatile float x)

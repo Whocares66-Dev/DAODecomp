@@ -180,8 +180,6 @@ extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsign
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
 extern template std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size()
     const;
 

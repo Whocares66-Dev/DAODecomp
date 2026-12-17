@@ -13,7 +13,6 @@
 extern Input *g_input;
 
 // The list insertion is shared with InputMapper.
-extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
 using namespace ECBase;
 

@@ -22,8 +22,6 @@
 
 // GOG calls push_back (0x0054B3E0), the event cursor constructor (0x005389F0) and
 // size (0x007B51E0) out of line.
-template __declspec(noinline) void std::list<AnimationEvent *>::push_back(AnimationEvent *const &);
-template __declspec(noinline) std::pair<std::list<AnimationEvent *>::iterator, bool>::pair();
 template __declspec(noinline) std::list<AnimationEvent *>::size_type std::list<AnimationEvent *>::size() const;
 
 // The AnimationTree and ModelAnimation caches share these helper bodies in GOG.

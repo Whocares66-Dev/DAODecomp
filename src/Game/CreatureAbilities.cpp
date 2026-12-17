@@ -67,8 +67,6 @@ AbilityTreeNode AbilityChains::s_spellRoot;
 // FUNCTION: 0x00AD6AD0 `dynamic atexit destructor for 'AbilityChains::s_talentRoot''
 AbilityTreeNode AbilityChains::s_talentRoot;
 
-template __declspec(noinline) std::pair<std::list<Ability *>::iterator, bool>::pair();
-
 // FUNCTION: 0x00629F90
 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *CreatureAbilities::
     GetInstanceList(unsigned int abilityType)
@@ -118,9 +116,6 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, const char &value)
         }
     }
 }
-
-template __declspec(noinline) void std::list<Destroyer::DestroyerHelperBase *>::push_back(
-    Destroyer::DestroyerHelperBase *const &);
 
 // FUNCTION: 0x0062A100 Destroyer::DestroyerHelper<AbilityInstance>::Destroy
 template struct Destroyer::DestroyerHelper<AbilityInstance>;

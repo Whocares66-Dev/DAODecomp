@@ -15,8 +15,6 @@
 #include "ECResMan.h"
 #include "ECResMan/ResourceSource.h"
 
-extern template std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
 namespace ECFileAccess
 {
 bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);

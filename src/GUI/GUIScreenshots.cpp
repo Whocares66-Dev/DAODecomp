@@ -32,8 +32,6 @@ static inline void PushToList(SmartData::Attribute<ECBase::ECDynArray<Elem>, Sma
     values->push_back(value);
 }
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
 #ifdef DeleteFile
 #undef DeleteFile
 #endif

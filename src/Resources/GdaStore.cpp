@@ -17,12 +17,8 @@ extern ECBase::ECString g_emptyString;
 
 typedef Map<unsigned int, C2DASource *> TableMap;
 
-template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
 typedef TwoDimArrayCache::Entry *EntryPtr;
 
-template __declspec(noinline) std::pair<std::list<EntryPtr>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<EntryPtr>::push_back(const EntryPtr &value);
 template __declspec(noinline) std::list<EntryPtr>::size_type std::list<EntryPtr>::size() const;
 
 // FUNCTION: 0x004DF4F0

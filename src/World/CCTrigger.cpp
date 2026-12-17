@@ -60,9 +60,6 @@
 
 extern const unsigned char DAT_00B593FE;
 
-extern template std::pair<std::list<unsigned int>::iterator, bool>::pair();
-extern template void std::list<unsigned int>::push_back(const unsigned int &value);
-
 static inline float LengthXYZ(const Math::Vector4f &v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);

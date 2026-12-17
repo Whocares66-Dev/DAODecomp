@@ -19,7 +19,6 @@
 #include <vector>
 
 // AddMatchingParts calls the list cursor's out-of-line default constructor.
-template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
 // An unbound row has no image or data. Its template index is set when a part supplies the row.
 static inline Gff4::StructReader EmptyRow()

@@ -19,8 +19,6 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> Bl
 typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 
 // GOG calls the list's push_back out of line (0x0054B3E0).
-template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
-    GraphicsStructures::ObjectNodeBlueprint *const &value);
 
 // ObjectNodeEmitterGroup.cpp emits the emitter-array clear operation.
 extern template void ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::Clear(bool);

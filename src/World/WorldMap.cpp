@@ -64,8 +64,6 @@ extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF046C;
 
-extern template __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair(); // 0x005389F0
-
 Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo WorldMapPreTransitionMessage::s_classInfo = {-1, 0};

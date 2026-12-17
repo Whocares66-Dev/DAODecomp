@@ -21,10 +21,7 @@ unsigned int g_graphicsThreadId;
 // The exe calls these list and cursor members out of line.
 typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;
 
-template __declspec(noinline) ActiveCursor::pair(); // 0x005389F0
-
-extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;         // 0x007B51E0
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
+extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const; // 0x007B51E0
 
 // FUNCTION: 0x00679670
 CProjectile *CProjectileManager::NewProjectile()

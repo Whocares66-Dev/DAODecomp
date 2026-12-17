@@ -8,10 +8,8 @@
 #include "Renderer/FrameBufferEffects.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::list<int>::push_back(const int &);
 
 extern ECBase::ECString g_emptyString;
-template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 
 inline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &name)
 {

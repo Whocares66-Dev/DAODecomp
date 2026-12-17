@@ -21,7 +21,6 @@
 #include <new>
 
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
-extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
 // MeleeRing tuning constant in .rdata (0x00B230F4; s_placesPerRing and s_ringTableIds follow it at 0x00B230F8 and
 // 0x00B230FC; the 1e-6f at 0x00B23120 that ClampRadius and MarkPerceivedBody load is Math::EPSILON).

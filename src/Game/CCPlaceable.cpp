@@ -173,7 +173,6 @@ extern const float DAT_00B0F268;
 extern const unsigned char DAT_00B59400;
 
 // OnAnimEventProjectileLoad calls the out-of-line list insertion at 0x00698C30.
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
 namespace
 {
@@ -2417,7 +2416,7 @@ void CCPlaceable::OnAnimEventProjectileLoad()
             projectile->ammoBaseItem = baseItem;
             projectile->attachedVfxRow = attachedVfxRow;
             unsigned int projectileId = projectile->CGameObject_data.Get();
-            std::list<unsigned int> *q = GetProjectileQueue();
+            Core::ListQueue<unsigned int> *q = GetProjectileQueue();
             q->push_back(projectileId);
             CProjectileManager *mgr = g_clientExoApp->projectileManager;
             CCArea *area = GetArea();

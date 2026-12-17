@@ -222,8 +222,6 @@ namespace GraphicsStructures
 typedef ECBase::ECDynArray<ObjectNodeCrust *> CrustNodes;
 
 } // namespace GraphicsStructures
-template __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &value);
 
 static inline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
 {

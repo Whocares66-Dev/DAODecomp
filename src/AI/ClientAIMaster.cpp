@@ -18,16 +18,10 @@ extern template ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 extern template __declspec(nothrow) ECBase::ECDynArray<unsigned int>::~ECDynArray();
 extern template void std::vector<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
-
 typedef ECBase::ECList<CAIEvent *>::Cursor EventCursor;
 
 // Keep the out-of-line queue helpers visible to VC8 so its register and
 // cursor-slot choices match in both event insertion methods.
-
-template __declspec(noinline) std::pair<std::list<CAIEvent *>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<CAIEvent *>::push_back(CAIEvent *const &);
-template __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *const &);
 
 // FUNCTION: 0x00649990
 void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)

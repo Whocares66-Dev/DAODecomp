@@ -92,7 +92,6 @@ template __declspec(noinline) void std::list<unsigned int>::pop_front();
 template __declspec(noinline) std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 
 // SaveToStruct needs the command cursor constructor body here.
-template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 // The bool specialization is defined in OnlineFeatures.cpp (0x00489CB0).
 extern template ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();

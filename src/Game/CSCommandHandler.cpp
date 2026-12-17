@@ -39,8 +39,6 @@ extern template Command *ChunkPool<Command>::AcquireAndInit();
 extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
 extern template void ChunkPool<SubAction>::Release(SubAction **);
 
-extern template std::pair<std::list<SubAction *>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
 template __declspec(noinline) std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 

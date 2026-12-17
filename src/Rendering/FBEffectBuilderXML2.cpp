@@ -13,9 +13,6 @@
 // SQProgramBuilderXML2 emits the shared state queue operation at 0x004729A0.
 extern template int Core::ListQueue<int>::PopBack();
 
-template __declspec(noinline) void std::list<int>::push_back(const int &);
-template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
-
 extern ECBase::ECString g_emptyString;
 
 namespace Renderer

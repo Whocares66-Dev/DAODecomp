@@ -12,8 +12,6 @@
 #include "TutorialControl.h"
 #include "Game/ScriptConstants.h"
 
-extern template void std::list<unsigned int>::push_back(const unsigned int &value);
-
 // CameraControllerBase tuning constants in .rdata (0x00B24538..0x00B24553).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kCameraKeyTurnMin = 0.1f;       // 0x00B24538 (ReadInput)

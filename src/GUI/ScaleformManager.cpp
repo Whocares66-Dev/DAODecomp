@@ -82,8 +82,6 @@ template __declspec(noinline) std::pair<DefaultSet<GuiMovie *, LayerLess>::Set::
 // out of line in the exe (0x004C3F90)
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
 template <class Iterator>
 static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLess> &s, const Iterator &it)
 {

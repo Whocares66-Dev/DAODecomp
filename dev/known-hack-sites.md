@@ -33,15 +33,11 @@ weight"). Each remaining construct stands for one of two things and goes when th
 - A call site whose weight differs from the original's because the loop or the branches around it are written
   differently. Weights quoted below use the scale of that tips section.
 
-Engine list members. The list's append, prepend and cursor have no member in `ECBase/ECList.h` yet. With a cursor
-class whose constructor is defined below it and forwarding `push_back` / `push_front` members defined below the
-class, CCObjectCommandQueue.cpp, ClientAIMaster.cpp, Object.cpp, CCCreature.cpp and GUIPaperdollScene.cpp match
-without their list instantiations (14 lines), and `ECList<T>::Insert` 0x00649DB0 is byte-identical. It needs the
-address library to record the engine names beside the folded `std::list<?>::push_back` / `push_front` names first.
-The new declarations also move the declaration count: FloatyLayer::Update 0x0063E5B0 flips (the tie described under
-src/GUI). Until then the `std::list<T>::push_back` / `push_front`, `std::list<T>::size` and
-`std::pair<std::list<T>::iterator, bool>::pair` instantiations the directories below name as "engine list members"
-are this one blocker.
+Engine list members. `ECBase/ECList.h` has the list's cursor (a class whose constructor is defined below it, 0x005389F0)
+and `push_back` / `push_front` members defined below the class (0x00698C30, 0x0054B3E0, 0x004C68E0, 0x004C93E0,
+0x00A42A10; 0x0073CCD0, 0x004DFE00), so the units call them without list instantiations. The new declarations move
+the declaration count of TreeInstanceArray::Resize 0x00A289C0 (6 bytes, IRoomLayout.cpp). The `std::list<T>::size`
+instantiations the directories below name as "engine list members" remain (an engine size member, 0x007B51E0).
 
 `ECDynArray<T>::Resize`. An out-of-line one-argument `resize` on an `ECDynArray` is `ECDynArray<T>::Resize`, which the
 header defines out of the class without `inline`; its body is the vector's `resize(n)` forwarding to `resize(n, T())`.
@@ -53,9 +49,6 @@ the exe calls (the address library names each `ECBase::ECDynArray<T>::Resize`). 
 remain (src/GUI).
 
 ## src/AI
-
-Engine list members: ClientAIMaster.cpp (`list<unsigned int>::push_back` 0x00698C30, `list<CAIEvent *>` pair,
-`push_back`, `push_front`).
 
 Not explained:
 - Grid.cpp Grid::Grid 0x00A48F00, `*(volatile float *)&tmp.w = 0.0f` (a 16-aligned `Vector4f` local): the exe stores 0 to
@@ -95,10 +88,6 @@ Not explained:
   separate (48 bytes).
 
 ## src/Animation
-
-Names:
-- AnimationManager.cpp `noinline` list `push_back` / pair / `size` (engine list members): AddEvent 0x0080EFF0,
-  TakeEventsFor and GetMemoryFootprint change without them.
 
 Shared header or class:
 - MovementAnimController.cpp `noinline ECDynArray<MovementAnimId>(const T *, unsigned)`: without it the
@@ -142,8 +131,6 @@ Not explained:
   `forward`.
 
 ## src/App
-
-Engine list members: CClientExoApp.cpp (cursor `pair()`), EclipseGame_Main.cpp (cursor `pair()`, `list<ISceneInstance *>::push_back`).
 
 Helpers the exe expands:
 - Console.cpp `__forceinline TrimCommand`: ExpandNestedCommands 0x00841660 is 1207 bytes; the two uses written in
@@ -190,9 +177,6 @@ Shared header or class:
 - CConversation.cpp `ECDynArray<Participant>(unsigned)` 0x007F17F0: the generic constructor uses the two-argument
   resize, so 0x007F17F0 and `vector::resize` 0x007F16B0 change without the specialization. A plain explicit
   specialization (not `inline`, so never expanded) matches.
-- Cutscene.cpp `noinline list<Actor *>::push_back` (engine list append): without it CollectDependencies 0x007D7180 /
-  0x007D7210 expand the `push_back` the exe calls. ActionShake::ActionShake 0x007DA990, LoadCurves 0x007D90A0 and
-  CutscenePlayer::Load 0x007E1910 call `ECDynArray::Resize` (0x0063D330) and need no instantiation.
 
 Helpers the exe expands:
 - CConversation.cpp `static __forceinline SkipLine`: as plain `inline` it stays out of line and OfferReplies 0x007F1A40
@@ -260,16 +244,13 @@ Shared header or class:
 ## src/Game
 
 Engine list members:
-- CProjectileManager.cpp `list<unsigned int>::push_back` 0x00698C30, the cursor `pair()` 0x005389F0, and
-  `extern template list<unsigned int>::size` (instantiated in CCObject.cpp; the call at 0x00679D61 goes to 0x007B51E0).
-- CCCreature.cpp `noinline pair()` (Command / SubAction / multiset): GetMoveToLocationTarget, TurnToAngle, SteerDrive,
+- CProjectileManager.cpp `extern template list<unsigned int>::size` (instantiated in CCObject.cpp; the call at 0x00679D61 goes to 0x007B51E0).
+- CCCreature.cpp `noinline pair()` (multiset; the list cursors are the engine list's): GetMoveToLocationTarget, TurnToAngle, SteerDrive,
   MoveToLocation, OnGroupChanged, UpdatePerception, FindPerceptionNewcomers, UpdateAbilityEffectStatus change by 100
   to 400 bytes each; `noinline _Tree::clear` likewise.
   Without the three `pair()` instantiations (sizes against the exe): GetMoveToLocationTarget 173/167, SteerDrive 351/335,
   TurnToAngle 304/301, MoveToLocation 314/295, DefaultSet<unsigned long>::Erase 120/110, OnGroupChanged 519/503,
   QueuePerceivedOfGroup 220/204, UpdatePerception 880/875; the call sits at weight 1/2 in GetMoveToLocationTarget.
-- CCCreatureStats.cpp `noinline pair()` and `list::push_back` (CooldownEntry): RemoveQueuedAbilityCommands,
-  RefreshQueuedAbilities, CooldownManager::Find / Tick / `~` / FindOrCreate change by 41 to 328 bytes.
 
 Shared header or class:
 - CCCreature.cpp `template __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned)`: the LockedQueue constructor
@@ -332,9 +313,6 @@ Not explained:
   cursor is loaded first and the subtraction is `sub ecx,1` (61 bytes). The comparison in either order, no local,
   `count - 1`, an inverted test, a `static inline` size helper taking the map by reference and the whole comparison as
   one expression give the same.
-- CCCreatureStats.cpp CooldownManager::FindOrCreate 0x0071D6D0, `noinline list<CooldownEntry *>::push_back`: without it the
-  call is expanded (236 bytes against 209). Tried: the exe's else-if shape with the tail `push_back`, `missing ||
-  !Contains` as one guard with the push inside, the creation block first and then the guarded push: all expanded.
 - Equipment.cpp Equipment::FindLocationFor 0x00797EC0, `volatile item`: without it the parameter is cached in ebp and
   the exe reloads it from its slot at the call (168 bytes against 169); `for` loop, dropping `!found` from the loop test
   and a `found` flag declared outside the `if (owner)` scope (kept, it removed the `goto done`) do not change it.
@@ -406,8 +384,7 @@ Names:
   bytes against 1095 without it.
 
 Engine list members:
-- GameModeExplore.cpp `pair<list<Command *>::iterator, bool>::pair`: GetHostileTargetOfCreature 0x0070F2F0 (292 against 261);
-  `noinline ECDynArray<CCCreature *>::operator[]`: PerformActionOnTarget 0x00712830 (1540 against 1452).
+- GameModeExplore.cpp `noinline ECDynArray<CCCreature *>::operator[]`: PerformActionOnTarget 0x00712830 (1540 against 1452).
 
 Helpers the exe expands:
 - GameModeExplore.cpp `__forceinline DisplayGuiStatus` (ECString by value): plain `inline`, a named local and a
@@ -438,10 +415,7 @@ Names:
   at 0.
 
 Engine list members:
-- GUIPaperdollScene.cpp `pair<list<DirectoryEntry>::iterator, bool>` (`HandleMessage` 0x007BB090); GUIScreenshots.cpp the same pair (`RefreshData`
-  0x00721C30); ScaleformManager.cpp the set-insert pair for
-  seven functions from `SetRunning` 0x005118C0 and the string-list pair for `LoadAtlasDescriptors` 0x00515A70;
-  ScaleformRenderer.cpp `PoolCharString::assign` for `LoadShaders` 0x00A21860.
+- ScaleformManager.cpp the set-insert pair for seven functions from `SetRunning` 0x005118C0; ScaleformRenderer.cpp `PoolCharString::assign` for `LoadShaders` 0x00A21860.
 
 Helpers the exe expands:
 - GUIPaperdollScene.cpp `static __forceinline GetPropTotal`, `WriteAbilityList`, `WriteHeroicStats`, `WriteHeroStats`:
@@ -474,6 +448,11 @@ Shared header or class:
 - InputMapper.cpp `noinline list<unsigned int>::push_back` (engine list append); InputBinding.cpp declares it
   `extern template`. The calls at 0x00892265 and 0x008922FC go to 0x00698C30; the cursor constructor call at
   0x0089237E goes to 0x005389F0.
+- InputBinding.cpp `inline __declspec(noinline) InputBinding::FirstKey` / `SecondKey` (0x008910E0 / 0x008910F0): the exe
+  calls them from every caller, also at weight 1 (IntValue, FloatValue), so they are not inline candidates. Defined as
+  plain members (no `inline`) every caller matches except `Input::AxisPair` 0x00892670 (276 bytes against 278): with
+  the body seen it keeps `&axisKey` in edx across the FirstKey call, the exe reloads it (`lea eax,[esp+0x20]`), so
+  AxisPair's translation unit did not see the bodies.
 
 Helpers the exe expands:
 - GroupedInputMappings.cpp `GroupedInputs::GroupedInputs` 0x00894140 (835 bytes) passes temporary strings to
@@ -483,8 +462,6 @@ Helpers the exe expands:
   at every site).
 
 ## src/Network
-
-Engine list members: CNetLayerWindow.cpp `noinline` cursor `pair()` and `list<unsigned short>::push_back`.
 
 Not explained:
 - CNetLayerWindow.cpp `__assume(index > count)` in DeliverNextMessage 0x00A42570: without it ebx / ebp swap (886 bytes
@@ -587,7 +564,6 @@ Not explained:
 - Graphics_ProvideMatrixParameter.cpp ProvideTextureParameter 0x004F8CE0 and IGenericMeshFrustumCuller.cpp
   CShadowCasterCuller::TestNode 0x00A24E80, `goto`: a `return` in place of each `goto` changes both (227 bytes against
   162; 732 against 715).
-- Object.cpp `noinline` `list<ObjectNode *>::push_back` (engine list append).
 
 Helpers the exe expands (as plain `inline` each is called out of line):
 - RenderCommandProcessorTask.cpp `template <class T> __forceinline Read` (PlayCommand 0x00A1EDA0, 3008 bytes against
@@ -669,12 +645,7 @@ Not explained:
 
 ## src/Resources
 
-Engine list members (each removal measured): FileAccess.cpp `list<DirectoryEntry>::push_back` (FindFiles 0x004C97C0),
-GdaStore.cpp the `ECString` cursor `pair()` (LoadEnvironmentTables 0x004E0EA0), the `Entry *` cursor `pair()` (the
-unannotated `ECList<Entry *>::front` 0x00697BF0, 21 bytes), `list<Entry *>::push_back` and `size` (GetEntry
-0x004E1140, ReleaseReference 0x004E1210), M2DA.cpp the cursor `pair()` (AddMatchingParts 0x004ECC90), ResMan.cpp the
-cursor `pair()` (ListNames, ResolveFilePath, LoadRimTextures, FindResource) and `list<ResourceSource *>::push_back`
-(IndexSourceByType 0x004C7C50).
+Engine list members: GdaStore.cpp `list<Entry *>::size` (GetEntry 0x004E1140, ReleaseReference 0x004E1210).
 
 Shared header or class:
 - File.cpp `template <> inline __declspec(noinline) Map<unsigned int, Gff4::Block *>::Begin` 0x004D9840: out of line in the exe
@@ -709,8 +680,6 @@ Helpers the exe expands:
   `cmp [ecx+0x24], 0; sete al` (8 or 9 bytes).
 
 ## src/Save
-
-Names / engine list members: SaveLoadProxy.cpp `noinline pair<list<DirectoryEntry>::iterator, bool>::pair()`.
 
 Helpers the exe expands:
 - SaveGame.cpp `static __forceinline StoryPropertyValue`, `IsStoredItem`, `WriteAbilityList`: as plain `inline` they stay

@@ -40,7 +40,6 @@ typedef ECBase::ECDynArray<Graphics::IRenderableNode *> RenderableNodes;
 template GraphicsStructures::TriangleIndices16 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default;
 
 // These template members are called out of line in the executable.
-extern template std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

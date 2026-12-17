@@ -101,8 +101,6 @@ namespace ECFileAccess
 bool __cdecl FindAllFiles(const ECBase::ECString *path, AppDirectoryList *files, bool sort);
 } // namespace ECFileAccess
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
 namespace Animation
 {
 void InitializeLookAtThresholds(); // 0x006C9E80

@@ -55,11 +55,7 @@ extern template void Multithreading::SynchSafePointer<Animation::AnimationTree>:
 
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
 
-template __declspec(noinline) void std::list<GraphicsStructures::Object *>::push_back(
-    GraphicsStructures::Object *const &value);
-
 // The executable calls these iterator-pair constructors out of line.
-template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
 
 static inline void SetState(unsigned char v)
 {

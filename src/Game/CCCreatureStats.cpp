@@ -37,8 +37,6 @@
 #undef GetClassName
 #endif
 
-template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
-
 template ECBase::ECHashMap<ECBase::ECString, int>::Base::iterator ECBase::ECHashMap<
     ECBase::ECString, int>::Base::_Mybase::lower_bound(const ECBase::ECString &key);
 
@@ -135,7 +133,6 @@ typedef std::list<CooldownEntry *>::iterator EntryIterator;
 
 typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;
 
-template __declspec(noinline) std::pair<EntryIterator, bool>::pair();
 template EntryIterator std::find(EntryIterator, EntryIterator, CooldownEntry *const &);
 
 static inline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, ListCursor &pos)
@@ -1624,8 +1621,6 @@ void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float dura
         }
     }
 }
-
-template __declspec(noinline) void std::list<CooldownEntry *>::push_back(CooldownEntry *const &);
 
 // FUNCTION: 0x0071D6D0
 CooldownEntry *CooldownManager::FindOrCreate(int ability, ECBase::ECString *tag)

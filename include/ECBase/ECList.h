@@ -12,7 +12,12 @@ template <class T> class ECList : public std::list<T>
 {
   public:
     // A position in the list and whether it is valid.
-    typedef std::pair<typename std::list<T>::iterator, bool> Cursor;
+    struct Cursor : public std::pair<typename std::list<T>::iterator, bool>
+    {
+        Cursor();
+    };
+    void push_back(const T &value);
+    void push_front(const T &value);
 
     ~ECList();
     // The list's head node (std::list::_Buynode, out of line), the fallback
@@ -57,6 +62,20 @@ template <class T> inline ECList<T>::~ECList()
 
 template <class T> inline ECList<T>::ECList(T fallback) : defaultValue(fallback)
 {
+}
+
+template <class T> ECList<T>::Cursor::Cursor()
+{
+}
+
+template <class T> void ECList<T>::push_back(const T &value)
+{
+    std::list<T>::push_back(value);
+}
+
+template <class T> void ECList<T>::push_front(const T &value)
+{
+    std::list<T>::push_front(value);
 }
 
 template <class T> void ECList<T>::Clear()

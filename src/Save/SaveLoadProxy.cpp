@@ -66,8 +66,6 @@ extern const unsigned int DAT_00AF0458;
 
 extern CClientOptions *g_ClientOptions;
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
 namespace ECFileAccess
 {
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,

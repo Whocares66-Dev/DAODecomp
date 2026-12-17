@@ -28,9 +28,7 @@ extern const unsigned int DAT_00B58E1C;
 extern const unsigned int DAT_00B58E20;
 
 typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;
-template __declspec(noinline) __declspec(nothrow) ReceiveCursor::pair();
 // FUNCTION: 0x00A42A10 std::list<unsigned short>::push_back
-template __declspec(noinline) void std::list<unsigned short>::push_back(const unsigned short &);
 
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()

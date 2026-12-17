@@ -214,9 +214,6 @@ extern const bool DAT_00AF1110; // false (0): male gender argument for CTlkTable
 
 extern CClientOptions *g_ClientOptions;
 
-template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
-
-template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair();
 
 // Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
@@ -12132,7 +12129,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
         {
             float fallback;
-    memset(&fallback, 0, sizeof(fallback));
+            memset(&fallback, 0, sizeof(fallback));
             (*portraitProperties.GetValueAddress())
                 ->portraitTint.Set(block->GetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, fallback));
         }

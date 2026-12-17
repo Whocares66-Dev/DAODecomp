@@ -33,12 +33,6 @@ typedef Core::ListQueue<Command *>::Cursor CommandCursor;
 typedef Core::ListQueue<SubAction *>::Cursor SubActionCursor;
 
 // The queues construct their cursors and insert commands and subactions out of line.
-template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
-template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<Command *>::push_front(Command *const &);
-template __declspec(noinline) void std::list<Command *>::push_back(Command *const &);
-template __declspec(noinline) void std::list<SubAction *>::push_front(SubAction *const &);
-template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
 
 // FUNCTION: 0x0073C5E0
 Command *CCObject::GetPreviousCommand()

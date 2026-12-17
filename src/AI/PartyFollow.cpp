@@ -21,9 +21,6 @@
 #include "ECBase/ECListFront.h"
 #include "Game/ScriptConstants.h"
 
-extern template std::pair<std::list<Command *>::iterator, bool>::pair();
-extern template std::pair<std::list<SubAction *>::iterator, bool>::pair();
-
 int g_debugPartyFollowFormation;
 
 // FUNCTION: 0x00760460

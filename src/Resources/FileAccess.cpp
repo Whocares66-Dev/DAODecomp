@@ -13,9 +13,6 @@
 #undef DeleteFile
 #undef CopyFile
 
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
-    const ECFileAccess::DirectoryEntry &);
-
 extern EngineServices *g_services;
 
 unsigned __int64 g_FileReadBytes;

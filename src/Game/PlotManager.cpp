@@ -35,8 +35,6 @@ extern CRules *g_rules;
 
 typedef ECBase::ECHashMap<ECBase::ECString, PlotManager::PlotEntry> PlotMap;
 
-template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
 // FUNCTION: 0x0075BC10
 ECBase::ECString Journal::GetStoryPlotResRef()
 {

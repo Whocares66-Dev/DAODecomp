@@ -15,7 +15,6 @@
 InputMapper *g_inputMapper;
 
 // GOG calls list::push_back at 0x00698C30.
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
 // FUNCTION: 0x0087B630
 InputMapper::Entry::Entry(KeyWord k, ECBase::ECString t, bool ignore) : key(k), text(t), ignoreModifiers(ignore)

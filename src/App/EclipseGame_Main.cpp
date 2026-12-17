@@ -307,8 +307,6 @@ bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destinatio
 } // namespace ECFileAccess
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) std::pair<std::list<Graphics::ISceneInstance *>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<Graphics::ISceneInstance *>::push_back(Graphics::ISceneInstance *const &);
 
 static inline void AddNamedSource(const ECBase::ECString &name, unsigned key, int priority,
                                   ECBase::ECDynArray<ECBase::ECString> *skip, int flags)
