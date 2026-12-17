@@ -838,11 +838,6 @@ void Physics::PhysicsScene::RemoveVariableSetsOfCloth(NxCloth *nxCloth)
     }
 }
 
-static inline NxFilterOp ToNxFilterOp(int &op)
-{
-    return static_cast<NxFilterOp>(Physics::ToNxEnum(&op));
-}
-
 // FUNCTION: 0x008248A0
 void Physics::PhysicsScene::PopFilterOps()
 {
@@ -852,9 +847,9 @@ void Physics::PhysicsScene::PopFilterOps()
     {
         filterOps.pop_back();
         FilterOps &mode = filterOps.Back();
-        const NxFilterOp e1 = ToNxFilterOp(mode.op0);
-        const NxFilterOp e2 = ToNxFilterOp(mode.op1);
-        const NxFilterOp e3 = ToNxFilterOp(mode.op2);
+        const NxFilterOp e1 = static_cast<NxFilterOp>(Physics::ToNxEnum(&mode.op0));
+        const NxFilterOp e2 = static_cast<NxFilterOp>(Physics::ToNxEnum(&mode.op1));
+        const NxFilterOp e3 = static_cast<NxFilterOp>(Physics::ToNxEnum(&mode.op2));
         mutex.Lock(-1);
         PhysicsManager::Get()->Lock(true);
         nxScene->lockQueries();
@@ -1411,9 +1406,9 @@ void Physics::PhysicsScene::PushFilterOps(int a, int b, int c)
     binding.op1 = b;
     binding.op2 = c;
     filterOps.push_back(binding);
-    const NxFilterOp e1 = ToNxFilterOp(a);
-    const NxFilterOp e2 = ToNxFilterOp(b);
-    const NxFilterOp e3 = ToNxFilterOp(c);
+    const NxFilterOp e1 = static_cast<NxFilterOp>(Physics::ToNxEnum(&a));
+    const NxFilterOp e2 = static_cast<NxFilterOp>(Physics::ToNxEnum(&b));
+    const NxFilterOp e3 = static_cast<NxFilterOp>(Physics::ToNxEnum(&c));
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     nxScene->lockQueries();
@@ -2097,11 +2092,6 @@ void Physics::PhysicsScene::Simulate()
     }
 }
 
-static inline NxCombineMode ToNxCombineMode(int &mode)
-{
-    return static_cast<NxCombineMode>(Physics::ToNxEnum(&mode));
-}
-
 // FUNCTION: 0x0082D0B0
 unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *prototype)
 {
@@ -2119,8 +2109,8 @@ unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *prototype)
     desc.staticFrictionV = prototype->staticFrictionV;
     desc.dirOfAnisotropy = ToNxVec3(&prototype->anisotropyDirection.x);
     desc.flags = prototype->IsAnisotropic();
-    desc.frictionCombineMode = ToNxCombineMode(prototype->frictionCombineMode);
-    desc.restitutionCombineMode = ToNxCombineMode(prototype->restitutionCombineMode);
+    desc.frictionCombineMode = static_cast<NxCombineMode>(Physics::ToNxEnum(&prototype->frictionCombineMode));
+    desc.restitutionCombineMode = static_cast<NxCombineMode>(Physics::ToNxEnum(&prototype->restitutionCombineMode));
     mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(true);
     NxMaterial *material = nxScene->createMaterial(desc);
