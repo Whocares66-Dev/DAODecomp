@@ -31,7 +31,6 @@ class GameModeCharGen : public GameMode
     virtual bool IsInterruptible();                       // override slot 12, 0x00719260
     virtual bool RunsWorld();                             // override slot 18, 0x005C5E80
     GameModeCharGen(GameModeController *a, CameraRig *b); // 0x00719200
-    GameModeCharGen(const GameModeCharGen &other);        // 0x00719340
     static ECBase::ECString s_charGenScreenName;          // 0x00C36490, initialized at 0x00AD1FB0
     // this in ecx: FinishFullScreenGUIForMode sets it (mov ecx,esi at
     // 0x0060B237); the body does not read it

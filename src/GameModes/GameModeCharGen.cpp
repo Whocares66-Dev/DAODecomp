@@ -117,13 +117,7 @@ Messages::ClassInfo *GameModeCharGen::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00719340
-GameModeCharGen::GameModeCharGen(const GameModeCharGen &other) : GameMode(other)
-{
-    levelUp = other.levelUp;
-    wasPaused = other.wasPaused;
-    finished = other.finished;
-}
+// FUNCTION: 0x00719340 GameModeCharGen::GameModeCharGen(const GameModeCharGen &)
 
 // FUNCTION: 0x007193A0 GameModeCharGen::`scalar deleting destructor'
 
