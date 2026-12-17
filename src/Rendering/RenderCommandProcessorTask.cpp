@@ -25,7 +25,7 @@ void Renderer::GraphicsCommandRing::SkipBytes(unsigned int byteCount)
     {
         pad = 4 - rem;
     }
-    this->readCursor = (unsigned int *)((int)this->readCursor + pad + byteCount);
+    this->readCursor = (unsigned int *)((char *)this->readCursor + pad + byteCount);
 }
 
 // FUNCTION: 0x00A1ECE0
