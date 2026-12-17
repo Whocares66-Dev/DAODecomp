@@ -761,7 +761,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
     LocString text = conversation->GetLineLocString(line);
     CCObject *object = g_clientExoApp->GetObjectById(speaker);
     if (object)
-        object->nameAttribute.GetValueAddress()->CopyTo(&name);
+        name = *object->nameAttribute.GetValueAddress();
     g_clientExoApp->GetJournal()->AddConversationLine(name.stringId, text.stringId);
     shownLine = line;
     speakerId = speaker;

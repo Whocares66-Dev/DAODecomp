@@ -319,7 +319,7 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECStrin
 // FUNCTION: 0x006CC300
 void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, int *outClassId)
 {
-    LocString *className = LocString().CopyTo(destLocString);
+    *destLocString = LocString();
     {
         unsigned int defaultValue = 0;
         Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaClass);
@@ -331,7 +331,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
         int nameId;
         if (table->GetIntByRowId(*outClassId, 0x3273f70d, &nameId))
         {
-            *className = LocString(nameId);
+            *destLocString = LocString(nameId);
         }
     }
 }
@@ -339,7 +339,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
 // FUNCTION: 0x006CC440
 void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
 {
-    LocString *out = LocString().CopyTo(dest);
+    *dest = LocString();
     int rowId;
     {
         unsigned int defaultRow = 0;
@@ -352,7 +352,7 @@ void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
         int value;
         if (table->GetIntByRowId(rowId, 0xb22d0123, &value))
         {
-            *out = LocString(value);
+            *dest = LocString(value);
         }
     }
 }
@@ -360,7 +360,7 @@ void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
 // FUNCTION: 0x006CC570
 void SaveLoadProxy::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
 {
-    LocString *out = LocString().CopyTo(dest);
+    *dest = LocString();
     int rowId;
     {
         unsigned int defaultRow = 0;
@@ -373,7 +373,7 @@ void SaveLoadProxy::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
         int value;
         if (table->GetIntByRowId(rowId, 0xb22d0123, &value))
         {
-            *out = LocString(value);
+            *dest = LocString(value);
         }
     }
 }
@@ -381,7 +381,7 @@ void SaveLoadProxy::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
 // FUNCTION: 0x006CC6A0
 void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
 {
-    LocString *out = LocString().CopyTo(dest);
+    *dest = LocString();
     unsigned int defaultRow = 0;
     Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaRace);
     int raceId = reader.ReadDword(field, &defaultRow);
@@ -399,7 +399,7 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
             bool found = backgrounds->GetIntByRowId(rowId, key.ToLowerAscii().Crc32(), &value) != 0;
             if (found)
             {
-                *out = LocString(value);
+                *dest = LocString(value);
             }
         }
     }

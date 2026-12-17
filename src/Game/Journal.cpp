@@ -2366,7 +2366,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
         }
     }
 
-    save->GetTlkString(Gff4::FieldId::SavegameJournalStoryText, LocString()).CopyTo(&storyText);
+    storyText = save->GetTlkString(Gff4::FieldId::SavegameJournalStoryText, LocString());
     ECBase::ECString activePlotName = save->GetStringById(Gff4::FieldId::SavegameJournalResRef, L"");
     SetActivePlot(activePlotName);
     GUI::GUILoading *loading = GUI::GUILoading::FromSystem(*g_clientExoApp->guiSystem);

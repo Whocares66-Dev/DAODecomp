@@ -1530,8 +1530,8 @@ void CCPlaceable::InitFields()
     state = 0;
     baseType = ScriptConst::PLACEABLE_TYPE_INVALID;
     artMode.SetFromWideCString(L"");
-    LocString().CopyTo(&locString590);
-    LocString().CopyTo(&locPopupText);
+    locString590 = LocString();
+    locPopupText = LocString();
     roomDarkness = 0.0f;
     stateTable = 0;
     RegisterNamedMember(this, L"Inventory", &inventory);

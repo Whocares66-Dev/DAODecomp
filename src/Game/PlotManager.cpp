@@ -829,7 +829,7 @@ LocString PlotManager::GetRootPlotName(const ECBase::ECString &guid)
         Plots plots(resource.Data(), resource.Size());
         if (plots.GetPlotEntryType(plot->plotIndex) != 0xe)
         {
-            plots.GetPlotName(plot->plotIndex).CopyTo(&name);
+            name = plots.GetPlotName(plot->plotIndex);
         }
         ECBase::ECString parent = plots.GetParentPlot(plot->plotIndex);
         plot = FindPlot(&parent);

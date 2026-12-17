@@ -3011,10 +3011,8 @@ void CCParty::Load()
                         {
                             // GOG passes one zero word as the fallback. HasField above guards the read.
                             unsigned int noText = 0;
-                            approvalEntry
-                                .GetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc,
-                                              Gff4::ZeroWordDefault<LocString>(noText))
-                                .CopyTo(&description);
+                            description = approvalEntry.GetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc,
+                                                                     Gff4::ZeroWordDefault<LocString>(noText));
                         }
                         SetApprovalEnabled(follower, true);
                         ModifyFollowerApproval(follower, approvalValue);
