@@ -3636,7 +3636,7 @@ bool ErrorQueue::AddNewErrorCase(int code, Fesl::MemberCallback callback, void *
 
 // Outputs the diagnostic and breaks into the debugger.
 // FUNCTION: 0x00421060
-void FUN_00421060(const char *message)
+void OutputDebugStringAndBreak(const char *message)
 {
     OutputDebugStringA(message);
     __debugbreak();
@@ -3715,8 +3715,10 @@ eastl::rbtree_node_base *eastl::RBTreeDecrement(const eastl::rbtree_node_base *p
     return p;
 }
 
+namespace eastl
+{
 // FUNCTION: 0x00421160
-FeslTreeNode *FUN_00421160(FeslTreeNode *node, FeslTreeNode *root)
+FeslTreeNode *RBTreeRotateLeft(FeslTreeNode *node, FeslTreeNode *root)
 {
     FeslTreeNode *child = node->mpNodeRight;
     node->mpNodeRight = child->mpNodeLeft;
@@ -3735,7 +3737,7 @@ FeslTreeNode *FUN_00421160(FeslTreeNode *node, FeslTreeNode *root)
 }
 
 // FUNCTION: 0x004211B0
-FeslTreeNode *FUN_004211B0(FeslTreeNode *node, FeslTreeNode *other)
+FeslTreeNode *RBTreeRotateRight(FeslTreeNode *node, FeslTreeNode *other)
 {
     FeslTreeNode *left = node->mpNodeLeft;
     node->mpNodeLeft = left->mpNodeRight;
@@ -3761,6 +3763,8 @@ FeslTreeNode *FUN_004211B0(FeslTreeNode *node, FeslTreeNode *other)
     node->mpNodeParent = left;
     return other;
 }
+
+} // namespace eastl
 
 // FUNCTION: 0x00421200
 void eastl::RBTreeInsert(eastl::rbtree_node_base *node, eastl::rbtree_node_base *parent, eastl::rbtree_node_base *head,
@@ -4478,7 +4482,7 @@ Fesl::DebugImpl::~DebugImpl()
 }
 
 // FUNCTION: 0x00422CF0
-void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
+void ReadDomainPartition(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
 {
     char a[33] = {0}, b[33] = {0}, c[33] = {0};
     fields->GetString("domainPartition.domain", a, sizeof(a));
@@ -4721,7 +4725,7 @@ StatsReader *StatsReader::Attach(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00423400
-bool StatsReader::FUN_00423400(unsigned int index, Stat *out)
+bool StatsReader::ReadStat(unsigned int index, Stat *out)
 {
     char prefix[0x40];
     out->value = 0.0f;
@@ -6418,7 +6422,7 @@ const char *DAT_00BF1494 = "TID";
 
 namespace
 {
-void (*s_feslAssertHandler)(const char *) = FUN_00421060;
+void (*s_feslAssertHandler)(const char *) = OutputDebugStringAndBreak;
 } // namespace
 
 eastl::void_may_alias eastl::gpEmptyBucketArray[2] = {0, reinterpret_cast<void *>(-1)};
@@ -6919,14 +6923,14 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
                         {
                             sibling->mpNodeLeft->mColor = 1;
                             sibling->mColor = 0;
-                            root = FUN_004211B0(sibling, root);
+                            root = RBTreeRotateRight(sibling, root);
                             sibling = parent->mpNodeRight;
                         }
                         sibling->mColor = parent->mColor;
                         parent->mColor = 1;
                         if (sibling->mpNodeRight)
                             sibling->mpNodeRight->mColor = 1;
-                        root = FUN_00421160(parent, root);
+                        root = RBTreeRotateLeft(parent, root);
                         break;
                     }
                 }
@@ -6967,14 +6971,14 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
                         {
                             sibling->mpNodeRight->mColor = 1;
                             sibling->mColor = 0;
-                            root = FUN_00421160(sibling, root);
+                            root = RBTreeRotateLeft(sibling, root);
                             sibling = parent->mpNodeLeft;
                         }
                         sibling->mColor = parent->mColor;
                         parent->mColor = 1;
                         if (sibling->mpNodeLeft)
                             sibling->mpNodeLeft->mColor = 1;
-                        root = FUN_004211B0(parent, root);
+                        root = RBTreeRotateRight(parent, root);
                         break;
                     }
                 }
@@ -8279,7 +8283,7 @@ bool StatsReader::ReadNext(Stat *out)
 {
     const unsigned current = index;
     index = current + 1;
-    return FUN_00423400(current, out);
+    return ReadStat(current, out);
 }
 
 } // namespace Fesl
@@ -10023,7 +10027,7 @@ void Fesl::SystemService::HandleHelloResponse(TxnPacket *fields)
         remap.components[1][0] = 0;
         remap.components[2][0] = 0;
         remap.Parse("");
-        FUN_00422CF0(&remap, fields);
+        ReadDomainPartition(&remap, fields);
         hub->hostResolver->SetDomainPartition(remap);
         hub->feslConnection->SetTimeout(context.timeout * 1000);
         if (memCheckDone && !helloDone)

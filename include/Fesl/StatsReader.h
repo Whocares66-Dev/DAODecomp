@@ -15,10 +15,10 @@ class StatsReader
         char text[0x100];
     };
 
-    StatsReader *Attach(TxnPacket *fields);       // 0x004233C0
-    bool FUN_00423400(unsigned index, Stat *out); // 0x00423400
+    StatsReader *Attach(TxnPacket *fields);   // 0x004233C0
+    bool ReadStat(unsigned index, Stat *out); // 0x00423400
 
-    bool ReadNext(Stat *out); // 0x004288E0: FUN_00423400(index++, out)
+    bool ReadNext(Stat *out); // 0x004288E0: ReadStat(index++, out)
 
   private:
     TxnPacket *owner;
