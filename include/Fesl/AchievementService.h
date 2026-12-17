@@ -24,8 +24,7 @@ class AchievementService : public TxnService, public HubService
         {
         }
         __int64 id;
-        unsigned type;
-        int unk0C;
+        unsigned type; // +0x08; +0x0C is the __int64 alignment padding
     };
 
     struct Source

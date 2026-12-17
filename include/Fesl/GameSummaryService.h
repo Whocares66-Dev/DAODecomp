@@ -73,8 +73,7 @@ class GameSummaryService : public TxnService, public HubService
     {
         __int64 userId; // +0x00
         char type[64];  // +0x08
-        unsigned time;  // +0x48
-        int unk4C;
+        unsigned time;  // +0x48; +0x4C is the __int64 alignment padding
     };
 
     // An event's attribute list.

@@ -13,7 +13,6 @@ class LoginReply
 
     TxnPacket *reply;
     char lkey[128];                // +0x004
-    int unk84;                     // +0x084
     __int64 userId;                // +0x088
     char encryptedLoginInfo[1024]; // +0x090
     char nuid[128];                // +0x490
