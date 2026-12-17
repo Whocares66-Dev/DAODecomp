@@ -436,15 +436,6 @@ Names:
   FloatyLayer::Update 0x0063E5B0 through a declaration-count tie: two stack loads swap at +0x190.
   `tools/declcount_probe.py` shows that Update matches at k = 1 3 5 7-12 15-16 18-61 extra declarations there, but not
   at 0.
-- PortraitRenderer.cpp PortraitRenderer::Setup 0x007F3E20, `_ReadWriteBarrier()` before `s_counter++`: the exe loads the
-  name prefix 0x00C11C48 after the store of `scene`, i.e. it treats the prefix as a variable the store through `this`
-  could change: a variable with external linkage. With `const wchar_t *s_namePrefix = L"portrait_";` at namespace
-  scope and `textureName = (s_namePrefix + GetTag(sourceCreature)) + s_counter++;` no byte differs and the barrier is
-  gone. daocheck then only reports the name, which the address library has as the function's local static
-  (`PortraitRenderer::Setup::s_namePrefix`). It goes by renaming 0x00C11C48 to a namespace-scope variable or a static
-  data member (a data rename). With the barrier removed and the local static kept, the load of the static moves above
-  the store (13 bytes differ); folding the counter into the expression keeps the counter load in place but not the
-  prefix load.
 
 Engine list members:
 - GUIPaperdollScene.cpp `pair<list<DirectoryEntry>::iterator, bool>` (`HandleMessage` 0x007BB090); GUIScreenshots.cpp the same pair (`RefreshData`

@@ -322,6 +322,8 @@ static inline void SetPortraitAppearanceType(CCCreature &creature, CCCreature *s
     creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());
 }
 
+const wchar_t *PortraitRenderer::s_namePrefix = L"portrait_";
+
 // FUNCTION: 0x007F3E20
 void PortraitRenderer::Setup()
 {
@@ -334,8 +336,6 @@ void PortraitRenderer::Setup()
     scene = g_graphics->CreateScene();
 
     static unsigned s_counter;
-    static const wchar_t *s_namePrefix = L"portrait_";
-    _ReadWriteBarrier();
     const unsigned long number = s_counter++;
     textureName = (s_namePrefix + GetTag(sourceCreature)) + number;
     targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(textureName, 146, 146, 1,
