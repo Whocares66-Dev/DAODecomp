@@ -35,14 +35,14 @@ class AchievementGroup : public AchievementGroupBase
     virtual ~AchievementGroup() // scalar deleting 0x0043CE30
     {
     }
-    virtual const char *GetName() const;                     // 0x006EF100 (folded, returns +0x04)
-    virtual int vf08();                                      // 0x0043A1C0
-    virtual AchievementGrantList *vf0C();                   // 0x00440B50
-    virtual bool vf10(char *, char *, unsigned);             // 0x0043A200
-    virtual void vf14();                                     // 0x00437050
-    virtual void vf18(AchievementService::DateRange *range); // 0x004397C0
-    virtual void vf1C();                                     // 0x00437150
-    void FUN_00439160(TxnPacket *response, int);             // 0x00439160
+    virtual const char *GetName() const;                                         // 0x006EF100 (folded, returns +0x04)
+    virtual int vf08();                                                          // 0x0043A1C0
+    virtual AchievementGrantList *vf0C();                                        // 0x00440B50
+    virtual bool vf10(char *, char *, unsigned);                                 // 0x0043A200
+    virtual void vf14();                                                         // 0x00437050
+    virtual void vf18(AchievementService::DateRange *range);                     // 0x004397C0
+    virtual void vf1C();                                                         // 0x00437150
+    void HandleGetAchievementHistoriesByGroupResponse(TxnPacket *response, int); // 0x00439160
     char name[32];
     AchievementGrantList awards;
 };

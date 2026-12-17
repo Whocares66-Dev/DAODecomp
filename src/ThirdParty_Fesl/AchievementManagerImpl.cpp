@@ -801,7 +801,7 @@ static void NotifyHistoryResult(Fesl::AchievementAward *self, unsigned status)
 }
 
 // FUNCTION: 0x00438C30
-void Fesl::AchievementAward::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
+void Fesl::AchievementAward::HandleGetAchievementHistoriesByGroupResponse(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {
@@ -871,7 +871,7 @@ void Fesl::AchievementGrant::vf2C()
 }
 
 // FUNCTION: 0x00439050
-void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
+void Fesl::AchievementGrant::HandleGetAchievementHistoriesResponse(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {
@@ -903,7 +903,7 @@ void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
 
 // Processes records and schedules the resulting callback.
 // FUNCTION: 0x00439160
-void Fesl::AchievementGroup::FUN_00439160(Fesl::TxnPacket *owner, int unused)
+void Fesl::AchievementGroup::HandleGetAchievementHistoriesByGroupResponse(Fesl::TxnPacket *owner, int unused)
 {
     int result;
     if (!owner->HasError())
@@ -957,7 +957,8 @@ void Fesl::AchievementAward::vf2C(AchievementService::DateRange *range)
     const char *p = name;
     Fesl::GetAchievementService()->GetAchievementHistoriesByGroup(&fields, &owner, &p, 1, range, 0);
     Transactor *service = Fesl::GetAchievementService()->vf00();
-    void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::FUN_00438C30;
+    void (AchievementAward::*method)(TxnPacket *, int) =
+        &AchievementAward::HandleGetAchievementHistoriesByGroupResponse;
     service->SendWithCallback(&fields, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0, 10000);
 }
 
@@ -1017,7 +1018,7 @@ void Fesl::AchievementGrant::vf24(AchievementService::DateRange *range)
         TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
         AchievementManagerImpl *manager = Fesl::GetAchievementManager();
         int code = manager->TranslateError(-707);
-        AwardCompletion method = &AchievementGrant::FUN_00439050;
+        AwardCompletion method = &AchievementGrant::HandleGetAchievementHistoriesResponse;
         transactor->errors.AddNewErrorCase(code, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
         return;
     }
@@ -1026,7 +1027,8 @@ void Fesl::AchievementGrant::vf24(AchievementService::DateRange *range)
     const char *names = name;
     Fesl::GetAchievementService()->GetAchievementHistories(&request, &owner, &names, 1, range, 0);
     TransactorImpl *dispatcher = Fesl::GetAchievementService()->vf00();
-    dispatcher->SendWithCallback(&request, AchievementCallback(this, &AchievementGrant::FUN_00439050), 0, 10000);
+    dispatcher->SendWithCallback(
+        &request, AchievementCallback(this, &AchievementGrant::HandleGetAchievementHistoriesResponse), 0, 10000);
 }
 
 // FUNCTION: 0x004397C0
@@ -1057,7 +1059,8 @@ void Fesl::AchievementGroup::vf18(AchievementService::DateRange *range)
     owner.type = 1;
     Fesl::GetAchievementService()->GetAchievementHistoriesByGroup(&request, &owner, &names, 1, range, 0);
     TransactorImpl *dispatcher = Fesl::GetAchievementService()->vf00();
-    dispatcher->SendWithCallback(&request, AchievementCallback(this, &AchievementGroup::FUN_00439160), 0, 10000);
+    dispatcher->SendWithCallback(
+        &request, AchievementCallback(this, &AchievementGroup::HandleGetAchievementHistoriesByGroupResponse), 0, 10000);
 }
 
 // FUNCTION: 0x00439930 Fesl::AchievementAward::`scalar deleting destructor'
@@ -1606,7 +1609,7 @@ bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
 } // namespace Fesl
 // Copies response achievements into the pending list and queues completion.
 // FUNCTION: 0x0043BBD0
-void Fesl::AchievementManagerImpl::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
+void Fesl::AchievementManagerImpl::HandleGetOwnerAchievementsResponse(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {
@@ -1819,13 +1822,13 @@ void Fesl::AchievementManagerImpl::RequestOwnedGrants(const AchievementService::
     {
         TxnPacket fields;
         Fesl::GetAchievementService()->GetOwnerAchievements(&fields, owners, count, names, nameCount, 0);
-        Fesl::GetAchievementService()->vf00()->SendRequest(&fields, this, &AchievementManagerImpl::FUN_0043BBD0, 0,
-                                                           10000);
+        Fesl::GetAchievementService()->vf00()->SendRequest(
+            &fields, this, &AchievementManagerImpl::HandleGetOwnerAchievementsResponse, 0, 10000);
     }
 }
 
 // FUNCTION: 0x0043C940
-void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGrantList *handler)
+void Fesl::AchievementManagerImpl::HandleUnsetAchievementsResponse(TxnPacket *input, AchievementGrantList *handler)
 {
     AwardResults results;
     int status;
@@ -2042,7 +2045,7 @@ void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
 
 // Processes achievement results and notifies the registered callbacks.
 // FUNCTION: 0x0043D390
-void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, AchievementGrantList *list)
+void AchievementManagerImpl::HandleSetAchievementsResponse(TxnPacket *response, AchievementGrantList *list)
 {
     AwardResults results;
     if (!response->HasError())
@@ -2143,7 +2146,7 @@ void AchievementManagerImpl::UnsetAchievements(const AchievementService::Owner *
     TxnPacket request;
     Fesl::GetAchievementService()->UnsetAchievements(&request, owner, names, count, &client);
     typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
-    Completion method = &AchievementManagerImpl::FUN_0043C940;
+    Completion method = &AchievementManagerImpl::HandleUnsetAchievementsResponse;
     AchievementService *service = Fesl::GetAchievementService();
     TransactorImpl *dispatcher = service->vf00();
     dispatcher->SendWithCallback(&request, MemberCallback(this, method), list, 10000);
@@ -2284,7 +2287,7 @@ static inline const AchievementDefinitionEntry *FindGrantDefinition(AchievementG
 
 // Updates the granted achievement's count and date, then notifies listeners.
 // FUNCTION: 0x0043E110
-void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
+void AchievementGrant::HandleSetAchievementsResponse(TxnPacket *input, int)
 {
     int result;
     int status = input->GetStatus();
@@ -2342,7 +2345,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
 
 // Updates the removed achievement's count, then notifies listeners.
 // FUNCTION: 0x0043E340
-void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
+void AchievementGrant::HandleUnsetAchievementsResponse(TxnPacket *input, int)
 {
     int result;
     int status = input->GetStatus();
@@ -2391,7 +2394,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
 }
 
 // FUNCTION: 0x0043E500
-void AchievementAward::FUN_0043E500(TxnPacket *input, int)
+void AchievementAward::HandleSetAchievementsResponse(TxnPacket *input, int)
 {
     int status = input->GetStatus();
     ExceptionListReader stream;
@@ -2436,7 +2439,7 @@ void AchievementAward::FUN_0043E500(TxnPacket *input, int)
 
 // Applies the response that clears a pending achievement and notifies listeners.
 // FUNCTION: 0x0043E640
-void AchievementAward::FUN_0043E640(TxnPacket *input, int)
+void AchievementAward::HandleUnsetAchievementsResponse(TxnPacket *input, int)
 {
     int status = input->GetStatus();
     ExceptionListReader stream;
@@ -2574,7 +2577,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         TxnPacket request;
         Fesl::GetAchievementService()->SetAchievements(&request, owner, names, count, &client);
         typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
-        Completion method = &AchievementManagerImpl::FUN_0043D390;
+        Completion method = &AchievementManagerImpl::HandleSetAchievementsResponse;
         AchievementService *service = Fesl::GetAchievementService();
         TransactorImpl *dispatcher = service->vf00();
         dispatcher->SendWithCallback(&request, MemberCallback(this, method), list, 10000);
@@ -2608,7 +2611,7 @@ void AchievementGrant::vf30()
             {
                 TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
                 transactor->QueueMemberError(GetAchievementManager()->TranslateError(error), this,
-                                             &AchievementGrant::FUN_0043E110, 0);
+                                             &AchievementGrant::HandleSetAchievementsResponse, 0);
                 return;
             }
         }
@@ -2617,7 +2620,8 @@ void AchievementGrant::vf30()
         const char *names = name;
         AchievementManagerImpl *manager = GetAchievementManager();
         Fesl::GetAchievementService()->SetAchievements(&request, &owner, &names, 1, manager->GetClient());
-        Fesl::GetAchievementService()->vf00()->SendToMember(&request, this, &AchievementGrant::FUN_0043E110, 0, 10000);
+        Fesl::GetAchievementService()->vf00()->SendToMember(&request, this,
+                                                            &AchievementGrant::HandleSetAchievementsResponse, 0, 10000);
     }
     else if (definition.binary)
     {
@@ -2653,7 +2657,7 @@ void AchievementGrant::vf34()
     {
         TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
         transactor->QueueMemberError(GetAchievementManager()->TranslateError(-717), this,
-                                     &AchievementGrant::FUN_0043E340, 0);
+                                     &AchievementGrant::HandleUnsetAchievementsResponse, 0);
         return;
     }
     char buffer[0x100];
@@ -2661,7 +2665,8 @@ void AchievementGrant::vf34()
     const char *names = name;
     AchievementManagerImpl *manager = GetAchievementManager();
     Fesl::GetAchievementService()->UnsetAchievements(&request, &owner, &names, 1, manager->GetClient());
-    Fesl::GetAchievementService()->vf00()->SendToMember(&request, this, &AchievementGrant::FUN_0043E340, 0, 10000);
+    Fesl::GetAchievementService()->vf00()->SendToMember(&request, this,
+                                                        &AchievementGrant::HandleUnsetAchievementsResponse, 0, 10000);
 }
 
 } // namespace Fesl
@@ -2677,7 +2682,7 @@ void Fesl::AchievementAward::vf24()
         {
             TransactorImpl *p = Fesl::GetAchievementService()->vf00();
             AchievementManagerImpl *l = Fesl::GetAchievementManager();
-            p->QueueMemberError(l->TranslateError(-0x2c8), this, &AchievementAward::FUN_0043E500, 0);
+            p->QueueMemberError(l->TranslateError(-0x2c8), this, &AchievementAward::HandleSetAchievementsResponse, 0);
             return;
         }
         AchievementDefinitionEntry *entry = c->GetEntryByIndex(index + 1);
@@ -2688,15 +2693,15 @@ void Fesl::AchievementAward::vf24()
             const char *value = entry->key;
             AchievementManagerImpl *lookup = Fesl::GetAchievementManager();
             Fesl::GetAchievementService()->SetAchievements(&fields, &owner, &value, 1, lookup->GetClient());
-            Fesl::GetAchievementService()->vf00()->SendToMember(&fields, this, &AchievementAward::FUN_0043E500, 0,
-                                                                10000);
+            Fesl::GetAchievementService()->vf00()->SendToMember(
+                &fields, this, &AchievementAward::HandleSetAchievementsResponse, 0, 10000);
             return;
         }
     }
     TransactorImpl *p = Fesl::GetAchievementService()->vf00();
     AchievementManagerImpl *l = Fesl::GetAchievementManager();
     int status = l->TranslateError(-0x2ca);
-    void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::FUN_0043E500;
+    void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::HandleSetAchievementsResponse;
     p->errors.AddNewErrorCase(status, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
 }
 
@@ -2710,14 +2715,14 @@ void Fesl::AchievementAward::vf28()
     {
         TransactorImpl *p = Fesl::GetAchievementService()->vf00();
         int status = TranslateError(-713);
-        void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::FUN_0043E640;
+        void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::HandleUnsetAchievementsResponse;
         p->errors.AddNewErrorCase(status, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
         return;
     }
     if (result == -1)
     {
         TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
-        transactor->QueueMemberError(TranslateError(-717), this, &AchievementAward::FUN_0043E640, 0);
+        transactor->QueueMemberError(TranslateError(-717), this, &AchievementAward::HandleUnsetAchievementsResponse, 0);
         return;
     }
     AchievementManagerImpl *lookup0 = Fesl::GetAchievementManager();
@@ -2732,12 +2737,13 @@ void Fesl::AchievementAward::vf28()
             const char *value = item->key;
             Fesl::AchievementManagerImpl *lookup = Fesl::GetAchievementManager();
             GetAchievementService()->UnsetAchievements(&fields, &owner, &value, 1, lookup->GetClient());
-            GetAchievementService()->vf00()->SendToMember(&fields, this, &AchievementAward::FUN_0043E640, 0, 10000);
+            GetAchievementService()->vf00()->SendToMember(&fields, this,
+                                                          &AchievementAward::HandleUnsetAchievementsResponse, 0, 10000);
             return;
         }
     }
     TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
-    transactor->QueueMemberError(TranslateError(-715), this, &AchievementAward::FUN_0043E640, 0);
+    transactor->QueueMemberError(TranslateError(-715), this, &AchievementAward::HandleUnsetAchievementsResponse, 0);
 }
 
 // FUNCTION: 0x0043FAD0
@@ -3146,7 +3152,7 @@ namespace Fesl
 {
 // Reconciles the returned achievement definitions and requests their counts.
 // FUNCTION: 0x00441450
-void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
+void AchievementManagerImpl::HandleGetAchievementDefinitionsByGroupResponse(TxnPacket *reply, int)
 {
     if (!reply->HasError())
     {
@@ -3258,7 +3264,7 @@ int AchievementManagerImpl::FUN_004419B0(const AchievementManagerParameters::Off
 } // namespace Fesl
 
 // FUNCTION: 0x00441B90
-void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
+void Fesl::AchievementManagerImpl::HandleGetAchievementGroupDefinitionsResponse(TxnPacket *input, int unused)
 {
     if (!input->HasError())
     {
@@ -3285,7 +3291,8 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
         TxnPacket fields;
         AchievementService *firstService = Fesl::GetAchievementService();
         firstService->GetAchievementDefinitionsByGroup(&fields, out, count, 0);
-        TransactorImpl::DefinitionCallback callback = &AchievementManagerImpl::FUN_00441450;
+        TransactorImpl::DefinitionCallback callback =
+            &AchievementManagerImpl::HandleGetAchievementDefinitionsByGroupResponse;
         AchievementService *service = Fesl::GetAchievementService();
         service->vf00()->SendRequest(&fields, this, callback, 0, 10000);
         Allocator::GetInstance()->vf08_Free(out, 2);
@@ -3321,7 +3328,8 @@ void Fesl::AchievementManagerImpl::GetAchievementGroupDefinitions()
     char buffer[128];
     TxnPacket fields(buffer, 128);
     Fesl::GetAchievementService()->GetAchievementGroupDefinitions(&fields, 0, 0, 0);
-    void (AchievementManagerImpl::*m)(TxnPacket *, int) = &AchievementManagerImpl::FUN_00441B90;
+    void (AchievementManagerImpl::*m)(TxnPacket *, int) =
+        &AchievementManagerImpl::HandleGetAchievementGroupDefinitionsResponse;
     AchievementService *service = Fesl::GetAchievementService();
     TransactorImpl *req = service->vf00();
     req->SendWithCallback(&fields, MemberCallback(this, m), 0, 10000);
@@ -3333,7 +3341,7 @@ extern const char *g_displayNameKey;
 
 // Advances a successful request or records its mapped error code.
 // FUNCTION: 0x00442090
-void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)
+void AchievementManagerImpl::HandleSynchAchievementsResponse(TxnPacket *response, int)
 {
     if (!response->HasError())
     {
@@ -3372,8 +3380,8 @@ void Fesl::AchievementManagerImpl::vf10()
             key.type = 1;
             AchievementService *service = Fesl::GetAchievementService();
             service->SynchAchievements(&fields, &key, data, length);
-            Fesl::GetAchievementService()->vf00()->SendRequest(&fields, this, &AchievementManagerImpl::FUN_00442090, 0,
-                                                               10000);
+            Fesl::GetAchievementService()->vf00()->SendRequest(
+                &fields, this, &AchievementManagerImpl::HandleSynchAchievementsResponse, 0, 10000);
             Allocator::GetInstance()->vf08_Free(data, 2);
             return;
         }

@@ -88,10 +88,10 @@ class AchievementAward : public AchievementAwardBase
         return &history;
     }
     virtual void vf34();
-    bool FUN_004371B0();                 // 0x004371B0
-    void FUN_00438C30(TxnPacket *, int); // 0x00438C30
-    void FUN_0043E500(TxnPacket *, int); // 0x0043E500
-    void FUN_0043E640(TxnPacket *, int); // 0x0043E640
+    bool FUN_004371B0();                                                 // 0x004371B0
+    void HandleGetAchievementHistoriesByGroupResponse(TxnPacket *, int); // 0x00438C30
+    void HandleSetAchievementsResponse(TxnPacket *, int);                // 0x0043E500
+    void HandleUnsetAchievementsResponse(TxnPacket *, int);              // 0x0043E640
     char name[32], text24[32], text44[32];
     AchievementService::Owner owner;
     int index;

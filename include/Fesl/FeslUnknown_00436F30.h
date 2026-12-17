@@ -49,10 +49,10 @@ class AchievementGrant : public AchievementGrantBase
     bool IsOffline(); // 0x00436F30
     // 0x0043E0C0: grants an offline award once (definition flag +0x74 set, count +0x64 still 0), or an error.
     int FUN_0043E0C0(AchievementDefinitionEntry *definition);
-    void FUN_0043E110(TxnPacket *, int);         // 0x0043E110
-    void FUN_0043E340(TxnPacket *, int);         // 0x0043E340
-    void FUN_00439050(TxnPacket *response, int); // 0x00439050
-    void FUN_0043A0D0();                         // 0x0043A0D0
+    void HandleSetAchievementsResponse(TxnPacket *, int);                 // 0x0043E110
+    void HandleUnsetAchievementsResponse(TxnPacket *, int);               // 0x0043E340
+    void HandleGetAchievementHistoriesResponse(TxnPacket *response, int); // 0x00439050
+    void FUN_0043A0D0();                                                  // 0x0043A0D0
     void SetDate(const FeslDateTime *value)
     {
         if (value)
