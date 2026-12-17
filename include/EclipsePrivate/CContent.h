@@ -3,6 +3,7 @@
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 namespace FMOD
 {
 class Event;
@@ -119,13 +120,13 @@ class CContent
     virtual FMOD::Event *GetEvent();                        /* new slot 44, not yet matched, named after
                                                      EclipsePrivate::CContent_FMOD::GetEvent */
     CContent();
-    float directOcclusion;      // +0x10
-    float reverbOcclusion;      // +0x14
-    float panLevel;             // +0x18
-    ECBase::ECString eventPath; // +0x1C
-    char pad_0038[0x8];         // +0x38 unproven
-    Math::Vector4f position;    // +0x40
-    Math::Vector4f orientation; // +0x50
-    Math::Vector4f velocity;    // +0x60
+    float directOcclusion;             // +0x10
+    float reverbOcclusion;             // +0x14
+    float panLevel;                    // +0x18
+    ECBase::ECString eventPath;        // +0x1C
+    char pad_0038[0x8];                // +0x38 unproven
+    Pathfinding::Vector4f position;    // +0x40: the setters store each with a bare movaps
+    Pathfinding::Vector4f orientation; // +0x50
+    Pathfinding::Vector4f velocity;    // +0x60
 };
 } // namespace EclipsePrivate

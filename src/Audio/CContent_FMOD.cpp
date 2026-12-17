@@ -992,7 +992,7 @@ void EclipsePrivate::CContent_FMOD::Set3DOrientation(const Math::Vector4f *forwa
     {
         orient.v = Math::Vector4f(0.0f, -1.0f, 0.0f).v;
     }
-    orientation.v = orient.v;
+    orientation = orient;
     if (HasEvent(true))
     {
         FMOD_VECTOR pos;
@@ -1006,7 +1006,7 @@ void EclipsePrivate::CContent_FMOD::Set3DOrientation(const Math::Vector4f *forwa
 // FUNCTION: 0x005BF740
 void EclipsePrivate::CContent_FMOD::Set3DVelocity(const Math::Vector4f *v)
 {
-    velocity.v = v->v;
+    velocity = *v;
     if (HasEvent(true))
     {
         FMOD_VECTOR local = {v->x, v->y, v->z};

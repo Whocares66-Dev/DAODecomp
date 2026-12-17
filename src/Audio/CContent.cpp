@@ -53,7 +53,7 @@ EclipsePrivate::CContent::CContent()
     panLevel = 0.0f;
     directOcclusion = 0.0f;
     reverbOcclusion = 0.0f;
-    orientation.v = Math::Vector4f(0.0f, -1.0f, 0.0f).v;
+    orientation = Math::Vector4f(0.0f, -1.0f, 0.0f);
 }
 
 // FUNCTION: 0x005BDE20
@@ -92,20 +92,20 @@ void EclipsePrivate::CContent::Set3DPanLevel(float panLevel)
 // FUNCTION: 0x005BDEA0
 void EclipsePrivate::CContent::Set3DVelocity(const Math::Vector4f *v)
 {
-    velocity.v = v->v;
+    velocity = *v;
 }
 
 // FUNCTION: 0x005BDEC0
 void EclipsePrivate::CContent::Set3DPosition(const Math::Vector4f *pos)
 {
-    position.v = pos->v;
+    position = *pos;
 }
 
 // Folded with IRoomLayout::SetFogColor, 0x005CE3A0 (a 16-byte copy into the member at +0x50); the
 // annotation is on that one.
 void EclipsePrivate::CContent::Set3DOrientation(const Math::Vector4f *forward)
 {
-    orientation.v = forward->v;
+    orientation = *forward;
 }
 
 // FUNCTION: 0x005BDEE0
