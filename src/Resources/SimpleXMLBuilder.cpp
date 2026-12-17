@@ -6,9 +6,6 @@
 #include <new>
 #include <vector>
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-
 extern const unsigned int kReadPriorityHigh;
 extern const unsigned int kFileOpenExisting;
 extern const unsigned int kFileAccessRead;

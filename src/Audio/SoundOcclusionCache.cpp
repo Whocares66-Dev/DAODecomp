@@ -7,9 +7,6 @@
 
 extern CRules *g_rules;
 
-// World emits Clear (0x006496C0).
-extern template void ECBase::ECDynArray<Math::CollisionOutputParameter>::Clear(bool);
-
 // FUNCTION: 0x00A2C560
 void SoundOcclusionCache::Invalidate()
 {

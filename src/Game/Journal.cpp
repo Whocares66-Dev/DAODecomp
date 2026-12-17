@@ -81,9 +81,6 @@
 #include "GUI/GUILoading.h"
 #include "Game/ScriptConstants.h"
 
-extern template ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(
-    const ECDynArray &);
-
 Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};

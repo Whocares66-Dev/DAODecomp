@@ -21,10 +21,6 @@
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
 
-extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
-extern template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-extern template __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
-extern template __declspec(nothrow) ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x006169F0

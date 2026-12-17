@@ -4,9 +4,6 @@
 #include "PCH/AIPCH.h"
 #include "Pathfinding/Path.h"
 
-extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
-extern template ECBase::ECDynArray<float>::ECDynArray(unsigned int);
-
 namespace Pathfinding
 {
 // FUNCTION: 0x00A474A0

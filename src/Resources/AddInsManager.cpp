@@ -42,8 +42,6 @@
 #include "Gff4/File.h"
 #include "AddInRecordPriorityLess.h"
 
-extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-
 typedef SaveGame::AddInNames AddInPair;
 
 static inline int AreAllClassified(unsigned pending, unsigned failed)

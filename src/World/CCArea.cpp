@@ -233,7 +233,6 @@ template <> inline void ECDynArrayResize(std::vector<CreatureTreeEntry> &v, unsi
 
 } // namespace ECBase
 typedef Math::CollisionOutputParameter GroundHit;
-extern template Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int);
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
@@ -363,9 +362,6 @@ extern template void CCArea::CreaturePoolMap::Base::_Mylist::clear();
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 typedef WStringMap<float> PresetWeights;
-
-extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-extern template void ECBase::ECDynArray<unsigned int>::Clear(bool);
 
 CCArea::StageEntry CCArea::s_noEntry;
 

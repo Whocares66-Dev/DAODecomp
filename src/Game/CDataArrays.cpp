@@ -32,10 +32,6 @@
 using ECBase::ECDynArray;
 using ECBase::ECString;
 
-// The exe calls these template members out of line.
-extern template void ECDynArray<float>::Clear(bool);
-extern template void ECDynArray<ECString>::Clear(bool);
-
 // FUNCTION: 0x00A59E10
 CDataArrays::CDataArrays() : integers(0), floats(0), flags(0), objects(0), strings(0), vectors(0), quaternions(0)
 {

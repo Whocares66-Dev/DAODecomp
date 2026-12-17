@@ -19,8 +19,6 @@
 #include <utility>
 #include <vector>
 
-extern template Gff4::Field ECBase::ECDynArray<Gff4::Field>::s_default;
-
 namespace Gff4
 {
 static inline TypeWord ReadFieldTypeWord(const Field &field)

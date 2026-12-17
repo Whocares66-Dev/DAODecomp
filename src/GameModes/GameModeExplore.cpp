@@ -165,9 +165,6 @@ extern const float kExplorePostCutsceneFilterSeconds = 2.0f;  // 0x00B16154 (Ent
 
 Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
-// PickUnderCursor calls the shared array lookup at 0x005C1770.
-extern template unsigned int *ECBase::ECDynArray<unsigned int>::At(unsigned int);
-
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;

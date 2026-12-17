@@ -221,7 +221,6 @@ extern CClientOptions *g_ClientOptions;
 
 // Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
 template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
-extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
 extern const float g_defaultCreatureHeight;
 
