@@ -1274,7 +1274,7 @@ bool LockerManager::Connect()
     }
     const char *name = GetServiceHub()->GetManager5()->GetCurrentUser()->GetUnk04();
     GetServiceHub()->GetDomainPartition()->Format(buf);
-    strncpy(transfer.host64, GetConnectionManager()->vf26(), 0x80);
+    strncpy(transfer.host64, GetConnectionManager()->GetPersonaLkey(), 0x80);
     strncpy(transfer.userName, name, 0x40);
     ATL::CW2AEX<128> conv(lockerUrl.c_str());
     DirtySDK::LockerApiRef *h = DirtySDK::LockerApiCreate(conv.m_psz, StaticLockerCallback, &transfer);

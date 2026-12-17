@@ -376,10 +376,10 @@ template <class T> int CompareAchievementNames(T *left, T *right)
 Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const AchievementHistoryPacket *record)
 {
     owner = record->owner;
-    AssignText(group, record->name);
+    AssignText(name, record->name);
     from = record->date;
-    AssignText(name, record->groupName);
-    count = record->count;
+    AssignText(group, record->groupName);
+    typeId = record->typeId;
     to = record->expireDate;
 }
 
@@ -388,9 +388,9 @@ Fesl::AwardHistoryRecord::AwardHistoryRecord(const AchievementHistoryPacket &pac
 {
     owner = packet.owner;
     date = packet.date;
-    count = packet.count;
-    AssignText(name, packet.groupName);
-    AssignText(group, packet.name);
+    typeId = packet.typeId;
+    AssignText(group, packet.groupName);
+    AssignText(name, packet.name);
 }
 
 static const Fesl::FeslDateTime &HistoryDate(const Fesl::AchievementHistoryEntry &entry)

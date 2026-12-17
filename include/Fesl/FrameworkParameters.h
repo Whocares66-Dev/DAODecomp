@@ -27,7 +27,7 @@ class FrameworkParameters
     virtual void SetPacketFragmentationSize(unsigned size) = 0;
     virtual unsigned GetPacketFragmentationSize() const = 0;
     virtual void SetMaxDefaultSimultaneousTxnCount(int count) = 0;
-    virtual int GetMaxDefaultSimultaneousTxnCount() const = 0;
+    virtual int GetDefaultMaxSimultaneousTransactionCount() const = 0;
     virtual void vf3C(int value) = 0;
     virtual int vf40() const = 0;
     virtual ~FrameworkParameters()

@@ -60,7 +60,7 @@ class FrameworkParametersImpl : public FrameworkParameters
     {
         maxDefaultSimultaneousTxnCount = value;
     }
-    virtual int GetMaxDefaultSimultaneousTxnCount() const // 0x0041F060 (folded)
+    virtual int GetDefaultMaxSimultaneousTransactionCount() const // 0x0041F060 (folded)
     {
         return maxDefaultSimultaneousTxnCount;
     }

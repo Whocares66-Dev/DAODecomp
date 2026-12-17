@@ -4238,7 +4238,7 @@ Fesl::AchievementHistoryPacket::AchievementHistoryPacket()
 {
     name[0] = 0;
     groupName[0] = 0;
-    count = 0;
+    typeId = 0;
 }
 
 // FUNCTION: 0x00422230
@@ -7257,7 +7257,7 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     sprintf(key, "histories.%d.ownerId", index);
     h->owner.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.typeId", index);
-    h->count = owner->GetNumber(key, 0);
+    h->typeId = owner->GetNumber(key, 0);
     ++index;
     return true;
 }
@@ -11377,7 +11377,7 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
     transactionTransport = 0;
 
     const Fesl::FrameworkParameters *parameters = g_feslTitleParameters->GetFrameworkParameters();
-    unsigned count = parameters->GetMaxDefaultSimultaneousTxnCount();
+    unsigned count = parameters->GetDefaultMaxSimultaneousTransactionCount();
     transactions.reserve(count);
     if (count > 0)
     {
@@ -11443,7 +11443,7 @@ Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
                     "but TitleParameters::GetDefaultMaxSimultaneousTransactionCount() is "
                     "only %d.  "
                     "You should bump up the count in TitleParameters.\n\n",
-                    count, params->GetMaxDefaultSimultaneousTxnCount());
+                    count, params->GetDefaultMaxSimultaneousTransactionCount());
     }
     unsigned identifier = ++lastIdentifier;
     result->state = 0;

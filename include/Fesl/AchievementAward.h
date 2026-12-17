@@ -16,8 +16,8 @@ struct AwardHistoryRecord
     explicit AwardHistoryRecord(const AchievementHistoryPacket &packet); // 0x00437470
     AchievementService::Owner owner;
     FeslDateTime date;
-    int count;
-    char name[32], group[32];
+    int typeId;
+    char group[32], name[32];
 };
 
 // History list at +0x7C in the award. Its four-entry vftable is 0x00AE5674.

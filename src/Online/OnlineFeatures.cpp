@@ -596,7 +596,7 @@ ECBase::ECString OnlineFeatures::GetOnlineToken()
         return g_emptyString;
     }
     Fesl::ConnectionManagerImpl *p = GetConnectionManager();
-    tok = ECBase::ECString(p->vf26());
+    tok = ECBase::ECString(p->GetPersonaLkey());
     return tok;
 }
 

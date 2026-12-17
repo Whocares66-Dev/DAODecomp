@@ -10,11 +10,11 @@ struct AchievementHistoryPacket;
 // 0x00437920 copies a pair of dates and two 32-byte identifiers.
 struct AchievementHistoryEntry
 {
-    // 0x004373D0: the history entry built from a response record (owner, both dates, both texts, unk68).
+    // 0x004373D0: the history entry built from a response record (owner, both dates, both names, type id).
     explicit AchievementHistoryEntry(const AchievementHistoryPacket *record);
     AchievementService::Owner owner;
     FeslDateTime from, to;
-    int count;
-    char name[32], group[32];
+    int typeId;
+    char group[32], name[32];
 };
 } // namespace Fesl

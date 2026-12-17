@@ -50,7 +50,7 @@ class ConnectionManagerImpl : public ConnectionManager
     virtual void vf25(int, int, int, int)                 // folded to 0x0041D430 (ret 0x10)
     {
     }
-    virtual char *vf26();                  // 0x00431840: the dispatcher's text at +0x84
+    virtual char *GetPersonaLkey();        // 0x00431840: the dispatcher's persona lkey at +0x84
     virtual char *vf27();                  // 0x00431870: the dispatcher's text at +0x134
     virtual FeslDateTime *GetServerTime(); // 0x00431880: now plus serverTimeOffset, into serverTime
     // 0x004318B0: like GetServerTime but through _gmtime64/_mktime64 (local

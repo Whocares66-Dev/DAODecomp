@@ -385,7 +385,7 @@ int ConnectionManagerImpl::vf03()
 }
 
 // FUNCTION: 0x00431840
-char *ConnectionManagerImpl::vf26()
+char *ConnectionManagerImpl::GetPersonaLkey()
 {
     if (dispatcher != 0)
     {

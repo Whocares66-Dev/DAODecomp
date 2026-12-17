@@ -43,7 +43,7 @@ class ConnectionManager
     virtual void vf23(char *value) = 0;
     virtual void vf24(int category, const char *message) = 0;
     virtual void vf25(int a, int b, int c, int d) = 0;
-    virtual char *vf26() = 0;
+    virtual char *GetPersonaLkey() = 0;
     virtual char *vf27() = 0;
     virtual FeslDateTime *GetServerTime() = 0;
     virtual FeslDateTime *GetLocalServerTime() = 0;
