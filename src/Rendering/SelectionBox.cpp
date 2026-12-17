@@ -17,7 +17,8 @@
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// FrameBufferEffects.cpp instantiates the stream-list append (0x0087EBD0).
+// The stream-list append (0x0087EBD0) stays opaque here: with its body visible, CreateGraphics packs the stream
+// entry into the material name temporary's slot (frame 0x30); the exe keeps them apart (frame 0x40).
 extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
 
 // FUNCTION: 0x00554D70 IGameRenderOperation::~IGameRenderOperation

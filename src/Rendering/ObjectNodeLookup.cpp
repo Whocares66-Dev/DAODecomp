@@ -8,6 +8,8 @@
 #include "Physics/PhysicsCloth.h"
 #include "GraphicsStructures/Dependency.h"
 
+// BindEmittersToFollowedActorShapes calls this element access out of line (0x00548AC1 -> 0x0053F290, its only
+// caller); the body is At's (&s_default when out of range).
 extern template GraphicsStructures::Dependency *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](
     unsigned int);
 
