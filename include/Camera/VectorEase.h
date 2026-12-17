@@ -17,7 +17,7 @@ class VectorEase
     float length;
     int pad0[(0x30 - 0x24) / 4];
     Pathfinding::Vector4f current; // +0x30
-    Math::Vector4f unk40;          // +0x40, initialized by the explore camera
+    Pathfinding::Vector4f unk40;   // +0x40, initialized by the explore camera
     float elapsed;
     float fraction;
     unsigned char active;
@@ -29,7 +29,7 @@ class VectorEase
         elapsed = 0.0f;
         length = 0.0f;
         active = 0;
-        unk40.v = Math::Vector4f(0, 0, 0).v;
+        unk40 = Math::Vector4f(0, 0, 0);
     }
     void Start(const Math::Vector4f &from, const Math::Vector4f &to, float seconds); // 0x0076EE00
     void Update(float dt);
