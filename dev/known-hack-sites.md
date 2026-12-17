@@ -531,6 +531,21 @@ Not explained:
   14 bytes (the exe computes the adjusted `this` for the store before the OR). `IRenderableNode::SetRenderFlag` and a
   `render->flags |= 0x400` form change the whole frame (1068 bytes against 1050). ApplyMorph 0x0057D940: removing either
   barrier regresses the NONMATCHING difference (1267 / 1908 bytes).
+- MaterialPass.cpp BuildConstantRanges 0x00504F10 (hack match): with plain locals (no cursor struct, no volatile) and the
+  type switch written as an inline helper `bool Classify(int type, bool &isFloat)` the whole control flow matches and the
+  frame is 8 bytes smaller (0x3C against 0x44; 384 bytes differ). The exe keeps two float variables: `floatFlag` re-read
+  from its slot in the skip and default arms, and `currentFloat` assigned 1 in the float arm (`mov dl, 1` then the store),
+  so the arm shape is `currentFloat = floatFlag` / `floatFlag = currentFloat = true`; without an escaping reference the
+  compiler folds the first to 0. The `vertex` argument and the `parameters` pointer are read from their argument slots at
+  each use; the helper version caches `vertex` in `bl`. The frame has two 4-byte slots (0x2C, 0x30) the helper version lacks.
+- ISubmissionOperation.cpp SubmitBatched 0x00470EB0: `int nodeIndex` (helper parameter `int &`) gives a signed loop test
+  (`jl` against `jb`); `int` only for the index with `unsigned nodeCount` gives the same 6 bytes as unsigned.
+- D3DSwapChain.cpp SaveToFile 0x00879750: writing the `async` block's form (`region.width += region.x`, then the four stores,
+  or the direct `x + width` forms) in the second block gives the right size and 47 to 55 bytes starting at +0x44: the plain
+  reads of `region` are hoisted above the `async` test, which the exe does not do.
+- ObjectNodeEmitterBlueprint.cpp EvaluateAgeMap 0x005607C0: with `upperBlue` plain, the four spellings of the z blend
+  (both operand orders, weight first) and moving the `lowerBlue` / `upperBlue` declarations or dropping either local give
+  the same 4 bytes, or 267 to 272 when a local is dropped.
 - CSpeedTreeWind.cpp LoadWnd 0x00A57680, `GustDuration` pair: two separate `float` locals in either order give 2246 bytes
   against 2286 (the exe keeps both as one 8-byte frame object whose addresses are passed as defaults).
 - XMLToGff4Converter.cpp ReadXMLJoint 0x005A5620, the `joint` and `vectors` structs: six 16-byte vectors with equal
