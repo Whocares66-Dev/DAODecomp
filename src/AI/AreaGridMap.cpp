@@ -163,7 +163,7 @@ void Pathfinding::AreaGridEntry::Load(Gff4::StructReader root, bool loadAbstract
         reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridBasePos),
                                 Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
         Grid *originGrid = grid;
-        originGrid->origin.v = value.v;
+        originGrid->origin = value;
         reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNormal),
                                 Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
         grid->SetNormal(&value);

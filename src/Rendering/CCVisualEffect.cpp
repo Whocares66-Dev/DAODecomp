@@ -113,7 +113,7 @@ void CCVisualEffect::SetPosition(const Math::Vector4f *pos)
     }
     else
     {
-        position.v = pos->v;
+        position = *pos;
     }
 }
 
@@ -125,7 +125,7 @@ void CCVisualEffect::SetOrientation(const Math::Vector4f *value)
         CCObject::SetOrientation(value);
         return;
     }
-    orientation.v = value->v;
+    orientation = *value;
 }
 
 // FUNCTION: 0x007E9AB0
