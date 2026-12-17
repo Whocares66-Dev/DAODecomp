@@ -2631,30 +2631,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
     return 0;
 }
 
-// Both animation dispatchers call this 269-byte instance (0x0069A6BB and
-// 0x0079EBF5). It uses vector indexing and checks the pointer before deletion.
-// FUNCTION: 0x00699560
-template <> inline void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool release)
-{
-    const size_t count = size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        AnimationEvent *event = ElementAt(i);
-        if (event != 0)
-        {
-            delete event;
-        }
-    }
-    if (release)
-    {
-        clear();
-        std::vector<AnimationEvent *>().swap(*this);
-    }
-    else
-    {
-        resize(0, 0);
-    }
-}
+// FUNCTION: 0x00699560 ECBase::ECDynArray<AnimationEvent *>::DeleteAll
 
 // FUNCTION: 0x00699670
 CCObject::CCObject(unsigned char objectType, int objectId)

@@ -10,5 +10,8 @@ class AnimationEvent : public AnimEvent
         : AnimEvent(owner, name, time, value, type)
     {
     }
+    ~AnimationEvent()
+    {
+    }
     int GetAnimationId();
 };
