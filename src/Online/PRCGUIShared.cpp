@@ -111,10 +111,7 @@ void BuyDownloadMessage::InitType()
     StaticClassInfo();
 }
 
-// FUNCTION: 0x004B2640
-BuyDownloadMessage::BuyDownloadMessage(const BuyDownloadMessage &other) : Messages::Message(other), name(other.name)
-{
-}
+// FUNCTION: 0x004B2640 BuyDownloadMessage::BuyDownloadMessage(const BuyDownloadMessage &)
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
 void BuyDownloadMessage::Read(Messages::DataStream *stream)

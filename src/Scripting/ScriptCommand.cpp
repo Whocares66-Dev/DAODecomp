@@ -1970,14 +1970,7 @@ void DisplayFloatyMessage::Read(Messages::DataStream *s)
 
 // From
 // src/Messaging/0x0064F740_DisplayFloatyMessage_DisplayFloatyMessage_constDisplayFloatyMessage.cpp
-// FUNCTION: 0x0064F740
-DisplayFloatyMessage::DisplayFloatyMessage(const DisplayFloatyMessage &other)
-    : Messages::GameMessage(other), objectId(other.objectId), text(other.text)
-{
-    style = other.style;
-    colour = other.colour;
-    duration = other.duration;
-}
+// FUNCTION: 0x0064F740 DisplayFloatyMessage::DisplayFloatyMessage(const DisplayFloatyMessage &)
 
 // FUNCTION: 0x0064F7C0
 int CVirtualMachineCommands::STRINGTOFLOAT(int, int)
@@ -2410,12 +2403,7 @@ void TakeScreenshotMessage::Read(Messages::DataStream *stream)
 
 // From
 // src/Messaging/0x00650E50_TakeScreenshotMessage_TakeScreenshotMessage_constTakeScreenshotMessage.cpp
-// FUNCTION: 0x00650E50
-TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage &other)
-    : Messages::GameMessage(other), hideInterface(other.hideInterface), title(other.title),
-      description(other.description), screenshotType(other.screenshotType), storyEventIdText(other.storyEventIdText)
-{
-}
+// FUNCTION: 0x00650E50 TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage &)
 
 // FUNCTION: 0x00650EF0 TakeScreenshotMessage::~TakeScreenshotMessage
 

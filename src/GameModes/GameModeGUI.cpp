@@ -122,12 +122,7 @@ ECBase::ECString *AreaTransitionMessage::GetName()
 
 // From
 // src/Messaging/0x00717ED0_AreaTransitionMessage_AreaTransitionMessage_constAreaTransitionMessage.cpp
-// FUNCTION: 0x00717ED0
-AreaTransitionMessage::AreaTransitionMessage(const AreaTransitionMessage &other)
-    : Messages::GameMessage(other), fromAreaTag(other.fromAreaTag)
-{
-    toPinIndex = other.toPinIndex;
-}
+// FUNCTION: 0x00717ED0 AreaTransitionMessage::AreaTransitionMessage(const AreaTransitionMessage &)
 
 // FUNCTION: 0x00717FA0
 void GameModeGUI::Update(float dt)

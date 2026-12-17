@@ -8,7 +8,6 @@ class BuyDownloadMessage : public Messages::Message
 {
   public:
     BuyDownloadMessage();
-    BuyDownloadMessage(const BuyDownloadMessage &other);
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

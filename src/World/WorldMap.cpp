@@ -105,11 +105,7 @@ void HideGUIScreenMessage::InitType()
 
 // From
 // src/Messaging/0x006FFC30_HideGUIScreenMessage_HideGUIScreenMessage_constHideGUIScreenMessage.cpp
-// FUNCTION: 0x006FFC30
-HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
-    : Messages::GameMessage(other), screenNameStr(other.screenNameStr)
-{
-}
+// FUNCTION: 0x006FFC30 HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &)
 
 // FUNCTION: 0x006FFCA0
 Messages::ClassInfo *WorldMapClosedMessage::GetType() const

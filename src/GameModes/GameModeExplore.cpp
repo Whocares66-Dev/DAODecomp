@@ -428,12 +428,7 @@ void SetQuickslotMessage::Read(Messages::DataStream *s)
 
 // From
 // src/Messaging/0x0070AEF0_SetQuickslotMessage_SetQuickslotMessage_constSetQuickslotMessage.cpp
-// FUNCTION: 0x0070AEF0
-SetQuickslotMessage::SetQuickslotMessage(const SetQuickslotMessage &other)
-    : Messages::GameMessage(other), creatureId(other.creatureId), slotIndex(other.slotIndex),
-      abilityId(other.abilityId), itemTag(other.itemTag), itemTemplateResRef(other.itemTemplateResRef)
-{
-}
+// FUNCTION: 0x0070AEF0 SetQuickslotMessage::SetQuickslotMessage(const SetQuickslotMessage &)
 
 // FUNCTION: 0x0070AF80 SetQuickslotMessage::~SetQuickslotMessage
 

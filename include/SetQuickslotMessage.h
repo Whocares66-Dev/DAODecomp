@@ -9,7 +9,6 @@ class SetQuickslotMessage : public Messages::GameMessage
 {
   public:
     SetQuickslotMessage();
-    SetQuickslotMessage(const SetQuickslotMessage &);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

@@ -9,7 +9,6 @@ class DisplayFloatyMessage : public Messages::GameMessage
 {
   public:
     DisplayFloatyMessage();
-    DisplayFloatyMessage(const DisplayFloatyMessage &other);
     DisplayFloatyMessage(int object, const ECBase::ECString &t, int style, int colour, float duration);
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);

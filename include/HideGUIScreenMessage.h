@@ -1,14 +1,16 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class HideGUIScreenMessage : public Messages::GameMessage
 {
   public:
     HideGUIScreenMessage();
     HideGUIScreenMessage(const ECBase::ECString &screenName);
-    HideGUIScreenMessage(const HideGUIScreenMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
