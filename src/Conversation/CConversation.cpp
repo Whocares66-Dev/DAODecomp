@@ -403,8 +403,6 @@ const wchar_t *ConversationFile::GetLineConditionScript(unsigned int line)
     return L"";
 }
 
-// From
-// src/Conversation/0x007EF8E0_Conversation_GetLineConditionScriptParameter.cpp
 // FUNCTION: 0x007EF8E0
 int ConversationFile::GetLineConditionScriptParameter(unsigned int line)
 {
@@ -470,8 +468,6 @@ const wchar_t *ConversationFile::GetLineActionScript(unsigned int line)
     return L"";
 }
 
-// From
-// src/Conversation/0x007EFBA0_Conversation_GetLineActionScriptParameter.cpp
 // FUNCTION: 0x007EFBA0
 int ConversationFile::GetLineActionScriptParameter(unsigned int line)
 {
@@ -535,8 +531,6 @@ const wchar_t *ConversationFile::GetLineCutResRef(unsigned int line)
     return L"";
 }
 
-// From
-// src/Conversation/0x007EFE40_Conversation_GetLineStageAtCurrentLocation.cpp
 // FUNCTION: 0x007EFE40
 bool ConversationFile::GetLineStageAtCurrentLocation(unsigned int line)
 {
@@ -1062,8 +1056,6 @@ int Conversation::FirstAvailableStart()
     return FirstAvailable(count, lines.InlineSize() ? &*lines.begin() : 0);
 }
 
-// From
-// src/Conversation/0x007F1640_Conversation_MarkLineUsedThisConversation.cpp
 // FUNCTION: 0x007F1640
 void Conversation::MarkLineUsedThisConversation(unsigned int line)
 {
@@ -1552,8 +1544,6 @@ void __cdecl Conversation::SendAmbientContinue(CCCreature *creature)
     }
 }
 
-// From
-// src/Conversation/0x007F27D0_Conversation_BindObjectForSceneByObjectId.cpp
 // FUNCTION: 0x007F27D0
 void Conversation::BindObjectForSceneByObjectId(unsigned int objectId)
 {
@@ -1681,8 +1671,6 @@ void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString &ba
         *outLineName = ECBase::ECString(static_cast<unsigned long>(lineStrref), 0) + suffix;
 }
 
-// From
-// src/Conversation/0x007F2D50_Conversation_ReleaseObjectFromSceneByObjectId.cpp
 // FUNCTION: 0x007F2D50
 void Conversation::ReleaseObjectFromSceneByObjectId(unsigned int objectId)
 {

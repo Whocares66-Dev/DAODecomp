@@ -1122,8 +1122,6 @@ offscreen:
     }
 }
 
-// From
-// src/Camera/0x00770E80_CameraControllerExplore_CollectActivePartyMembers.cpp
 // FUNCTION: 0x00770E80
 ActivePartyList::ActivePartyList() : ECBase::ECDynArray<ActivePartyMember *>(0)
 {

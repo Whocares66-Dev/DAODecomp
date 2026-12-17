@@ -82,8 +82,6 @@ static ECBase::ECString s_leafNamesCombatList[7] = {
     MovementAnimController::s_nameWalkBackwardLeft, MovementAnimController::s_nameWalkBackwardRight,
     MovementAnimController::s_nameRunForward};
 
-// From
-// src/Animation/0x00A69A00_MovementAnimController_MovementAnimController.cpp
 // FUNCTION: 0x00A69A00
 MovementAnimController::~MovementAnimController()
 {
@@ -256,8 +254,6 @@ void MovementAnimController::ApplyModeWeights()
     }
 }
 
-// From
-// src/Animation/0x00A69EC0_MovementAnimController_MovementAnimController.cpp
 // FUNCTION: 0x00A69EC0
 MovementAnimController::MovementAnimController(AnimBase *animBase) : data(animBase)
 {

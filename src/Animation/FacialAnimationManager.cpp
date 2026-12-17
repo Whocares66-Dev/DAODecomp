@@ -30,8 +30,6 @@ typedef ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlue
 
 unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
-// From
-// src/Animation/0x0084C600_FacialAnimation_FacialAnimationManager_Allocate.cpp
 // FUNCTION: 0x0084C600
 void *__cdecl FacialAnimation::FacialAnimationManager::Allocate(unsigned int size)
 {
@@ -43,8 +41,6 @@ void *__cdecl FacialAnimation::FacialAnimationManager::Allocate(unsigned int siz
     return p;
 }
 
-// From
-// src/Animation/0x0084C620_FacialAnimation_FacialAnimationManager_AllocateDebug.cpp
 // FUNCTION: 0x0084C620
 void *__cdecl FacialAnimation::FacialAnimationManager::AllocateDebug(unsigned int size, const char *)
 {
@@ -93,8 +89,6 @@ OC3Ent::Face::FxWString::~FxWString()
     }
 }
 
-// From
-// src/Animation/0x0084C720_FacialAnimation_FacialAnimationManager_Initialize.cpp
 // FUNCTION: 0x0084C720
 bool FacialAnimation::FacialAnimationManager::Initialize()
 {
@@ -322,8 +316,6 @@ FacialAnimation::FacialAnimationManager::~FacialAnimationManager()
 {
 }
 
-// From
-// src/Animation/0x0084D370_FacialAnimation_FacialAnimationManager_SetIgnoreVoicePosition.cpp
 // FUNCTION: 0x0084D370
 inline void FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition(unsigned char flag)
 {
@@ -332,8 +324,6 @@ inline void FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition(unsi
 
 // FUNCTION: 0x0084D380 FacialAnimation::FacialAnimationManager::`scalar deleting destructor'
 
-// From
-// src/Animation/0x0084D3A0_FacialAnimation_FacialAnimationManager_CreatePlayer.cpp
 // FUNCTION: 0x0084D3A0
 FacialAnimation::FacialAnimationPlayer *FacialAnimation::FacialAnimationManager::CreatePlayer(
     FacialAnimationBlueprint *blueprint)
@@ -403,8 +393,6 @@ unsigned int FacialAnimation::FacialAnimationBlueprint::vf0C()
 
 // FUNCTION: 0x0084D7C0 FacialAnimation::FacialAnimationBlueprint::`scalar deleting destructor'
 
-// From
-// src/Animation/0x0084D7E0_FacialAnimation_FacialAnimationManager_FacialAnimationManager.cpp
 // FUNCTION: 0x0084D7E0
 FacialAnimation::FacialAnimationManager::FacialAnimationManager()
     : hasShutDown(0), sdkInitialized(0), animSets(0), players(0), blueprints(0), mutexA8(true, 0),

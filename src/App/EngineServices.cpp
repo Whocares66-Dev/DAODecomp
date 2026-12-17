@@ -115,9 +115,6 @@ RandomGenerator *EngineServices::GetRandomGenerator()
     return 0;
 }
 
-// Candidate for 0x004C0050 EngineServices::EngineServices. Check: python
-// tools/daocheck.py <this file>
-
 // FUNCTION: 0x004C0050
 EngineServices::EngineServices()
 {

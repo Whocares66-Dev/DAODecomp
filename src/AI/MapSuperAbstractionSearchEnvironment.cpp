@@ -48,8 +48,6 @@ bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned 
 
 // FUNCTION: 0x00A45620 Pathfinding::SearchEnvironment::~SearchEnvironment
 
-// From
-// src/AI/0x00A45650_Pathfinding_MapSuperAbstractionSearchEnvironment_MapSuperAbstractionSearchEnviro.cpp
 // FUNCTION: 0x00A45650
 Pathfinding::MapSuperAbstractionSearchEnvironment::MapSuperAbstractionSearchEnvironment(MapAbstraction *abstraction,
                                                                                         Grid *grid)
@@ -70,8 +68,6 @@ static inline float GridDistance(int dx, int dy, float diagonalCost)
     return dx * diagonalCost + (dy - dx);
 }
 
-// From
-// src/AI/0x00A45670_Pathfinding_MapSuperAbstractionSearchEnvironment_Cost.cpp
 // FUNCTION: 0x00A45670
 float Pathfinding::MapSuperAbstractionSearchEnvironment::Cost(unsigned from, unsigned to, unsigned goal)
 {
@@ -148,8 +144,6 @@ float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int from, unsi
     return cost;
 }
 
-// From
-// src/AI/0x00A45A70_Pathfinding_MapSearchEnvironment_MapSearchEnvironment.cpp
 // FUNCTION: 0x00A45A70
 Pathfinding::MapSearchEnvironment::MapSearchEnvironment(Pathfinding::Grid *grid, Pathfinding::Pathfinder *pathfinder)
 {

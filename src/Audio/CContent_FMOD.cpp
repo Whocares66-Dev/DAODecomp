@@ -683,8 +683,6 @@ void EclipsePrivate::CContent_FMOD::GetSoundDefIndex(int *index, ECBase::ECStrin
     name = soundDefName;
 }
 
-// From
-// src/Audio/0x005BEFE0_EclipsePrivate_CContent_FMOD_SetReverbPresetName.cpp
 // FUNCTION: 0x005BEFE0
 void EclipsePrivate::CContent_FMOD::SetReverbPresetName(const ECBase::ECString &name)
 {
@@ -740,8 +738,6 @@ void EclipsePrivate::CContent_FMOD::GetCategoryName(ECBase::ECString &outName) c
     outName = categoryName;
 }
 
-// From
-// src/Audio/0x005BF110_EclipsePrivate_CContent_FMOD_RemoveCallbackAndStop.cpp
 // FUNCTION: 0x005BF110
 void EclipsePrivate::CContent_FMOD::RemoveCallbackAndStop()
 {
@@ -1018,8 +1014,6 @@ void EclipsePrivate::CContent_FMOD::Set3DVelocity(const Math::Vector4f *v)
     }
 }
 
-// From
-// src/Audio/0x005BF7A0_EclipsePrivate_CContent_FMOD_GetParameterInfoByIndex.cpp
 // FUNCTION: 0x005BF7A0
 bool EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex(int index, ParamInfo *out)
 {
@@ -1087,8 +1081,6 @@ void EclipsePrivate::CContentBank_FMOD::Unload()
     }
 }
 
-// From
-// src/Audio/0x005BF970_EclipsePrivate_CContentBank_FMOD_GetMemoryUsedKB.cpp
 // FUNCTION: 0x005BF970
 unsigned int EclipsePrivate::CContentBank_FMOD::GetMemoryUsedKB()
 {
@@ -1295,8 +1287,6 @@ void EclipsePrivate::CMusicThemeContent_FMOD::StopMusicEvent(FMOD::Event *event,
     }
 }
 
-// From
-// src/Audio/0x005BFEC0_EclipsePrivate_CMusicThemeContent_FMOD_StopAllEvents.cpp
 // FUNCTION: 0x005BFEC0
 void EclipsePrivate::CMusicThemeContent_FMOD::StopAllEvents(bool immediate)
 {
@@ -1309,8 +1299,6 @@ void EclipsePrivate::CMusicThemeContent_FMOD::StopAllEvents(bool immediate)
     StopMusicEvent(toMainStinger, immediate);
 }
 
-// From
-// src/Audio/0x005BFF20_EclipsePrivate_CMusicThemeContent_FMOD_SetPaused.cpp
 // FUNCTION: 0x005BFF20
 void EclipsePrivate::CMusicThemeContent_FMOD::SetPaused(bool paused)
 {
@@ -1337,8 +1325,6 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventVolume(FMOD::Event *e
     }
 }
 
-// From
-// src/Audio/0x005BFFC0_EclipsePrivate_CMusicThemeContent_FMOD_SetVolume.cpp
 // FUNCTION: 0x005BFFC0
 void EclipsePrivate::CMusicThemeContent_FMOD::SetVolume(float volume)
 {
@@ -1390,8 +1376,6 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicStateParameter(FMOD::Event
     }
 }
 
-// From
-// src/Audio/0x005C0150_EclipsePrivate_CMusicThemeContent_FMOD_SetMusicState.cpp
 // FUNCTION: 0x005C0150
 bool EclipsePrivate::CMusicThemeContent_FMOD::SetMusicState(float value)
 {
@@ -1406,8 +1390,6 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SetMusicState(float value)
     return true;
 }
 
-// From
-// src/Audio/0x005C01B0_EclipsePrivate_CMusicThemeContent_FMOD_IsPlaying.cpp
 // FUNCTION: 0x005C01B0
 bool EclipsePrivate::CMusicThemeContent_FMOD::IsPlaying(bool needChannels)
 {
@@ -1422,8 +1404,6 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::IsPlaying(bool needChannels)
     return IsMusicEventPlaying(previousEvent, needChannels) ? true : false;
 }
 
-// From
-// src/Audio/0x005C0200_EclipsePrivate_CMusicThemeContent_FMOD_HasTrackEnded.cpp
 // FUNCTION: 0x005C0200
 bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
 {
@@ -1556,8 +1536,6 @@ bool EclipsePrivate::CContent_FMOD::IsValid()
     return HasEvent(false) ? true : false;
 }
 
-// From
-// src/Audio/0x005C05F0_EclipsePrivate_CContent_FMOD_GetPlaybackPositionMs.cpp
 // FUNCTION: 0x005C05F0
 bool EclipsePrivate::CContent_FMOD::GetPlaybackPositionMs(unsigned long long *outMs)
 {
@@ -1581,8 +1559,6 @@ bool EclipsePrivate::CContent_FMOD::GetPlaybackPositionMs(unsigned long long *ou
     return false;
 }
 
-// From
-// src/Audio/0x005C0660_EclipsePrivate_CContent_FMOD_SetPlaybackPositionMs.cpp
 // FUNCTION: 0x005C0660
 bool EclipsePrivate::CContent_FMOD::SetPlaybackPositionMs(unsigned long long ms)
 {
@@ -1633,8 +1609,6 @@ bool EclipsePrivate::CContent_FMOD::GetInfo(float *audibility, int *numInstances
     return false;
 }
 
-// From
-// src/Audio/0x005C0790_EclipsePrivate_CContent_FMOD_SetCustomRolloffMaxDistance.cpp
 // FUNCTION: 0x005C0790
 bool EclipsePrivate::CContent_FMOD::SetCustomRolloffMaxDistance(float maxDistance)
 {
@@ -1706,8 +1680,6 @@ void EclipsePrivate::CContent_FMOD::Set3DPanLevel(float level)
     }
 }
 
-// From
-// src/Audio/0x005C0940_EclipsePrivate_CContentBank_FMOD_CContentBank_FMOD.cpp
 // FUNCTION: 0x005C0940
 EclipsePrivate::CContentBank_FMOD::~CContentBank_FMOD()
 {
@@ -1785,8 +1757,6 @@ void ReverbChannelGroup::ReverbChannelGroup_UpdateFade(float dt)
 
 } // namespace EclipsePrivate
 
-// From
-// src/Audio/0x005C0D50_EclipsePrivate_CMusicThemeContent_FMOD_HasProjectFileChanged.cpp
 // FUNCTION: 0x005C0D50
 bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
 {
@@ -2272,8 +2242,6 @@ bool EclipsePrivate::CContentBank_FMOD::PrecacheGroup(ECBase::ECString *groupNam
     return false;
 }
 
-// From
-// src/Audio/0x005C2290_EclipsePrivate_CContentBank_FMOD_GetGroupProperty.cpp
 // FUNCTION: 0x005C2290
 bool EclipsePrivate::CContentBank_FMOD::GetGroupProperty(ECBase::ECString *groupName, ECBase::ECString *propertyName,
                                                          int *outValue)
@@ -2800,8 +2768,6 @@ void EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets(ECBase::ECDynArray<
     }
 }
 
-// From
-// src/Audio/0x005C38F0_EclipsePrivate_CMusicThemeContent_FMOD_CMusicThemeContent_FMOD.cpp
 // FUNCTION: 0x005C38F0
 EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
 {
@@ -2819,16 +2785,12 @@ EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
     }
 }
 
-// From
-// src/Audio/0x005C3A50_EclipsePrivate_CMusicThemeContent_FMOD_GetReturnToMainOnEnd.cpp
 // FUNCTION: 0x005C3A50
 bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
 {
     return returnToMainOnEnd;
 }
 
-// From
-// src/Audio/0x005C3A60_EclipsePrivate_CMusicThemeContent_FMOD_GetCurrentTrackName.cpp
 // FUNCTION: 0x005C3A60
 bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECString *out)
 {
@@ -2889,8 +2851,6 @@ bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString &name, const floa
 
 } // namespace EclipsePrivate
 
-// From
-// src/Audio/0x005C3D10_EclipsePrivate_CContent_FMOD_ApplyVolumeAndPitch.cpp
 // FUNCTION: 0x005C3D10
 bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
 {
@@ -2925,8 +2885,6 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
     return res == FMOD_OK;
 }
 
-// From
-// src/Audio/0x005C3E60_EclipsePrivate_CMusicThemeContent_FMOD_UpdateVolumeAndPitch.cpp
 // FUNCTION: 0x005C3E60
 void EclipsePrivate::CMusicThemeContent_FMOD::UpdateVolumeAndPitch(float dt)
 {
@@ -3070,8 +3028,6 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames(std::vector<ECB
     return false;
 }
 
-// From
-// src/Audio/0x005C4680_EclipsePrivate_CMusicThemeContent_FMOD_CMusicThemeContent_FMOD.cpp
 // FUNCTION: 0x005C4680
 EclipsePrivate::CMusicThemeContent_FMOD::CMusicThemeContent_FMOD() : syncPointTimes(0)
 {
@@ -3102,8 +3058,6 @@ EclipsePrivate::CMusicThemeContent_FMOD::CMusicThemeContent_FMOD() : syncPointTi
     switchPositionMs = 0;
 }
 
-// From
-// src/Audio/0x005C47D0_EclipsePrivate_CMusicThemeContent_FMOD_CollectSyncPoints.cpp
 // FUNCTION: 0x005C47D0
 bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGroup *group)
 {

@@ -19,8 +19,6 @@ void Animation::AnimSceneManagerDefault::OnObjectEvent(Graphics::IBaseObject *ob
     }
 }
 
-// From
-// src/Animation/0x00810D60_Animation_AnimSceneManagerDefault_BeginUpdate.cpp
 // FUNCTION: 0x00810D60
 void Animation::AnimSceneManagerDefault::BeginUpdate(Graphics::ISceneInstance *, Renderer::ICameraInternal *)
 {
@@ -36,16 +34,12 @@ void Animation::AnimSceneManagerDefault::BeginUpdate(Graphics::ISceneInstance *,
     }
 }
 
-// From
-// src/Animation/0x00810DA0_Animation_AnimSceneManagerDefault_WaitUpdate.cpp
 // FUNCTION: 0x00810DA0
 void Animation::AnimSceneManagerDefault::WaitForUpdate()
 {
     taskGroup.Wait();
 }
 
-// From
-// src/Animation/0x00810DB0_Animation_AnimSceneManagerDefault_OnObjectAdded.cpp
 // FUNCTION: 0x00810DB0
 void Animation::AnimSceneManagerDefault::AddObject(Graphics::IBaseObject *object)
 {
@@ -60,8 +54,6 @@ void Animation::AnimSceneManagerDefault::AddObject(Graphics::IBaseObject *object
     }
 }
 
-// From
-// src/Animation/0x00810E00_Animation_AnimSceneManagerDefault_OnObjectRemoved.cpp
 // FUNCTION: 0x00810E00
 void Animation::AnimSceneManagerDefault::RemoveObject(Graphics::IBaseObject *object)
 {

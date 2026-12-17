@@ -182,8 +182,6 @@ void Pathfinding::MapAbstraction::RestoreEntrancePlaces()
     }
 }
 
-// From
-// src/AI/0x00A4A3B0_Pathfinding_MapAbstraction_RestoreSuperEntrancePlaces.cpp
 // FUNCTION: 0x00A4A3B0
 void Pathfinding::MapAbstraction::RestoreSuperEntrancePlaces()
 {
@@ -249,8 +247,6 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
     savedPlaces.push_back(place);
 }
 
-// From
-// src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
 // FUNCTION: 0x00A4A8E0
 void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row)
 {
