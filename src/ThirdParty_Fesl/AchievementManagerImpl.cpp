@@ -133,12 +133,13 @@ namespace Fesl
 {
 static AchievementService *GetAchievementService()
 {
-    return DAT_00C1D9E4->GetService1();
+    return g_feslServiceHub->GetService1();
 }
 
 static bool IsOnline()
 {
-    return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4);
+    return GetConnectionManager() &&
+           (GetConnectionManager()->GetConnectionState() == 5 || GetConnectionManager()->GetConnectionState() == 4);
 }
 
 } // namespace Fesl
@@ -150,7 +151,7 @@ static bool IsUserId(__int64 id, const Fesl::UserInfo *user)
 
 static bool MatchesCurrentOwner(Fesl::AchievementAward *self)
 {
-    Fesl::UserManager *users = DAT_00C1D9E4->GetManager5();
+    Fesl::UserManager *users = g_feslServiceHub->GetManager5();
     Fesl::UserInfo *obj = users->GetCurrentUser();
     __int64 value = self->owner.id;
     return value == obj->GetUserId();
@@ -196,7 +197,7 @@ inline AchievementAward::AchievementAward()
     index = -1;
 }
 
-static AchievementManagerImpl *GetAchievementManager(ServiceHubImpl *service = DAT_00C1D9E4)
+static AchievementManagerImpl *GetAchievementManager(ServiceHubImpl *service = g_feslServiceHub)
 {
     return static_cast<AchievementManagerImpl *>(service->GetManager0());
 }
@@ -249,9 +250,9 @@ static AchievementDefinitionEntry *FindDefinition(GroupMap &groups, const char *
 // FUNCTION: 0x00436E80
 bool FUN_00436E80()
 {
-    if (FUN_0041E260())
+    if (GetConnectionManager())
     {
-        if (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4)
+        if (GetConnectionManager()->GetConnectionState() == 5 || GetConnectionManager()->GetConnectionState() == 4)
             return true;
     }
     return false;
@@ -274,7 +275,7 @@ namespace Fesl
 // FUNCTION: 0x00436F30
 bool Fesl::AchievementGrant::IsOffline()
 {
-    return Fesl::IsOnline() && IsUserId(owner.id, DAT_00C1D9E4->GetManager5()->GetCurrentUser());
+    return Fesl::IsOnline() && IsUserId(owner.id, g_feslServiceHub->GetManager5()->GetCurrentUser());
 }
 
 // FUNCTION: 0x00436FA0
@@ -303,7 +304,7 @@ void AchievementGroup::vf14()
         TxnPacket request(buffer, sizeof(buffer));
         const char *group = name;
         AchievementService::Owner owner;
-        owner.id = DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUserId();
+        owner.id = g_feslServiceHub->GetManager5()->GetCurrentUser()->GetUserId();
         owner.type = 1;
         Fesl::GetAchievementService()->EvalAchievementsByGroup(&request, &owner, &group, 1);
         AchievementService *service = Fesl::GetAchievementService();
@@ -999,11 +1000,11 @@ void Fesl::AchievementGrant::vf24(AchievementService::DateRange *range)
 {
     history.values.clear();
     bool ready = false;
-    if (FUN_0041E260())
+    if (GetConnectionManager())
     {
-        if (FUN_0041E260()->GetConnectionState() == 5)
+        if (GetConnectionManager()->GetConnectionState() == 5)
             ready = true;
-        else if (FUN_0041E260()->GetConnectionState() == 4)
+        else if (GetConnectionManager()->GetConnectionState() == 4)
             ready = true;
     }
     if (!ready)
@@ -1027,11 +1028,11 @@ void Fesl::AchievementGrant::vf24(AchievementService::DateRange *range)
 void Fesl::AchievementGroup::vf18(AchievementService::DateRange *range)
 {
     bool ready = false;
-    if (FUN_0041E260())
+    if (GetConnectionManager())
     {
-        if (FUN_0041E260()->GetConnectionState() == 5)
+        if (GetConnectionManager()->GetConnectionState() == 5)
             ready = true;
-        else if (FUN_0041E260()->GetConnectionState() == 4)
+        else if (GetConnectionManager()->GetConnectionState() == 4)
             ready = true;
     }
     if (!ready)
@@ -1046,7 +1047,7 @@ void Fesl::AchievementGroup::vf18(AchievementService::DateRange *range)
     TxnPacket request(buffer, 256);
     const char *names = name;
     AchievementService::Owner owner;
-    UserManager *users = DAT_00C1D9E4->GetManager5();
+    UserManager *users = g_feslServiceHub->GetManager5();
     owner.id = users->GetCurrentUser()->GetUserId();
     owner.type = 1;
     Fesl::GetAchievementService()->GetAchievementHistoriesByGroup(&request, &owner, &names, 1, range, 0);
@@ -1167,11 +1168,11 @@ static AchievementDefinitionEntry *FindAward(AchievementManagerImpl &manager, co
 // FUNCTION: 0x0043A0D0
 void Fesl::AchievementGrant::FUN_0043A0D0()
 {
-    if (!IsOffline() && FUN_0041E260())
+    if (!IsOffline() && GetConnectionManager())
     {
-        if (FUN_0041E260()->GetConnectionState() == 5)
+        if (GetConnectionManager()->GetConnectionState() == 5)
             return;
-        if (FUN_0041E260()->GetConnectionState() == 4)
+        if (GetConnectionManager()->GetConnectionState() == 4)
             return;
     }
     AchievementManagerImpl *manager = Fesl::GetAchievementManager();
@@ -1453,7 +1454,7 @@ void AchievementManagerImpl::FUN_0043B390()
             data.count = entry->second.count;
             if (Fesl::IsOnline())
             {
-                UserManager *users = DAT_00C1D9E4->GetManager5();
+                UserManager *users = g_feslServiceHub->GetManager5();
                 data.owner = AchievementService::Owner(users->GetCurrentUser()->GetUserId());
             }
             data.SetDate(&entry->second.date);
@@ -1483,7 +1484,7 @@ Fesl::AchievementGrant *Fesl::AchievementManagerImpl::FindGrantByName(const char
     }
     if (FUN_00436E80())
     {
-        UserManager *users = DAT_00C1D9E4->GetManager5();
+        UserManager *users = g_feslServiceHub->GetManager5();
         AchievementService::Owner owner(users->GetCurrentUser()->GetUserId());
         award->SetOwner(&owner);
     }
@@ -1496,9 +1497,9 @@ namespace Fesl
 // FUNCTION: 0x0043B6F0
 void AchievementManagerImpl::FUN_0043B6F0()
 {
-    if (!FUN_0041E260())
+    if (!GetConnectionManager())
         return;
-    if (FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4)
+    if (GetConnectionManager()->GetConnectionState() != 5 && GetConnectionManager()->GetConnectionState() != 4)
         return;
     awards.values.clear();
     GroupMap::iterator it = groups.begin();
@@ -1512,7 +1513,7 @@ void AchievementManagerImpl::FUN_0043B6F0()
                 *award.name = 0;
             else
                 strncpy(award.name, name, sizeof(award.name));
-            UserManager *users = DAT_00C1D9E4->GetManager5();
+            UserManager *users = g_feslServiceHub->GetManager5();
             UserInfo *user = users->GetCurrentUser();
             award.owner = AchievementService::Owner(user->GetUserId());
             SetAwardIndex(award, award.vf0C());
@@ -1645,9 +1646,9 @@ void Fesl::AchievementManagerImpl::RequestOwnedAwardsByGroup(const AchievementSe
     ownedAwards.values.clear();
     do
     {
-        if (!FUN_0041E260())
+        if (!GetConnectionManager())
             break;
-        if (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4)
+        if (GetConnectionManager()->GetConnectionState() == 5 || GetConnectionManager()->GetConnectionState() == 4)
         {
             TxnPacket request;
             Fesl::GetAchievementService()->GetOwnerAchievementsByGroup(&request, owners, count, names, nameCount, 0);
@@ -1772,11 +1773,11 @@ void Fesl::AchievementManagerImpl::RequestOwnedGrantsByGroup(const AchievementSe
 {
     ownedGrants.values.clear();
     bool ready = false;
-    if (FUN_0041E260())
+    if (GetConnectionManager())
     {
-        if (FUN_0041E260()->GetConnectionState() == 5)
+        if (GetConnectionManager()->GetConnectionState() == 5)
             ready = true;
-        else if (FUN_0041E260()->GetConnectionState() == 4)
+        else if (GetConnectionManager()->GetConnectionState() == 4)
             ready = true;
     }
     if (!ready)
@@ -1796,11 +1797,11 @@ void Fesl::AchievementManagerImpl::RequestOwnedGrants(const AchievementService::
 {
     ownedGrants.values.clear();
     bool ready = false;
-    if (FUN_0041E260())
+    if (GetConnectionManager())
     {
-        if (FUN_0041E260()->GetConnectionState() == 5)
+        if (GetConnectionManager()->GetConnectionState() == 5)
             ready = true;
-        else if (FUN_0041E260()->GetConnectionState() == 4)
+        else if (GetConnectionManager()->GetConnectionState() == 4)
             ready = true;
     }
     if (!ready)
@@ -2125,8 +2126,9 @@ void AchievementManagerImpl::UnsetAchievements(const AchievementService::Owner *
     }
     AwardResults results;
     bool offline = true;
-    if (FUN_0041E260())
-        offline = FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4;
+    if (GetConnectionManager())
+        offline =
+            GetConnectionManager()->GetConnectionState() != 5 && GetConnectionManager()->GetConnectionState() != 4;
     if (offline)
     {
         GetAchievementManager()->lastStatus = -707;
@@ -2304,7 +2306,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
         {
             record.date = achievement.date;
             date = achievement.date;
-            ServiceHubImpl *service = DAT_00C1D9E4;
+            ServiceHubImpl *service = g_feslServiceHub;
             GetAchievementManager(service)->UpsertEntry(record);
         }
         FUN_0041E7B0('ACHI', 'EVNG', 0);
@@ -2550,8 +2552,9 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         }
     }
     bool offline = true;
-    if (FUN_0041E260())
-        offline = FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4;
+    if (GetConnectionManager())
+        offline =
+            GetConnectionManager()->GetConnectionState() != 5 && GetConnectionManager()->GetConnectionState() != 4;
     if (offline)
     {
         FUN_0041E7B0('ACHI', 'EVNG', 0);
@@ -2828,8 +2831,8 @@ Fesl::AchievementManagerImpl::AchievementManagerImpl(ServiceHubImpl *hub)
     offlineAwardCount = 0;
     error = 0;
     state = 1;
-    DAT_00C1DA20->AddStateListener(this);
-    DAT_00C1D9E4->AddIdleListener(this);
+    g_feslConnectionManager->AddStateListener(this);
+    g_feslServiceHub->AddIdleListener(this);
 }
 
 // FUNCTION: 0x00440240
@@ -2951,8 +2954,8 @@ inline void Fesl::AchievementManagerImpl::ClearOwnedAwards()
 // FUNCTION: 0x00440450
 Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 {
-    DAT_00C1D9E4->RemoveListener(this);
-    DAT_00C1DA20->RemoveStateListener(this);
+    g_feslServiceHub->RemoveListener(this);
+    g_feslConnectionManager->RemoveStateListener(this);
     lastStatus = 0;
     serviceHub = 0;
     positivePointAwardCount = 0;
@@ -3037,7 +3040,7 @@ AchievementGrantList *AchievementGroup::vf0C()
         AssignText(award.name, it->second.key);
         award.count = it->second.count;
         if (Fesl::IsOnline())
-            award.owner = AchievementService::Owner(DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUserId());
+            award.owner = AchievementService::Owner(g_feslServiceHub->GetManager5()->GetCurrentUser()->GetUserId());
         award.SetDate(&it->second.date);
         awards.values.push_back(award);
         ++it;
@@ -3191,7 +3194,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
         FUN_00440600(&requestedNames, &count);
         TxnPacket request;
         AchievementService::Owner owner;
-        UserManager *users = DAT_00C1D9E4->GetManager5();
+        UserManager *users = g_feslServiceHub->GetManager5();
         owner.id = users->GetCurrentUser()->GetUserId();
         owner.type = 1;
         AchievementService *service = Fesl::GetAchievementService();
@@ -3297,7 +3300,7 @@ namespace Fesl
 // FUNCTION: 0x00441F80
 void AchievementManagerImpl::vf04()
 {
-    TitleParametersImpl *title = DAT_00C1DA08;
+    TitleParametersImpl *title = g_feslTitleParameters;
     const AchievementManagerParameters *params = title->GetAchievementManagerParameters();
     const AchievementManagerParameters::OfflineAwardId *ids = params->GetOfflineAwardIds();
     unsigned count = params->GetOfflineAwardIdCount();
@@ -3360,7 +3363,7 @@ void Fesl::AchievementManagerImpl::vf10()
         {
             TxnPacket fields;
             AchievementService::Owner key;
-            key.id = DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUserId();
+            key.id = g_feslServiceHub->GetManager5()->GetCurrentUser()->GetUserId();
             key.type = 1;
             AchievementService *service = Fesl::GetAchievementService();
             service->SynchAchievements(&fields, &key, data, length);

@@ -12,11 +12,11 @@ class TitleParametersImpl;
 } // namespace Fesl
 class ServiceHubImpl;
 
-::ServiceHubImpl * FUN_0041E250();
+::ServiceHubImpl *GetServiceHub();
 
 void FUN_0042C2D0();
 
-::Fesl::TitleParametersImpl * FUN_0042ECA0(const char *, const char *, const char *, int, int);
+::Fesl::TitleParametersImpl *FUN_0042ECA0(const char *, const char *, const char *, int, int);
 
 int FUN_004310B0(const ::Fesl::TitleParameters *);
 
@@ -24,6 +24,6 @@ int FUN_0041E7B0(int, int, const char *);
 
 long long FUN_00420BC0(const void *, unsigned int);
 
-long long FUN_00420D40();
+long long GetTime64();
 
-::Fesl::CriticalSection * FUN_0041E850();
+::Fesl::CriticalSection *GetGlobalCriticalSection();

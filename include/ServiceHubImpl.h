@@ -30,19 +30,19 @@ class ServiceHubImpl : public Fesl::ServiceHub
     void ShutdownTransport();                          // 0x0041E330
     static void *operator new(size_t size)
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            return DAT_00C1D9E0->vf07_Allocate(size, 0);
+        if (g_feslAllocator)
+            return g_feslAllocator->vf07_Allocate(size, 0);
         return malloc(size);
     }
 
     static void operator delete(void *p)
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
+        if (g_feslAllocator)
+            g_feslAllocator->vf08_Free(p, 0);
         else
             free(p);
     }
@@ -146,4 +146,4 @@ class ServiceHubImpl : public Fesl::ServiceHub
     int reserved760;
 };
 
-extern ServiceHubImpl *DAT_00C1D9E4;
+extern ServiceHubImpl *g_feslServiceHub;

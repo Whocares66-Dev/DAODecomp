@@ -110,20 +110,20 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
 
     static void *operator new(size_t size)
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            return DAT_00C1D9E0->vf07_Allocate(size, 0);
+        if (g_feslAllocator)
+            return g_feslAllocator->vf07_Allocate(size, 0);
         return malloc(size);
     }
 
     // The scalar deleting destructor 0x0042FB40 frees through the FESL allocator.
     static void operator delete(void *p)
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
+        if (g_feslAllocator)
+            g_feslAllocator->vf08_Free(p, 0);
         else
             free(p);
     }

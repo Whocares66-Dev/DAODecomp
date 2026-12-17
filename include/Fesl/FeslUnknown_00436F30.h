@@ -68,7 +68,7 @@ class AchievementGrant : public AchievementGrantBase
   private:
     static inline TransactionCanceller *Transactions()
     {
-        AchievementService *service = DAT_00C1D9E4->GetService1();
+        AchievementService *service = g_feslServiceHub->GetService1();
         return service ? service->vf00() : 0;
     }
 };

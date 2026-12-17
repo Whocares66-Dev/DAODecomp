@@ -125,14 +125,14 @@ LockerDownloadRequest::~LockerDownloadRequest()
 // FUNCTION: 0x004914C0
 bool LockerManager::AcquireLockerUrl()
 {
-    if (FUN_0041E250() != 0)
+    if (GetServiceHub() != 0)
     {
-        if (FUN_0041E250()->GetService0() != 0)
+        if (GetServiceHub()->GetService0() != 0)
         {
-            if (FUN_0041E250()->GetService0()->vf00() != 0)
+            if (GetServiceHub()->GetService0()->vf00() != 0)
             {
-                FUN_0041E250()->GetService0()->GetLockerURL(urlRequest);
-                TransactorImpl *u = FUN_0041E250()->GetService0()->vf00();
+                GetServiceHub()->GetService0()->GetLockerURL(urlRequest);
+                TransactorImpl *u = GetServiceHub()->GetService0()->vf00();
                 u->SendBlocking(urlRequest, urlResponse, 10000);
                 if (urlResponse->HasError() == 1 || urlResponse->GetStatus() != 0)
                 {
@@ -1256,9 +1256,9 @@ bool LockerManager::Connect()
     {
         return false;
     }
-    if (!(lockerUrl.size() != 0 && lockerUrl.size() <= 0x100 && FUN_0041E250() != 0 &&
-          FUN_0041E250()->GetManager5() != 0 && FUN_0041E250()->GetManager5()->GetCurrentUser() != 0 &&
-          FUN_0041E250()->GetDomainPartition() != 0))
+    if (!(lockerUrl.size() != 0 && lockerUrl.size() <= 0x100 && GetServiceHub() != 0 &&
+          GetServiceHub()->GetManager5() != 0 && GetServiceHub()->GetManager5()->GetCurrentUser() != 0 &&
+          GetServiceHub()->GetDomainPartition() != 0))
     {
         if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
         {
@@ -1272,9 +1272,9 @@ bool LockerManager::Connect()
         }
         return false;
     }
-    const char *name = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk04();
-    FUN_0041E250()->GetDomainPartition()->Format(buf);
-    strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
+    const char *name = GetServiceHub()->GetManager5()->GetCurrentUser()->GetUnk04();
+    GetServiceHub()->GetDomainPartition()->Format(buf);
+    strncpy(transfer.host64, GetConnectionManager()->vf26(), 0x80);
     strncpy(transfer.userName, name, 0x40);
     ATL::CW2AEX<128> conv(lockerUrl.c_str());
     DirtySDK::LockerApiRef *h = DirtySDK::LockerApiCreate(conv.m_psz, StaticLockerCallback, &transfer);

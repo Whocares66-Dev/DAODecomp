@@ -57,4 +57,4 @@ class AllocatorImpl : public Allocator
 } // namespace Fesl
 
 // The library's allocator (Allocator::GetInstance).
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *g_feslAllocator;

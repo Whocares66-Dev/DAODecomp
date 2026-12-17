@@ -263,7 +263,7 @@ extern const char *DAT_00BF148C;
 
 extern DirtySDK::NetCrit g_plasmaGlobalCrit;
 
-extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection g_globalCriticalSection;
 
 extern unsigned short DAT_00BF1480;
 
@@ -304,7 +304,7 @@ namespace Fesl
 {
 static inline unsigned GetFragmentationSize()
 {
-    TitleParametersImpl *parameters = DAT_00C1DA08;
+    TitleParametersImpl *parameters = g_feslTitleParameters;
     return parameters->GetFrameworkParameters()->GetPacketFragmentationSize();
 }
 
@@ -683,7 +683,9 @@ extern char g_achiCommandsInitialized;
 
 } // namespace Fesl
 
-extern const unsigned int DAT_00AE12A0[257] = {
+namespace eastl
+{
+extern const unsigned int gPrimeNumberArray[257] = {
     2u,          3u,          5u,          7u,          11u,         13u,         17u,         19u,         23u,
     29u,         31u,         37u,         41u,         43u,         47u,         53u,         59u,         61u,
     67u,         71u,         73u,         79u,         83u,         89u,         97u,         103u,        109u,
@@ -714,6 +716,7 @@ extern const unsigned int DAT_00AE12A0[257] = {
     1725587117u, 1866894511u, 2019773507u, 2185171673u, 2364114217u, 2557710269u, 2767159799u, 2993761039u, 3238918481u,
     3504151727u, 3791104843u, 4101556399u, 4294967291u, 4294967291u,
 };
+} // namespace eastl
 
 namespace Fesl
 {
@@ -821,14 +824,14 @@ void Fesl::AllocatorImpl::vf08_Free(void *p, int flags)
 }
 
 // FUNCTION: 0x0041CDD0
-void *__cdecl FUN_0041CDD0(unsigned size, const char *, int)
+void *__cdecl DefaultAllocFn(unsigned size, const char *, int)
 {
     void *result = malloc(size);
     return result;
 }
 
 // FUNCTION: 0x0041CDE0
-void FUN_0041CDE0(void *p, int)
+void DefaultFreeFn(void *p, int)
 {
     free(p);
 }
@@ -840,19 +843,19 @@ static inline char *AllocateTextBuffer(Fesl::AllocatorImpl *allocator, unsigned 
 
 static inline void *FeslAllocImpl(unsigned size)
 {
-    if (!DAT_00C1D9E0)
+    if (!g_feslAllocator)
         printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        return DAT_00C1D9E0->vf07_Allocate(size, 0);
+    if (g_feslAllocator)
+        return g_feslAllocator->vf07_Allocate(size, 0);
     return malloc(size);
 }
 
 static inline void FeslFreeImpl(void *p)
 {
-    if (!DAT_00C1D9E0)
+    if (!g_feslAllocator)
         printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        DAT_00C1D9E0->vf08_Free(p, 0);
+    if (g_feslAllocator)
+        g_feslAllocator->vf08_Free(p, 0);
     else
         free(p);
 }
@@ -1548,7 +1551,7 @@ int Fesl::DebugImpl::vf20(int error, const char *source, const char *file, long 
 // FUNCTION: 0x0041DF60
 Fesl::Debug *Fesl::Debug::GetInstance()
 {
-    return DAT_00C1D9E8;
+    return g_feslDebug;
 }
 
 // FUNCTION: 0x0041DF70
@@ -1677,15 +1680,15 @@ void *FUN_0041E210(size_t size)
 }
 
 // FUNCTION: 0x0041E250
-ServiceHubImpl *FUN_0041E250()
+ServiceHubImpl *GetServiceHub()
 {
-    return DAT_00C1D9E4;
+    return g_feslServiceHub;
 }
 
 // FUNCTION: 0x0041E260
-Fesl::ConnectionManagerImpl *FUN_0041E260()
+Fesl::ConnectionManagerImpl *GetConnectionManager()
 {
-    return DAT_00C1DA20;
+    return g_feslConnectionManager;
 }
 
 namespace Fesl
@@ -1792,7 +1795,7 @@ namespace Fesl
 TelemetryManagerImpl::~TelemetryManagerImpl()
 {
     IdleListener *listener = this;
-    ServiceHubImpl *hub = DAT_00C1D9E4;
+    ServiceHubImpl *hub = g_feslServiceHub;
     int i = 0;
     do
     {
@@ -1803,7 +1806,7 @@ TelemetryManagerImpl::~TelemetryManagerImpl()
         }
         ++i;
     } while (i < 16);
-    DAT_00C1DA20->RemoveStateListener(this);
+    g_feslConnectionManager->RemoveStateListener(this);
     DirtySDK::TelemApiDestroy(telemetry);
 }
 
@@ -1861,10 +1864,10 @@ void TelemetryManagerImpl::vf04()
 // FUNCTION: 0x0041E6A0
 void TelemetryManagerImpl::FUN_0041E6A0()
 {
-    int mode = DAT_00C1DA20->GetSessionSettings()->mode;
+    int mode = g_feslConnectionManager->GetSessionSettings()->mode;
     if (mode == 0 || mode == 1)
         SubmitEvent(0x434f4e4e, 0x45564e53, 0);
-    SessionSettings *settings = DAT_00C1DA20->GetSessionSettings();
+    SessionSettings *settings = g_feslConnectionManager->GetSessionSettings();
     SubmitEvent(0x48445752, 0x4c4f434c, settings->locale);
 }
 
@@ -1900,7 +1903,7 @@ const char *FUN_0041E700()
 // FUNCTION: 0x0041E7B0
 int FUN_0041E7B0(int type, int key, const char *text)
 {
-    Fesl::TelemetryManagerImpl *telemetry = DAT_00C1D9E4->ServiceHubImpl::GetManager7();
+    Fesl::TelemetryManagerImpl *telemetry = g_feslServiceHub->ServiceHubImpl::GetManager7();
     if (telemetry)
         return telemetry->SubmitEvent(type, key, text);
     return -1;
@@ -1909,7 +1912,7 @@ int FUN_0041E7B0(int type, int key, const char *text)
 // FUNCTION: 0x0041E7E0
 int FUN_0041E7E0(int type, int key, int value)
 {
-    Fesl::TelemetryManagerImpl *telemetry = DAT_00C1D9E4->ServiceHubImpl::GetManager7();
+    Fesl::TelemetryManagerImpl *telemetry = g_feslServiceHub->ServiceHubImpl::GetManager7();
     if (telemetry)
         return telemetry->SubmitIntEvent(type, key, value);
     return -1;
@@ -1938,9 +1941,9 @@ void CriticalSection::Leave()
 } // namespace Fesl
 
 // FUNCTION: 0x0041E850
-Fesl::CriticalSection *FUN_0041E850()
+Fesl::CriticalSection *GetGlobalCriticalSection()
 {
-    return &DAT_00BF1DD4;
+    return &g_globalCriticalSection;
 }
 
 namespace Fesl
@@ -2006,7 +2009,7 @@ void ServerInfoImpl::SetEnvironment(int value)
     {
         serviceId360 = 0x45410004;
         if (value != 1)
-            DAT_00C1D9E8->Write(
+            g_feslDebug->Write(
                 "\n\n********  NOTE:  FESL environment override specified to a non-production environment.\n   For "
                 "retail builds please remove any references to SetFeslEnvironmentOverride in your code. ********* "
                 "\n\n");
@@ -2032,7 +2035,7 @@ bool ServerInfoImpl::IsSSLDisabled() const
 // FUNCTION: 0x0041E980
 void ServerInfoImpl::Dump() const
 {
-    Debug *log = DAT_00C1D9E8;
+    Debug *log = g_feslDebug;
     log->Write("  ServerInfo:\n");
     log->Printf(0, "\tclientString: \"%s\"\n", clientString);
     log->Printf(0, "\tfeslPort: %d\n", feslPort);
@@ -2086,7 +2089,7 @@ void Fesl::FrameworkParametersImpl::SetLookupOptions(const EndpointAddress &othe
 // FUNCTION: 0x0041EB20
 void Fesl::FrameworkParametersImpl::Dump() const
 {
-    Debug *log = DAT_00C1D9E8;
+    Debug *log = g_feslDebug;
     log->Write("  FrameworkParameters:\n");
     log->Printf(0, "\tOptions: %d  (0x%x):\n", options, options);
     log->Printf(0, "\t\tOPTION_DIRTYSOCK_NO_AUTO_INIT: %s\n", options & 1 ? "YES" : "NO");
@@ -2118,7 +2121,7 @@ void AchievementManagerParametersImpl::SetOfflineAwardIds(OfflineAwardId *ids, u
 // FUNCTION: 0x0041ECD0
 void AchievementManagerParametersImpl::Dump() const
 {
-    Debug *log = DAT_00C1D9E8;
+    Debug *log = g_feslDebug;
     log->Write("  AchievementManagerParameters:\n");
     log->Printf(0, "\tOfflineAwardIds: (%d total)\n", offlineAwardIdCount);
     for (unsigned i = 0; i < offlineAwardIdCount; ++i)
@@ -2181,7 +2184,7 @@ void ClubManagerParametersImpl::SetClubMemberAttributes(const char **strings, un
 // FUNCTION: 0x0041EF10
 void ClubManagerParametersImpl::Dump() const
 {
-    Debug *log = DAT_00C1D9E8;
+    Debug *log = g_feslDebug;
     log->Write("  ClubManagerParameters:\n");
     log->Printf(0, "\tmaxMyClubCount %d\n", maxMyClubCount);
     log->Printf(0, "\tclubAttributeCount: %d\n", clubAttributes.count);
@@ -2331,7 +2334,7 @@ void Fesl::GameManagerParametersImpl::GetPlayerAttributes(int *count, int *keyLe
 // FUNCTION: 0x0041F250
 void Fesl::GameManagerParametersImpl::Dump()
 {
-    Fesl::Debug *log = DAT_00C1D9E8;
+    Fesl::Debug *log = g_feslDebug;
     log->Write("  GameManagerParameters:\n");
     log->Printf(0, "\tgameListenPort %d\n", gameListenPort);
     log->Printf(0, "\tLanBroadcastPort %d\n", lanBroadcastPort);
@@ -2492,7 +2495,7 @@ void ServiceRegistrar::ShutdownConnectTimeServices()
 // FUNCTION: 0x0041F640
 void ServiceRegistrar::Dump() const
 {
-    Debug *log = DAT_00C1D9E8;
+    Debug *log = g_feslDebug;
     log->Write("  ServiceRegistrar's Registered Services/Managers:\n");
     log->Write("\tServices Registered for Init-time:\n");
     RegisteredService *node = first;
@@ -2526,18 +2529,18 @@ void ServiceRegistrar::Dump() const
 // FUNCTION: 0x0041F700
 void Fesl::CoreServicesRegistration::Shutdown()
 {
-    DAT_00C1D9E4->ShutdownTransport();
-    ManagerBase *&manager = DAT_00C1D9E4->managers[5];
+    g_feslServiceHub->ShutdownTransport();
+    ManagerBase *&manager = g_feslServiceHub->managers[5];
     delete manager;
     manager = 0;
-    Fesl::TxnService *&account = DAT_00C1D9E4->services[0];
-    delete DAT_00C1D9E4->ServiceHubImpl::GetService0();
+    Fesl::TxnService *&account = g_feslServiceHub->services[0];
+    delete g_feslServiceHub->ServiceHubImpl::GetService0();
     account = 0;
-    Fesl::TxnService *&chunk = DAT_00C1D9E4->services[4];
-    delete DAT_00C1D9E4->ServiceHubImpl::GetService4();
+    Fesl::TxnService *&chunk = g_feslServiceHub->services[4];
+    delete g_feslServiceHub->ServiceHubImpl::GetService4();
     chunk = 0;
-    Fesl::TxnService *&system = DAT_00C1D9E4->services[6];
-    delete DAT_00C1D9E4->ServiceHubImpl::GetService6();
+    Fesl::TxnService *&system = g_feslServiceHub->services[6];
+    delete g_feslServiceHub->ServiceHubImpl::GetService6();
     system = 0;
 }
 
@@ -2552,8 +2555,8 @@ const char *CoreServicesRegistration::Name()
 // FUNCTION: 0x0041F7B0
 void GameSummaryServiceRegistration::Shutdown()
 {
-    Fesl::TxnService *&service = DAT_00C1D9E4->services[10];
-    delete DAT_00C1D9E4->ServiceHubImpl::GetService10();
+    Fesl::TxnService *&service = g_feslServiceHub->services[10];
+    delete g_feslServiceHub->ServiceHubImpl::GetService10();
     service = 0;
 }
 
@@ -2566,8 +2569,8 @@ const char *GameSummaryServiceRegistration::Name()
 // FUNCTION: 0x0041F7F0
 void RankingServiceRegistration::Shutdown()
 {
-    Fesl::TxnService *&service = DAT_00C1D9E4->services[16];
-    delete DAT_00C1D9E4->ServiceHubImpl::GetService16();
+    Fesl::TxnService *&service = g_feslServiceHub->services[16];
+    delete g_feslServiceHub->ServiceHubImpl::GetService16();
     service = 0;
 }
 
@@ -2580,11 +2583,11 @@ const char *RankingServiceRegistration::Name()
 // FUNCTION: 0x0041F830
 void AchievementManagerRegistration::Shutdown()
 {
-    ManagerBase *&manager = DAT_00C1D9E4->managers[0];
+    ManagerBase *&manager = g_feslServiceHub->managers[0];
     delete manager;
     manager = 0;
-    Fesl::TxnService *&service = DAT_00C1D9E4->services[1];
-    delete DAT_00C1D9E4->ServiceHubImpl::GetService1();
+    Fesl::TxnService *&service = g_feslServiceHub->services[1];
+    delete g_feslServiceHub->ServiceHubImpl::GetService1();
     service = 0;
 }
 
@@ -2597,7 +2600,7 @@ const char *AchievementManagerRegistration::Name()
 // FUNCTION: 0x0041F890
 void TelemetryManagerRegistration::Shutdown()
 {
-    ManagerBase *&manager = DAT_00C1D9E4->managers[7];
+    ManagerBase *&manager = g_feslServiceHub->managers[7];
     delete manager;
     manager = 0;
 }
@@ -2719,9 +2722,9 @@ void TxnPacket::FUN_0041FA90(unsigned size)
 // FUNCTION: 0x00422470
 Fesl::AllocatorImpl *Fesl::Allocator::GetInstance()
 {
-    if (!DAT_00C1D9E0)
+    if (!g_feslAllocator)
         printf("no FESL allocator defined\n");
-    return DAT_00C1D9E0;
+    return g_feslAllocator;
 }
 
 // FUNCTION: 0x0041FB30
@@ -3084,7 +3087,7 @@ bool TxnPacket::GetBinaryField(const char *key, char *out, int size)
     char *buf = AllocateTextBuffer(allocator, n, 2);
     if (!buf)
     {
-        DAT_00C1D9E8->Printf(0, "--- out of memory\n");
+        g_feslDebug->Printf(0, "--- out of memory\n");
         return false;
     }
     if (GetString(key, buf, n))
@@ -3240,14 +3243,14 @@ bool LegacyCommand::Matches(const LegacyCommand &other) const
 // FUNCTION: 0x00420820
 void TransactorImpl::OnConnected()
 {
-    DAT_00C1D9E8->Write("conn made\n");
+    g_feslDebug->Write("conn made\n");
     stateNotifier->NotifyStateChange(3, 0);
 }
 
 // FUNCTION: 0x00420850
 void TransactorImpl::OnClosed()
 {
-    Fesl::Debug *logger = DAT_00C1D9E8;
+    Fesl::Debug *logger = g_feslDebug;
     logger->Write("conn broken\n");
     stateNotifier->NotifyStateChange(0, 0);
 }
@@ -3256,7 +3259,7 @@ void TransactorImpl::OnClosed()
 // FUNCTION: 0x00420880
 void TransactorImpl::OnError(int error)
 {
-    Fesl::Debug *logger = DAT_00C1D9E8;
+    Fesl::Debug *logger = g_feslDebug;
     int reportedError = error;
     logger->Printf(0, "conn err %d\n", error);
     stateNotifier->NotifyStateChange(0, &reportedError);
@@ -3334,7 +3337,7 @@ TransactorImpl::Slot *TransactorImpl::FUN_004209A0(const Fesl::LegacyCommand *va
 // FUNCTION: 0x004209F0
 inline __declspec(noinline) void TransactorImpl::FUN_004209F0(Fesl::PendingTransaction *transaction, unsigned delay)
 {
-    Fesl::CriticalSection &clock = DAT_00BF1DD4;
+    Fesl::CriticalSection &clock = g_globalCriticalSection;
     unsigned now = clock.GetTickCount();
     transaction->timeout = now + delay;
     if (!deadline || transaction->timeout < deadline)
@@ -3510,7 +3513,7 @@ void FUN_00420C20(const __int64 *values, unsigned count, char *output, unsigned 
 }
 
 // FUNCTION: 0x00420D40
-__int64 FUN_00420D40()
+__int64 GetTime64()
 {
     __int64 result;
     _time64(&result);
@@ -3599,10 +3602,10 @@ bool ErrorQueue::AddNewErrorCase(int code, Fesl::MemberCallback callback, const 
         if (requested > 16)
         {
             length = 16;
-            DAT_00C1D9E8->Printf(0,
-                                 "ErrorQueue::AddNewErrorCase exceeded max payload "
-                                 "size, payload truncated from %d down to %d bytes\n",
-                                 requested, 16);
+            g_feslDebug->Printf(0,
+                                "ErrorQueue::AddNewErrorCase exceeded max payload "
+                                "size, payload truncated from %d down to %d bytes\n",
+                                requested, 16);
         }
         cases[count].size = length;
         memcpy(cases[count].payload, payload, length);
@@ -4374,7 +4377,7 @@ Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
     char time[32] = {0};
     owner->GetString("curTime", time, sizeof(time));
     currentTime.Parse(time);
-    DAT_00C1D9E8->Printf(128, "Current Time: %s\n", time);
+    g_feslDebug->Printf(128, "Current Time: %s\n", time);
 }
 
 // Reads memcheck entries and combines the stored text with the salt.
@@ -4751,7 +4754,7 @@ void ServiceHubImpl::FUN_00423460(short port, int ip)
         feslTransactor->stateNotifier->NotifyStateChange(2, 0);
         // VC8 reuses the resolved address slot for the secure flag (0x004234AF)
         // and then the error reported to the notifier (0x004234D0).
-        bool *secure = new (&ip) bool(!DAT_00C1DA08->GetServerInfo()->IsSSLDisabled());
+        bool *secure = new (&ip) bool(!g_feslTitleParameters->GetServerInfo()->IsSSLDisabled());
         int result = feslConnection->Connect(&feslFields, *secure);
         if (!result)
             return;
@@ -5341,7 +5344,7 @@ inline ClubManagerParametersImpl::ClubManagerParametersImpl()
 // FUNCTION: 0x004240E0
 void TitleInfoImpl::Dump() const
 {
-    Debug *log = DAT_00C1D9E8;
+    Debug *log = g_feslDebug;
     log->Write("  TitleInfo:\n");
     log->Printf(0, "\tclientVersion: \"%s\"\n", clientVersion);
     log->Printf(0, "\tSKU: \"%s\"\n", sku);
@@ -5637,7 +5640,7 @@ void TxnPacket::SetBinaryField(const char *key, const unsigned char *value, unsi
     char *encoded = AllocateTextBuffer(allocator, capacity, 2);
     if (!encoded)
     {
-        DAT_00C1D9E8->Printf(0, "--- out of memory\n");
+        g_feslDebug->Printf(0, "--- out of memory\n");
         return;
     }
     DirtySDK::Base64Encode(size, value, encoded);
@@ -5670,7 +5673,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
     {
         char txn[32] = {0};
         fields->GetString("TXN", txn, sizeof(txn));
-        DAT_00C1D9E8->Printf(0, "Received serviceless TXN: %s\n", txn);
+        g_feslDebug->Printf(0, "Received serviceless TXN: %s\n", txn);
         return false;
     }
     const Fesl::LegacyCommand *command = service->vf04(fields);
@@ -5815,7 +5818,7 @@ void TransactorImpl::ProcessDebugErrorOverrides()
             --submittedTransactionCount;
             if (p->response)
             {
-                DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
+                g_feslDebug->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
                 p->response->SetStatus(p->debugError);
                 p->state = 2;
                 return;
@@ -5824,14 +5827,14 @@ void TransactorImpl::ProcessDebugErrorOverrides()
             {
                 char buffer[256];
                 Fesl::TxnPacket fields(buffer, 256);
-                DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
+                g_feslDebug->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
                 transactionTransport->SetTransactionId(&fields, p->id);
                 fields.SetStatus(p->debugError);
                 p->Invoke(&fields);
             }
             else
             {
-                DAT_00C1D9E8->Printf(0, "TID %i --- ignoring debug error override, err=%i\n", p->id, p->debugError);
+                g_feslDebug->Printf(0, "TID %i --- ignoring debug error override, err=%i\n", p->id, p->debugError);
             }
             FUN_00425060(p);
         }
@@ -5952,7 +5955,7 @@ int Fesl::FeslTransactionTransport::GetDecodedSize(Fesl::TxnPacket *packet)
 // FUNCTION: 0x00425490
 bool Fesl::FeslTransactionTransport::vf28(const Fesl::TxnPacket *fields)
 {
-    const Fesl::FrameworkParameters *parameters = DAT_00C1DA08->GetFrameworkParameters();
+    const Fesl::FrameworkParameters *parameters = g_feslTitleParameters->GetFrameworkParameters();
     unsigned length = fields->GetLength();
     return parameters->GetPacketFragmentationSize() < length;
 }
@@ -5973,9 +5976,9 @@ void Fesl::TheaterTransactionTransportV2::SetTransactionId(Fesl::TxnPacket *pack
 // FESL Core .bss (0x00C1D9BC..0x00C1DA18) in exact GOG ascending order
 // ============================================================================
 DirtySDK::NetCrit g_plasmaGlobalCrit = {0};
-Fesl::AllocatorImpl *DAT_00C1D9E0 = 0;
-ServiceHubImpl *DAT_00C1D9E4 = 0;
-Fesl::Debug *DAT_00C1D9E8 = 0;
+Fesl::AllocatorImpl *g_feslAllocator = 0;
+ServiceHubImpl *g_feslServiceHub = 0;
+Fesl::Debug *g_feslDebug = 0;
 namespace Fesl
 {
 char g_acctCommandsInitialized = 0;
@@ -6033,7 +6036,7 @@ namespace Fesl
 {
 unsigned char g_theaterCommandsInitialized = 0;
 } // namespace Fesl
-Fesl::TitleParametersImpl *DAT_00C1DA08 = 0;
+Fesl::TitleParametersImpl *g_feslTitleParameters = 0;
 int DAT_00C1DA0C = 0;
 eastl::uint32_t_may_alias eastl::gEmptyString = 0;
 
@@ -6696,17 +6699,17 @@ LegacyCommand g_thtrCmdQKCK;
 LegacyCommand g_thtrCmdUQUE;
 } // namespace Fesl
 
-// FUNCTION: 0x00ACE470 `dynamic initializer for 'DAT_00BF1DD4''
-// FUNCTION: 0x00AD5390 `dynamic atexit destructor for 'DAT_00BF1DD4''
-Fesl::GlobalCriticalSection DAT_00BF1DD4;
+// FUNCTION: 0x00ACE470 `dynamic initializer for 'g_globalCriticalSection''
+// FUNCTION: 0x00AD5390 `dynamic atexit destructor for 'g_globalCriticalSection''
+Fesl::GlobalCriticalSection g_globalCriticalSection;
 
-// FUNCTION: 0x00ACE4A0 `dynamic initializer for 'DAT_00BF1DDC''
-// FUNCTION: 0x00AD5360 `dynamic atexit destructor for 'DAT_00BF1DDC''
-Fesl::FeslTransactionTransport DAT_00BF1DDC;
+// FUNCTION: 0x00ACE4A0 `dynamic initializer for 'g_feslTransactionTransport''
+// FUNCTION: 0x00AD5360 `dynamic atexit destructor for 'g_feslTransactionTransport''
+Fesl::FeslTransactionTransport g_feslTransactionTransport;
 
-// FUNCTION: 0x00ACE4B0 `dynamic initializer for 'DAT_00BF1DE0''
-// FUNCTION: 0x00AD5370 `dynamic atexit destructor for 'DAT_00BF1DE0''
-Fesl::TheaterTransactionTransport DAT_00BF1DE0;
+// FUNCTION: 0x00ACE4B0 `dynamic initializer for 'g_theaterTransactionTransport''
+// FUNCTION: 0x00AD5370 `dynamic atexit destructor for 'g_theaterTransactionTransport''
+Fesl::TheaterTransactionTransport g_theaterTransactionTransport;
 
 // FUNCTION: 0x00ACE4C0 `dynamic initializer for 'DAT_00BF1DE4''
 // FUNCTION: 0x00AD5380 `dynamic atexit destructor for 'DAT_00BF1DE4''
@@ -7277,22 +7280,22 @@ bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
 // FUNCTION: 0x004269C0
 void Fesl::Allocator::Shutdown()
 {
-    if (DAT_00C1D9E0)
+    if (g_feslAllocator)
     {
-        if (DAT_00C1DA08)
+        if (g_feslTitleParameters)
         {
-            delete DAT_00C1DA08;
-            DAT_00C1DA08 = 0;
+            delete g_feslTitleParameters;
+            g_feslTitleParameters = 0;
         }
-        DAT_00C1D9E0->pFreeFn(DAT_00C1D9E0, 0);
-        DAT_00C1D9E0 = 0;
+        g_feslAllocator->pFreeFn(g_feslAllocator, 0);
+        g_feslAllocator = 0;
     }
 }
 
 // FUNCTION: 0x00426A10
 void Fesl::Allocator::Init(AllocFn alloc, FreeFn freeFn)
 {
-    if (!DAT_00C1D9E0)
+    if (!g_feslAllocator)
     {
         AllocatorImpl *p;
         if (alloc)
@@ -7303,7 +7306,7 @@ void Fesl::Allocator::Init(AllocFn alloc, FreeFn freeFn)
                 p->pAllocFn = alloc;
                 p->pFreeFn = freeFn;
                 ::new (p) AllocatorImpl;
-                DAT_00C1D9E0 = p;
+                g_feslAllocator = p;
                 return;
             }
         }
@@ -7312,14 +7315,14 @@ void Fesl::Allocator::Init(AllocFn alloc, FreeFn freeFn)
             p = static_cast<AllocatorImpl *>(malloc(sizeof(AllocatorImpl)));
             if (p)
             {
-                p->pAllocFn = FUN_0041CDD0;
-                p->pFreeFn = FUN_0041CDE0;
+                p->pAllocFn = DefaultAllocFn;
+                p->pFreeFn = DefaultFreeFn;
                 ::new (p) AllocatorImpl;
-                DAT_00C1D9E0 = p;
+                g_feslAllocator = p;
                 return;
             }
         }
-        DAT_00C1D9E0 = 0;
+        g_feslAllocator = 0;
     }
 }
 
@@ -7366,7 +7369,7 @@ int Fesl::AriesConnection::Connect(EndpointAddress *address, bool secure)
         return -202;
 
     AriesConnection *__restrict state = this;
-    CriticalSection &clock = DAT_00BF1DD4;
+    CriticalSection &clock = g_globalCriticalSection;
     unsigned now = clock.GetTickCount();
     DirtySDK::ProtoAriesRef *session = state->aries;
     state->connectTime = now;
@@ -7573,7 +7576,7 @@ void Fesl::SystemService::HandleGoodbye(TxnPacket *owner)
     else if (reason == 2)
         error = -204;
     sprintf(buffer, "Goodbye received - code %i, err %i", reason, error);
-    DAT_00C1DA20->ReportError(error, 4, 5, buffer);
+    g_feslConnectionManager->ReportError(error, 4, 5, buffer);
 }
 
 // FUNCTION: 0x004271B0
@@ -7581,7 +7584,7 @@ void Fesl::SystemService::Hello(Fesl::TxnPacket *fields, const char *clientStrin
                                 const char *clientVersion, const char *sdkVersion, const char *clientPlatform,
                                 const char *clientType)
 {
-    const Fesl::FrameworkParameters *parameters = DAT_00C1DA08->GetFrameworkParameters();
+    const Fesl::FrameworkParameters *parameters = g_feslTitleParameters->GetFrameworkParameters();
     unsigned fragmentSize = parameters->GetPacketFragmentationSize();
     const char *txn = g_fsysCmdHello.name;
     fields->Clear();
@@ -7695,15 +7698,15 @@ void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
 // FUNCTION: 0x00427580
 void Fesl::Debug::Init()
 {
-    if (!DAT_00C1D9E8)
+    if (!g_feslDebug)
     {
         if (Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance())
         {
             void *p = allocator->vf07_Allocate(sizeof(DebugImpl), 0);
             if (p)
-                DAT_00C1D9E8 = new (p) DebugImpl;
+                g_feslDebug = new (p) DebugImpl;
             else
-                DAT_00C1D9E8 = 0;
+                g_feslDebug = 0;
         }
         else
         {
@@ -7965,31 +7968,31 @@ Fesl::GameSummaryService *FUN_00427DB0(ServiceHubImpl *param)
 void FUN_00427E20()
 {
     Fesl::DefaultConnectionManager::FUN_00434FD0();
-    if (DAT_00C1D9E4)
+    if (g_feslServiceHub)
     {
-        delete DAT_00C1D9E4;
-        DAT_00C1D9E4 = 0;
+        delete g_feslServiceHub;
+        g_feslServiceHub = 0;
     }
-    if (DAT_00C1DA08)
+    if (g_feslTitleParameters)
     {
-        delete DAT_00C1DA08;
-        DAT_00C1DA08 = 0;
+        delete g_feslTitleParameters;
+        g_feslTitleParameters = 0;
     }
     if (DAT_00C1D9FD)
     {
-        if (DAT_00C1D9E8)
-            delete DAT_00C1D9E8;
-        DAT_00C1D9E8 = 0;
+        if (g_feslDebug)
+            delete g_feslDebug;
+        g_feslDebug = 0;
     }
-    if (DAT_00C1D9FC && DAT_00C1D9E0)
+    if (DAT_00C1D9FC && g_feslAllocator)
     {
-        if (DAT_00C1DA08)
+        if (g_feslTitleParameters)
         {
-            delete DAT_00C1DA08;
-            DAT_00C1DA08 = 0;
+            delete g_feslTitleParameters;
+            g_feslTitleParameters = 0;
         }
-        DAT_00C1D9E0->GetFreeCallback()(DAT_00C1D9E0, 0);
-        DAT_00C1D9E0 = 0;
+        g_feslAllocator->GetFreeCallback()(g_feslAllocator, 0);
+        g_feslAllocator = 0;
     }
 }
 
@@ -8128,7 +8131,7 @@ void Fesl::HostResolverImpl::Idle(int)
                 entry.callbacks.dispatch(&entry.callbacks, port, address);
             else if (entry.callbacks.storage.plain)
                 entry.callbacks.storage.plain(port, address);
-            Fesl::Debug *logger = DAT_00C1D9E8;
+            Fesl::Debug *logger = g_feslDebug;
             logger->Printf(0x100, "name: %s,port: %d,address: %d\n", entry.lookup->name, entry.port,
                            entry.lookup->address);
             entry.lookup->release(entry.lookup);
@@ -8316,7 +8319,7 @@ void ServiceHubImpl::ConnectFesl()
     GetService6()->RegisterHandlers();
     feslTransactor->stateNotifier->NotifyStateChange(1, 0);
 
-    const Fesl::ServerInfoImpl *serverInfo = DAT_00C1DA08->GetServerInfo();
+    const Fesl::ServerInfoImpl *serverInfo = g_feslTitleParameters->GetServerInfo();
     const char *host = serverInfo->GetFeslHostOverride();
     int port = serverInfo->GetFeslPort();
 
@@ -8326,7 +8329,7 @@ void ServiceHubImpl::ConnectFesl()
         return;
     }
 
-    const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
+    const char *locale = g_feslConnectionManager->GetSessionSettings()->locale;
     hostResolver->LookupService(serverInfo->GetClientString(), locale, Environment(serverInfo->environment), port,
                                 Fesl::HostResolver::Callbacks(this, &ServiceHubImpl::FUN_00423460));
 }
@@ -8334,10 +8337,10 @@ void ServiceHubImpl::ConnectFesl()
 // FUNCTION: 0x00428A90
 Fesl::TelemetryManagerImpl::TelemetryManagerImpl(::ServiceHubImpl *hub) : connectionState(1), lastError(0), state(0)
 {
-    int size = DAT_00C1DA08->GetFrameworkParameters()->GetMaxTelemetryEvents();
+    int size = g_feslTitleParameters->GetFrameworkParameters()->GetMaxTelemetryEvents();
     telemetry = DirtySDK::TelemApiCreate(size, 1);
     hub->AddListener(this);
-    DAT_00C1DA20->AddStateListener(this);
+    g_feslConnectionManager->AddStateListener(this);
 }
 
 // FUNCTION: 0x00428B40
@@ -8811,7 +8814,7 @@ Fesl::ServiceRegistrar *Fesl::TitleParametersImpl::GetSubobject1D8()
 // FUNCTION: 0x004299C0
 void Fesl::TitleParametersImpl::Dump(const char *name)
 {
-    Debug *log = DAT_00C1D9E8;
+    Debug *log = g_feslDebug;
     log->Printf(0, DAT_00AE4158, name);
     log->Write("---------------------------------------\n");
     serverInfo.Dump();
@@ -8824,7 +8827,7 @@ void Fesl::TitleParametersImpl::Dump(const char *name)
     log->Write("\n");
     achievementManagerParameters.Dump();
     log->Write("\n");
-    Debug *associationLog = DAT_00C1D9E8;
+    Debug *associationLog = g_feslDebug;
     associationLog->Write("  AssociationManagerParameters:\n");
     associationLog->Printf(0, "\tRECENT_PLAYERS_LIST:\n\t\tPresence: %s\n",
                            associationManagerParameters.HasRecentPlayersPresence() ? "YES" : "NO");
@@ -8842,28 +8845,28 @@ namespace Fesl
 // FUNCTION: 0x00429B20
 void GameSummaryServiceRegistration::Initialize()
 {
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    GameSummaryService *service = FUN_00427DB0(DAT_00C1D9E4);
+    ServiceHubImpl *hub = g_feslServiceHub;
+    GameSummaryService *service = FUN_00427DB0(g_feslServiceHub);
     hub->services[10] = service;
 }
 
 // FUNCTION: 0x00429B40
 void RankingServiceRegistration::Initialize()
 {
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    RankingService *service = FUN_00428870(DAT_00C1D9E4);
+    ServiceHubImpl *hub = g_feslServiceHub;
+    RankingService *service = FUN_00428870(g_feslServiceHub);
     hub->services[16] = service;
 }
 
 // FUNCTION: 0x00429B60
 void AchievementManagerRegistration::Initialize()
 {
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    AchievementService *service = FUN_00426140(DAT_00C1D9E4);
+    ServiceHubImpl *hub = g_feslServiceHub;
+    AchievementService *service = FUN_00426140(g_feslServiceHub);
     hub->services[1] = service;
 
-    hub = DAT_00C1D9E4;
-    AchievementManagerImpl *manager = FUN_004405D0(DAT_00C1D9E4);
+    hub = g_feslServiceHub;
+    AchievementManagerImpl *manager = FUN_004405D0(g_feslServiceHub);
     hub->managers[0] = manager;
 }
 
@@ -8871,8 +8874,8 @@ void AchievementManagerRegistration::Initialize()
 // FUNCTION: 0x00429B90
 void TelemetryManagerRegistration::Initialize()
 {
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    DAT_00C1D9E4->managers[7] = new TelemetryManagerImpl(hub);
+    ServiceHubImpl *hub = g_feslServiceHub;
+    g_feslServiceHub->managers[7] = new TelemetryManagerImpl(hub);
 }
 
 } // namespace Fesl
@@ -8895,7 +8898,7 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
         DirtySDK::Base64Encode(length, reinterpret_cast<const unsigned char *>(input->GetData()), buf);
     TxnPacket fragment(*input);
     fragment.SetFlags(transactionTransport->vf18(&fragment, 1, 1));
-    unsigned size = DAT_00C1DA08->GetFrameworkParameters()->GetPacketFragmentationSize();
+    unsigned size = g_feslTitleParameters->GetFrameworkParameters()->GetPacketFragmentationSize();
     allocator = Fesl::Allocator::GetInstance();
     char *text = AllocateTextBuffer(allocator, size, 0);
     fragment.AttachBuffer(text, size);
@@ -8929,7 +8932,7 @@ void TransactorImpl::HandleTimeout(Fesl::PendingTransaction *transaction, int st
     {
         if (transaction->response)
         {
-            DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Block request\n", transaction->id);
+            g_feslDebug->Printf(0, "TID %i --- timeout of Block request\n", transaction->id);
             transaction->response->SetStatus(status);
             transaction->state = 2;
             return;
@@ -8939,7 +8942,7 @@ void TransactorImpl::HandleTimeout(Fesl::PendingTransaction *transaction, int st
             {
                 char buffer[0x100];
                 Fesl::TxnPacket fields(buffer, 0x100);
-                DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Nonblock request\n", transaction->id);
+                g_feslDebug->Printf(0, "TID %i --- timeout of Nonblock request\n", transaction->id);
                 transactionTransport->SetTransactionId(&fields, transaction->id);
                 fields.SetStatus(status);
                 transaction->Invoke(&fields);
@@ -8947,7 +8950,7 @@ void TransactorImpl::HandleTimeout(Fesl::PendingTransaction *transaction, int st
             FUN_00425060(transaction);
             return;
         }
-        DAT_00C1D9E8->Printf(0, "TID %i --- ignored timeout\n", transaction->id);
+        g_feslDebug->Printf(0, "TID %i --- ignored timeout\n", transaction->id);
         FUN_00425060(transaction);
     }
 }
@@ -10018,7 +10021,7 @@ void Fesl::SystemService::HandleHelloResponse(TxnPacket *fields)
     if (fields->GetStatusValue() == 0)
     {
         HelloResponse context(fields);
-        DAT_00C1DA20->SetServerTime(&context.currentTime);
+        g_feslConnectionManager->SetServerTime(&context.currentTime);
         HostResolverImpl *resolver = hub->hostResolver;
         resolver->SetDefaultHost(context.theaterIp, context.theaterPort);
         resolver->SetOverrideHost(context.messengerIp, context.messengerPort);
@@ -10035,16 +10038,16 @@ void Fesl::SystemService::HandleHelloResponse(TxnPacket *fields)
         char local[32] = {0};
         char utc[32] = {0};
         char diff[65] = {0};
-        DAT_00C1DA20->GetLocalServerTime()->ToString(local, 32);
-        DAT_00C1DA20->GetServerTime()->ToString(utc, 32);
-        sprintf(diff, "%I64d", DAT_00C1DA20->vf30());
-        DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Local Timezone): %s\n", local);
-        DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", utc);
-        DAT_00C1D9E8->Printf(128, "Time Difference (Seconds): %s\n", diff);
+        g_feslConnectionManager->GetLocalServerTime()->ToString(local, 32);
+        g_feslConnectionManager->GetServerTime()->ToString(utc, 32);
+        sprintf(diff, "%I64d", g_feslConnectionManager->vf30());
+        g_feslDebug->Printf(128, "Adjusted Local Time (Local Timezone): %s\n", local);
+        g_feslDebug->Printf(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", utc);
+        g_feslDebug->Printf(128, "Time Difference (Seconds): %s\n", diff);
         helloDone = true;
     }
     else
-        DAT_00C1DA20->ReportError(fields->GetStatusValue(), 2, 5, "Hello txn is in error.");
+        g_feslConnectionManager->ReportError(fields->GetStatusValue(), 2, 5, "Hello txn is in error.");
 }
 
 // FUNCTION: 0x0042C2B0
@@ -10477,12 +10480,12 @@ void Fesl::RankingService::GetRankedStatsForOwners(TxnPacket *fields, const Stat
 // FUNCTION: 0x0042D310
 void ServiceHubImpl::Idle()
 {
-    Fesl::CriticalSection &clock = DAT_00BF1DD4;
+    Fesl::CriticalSection &clock = g_globalCriticalSection;
     clock.Enter();
     unsigned now = clock.GetTickCount();
     unsigned elapsed = now - lastIdleTick;
     if (elapsed > 10000 && lastIdleTick > 0)
-        DAT_00C1D9E8->Printf(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
+        g_feslDebug->Printf(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
     lastIdleTick = now;
     FUN_00428900();
     Fesl::IdleListener **p = listeners;
@@ -10501,9 +10504,9 @@ void Fesl::TelemetryManagerImpl::vf10()
 {
     char buffer[0x100];
     TxnPacket request(buffer, 0x100);
-    DAT_00C1D9E4->GetService0()->GetTelemetryToken(&request);
+    g_feslServiceHub->GetService0()->GetTelemetryToken(&request);
     void (TelemetryManagerImpl::*method)(TxnPacket *, int) = &TelemetryManagerImpl::FUN_004236F0;
-    TransactorImpl *transactor = DAT_00C1D9E4->GetService0()->vf00();
+    TransactorImpl *transactor = g_feslServiceHub->GetService0()->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
@@ -10589,7 +10592,7 @@ void Fesl::TheaterService::CGAM(TxnPacket *out, const GameRequest *p, unsigned p
     out->SetNumber("RESERVE-HOST", p->reserveHost != 0);
     out->SetString("NAME", p->name);
     out->SetNumber("PORT", port);
-    switch (DAT_00C1DA08->GetGameManagerParameters()->GetDedicatedServerType())
+    switch (g_feslTitleParameters->GetGameManagerParameters()->GetDedicatedServerType())
     {
     case 2:
         out->SetNumber("SG-PORT", p->sgPort);
@@ -10804,9 +10807,9 @@ void Fesl::TheaterService::HTRS(TxnPacket *object, int lid, int gid, int intPort
 // FUNCTION: 0x0042E130
 void FUN_0042E130()
 {
-    if (!DAT_00C1DA08)
+    if (!g_feslTitleParameters)
     {
-        DAT_00C1DA08 = new Fesl::TitleParametersImpl;
+        g_feslTitleParameters = new Fesl::TitleParametersImpl;
     }
 }
 
@@ -10912,7 +10915,7 @@ void TransactorImpl::CancelByOwner(const void *owner)
             Fesl::PendingTransaction *transaction = &transactions[i];
             if (transaction->callback.receiver == owner)
             {
-                DAT_00C1D9E8->Printf(0x100, "canceling transaction %i due to object deletion.\n", transaction->id);
+                g_feslDebug->Printf(0x100, "canceling transaction %i due to object deletion.\n", transaction->id);
                 HandleTimeout(transaction, -104);
             }
         }
@@ -10921,7 +10924,7 @@ void TransactorImpl::CancelByOwner(const void *owner)
 
 uint32_t eastl::prime_rehash_policy::GetNextBucketCount(uint32_t hint) const
 {
-    const uint32_t selected = *eastl::lower_bound(DAT_00AE12A0, DAT_00AE12A0 + 256, hint);
+    const uint32_t selected = *eastl::lower_bound(eastl::gPrimeNumberArray, eastl::gPrimeNumberArray + 256, hint);
     mnNextResize = static_cast<uint32_t>(ceil(selected * mfMaxLoadFactor));
     return selected;
 }
@@ -10940,8 +10943,8 @@ eastl::pair<bool, uint32_t> eastl::prime_rehash_policy::GetRehashRequired(uint32
         if (needed > static_cast<float>(count))
         {
             needed = eastl::max_alt(needed, mfGrowthFactor * count);
-            const uint32_t selected =
-                *eastl::lower_bound(DAT_00AE12A0, DAT_00AE12A0 + 256, static_cast<uint32_t>(needed));
+            const uint32_t selected = *eastl::lower_bound(eastl::gPrimeNumberArray, eastl::gPrimeNumberArray + 256,
+                                                          static_cast<uint32_t>(needed));
             mnNextResize = static_cast<uint32_t>(ceil(selected * mfMaxLoadFactor));
             return eastl::pair<bool, uint32_t>(true, selected);
         }
@@ -11024,10 +11027,10 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
         ::ServiceHubImpl *hub = GetHub();
         helloDone = false;
         memCheckDone = false;
-        TitleInfoImpl *title = DAT_00C1DA08->GetTitleInfo();
-        const char *clientString = DAT_00C1DA08->GetServerInfo()->GetClientString();
-        const char *clientType = DAT_00C1DA08->GetServerInfo()->GetClientType();
-        const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
+        TitleInfoImpl *title = g_feslTitleParameters->GetTitleInfo();
+        const char *clientString = g_feslTitleParameters->GetServerInfo()->GetClientString();
+        const char *clientType = g_feslTitleParameters->GetServerInfo()->GetClientType();
+        const char *locale = g_feslConnectionManager->GetSessionSettings()->locale;
         const char *platform = ClientPlatform(hub);
         Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
               clientType);
@@ -11052,10 +11055,10 @@ void Fesl::SystemService::RegisterHandlers()
 // FUNCTION: 0x0042EBD0
 void FUN_0042EBD0()
 {
-    ServiceHubImpl *hub = DAT_00C1D9E4;
+    ServiceHubImpl *hub = g_feslServiceHub;
     DAT_00C1D9FE = true;
-    if (DAT_00C1DA20)
-        DAT_00C1DA20->Tick();
+    if (g_feslConnectionManager)
+        g_feslConnectionManager->Tick();
     else
     {
         if (!hub)
@@ -11063,7 +11066,7 @@ void FUN_0042EBD0()
             DAT_00C1D9FE = false;
             return;
         }
-        if (!(DAT_00C1DA08->GetFrameworkParameters()->GetOptions() & 2))
+        if (!(g_feslTitleParameters->GetFrameworkParameters()->GetOptions() & 2))
             DirtySDK::NetConnIdle();
     }
     if (hub)
@@ -11076,8 +11079,8 @@ void FUN_0042EBD0()
 void Fesl::TelemetryManagerImpl::vf18()
 {
     DirtySDK::TelemApiStop(telemetry);
-    if (DAT_00C1D9E4->GetService0() && DAT_00C1D9E4->GetService0()->vf00())
-        DAT_00C1D9E4->GetService0()->vf00()->CancelByOwner(this);
+    if (g_feslServiceHub->GetService0() && g_feslServiceHub->GetService0()->vf00())
+        g_feslServiceHub->GetService0()->vf00()->CancelByOwner(this);
     connectionState = 2;
 }
 
@@ -11086,11 +11089,11 @@ void Fesl::TelemetryManagerImpl::vf18()
 Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, const char *clientString, int port,
                                         int environment)
 {
-    if (DAT_00C1DA08 == 0)
+    if (g_feslTitleParameters == 0)
     {
         FUN_0042E130();
     }
-    Fesl::TitleParametersImpl *object = DAT_00C1DA08;
+    Fesl::TitleParametersImpl *object = g_feslTitleParameters;
     object->Init(sku, version, clientString, port, environment);
     return object;
 }
@@ -11129,7 +11132,7 @@ TransactorImpl::~TransactorImpl()
 // FUNCTION: 0x0042F070
 void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
 {
-    if (!DAT_00C1D9E8 || !DAT_00C1D9E8->HasOutputCallback())
+    if (!g_feslDebug || !g_feslDebug->HasOutputCallback())
         return;
     eastl::fixed_string<char, 256> line;
     char text[256];
@@ -11175,7 +11178,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         sprintf(text, "%s%.127s", first ? "" : ", ", value);
         if (line.size() + strlen(text) >= line.capacity())
         {
-            DAT_00C1D9E8->Write(line.c_str());
+            g_feslDebug->Write(line.c_str());
             line.clear();
         }
         line.append(text, strlen(text));
@@ -11190,7 +11193,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         n = DirtySDK::TagFieldGetDelim(p, value, sizeof(value), "");
     }
     line.append("}\n", 2);
-    DAT_00C1D9E8->Write(line.c_str());
+    g_feslDebug->Write(line.c_str());
 }
 
 // Logs and sends one request through the transport, then frees the packet's payload.
@@ -11248,7 +11251,7 @@ void TransactorImpl::Idle(int now)
             queue.PopFront();
             return;
         }
-        DAT_00C1D9E8->Write("Queued packet missed from congestion, will try next idle.\n");
+        g_feslDebug->Write("Queued packet missed from congestion, will try next idle.\n");
     }
 }
 
@@ -11261,16 +11264,16 @@ ServiceHubImpl::~ServiceHubImpl()
 {
     for (int i = 0; i < 19; ++i)
         if (services[i])
-            DAT_00C1D9E8->Printf(0x100, "Error: Service #%i not cleaned up properly!!\n", i);
+            g_feslDebug->Printf(0x100, "Error: Service #%i not cleaned up properly!!\n", i);
     for (int j = 0; j < 9; ++j)
         if (managers[j])
-            DAT_00C1D9E8->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
+            g_feslDebug->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
 }
 
 // FUNCTION: 0x0042F920
 Fesl::TitleParametersImpl *ServiceHubImpl::GetTitleParameters()
 {
-    return DAT_00C1DA08;
+    return g_feslTitleParameters;
 }
 
 // FUNCTION: 0x0042F930
@@ -11358,7 +11361,7 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
     transport = 0;
     transactionTransport = 0;
 
-    const Fesl::FrameworkParameters *parameters = DAT_00C1DA08->GetFrameworkParameters();
+    const Fesl::FrameworkParameters *parameters = g_feslTitleParameters->GetFrameworkParameters();
     unsigned count = parameters->GetMaxDefaultSimultaneousTxnCount();
     transactions.reserve(count);
     if (count > 0)
@@ -11417,8 +11420,8 @@ Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
     {
         transactions.push_back();
         result = &transactions.back();
-        const Fesl::FrameworkParameters *params = DAT_00C1DA08->GetFrameworkParameters();
-        Fesl::Debug *log = DAT_00C1D9E8;
+        const Fesl::FrameworkParameters *params = g_feslTitleParameters->GetFrameworkParameters();
+        Fesl::Debug *log = g_feslDebug;
         unsigned count = transactions.size();
         log->Printf(0x100,
                     "Warning: You currently have %d simultaneous outbound transactions, "
@@ -11459,13 +11462,13 @@ void ServiceHubImpl::InitializeTransport()
     if (hostResolver)
         return;
     hostResolver = FUN_00428400(this);
-    feslConnection = FUN_00426D60(DAT_00C1DA08->GetFrameworkParameters()->GetPacketFragmentationSize());
+    feslConnection = FUN_00426D60(g_feslTitleParameters->GetFrameworkParameters()->GetPacketFragmentationSize());
     feslConnection->SetTimeout(0);
     TransactorImpl *transactor = new TransactorImpl(this);
     feslTransactor = transactor;
     feslConnection->SetListener(transactor);
     feslTransactor->transport = feslConnection;
-    feslTransactor->transactionTransport = &DAT_00BF1DDC;
+    feslTransactor->transactionTransport = &g_feslTransactionTransport;
     AddListener(feslTransactor);
 }
 
@@ -11479,7 +11482,7 @@ void ServiceHubImpl::FUN_00430100()
     theaterTransactor = new TransactorImpl(this);
     theaterConnection->SetListener(theaterTransactor);
     theaterTransactor->transport = theaterConnection;
-    theaterTransactor->transactionTransport = &DAT_00BF1DE0;
+    theaterTransactor->transactionTransport = &g_theaterTransactionTransport;
     AddListener(theaterTransactor);
     services[18] = FUN_004297C0(this);
 }
@@ -11492,7 +11495,7 @@ void ServiceHubImpl::StartTheaterLookup()
     FUN_00430100();
     theaterTransactor->stateNotifier->NotifyStateChange(1, 0);
 
-    const Fesl::ServerInfoImpl *source = DAT_00C1DA08->GetServerInfo();
+    const Fesl::ServerInfoImpl *source = g_feslTitleParameters->GetServerInfo();
     const char *host = source->GetTheaterHostOverride();
     int port = source->GetTheaterPortOverride();
     if (*host)
@@ -11504,7 +11507,7 @@ void ServiceHubImpl::StartTheaterLookup()
     }
     else
     {
-        Fesl::SessionSettings *settings = DAT_00C1DA20->GetSessionSettings();
+        Fesl::SessionSettings *settings = g_feslConnectionManager->GetSessionSettings();
         Fesl::HostResolver::Callbacks callbacks(this, &ServiceHubImpl::FUN_0041E3B0);
         Fesl::HostResolverImpl *lookup = hostResolver;
         lookup->vf10(source->GetClientString(), settings->locale, port, callbacks);
@@ -11516,15 +11519,15 @@ void ServiceHubImpl::StartTheaterLookup()
 // FUNCTION: 0x00430320
 void CoreServicesRegistration::Initialize()
 {
-    ServiceHubImpl *first = DAT_00C1D9E4;
-    first->services[6] = FUN_00427400(DAT_00C1D9E4);
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    DAT_00C1D9E4->services[4] = new ChunkService(hub);
-    ServiceHubImpl *second = DAT_00C1D9E4;
-    second->services[0] = FUN_0042B8B0(DAT_00C1D9E4);
-    ServiceHubImpl *third = DAT_00C1D9E4;
-    third->managers[5] = FUN_00443550(DAT_00C1D9E4);
-    DAT_00C1D9E4->InitializeTransport();
+    ServiceHubImpl *first = g_feslServiceHub;
+    first->services[6] = FUN_00427400(g_feslServiceHub);
+    ServiceHubImpl *hub = g_feslServiceHub;
+    g_feslServiceHub->services[4] = new ChunkService(hub);
+    ServiceHubImpl *second = g_feslServiceHub;
+    second->services[0] = FUN_0042B8B0(g_feslServiceHub);
+    ServiceHubImpl *third = g_feslServiceHub;
+    third->managers[5] = FUN_00443550(g_feslServiceHub);
+    g_feslServiceHub->InitializeTransport();
 }
 
 // FUNCTION: 0x004303C0
@@ -11580,7 +11583,7 @@ void TransactorImpl::SendBlocking(TxnPacket *request, TxnPacket *response, unsig
     entry->state = 1;
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     NullLogger *log = FUN_00425C00();
-    entry->debugError = log->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
+    entry->debugError = log->vf24(request, transactionTransport->vf14(g_feslServiceHub, request));
     if (!entry->debugError)
     {
         if (FUN_0042FB90(request, "->B"))
@@ -11591,10 +11594,10 @@ void TransactorImpl::SendBlocking(TxnPacket *request, TxnPacket *response, unsig
     }
     else
         ++submittedTransactionCount;
-    CriticalSection &clock = DAT_00BF1DD4;
+    CriticalSection &clock = g_globalCriticalSection;
     FUN_0042EBD0();
     clock.Sleep(10);
-    while (DAT_00C1DA20->GetConnectionState())
+    while (g_feslConnectionManager->GetConnectionState())
     {
         if (entry->state == 2 || entry->state == 0)
         {
@@ -11635,7 +11638,8 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
     transactionTransport->SetTransactionId(request, transaction->id);
     request->SetTransactionId(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
-    transaction->debugError = Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
+    transaction->debugError =
+        Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(g_feslServiceHub, request));
     if (!transaction->debugError ? FUN_0042FB90(request, "->N") : (++submittedTransactionCount, 0))
         errors.AddNewErrorCase(-111, callback, context);
 }
@@ -11649,7 +11653,7 @@ int TransactorImpl::Send(TxnPacket *request)
     if (requiredState != stateNotifier->GetValue())
         return -105;
     PendingTransaction *transaction = FUN_0042FC80();
-    CriticalSection &clock = DAT_00BF1DD4;
+    CriticalSection &clock = g_globalCriticalSection;
     unsigned timeout = clock.GetTickCount() + 10000;
     transaction->timeout = timeout;
     if (!deadline || timeout < deadline)
@@ -11660,7 +11664,7 @@ int TransactorImpl::Send(TxnPacket *request)
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     int result = 0;
     NullLogger *log = NullLogger::GetInstance();
-    transaction->debugError = log->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
+    transaction->debugError = log->vf24(request, transactionTransport->vf14(g_feslServiceHub, request));
     if (!transaction->debugError)
         result = FUN_0042FB90(request, "->O");
     else
@@ -11682,7 +11686,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
     if (size > 16)
     {
         length = 16;
-        Debug *debug = DAT_00C1D9E8;
+        Debug *debug = g_feslDebug;
         debug->Printf(0,
                       "TransactorImpl::Nonblock exceeded max payload size, "
                       "payload truncated from %d down to %d bytes\n",
@@ -11713,7 +11717,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         request->SetFlags(transactionTransport->vf18(request, 1, 0));
 
         transaction->debugError =
-            Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
+            Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(g_feslServiceHub, request));
         if (!transaction->debugError)
         {
             if (FUN_0042FB90(request, "->N"))
@@ -11741,7 +11745,7 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
     request->SetFlags(transactionTransport->vf18(request, 0, 0));
     int result = 0;
     Fesl::NullLogger *logger = Fesl::NullLogger::GetInstance();
-    if (!logger->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request)))
+    if (!logger->vf24(request, transactionTransport->vf14(g_feslServiceHub, request)))
         result = FUN_0042FB90(request, "->R");
     else
         ++submittedTransactionCount;
@@ -11751,11 +11755,11 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
 // FUNCTION: 0x00430B10
 ServiceHubImpl *FUN_00430B10()
 {
-    if (!DAT_00C1D9E4)
+    if (!g_feslServiceHub)
     {
-        DAT_00C1D9E4 = new ServiceHubImpl;
+        g_feslServiceHub = new ServiceHubImpl;
     }
-    return DAT_00C1D9E4;
+    return g_feslServiceHub;
 }
 
 // Collect the matching keys before erasing their registrations from the tree.
@@ -11799,7 +11803,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
         {
             FUN_0042F070(packet, "<-U");
             if (!FUN_00424B90(&data))
-                DAT_00C1D9E8->Printf(0, "Error: Unknown inbound txn (tid %d not found).  Dropping txn...\n", key);
+                g_feslDebug->Printf(0, "Error: Unknown inbound txn (tid %d not found).  Dropping txn...\n", key);
         }
         else if (entry->response)
         {
@@ -11854,24 +11858,24 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
 int FUN_004310B0(const Fesl::TitleParameters *p)
 {
     int status;
-    if (!p || p != DAT_00C1DA08)
+    if (!p || p != g_feslTitleParameters)
         status = -114;
     else
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
         {
             void *mem = malloc(sizeof(Fesl::AllocatorImpl));
-            DAT_00C1D9E0 = mem ? ::new (mem) Fesl::AllocatorImpl(FUN_0041CDD0, FUN_0041CDE0) : 0;
+            g_feslAllocator = mem ? ::new (mem) Fesl::AllocatorImpl(DefaultAllocFn, DefaultFreeFn) : 0;
             DAT_00C1D9FC = 1;
         }
-        if (!DAT_00C1D9E8)
+        if (!g_feslDebug)
         {
             Fesl::Debug::Init();
             DAT_00C1D9FD = 1;
         }
         FUN_00430B10();
         const Fesl::FrameworkParameters *framework = p->GetFrameworkParameters();
-        ServiceHubImpl *x = DAT_00C1D9E4;
+        ServiceHubImpl *x = g_feslServiceHub;
         status = Fesl::DefaultConnectionManager::FUN_00435AA0(x, framework->GetOptions());
         if (status)
         {

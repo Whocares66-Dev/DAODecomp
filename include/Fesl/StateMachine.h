@@ -24,10 +24,10 @@ class StateMachine
 
     static void operator delete(void *p)
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
+        if (g_feslAllocator)
+            g_feslAllocator->vf08_Free(p, 0);
         else
             free(p);
     }

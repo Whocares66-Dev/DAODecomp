@@ -112,5 +112,5 @@ class ConnectionManagerImpl : public ConnectionManager
 } // namespace Fesl
 
 // The connection manager DefaultConnectionManager::FUN_00435AA0 creates.
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
-Fesl::ConnectionManagerImpl *FUN_0041E260(); // 0x0041E260
+extern Fesl::ConnectionManagerImpl *g_feslConnectionManager;
+Fesl::ConnectionManagerImpl *GetConnectionManager(); // 0x0041E260

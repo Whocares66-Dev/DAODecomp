@@ -10,7 +10,7 @@
 //   0x00BF1DD4 in 0x00ACE470):
 //     slot 1: 0x0041E860 (Sleep import thunk)
 //     slot 2: 0x0041E870 (GetTickCount import thunk)
-//   Getter: 0x0041E850 (returns &DAT_00bf1dd4)
+//   Getter: 0x0041E850 (returns &g_globalCriticalSection)
 // Size 8 bytes (vptr + DirtySDK::NetCrit* crit).
 #include <stddef.h>
 

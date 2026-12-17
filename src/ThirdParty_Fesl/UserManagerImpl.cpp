@@ -518,7 +518,7 @@ void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const UserCallback 
 {
     UserCallbackEntry *out = callbacks.Add();
     void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
-    AccountService *service = FUN_0041E250()->GetService0();
+    AccountService *service = GetServiceHub()->GetService0();
     TransactorImpl *transactor = service->vf00();
     transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
     out->id = request->GetTransactionId();
@@ -536,7 +536,7 @@ void UserManagerImpl::vf44(__int64 *xuids, unsigned count, const UserCallback &c
     int size = (count + 8) * 32;
     char *p = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
     TxnPacket src(p, size);
-    FUN_0041E250()->GetService0()->vf28(&src, 0, 0, 0, 0, xuids, count);
+    GetServiceHub()->GetService0()->vf28(&src, 0, 0, 0, 0, xuids, count);
     FUN_00443B80(&src, callback);
     Fesl::Allocator::GetInstance()->vf08_Free(p, 2);
 }
@@ -550,7 +550,7 @@ void UserManagerImpl::vf34(__int64 *ids, unsigned count, const char **namespaces
         unsigned size = (count + 8) * 32;
         char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
         TxnPacket fields(buffer, size);
-        FUN_0041E250()->GetService0()->vf28(&fields, ids, count, 0, 0, 0, 0);
+        GetServiceHub()->GetService0()->vf28(&fields, ids, count, 0, 0, 0, 0);
         FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
     }
@@ -573,7 +573,7 @@ void UserManagerImpl::vf34(__int64 *ids, unsigned count, const char **namespaces
                 ++entry;
             } while (i < count);
         }
-        FUN_0041E250()->GetService0()->NuLookupUserInfoByNamespace(&fields, entries, count, 0, 0);
+        GetServiceHub()->GetService0()->NuLookupUserInfoByNamespace(&fields, entries, count, 0, 0);
         FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(entries, 2);
         Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
@@ -589,7 +589,7 @@ void UserManagerImpl::vf3C(const char **names, unsigned count, const char **name
         unsigned size = count * 0x50 + 0x100;
         char *mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
         TxnPacket fields(mem, size);
-        FUN_0041E250()->GetService0()->vf28(&fields, 0, 0, names, count, 0, 0);
+        GetServiceHub()->GetService0()->vf28(&fields, 0, 0, names, count, 0, 0);
         FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
     }
@@ -605,7 +605,7 @@ void UserManagerImpl::vf3C(const char **names, unsigned count, const char **name
             pairs[i].nameSpace = namespaces[i];
             pairs[i].userName = names[i];
         }
-        FUN_0041E250()->GetService0()->NuLookupUserInfoByNamespace(&fields, 0, 0, pairs, count);
+        GetServiceHub()->GetService0()->NuLookupUserInfoByNamespace(&fields, 0, 0, pairs, count);
         FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(pairs, 2);
         Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);

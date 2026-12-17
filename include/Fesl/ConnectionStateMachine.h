@@ -52,7 +52,7 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     int connectionState;
     int networkState;
     ConnectionSession *session; // +0x7C, 0x930 bytes built by 0x00435070
-    ::ServiceHubImpl *hub;      // +0x80, the first constructor argument (DAT_00C1D9E4 from 0x004310B0)
+    ::ServiceHubImpl *hub;      // +0x80, the first constructor argument (g_feslServiceHub from 0x004310B0)
     union {
         char text84First;  // +0x84, cleared by 0x00433B10
         char text84[0x80]; // +0x84, filled by 0x00431A30

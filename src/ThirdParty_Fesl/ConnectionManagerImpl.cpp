@@ -91,9 +91,9 @@ Fesl::StateHandler::~StateHandler()
 {
 }
 
-Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
+Fesl::ConnectionManagerImpl *g_feslConnectionManager = 0;
 
-__int64 FUN_00420D40();
+__int64 GetTime64();
 
 using namespace Fesl;
 
@@ -418,7 +418,7 @@ char *ConnectionManagerImpl::vf27()
 // FUNCTION: 0x00431880
 Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetServerTime()
 {
-    __int64 now = FUN_00420D40();
+    __int64 now = GetTime64();
     serverTime.SetFromTime64(serverTimeOffset + now);
     return &serverTime;
 }
@@ -441,7 +441,7 @@ Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetLocalServerTime()
 void Fesl::ConnectionManagerImpl::SetServerTime(FeslDateTime *time)
 {
     FeslDateTime now;
-    now.SetFromTime64(FUN_00420D40());
+    now.SetFromTime64(GetTime64());
     serverTimeOffset = time->ToTime64() - now.ToTime64();
 }
 
@@ -451,7 +451,7 @@ void Fesl::ConnectionManagerImpl::SetServerTimeFields(int month, int day, int ye
     FeslDateTime date;
     date.SetDateTime(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,
                      (unsigned char)second);
-    serverTimeOffset = date.ToTime64() - FUN_00420D40();
+    serverTimeOffset = date.ToTime64() - GetTime64();
 }
 
 // FUNCTION: 0x00431A10
@@ -481,7 +481,7 @@ void Fesl::ConnectionStateMachine::SetAccountSession(const char *text, const cha
     else
         strncpy(dst, text, 0x80);
     UserKey key(0, 0);
-    ServiceHubImpl *hub = DAT_00C1D9E4;
+    ServiceHubImpl *hub = g_feslServiceHub;
     GetUserManager(hub)->UpdateUserInfo(&key, id, name);
 }
 
@@ -543,7 +543,7 @@ bool CountryTable::vf08(const char *code, int day, int month, int year)
     if (!item)
         return false;
     int threshold = item->minimumAge;
-    FeslDateTime *date = FUN_0041E260()->GetLocalServerTime();
+    FeslDateTime *date = GetConnectionManager()->GetLocalServerTime();
     int years = date->year - year;
     int months = date->month - month;
     if (years < threshold)
@@ -558,7 +558,7 @@ bool Fesl::CountryTable::vf0C(const char *code, int day, int month, int year)
     if (!entry)
         return false;
     int threshold = entry->minimumAge2;
-    FeslDateTime *date = FUN_0041E260()->GetLocalServerTime();
+    FeslDateTime *date = GetConnectionManager()->GetLocalServerTime();
     int years = date->year - year;
     int months = date->month - month;
     if (years < threshold)
@@ -571,14 +571,14 @@ namespace Fesl
 // FUNCTION: 0x00431C80
 void ConnectionState1::OnActivate(const void *arg)
 {
-    DAT_00C1DA08->GetSubobject1D8()->InitializeServices();
+    g_feslTitleParameters->GetSubobject1D8()->InitializeServices();
     dispatcher->EnterState(3, arg);
 }
 
 // FUNCTION: 0x00431CB0
 void ConnectionState2::OnActivate(const void *)
 {
-    DAT_00C1DA08->GetSubobject1D8()->InitializeServices();
+    g_feslTitleParameters->GetSubobject1D8()->InitializeServices();
     dispatcher->EnterState(4, 0);
 }
 
@@ -598,7 +598,7 @@ void ConnectionState6::OnActivate(const void *arg)
 // FUNCTION: 0x00431D30
 void Fesl::ConnectionState6::vf20()
 {
-    DAT_00C1DA20->vf38();
+    g_feslConnectionManager->vf38();
     dispatcher->EnterState(7, 0);
 }
 
@@ -655,7 +655,7 @@ void ConnectionState13::vf50()
 void ConnectionState14::OnActivate(const void *arg)
 {
     ConnectionStateMachine *owner = GetConnectionStateMachine();
-    ServiceHubImpl *hub = DAT_00C1D9E4;
+    ServiceHubImpl *hub = g_feslServiceHub;
     owner->connectionState = 4;
     if (hub->managers[3])
     {
@@ -1455,8 +1455,8 @@ static inline ConnectionLifecycleListener *GetStateListener(ListenerList *list, 
 // FUNCTION: 0x00433370
 int Fesl::ConnectionStateMachine::StartSession()
 {
-    DAT_00C1DA08->GetSubobject1D8()->InitializeInitTimeServices();
-    ListenerList *list = DAT_00C1DA20->GetStateListeners();
+    g_feslTitleParameters->GetSubobject1D8()->InitializeInitTimeServices();
+    ListenerList *list = g_feslConnectionManager->GetStateListeners();
     list->Notify(&ConnectionLifecycleListener::vf04);
     for (unsigned i = 0; i < list->GetCount(); ++i)
     {
@@ -1507,7 +1507,7 @@ void ConnectionState13::vf44(const NameRequest *source)
 // FUNCTION: 0x00433580
 void ConnectionState15::OnActivate(const void *arg)
 {
-    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf10);
+    g_feslConnectionManager->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf10);
 }
 
 // FUNCTION: 0x004335A0
@@ -1526,18 +1526,18 @@ void ConnectionState18::vf0C()
 {
     if (active && GetConnectionStateMachine()->pendingOps <= 0)
     {
-        DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf18);
+        g_feslConnectionManager->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf18);
         ConnectionStateMachine *machine = GetConnectionStateMachine();
         if (machine->connectionState || machine->networkState)
         {
-            DAT_00C1DA20->vf39();
+            g_feslConnectionManager->vf39();
             GetConnectionStateMachine()->hub->DisconnectFesl();
             GetConnectionStateMachine()->connectionState = 0;
             GetConnectionStateMachine()->networkState = 0;
         }
         if (!GetConnectionStateMachine()->keepNetworkUp)
             DirtySDK::NetConnDisconnect();
-        DAT_00C1DA08->GetSubobject1D8()->ShutdownConnectTimeServices();
+        g_feslTitleParameters->GetSubobject1D8()->ShutdownConnectTimeServices();
         if (!activation.action)
         {
             if (!activation.operation)
@@ -1725,7 +1725,7 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
     if (!closing)
     {
         closing = true;
-        SystemService *system = DAT_00C1D9E4->GetService6();
+        SystemService *system = g_feslServiceHub->GetService6();
         if (system)
         {
             char buffer[256];
@@ -1870,8 +1870,8 @@ void ConnectionStateMachine::EndSession()
         if (handler)
             handler->vf0C();
     }
-    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf1C);
-    DAT_00C1DA08->GetSubobject1D8()->ShutdownInitTimeServices();
+    g_feslConnectionManager->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf1C);
+    g_feslTitleParameters->GetSubobject1D8()->ShutdownInitTimeServices();
 }
 
 // Unless authentication was bypassed, mode 1 enters state 16 and mode 0 reports an error.
@@ -1961,8 +1961,8 @@ static inline void NotifyConnectionReady(Fesl::ListenerList *list)
 void Fesl::ConnectionState5::OnActivate(const void *unused)
 {
     GetConnectionStateMachine()->networkState = 1;
-    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf14);
-    ListenerList *list = DAT_00C1DA20->GetStateListeners();
+    g_feslConnectionManager->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf14);
+    ListenerList *list = g_feslConnectionManager->GetStateListeners();
     bool ok = true;
     for (unsigned i = 0; ok && i < list->GetCount(); ++i)
     {
@@ -1985,7 +1985,7 @@ void Fesl::ConnectionState5::OnActivate(const void *unused)
     }
 }
 
-ServiceHubImpl *FUN_0041E250();
+ServiceHubImpl *GetServiceHub();
 
 // FUNCTION: 0x004341F0
 void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
@@ -1997,7 +1997,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         LoginReply msg(input);
         const char *encryptedLoginInfo = msg.encryptedLoginInfo;
         CopyText(GetConnectionStateMachine()->session->text46C, encryptedLoginInfo, sizeof(msg.encryptedLoginInfo));
-        UserManagerImpl *users = GetUserManager(FUN_0041E250());
+        UserManagerImpl *users = GetUserManager(GetServiceHub());
         users->SetCurrentUser(msg.nuid, msg.userId);
         const char *loginKey = msg.lkey;
         CopyText(GetConnectionStateMachine()->sessionText, loginKey, sizeof(msg.lkey));
@@ -2257,7 +2257,7 @@ namespace Fesl
 // FUNCTION: 0x00434AF0
 void Fesl::ConnectionState14::OnStateChange(int value, TransactorImpl *connection, int *error)
 {
-    ServiceHubImpl *hub = DAT_00C1D9E4;
+    ServiceHubImpl *hub = g_feslServiceHub;
     if (!value)
     {
         int code = -201;
@@ -2297,13 +2297,13 @@ static inline void NotifyLoginSuccess(Fesl::ListenerList *list, Fesl::SessionNam
     --list->dispatchDepth;
 }
 
-Fesl::CriticalSection *FUN_0041E850();
+Fesl::CriticalSection *GetGlobalCriticalSection();
 
 // FUNCTION: 0x00434B90
 void Fesl::ConnectionState15::vf0C()
 {
     bool ok = true;
-    ListenerList *c = DAT_00C1DA20->GetStateListeners();
+    ListenerList *c = g_feslConnectionManager->GetStateListeners();
     for (unsigned i = 0; ok && i < c->GetCount(); ++i)
     {
         ConnectionLifecycleListener *item = GetStateListener(c, i);
@@ -2317,7 +2317,7 @@ void Fesl::ConnectionState15::vf0C()
         }
         ok = state == 3 || state == 4;
         if (!ok)
-            item->vf20(FUN_0041E850()->GetTickCount());
+            item->vf20(GetGlobalCriticalSection()->GetTickCount());
     }
     if (!ok)
         return;
@@ -2394,14 +2394,15 @@ namespace Fesl
 // FUNCTION: 0x00434FD0
 void DefaultConnectionManager::FUN_00434FD0()
 {
-    if (DAT_00C1DA20)
+    if (g_feslConnectionManager)
     {
-        ConnectionStateMachine *dispatcher = static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->dispatcher;
+        ConnectionStateMachine *dispatcher =
+            static_cast<DefaultConnectionManager *>(g_feslConnectionManager)->dispatcher;
         if (dispatcher)
             dispatcher->EndSession();
-        DAT_00C1DA20->vf37();
-        delete DAT_00C1DA20;
-        DAT_00C1DA20 = 0;
+        g_feslConnectionManager->vf37();
+        delete g_feslConnectionManager;
+        g_feslConnectionManager = 0;
         delete dispatcher;
         NullLogger::GetInstance()->vf20();
     }
@@ -2665,29 +2666,30 @@ static inline FrameworkParametersImpl *GetFrameworkSettings(TitleParametersImpl 
 int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags)
 {
     int result = 0;
-    if (!DAT_00C1DA20)
+    if (!g_feslConnectionManager)
     {
-        DAT_00C1DA20 = new DefaultConnectionManager(new ConnectionStateMachine(hub, flags));
-        if (DAT_00C1DA20)
+        g_feslConnectionManager = new DefaultConnectionManager(new ConnectionStateMachine(hub, flags));
+        if (g_feslConnectionManager)
         {
-            DAT_00C1DA20->RegisterStates();
-            static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->listeners.extraEntry =
+            g_feslConnectionManager->RegisterStates();
+            static_cast<DefaultConnectionManager *>(g_feslConnectionManager)->listeners.extraEntry =
                 NullLogger::GetInstance()->vf30();
-            result = static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->dispatcher->StartSession();
+            result = static_cast<DefaultConnectionManager *>(g_feslConnectionManager)->dispatcher->StartSession();
             if (!result)
             {
-                if (DAT_00C1DA20->vf36() < 0)
+                if (g_feslConnectionManager->vf36() < 0)
                     result = -0x73;
                 else
                 {
-                    TitleParametersImpl *parameters = DAT_00C1DA08;
+                    TitleParametersImpl *parameters = g_feslTitleParameters;
                     if (GetFrameworkSettings(parameters)->lookup.address != 0)
                     {
                         FrameworkParametersImpl *fp = GetFrameworkSettings(parameters);
                         DirtySDK::SocketControl(0, 'ladr', fp->lookup.address, 0, 0);
                     }
-                    DAT_00C1DA08->Dump("Logging TitleParameters.");
-                    TelemetryManagerImpl *telemetry = static_cast<TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
+                    g_feslTitleParameters->Dump("Logging TitleParameters.");
+                    TelemetryManagerImpl *telemetry =
+                        static_cast<TelemetryManagerImpl *>(g_feslServiceHub->managers[7]);
                     if (telemetry)
                         telemetry->ReportSystemInfo();
                 }

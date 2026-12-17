@@ -24,19 +24,19 @@ class RegisteredService
 
     static void *operator new(size_t size)
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            return DAT_00C1D9E0->vf07_Allocate(size, 0);
+        if (g_feslAllocator)
+            return g_feslAllocator->vf07_Allocate(size, 0);
         return malloc(size);
     }
 
     static void operator delete(void *memory)
     {
-        if (!DAT_00C1D9E0)
+        if (!g_feslAllocator)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(memory, 0);
+        if (g_feslAllocator)
+            g_feslAllocator->vf08_Free(memory, 0);
         else
             free(memory);
     }

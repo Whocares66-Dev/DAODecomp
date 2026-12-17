@@ -99,7 +99,7 @@ class AchievementAward : public AchievementAwardBase
   private:
     static TransactionCanceller *Transactions()
     {
-        AchievementService *service = DAT_00C1D9E4->GetService1();
+        AchievementService *service = g_feslServiceHub->GetService1();
         return service ? service->vf00() : 0;
     }
 };

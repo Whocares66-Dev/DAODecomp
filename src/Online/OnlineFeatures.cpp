@@ -154,7 +154,7 @@ enum FieldFlags
 
 static inline Fesl::AchievementManager *GetProfileAchievementManager()
 {
-    return FUN_0041E250()->GetManager0();
+    return GetServiceHub()->GetManager0();
 }
 
 // Inline destructors emitted out of line for the constructors' unwinding.
@@ -351,7 +351,7 @@ void OnlineFeatures::BeginConnect()
 {
     if (isConnected == 0 && connectPending == 1)
     {
-        Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+        Fesl::ConnectionManagerImpl *target = GetConnectionManager();
         if (target != 0)
         {
             connectAttempts = connectAttempts + 1;
@@ -364,7 +364,7 @@ void OnlineFeatures::BeginConnect()
 // FUNCTION: 0x00474700
 void OnlineFeatures::BeginAccountCreationFlow()
 {
-    Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+    Fesl::ConnectionManagerImpl *target = GetConnectionManager();
     target->vf14();
 }
 
@@ -393,11 +393,11 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
 {
     if (count > 0)
     {
-        if (FUN_0041E250() != 0)
+        if (GetServiceHub() != 0)
         {
             if (storeAvailable == 0)
             {
-                ServiceHubImpl *t = FUN_0041E250();
+                ServiceHubImpl *t = GetServiceHub();
                 Fesl::AchievementManager *r = t->GetManager0();
                 if (r != 0)
                 {
@@ -407,7 +407,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
             }
             else
             {
-                ServiceHubImpl *t = FUN_0041E250();
+                ServiceHubImpl *t = GetServiceHub();
                 Fesl::UserManager *r = t->GetManager5();
                 if (r != 0)
                 {
@@ -415,12 +415,12 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
                     if (s != 0)
                     {
                         Fesl::AchievementService::Owner local[1];
-                        ServiceHubImpl *t2 = FUN_0041E250();
+                        ServiceHubImpl *t2 = GetServiceHub();
                         Fesl::UserManager *r2 = t2->GetManager5();
                         Fesl::UserInfo *s2 = r2->GetCurrentUser();
                         local[0].id = s2->GetUserId();
                         local[0].type = 1;
-                        ServiceHubImpl *t3 = FUN_0041E250();
+                        ServiceHubImpl *t3 = GetServiceHub();
                         Fesl::AchievementManager *r3 = t3->GetManager0();
                         r3->PrimarySlot54(local, names, count);
                         return 1;
@@ -486,9 +486,9 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
     }
     else
     {
-        if (FUN_0041E260() != 0)
+        if (GetConnectionManager() != 0)
         {
-            Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+            Fesl::ConnectionManagerImpl *target = GetConnectionManager();
             return target->vf17(termsAccepted);
         }
     }
@@ -522,7 +522,7 @@ void OnlineFeatures::OnAccountCreated(Fesl::AccountInfo *account)
 void OnlineFeatures::OnPersonaNameSuggested(Fesl::TextList *suggestions, Fesl::NameRequest *source)
 {
     Fesl::NameRequest request(suggestions->GetAt(0), true, 0, 0);
-    FUN_0041E260()->vf21(&request);
+    GetConnectionManager()->vf21(&request);
 }
 
 // FUNCTION: 0x00474A90 OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &)
@@ -592,7 +592,7 @@ ECBase::ECString OnlineFeatures::GetOnlineToken()
     {
         return g_emptyString;
     }
-    Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+    Fesl::ConnectionManagerImpl *p = GetConnectionManager();
     tok = ECBase::ECString(p->vf26());
     return tok;
 }
@@ -1382,7 +1382,7 @@ void OnlineFeatures::Disconnect()
 {
     if (isConnected != 0)
     {
-        Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+        Fesl::ConnectionManagerImpl *target = GetConnectionManager();
         if (target != 0)
         {
             target->vf24(5, "Disconnect");
@@ -1636,7 +1636,7 @@ void OnlineFeatures::ApplyOnlineOptions()
         dadm.installPromptInGame = opts->installPromptInGame.Get();
         dadm.optionsChanged = 1;
     }
-    ServiceHubImpl *o = FUN_0041E250();
+    ServiceHubImpl *o = GetServiceHub();
     Fesl::TelemetryManagerImpl *in = o->GetManager7();
     in->SetEnabled(opts->enableOnlineTelemetry.Get());
     SaveLogin();
@@ -1743,9 +1743,9 @@ void OnlineFeatures::ClearAchievementStatus(int index)
 // FUNCTION: 0x0047A2B0
 void OnlineFeatures::ResetAchievements()
 {
-    if (FUN_0041E250() != 0)
+    if (GetServiceHub() != 0)
     {
-        ServiceHubImpl *s = FUN_0041E250();
+        ServiceHubImpl *s = GetServiceHub();
         if (s->GetManager0() != 0)
         {
             Fesl::AchievementManager *t = GetProfileAchievementManager();
@@ -2308,7 +2308,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                     {
                         item.SetStringById(Gff4::FieldId::SaveprofileAccountName, name);
                         Gff4::BlockRef data;
-                        if (FUN_0041E250() && GetProfileAchievementManager())
+                        if (GetServiceHub() && GetProfileAchievementManager())
                         {
                             unsigned n = GetProfileAchievementManager()->GetLocalAchievementDataSize();
                             unsigned char *bytes = new unsigned char[n];
@@ -2402,14 +2402,14 @@ unsigned char Gff4::BlockRef::GetListElementByte(int index)
 // FUNCTION: 0x0047D3B0
 void OnlineFeatures::RequestTermsOfService()
 {
-    if (FUN_0041E250() != 0)
+    if (GetServiceHub() != 0)
     {
-        if (FUN_0041E250()->GetService0() != 0)
+        if (GetServiceHub()->GetService0() != 0)
         {
-            if (FUN_0041E250()->GetService0()->vf00() != 0)
+            if (GetServiceHub()->GetService0()->vf00() != 0)
             {
-                FUN_0041E250()->GetService0()->NuGetTos(termsOfServicePacket, countryCode.ToNarrow().c_str());
-                FUN_0041E250()->GetService0()->vf00()->SendRequest(
+                GetServiceHub()->GetService0()->NuGetTos(termsOfServicePacket, countryCode.ToNarrow().c_str());
+                GetServiceHub()->GetService0()->vf00()->SendRequest(
                     termsOfServicePacket, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
             }
         }
@@ -2428,7 +2428,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::
         return;
     if (!g_ClientOptions || !g_ClientOptions->enableOnlineTelemetry.Get() || !storeAvailable || !isConnected)
         return;
-    if (!FUN_0041E250() || !FUN_0041E250()->GetManager7())
+    if (!GetServiceHub() || !GetServiceHub()->GetManager7())
         return;
     ++partNumber;
     if (partNumber > 99)
@@ -2453,7 +2453,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::
 
     char payload[17] = {};
     strcpy(payload, value.ToNarrow().c_str());
-    FUN_0041E250()->GetManager7()->SubmitEvent(category, event, payload);
+    GetServiceHub()->GetManager7()->SubmitEvent(category, event, payload);
     if (!remaining.empty())
     {
         if (partNumber > 1)
@@ -2529,7 +2529,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 {
     {
         Fesl::AchievementGrantList *list = 0;
-        if (FUN_0041E250())
+        if (GetServiceHub())
         {
             Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
@@ -2564,7 +2564,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 
     {
         Fesl::AchievementGrantList *list = 0;
-        if (FUN_0041E250())
+        if (GetServiceHub())
         {
             Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
@@ -2601,7 +2601,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 // FUNCTION: 0x0047E150
 void OnlineFeatures::SyncAchievementsFromAwards()
 {
-    if (FUN_0041E250())
+    if (GetServiceHub())
     {
         Fesl::AchievementManager *store = GetProfileAchievementManager();
         if (store)
@@ -2642,7 +2642,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
         if (dragon.size() > 0x3f)
             dragon = dragon.Left(0x3f);
         Fesl::NameRequest text(dragon.ToNarrow().c_str(), true, 0, 0);
-        FUN_0041E260()->vf21(&text);
+        GetConnectionManager()->vf21(&text);
     }
     else if (g_clientExoApp != 0)
     {
@@ -2692,7 +2692,7 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
         gui->FillLanguageList();
         gui->accountCreationFlow = true;
     }
-    Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+    Fesl::ConnectionManagerImpl *target = GetConnectionManager();
     target->vf16(countryCode.ToNarrow().c_str());
     accountCreationAvailable = 1;
     canCreateAccount.Set(true);
@@ -2706,7 +2706,7 @@ void OnlineFeatures::OnPersonaListReceived(Fesl::TextList *personaList)
     loggingIn.Set(false);
     if (static_cast<int>(personaList->GetCount()) > 0)
     {
-        FUN_0041E260()->vf22(personaList->GetAt(0));
+        GetConnectionManager()->vf22(personaList->GetAt(0));
     }
     else
     {
@@ -2715,7 +2715,7 @@ void OnlineFeatures::OnPersonaListReceived(Fesl::TextList *personaList)
         if (name.size() > 0x3f)
             name = name.Left(0x3f);
         Fesl::NameRequest buffer(name.ToNarrow().c_str(), true, 0, 0);
-        FUN_0041E260()->vf21(&buffer);
+        GetConnectionManager()->vf21(&buffer);
     }
 }
 
@@ -2824,9 +2824,9 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
     buffer[length - 1] = 0;
     unsigned int imported = 0;
     char *end = strstr(entry, "@");
-    if (achievementsEnabled != 0 && FUN_0041E250() != 0)
+    if (achievementsEnabled != 0 && GetServiceHub() != 0)
     {
-        if (FUN_0041E250()->GetManager0() != 0)
+        if (GetServiceHub()->GetManager0() != 0)
         {
             GetProfileAchievementManager()->RemoveListener(this);
         }
@@ -2878,9 +2878,9 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
         end = strstr(entry, "@");
     }
 
-    if (achievementsEnabled != 0 && FUN_0041E250() != 0)
+    if (achievementsEnabled != 0 && GetServiceHub() != 0)
     {
-        if (FUN_0041E250()->GetManager0() != 0)
+        if (GetServiceHub()->GetManager0() != 0)
         {
             GetProfileAchievementManager()->AddListener(this);
         }
@@ -2981,7 +2981,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             msg.ToNarrow();
             text = text.Left(0xff);
         }
-        update.owner = Fesl::StatOwner(FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUserId(), 1);
+        update.owner = Fesl::StatOwner(GetServiceHub()->GetManager5()->GetCurrentUser()->GetUserId(), 1);
         update.count = 1;
         ATL::CW2AEX<128> narrowName(name.c_str());
         ATL::CW2AEX<128> narrowText(text.c_str());
@@ -3002,11 +3002,11 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             stat.text = 0;
         }
         update.stats = &stat;
-        FUN_0041E250()->GetService16()->UpdateStats(statsPacket, &update, 1);
+        GetServiceHub()->GetService16()->UpdateStats(statsPacket, &update, 1);
         if (statsPacket->HasError() != 1 && statsPacket->GetStatus() == FeslSuccess)
         {
-            FUN_0041E250()->GetService16()->vf00()->SendRequest(statsPacket, this,
-                                                                &OnlineFeatures::FormatFeslResultError, 0, 10000);
+            GetServiceHub()->GetService16()->vf00()->SendRequest(statsPacket, this,
+                                                                 &OnlineFeatures::FormatFeslResultError, 0, 10000);
             return true;
         }
         GetFeslErrorText(statsPacket->GetStatus(), 0, 0);
@@ -3129,7 +3129,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
         awardsReceived = 0;
         return;
     }
-    if (!FUN_0041E250())
+    if (!GetServiceHub())
         return;
     Fesl::AchievementManager *manager = GetProfileAchievementManager();
     if (!manager)
@@ -3296,8 +3296,8 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                     first = profile;
                 if (profile == *name)
                 {
-                    if (entry.HasField(Gff4::FieldId::SaveprofileLocalAchievementData) && FUN_0041E250() &&
-                        FUN_0041E250()->GetManager0())
+                    if (entry.HasField(Gff4::FieldId::SaveprofileLocalAchievementData) && GetServiceHub() &&
+                        GetServiceHub()->GetManager0())
                     {
                         Gff4::BlockRef data;
                         entry.GetStructFieldRef(&data, Gff4::FieldId::SaveprofileLocalAchievementData);
@@ -3369,14 +3369,14 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         memset(buf + 1, 0, 127);
         const char *keys = buf;
         Fesl::StatOwner owner;
-        owner.persona = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUserId();
+        owner.persona = GetServiceHub()->GetManager5()->GetCurrentUser()->GetUserId();
         owner.type = 1;
         strcpy(buf, name.ToNarrow().c_str());
-        FUN_0041E250()->GetService16()->GetStats(statsPacket, &owner, &keys, 1, flags, 0);
+        GetServiceHub()->GetService16()->GetStats(statsPacket, &owner, &keys, 1, flags, 0);
         if (statsPacket->HasError() != 1 && statsPacket->GetStatus() == FeslSuccess)
         {
-            FUN_0041E250()->GetService16()->vf00()->SendRequest(statsPacket, this, &OnlineFeatures::OnStatisticReceived,
-                                                                0, 10000);
+            GetServiceHub()->GetService16()->vf00()->SendRequest(statsPacket, this,
+                                                                 &OnlineFeatures::OnStatisticReceived, 0, 10000);
             return true;
         }
         GetFeslErrorText(statsPacket->GetStatus(), 0, 0);
@@ -3583,9 +3583,9 @@ void OnlineFeatures::Shutdown()
                 }
                 gameRecordsEnabled = 0;
             }
-            if (achievementsEnabled != 0 && FUN_0041E250() != 0)
+            if (achievementsEnabled != 0 && GetServiceHub() != 0)
             {
-                if (FUN_0041E250()->GetManager0() != 0)
+                if (GetServiceHub()->GetManager0() != 0)
                 {
                     GetProfileAchievementManager()->RemoveListener(this);
                     achievementsEnabled = 0;
@@ -3625,7 +3625,7 @@ void OnlineFeatures::Shutdown()
             {
                 offerMgr->ReleaseAllOfferSources();
             }
-            Fesl::ConnectionManagerImpl *eng = FUN_0041E260();
+            Fesl::ConnectionManagerImpl *eng = GetConnectionManager();
             if (eng != 0)
             {
                 eng->vf24(5, "Shutdown");
@@ -4102,7 +4102,7 @@ using ECBase::ECString;
 
 static inline Fesl::TxnService *SummaryService()
 {
-    return FUN_0041E250()->GetService10();
+    return GetServiceHub()->GetService10();
 }
 
 static inline TransactorImpl *SummaryTransactor()
@@ -4237,7 +4237,7 @@ bool OnlineFeatures::Initialize(const char *locale)
     bool result = false;
     if (!FUN_004310B0(title))
     {
-        FUN_0041E250()->GetManager7()->SetEnabled(1);
+        GetServiceHub()->GetManager7()->SetEnabled(1);
         if (achievementsEnabled)
         {
             GetProfileAchievementManager()->AddListener(this);
@@ -4248,7 +4248,7 @@ bool OnlineFeatures::Initialize(const char *locale)
         else
             loginEmail.Assign(L"");
         accountName.Set(loginEmail);
-        Fesl::ConnectionManagerImpl *connection = FUN_0041E260();
+        Fesl::ConnectionManagerImpl *connection = GetConnectionManager();
         if (connection)
         {
             connection->AddConnectionListener(this);
@@ -4270,7 +4270,7 @@ bool OnlineFeatures::Initialize(const char *locale)
             }
             else
                 LoadOrCreateProfile();
-            if (gameRecordsEnabled && FUN_0041E250() && SummaryService() && SummaryTransactor())
+            if (gameRecordsEnabled && GetServiceHub() && SummaryService() && SummaryTransactor())
                 SummaryTransactor()->RegisterCommandHandler(&DAT_00BF19E4, OnGameRecordCallback, this);
             result = true;
         }
@@ -4322,12 +4322,12 @@ void OnlineFeatures::Login()
                 }
             }
             SelectProfileForAccount();
-            Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+            Fesl::ConnectionManagerImpl *p = GetConnectionManager();
             p->vf20(loginEmail.ToNarrow().c_str(), loginPassword.ToNarrow().c_str(), true);
         }
         else
         {
-            Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+            Fesl::ConnectionManagerImpl *p = GetConnectionManager();
             p->vf19(loginToken.ToNarrow().c_str());
         }
     }
@@ -4367,7 +4367,7 @@ void OnlineFeatures::Logout()
         {
             login->ResetAccountCreationChoices();
         }
-        Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+        Fesl::ConnectionManagerImpl *p = GetConnectionManager();
         if (p != 0)
         {
             p->vf24(5, "Logout");
@@ -4388,7 +4388,7 @@ void OnlineFeatures::Logout()
     }
     else
     {
-        Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+        Fesl::ConnectionManagerImpl *p = GetConnectionManager();
         p->vf11();
     }
 }
@@ -4425,9 +4425,9 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))
         gui->ShowScene(ScriptConst::GUI_LOGIN_CONNECTING);
     SelectProfileForAccount();
-    if (FUN_0041E260())
+    if (GetConnectionManager())
     {
-        FUN_0041E260()->vf13(&fields, true);
+        GetConnectionManager()->vf13(&fields, true);
     }
     return false;
 }
@@ -4691,7 +4691,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                     if (item.block)
                     {
                         item.SetStringById(Gff4::FieldId::SaveprofileAccountName, &name);
-                        if (FUN_0041E250() && GetProfileAchievementManager())
+                        if (GetServiceHub() && GetProfileAchievementManager())
                         {
                             unsigned size = GetProfileAchievementManager()->GetLocalAchievementDataSize();
                             unsigned char *data = new unsigned char[size];
