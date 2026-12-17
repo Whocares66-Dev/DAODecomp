@@ -77,7 +77,7 @@
 #include "Animation/ModelAnimationNode.h"
 #include "Math/PointUA4f.h"
 #include "Gff4/FlatFile.h"
-#include "EC/ModelPlacementOverrides.h"
+#include "GraphicsStructures/UserParamMap.h"
 #include <stdlib.h>
 
 ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
@@ -4414,13 +4414,8 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     SyncUmbraProxyVisibility();
 }
 
-namespace EC
-{
-// FUNCTION: 0x0054E770
-ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(v)
-{
-}
-} // namespace EC
+// FUNCTION: 0x0054E770 ECBase::ECHashMap<ECBase::ECString,Math::VectorUA4f>::ECHashMap
+template ECBase::ECHashMap<ECBase::ECString, Math::VectorUA4f>::ECHashMap(Math::VectorUA4f);
 
 // FUNCTION: 0x0054E7E0
 Animation::ModelAnimationTree::Entry::Entry(bool flag, float time)

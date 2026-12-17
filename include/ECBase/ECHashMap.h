@@ -27,6 +27,13 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     ECHashMap(const ECHashMap &other) : Base(other)
     {
     }
+    // Likewise assigns only the hash_map: EC::ModelPlacement::operator= 0x005CEDD0 copies its user parameter map
+    // with _Hash::_Copy 0x005CD750 alone, the defaults untouched.
+    ECHashMap &operator=(const ECHashMap &other)
+    {
+        Base::operator=(other);
+        return *this;
+    }
     ~ECHashMap()
     {
     }

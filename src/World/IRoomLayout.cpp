@@ -504,7 +504,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
                 Math::Vector4f value = elem.ReadFloatVector4(
                     elem.GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelUserParamValue), defaults);
                 Math::VectorUA4f src(&value.x);
-                record->overrides.parameters[key] = src;
+                record->overrides[key] = src;
             }
             ++i;
         } while (i < count);

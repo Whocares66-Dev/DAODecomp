@@ -3,8 +3,8 @@
 // characters through Crc32Wide, as for ECHashParams<const wchar_t*>. The XML
 // attribute map's lower_bound (0x00A28B50, a hash_map<ECString, ECString>)
 // hashes its key with Crc32Wide 0x004CA9A0.
-// No comparator object (an empty class): ModelPlacementOverrides' constructor
-// 0x0054E770 builds its map's traits in the argument area.
+// No comparator object (an empty class): the user parameter map's constructor
+// (ECHashMap<ECString, VectorUA4f> 0x0054E770) builds its map's traits in the argument area.
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECString.h"
 

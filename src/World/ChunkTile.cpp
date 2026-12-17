@@ -82,7 +82,6 @@
 #include "WorldDatabase.h"
 #include "FixedArray.h"
 #include "CCArea.h"
-#include "EC/ModelPlacementOverrides.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Math/Math.h"
 
@@ -1232,14 +1231,7 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
     } while (i < total);
 }
 
-namespace EC
-{
-// FUNCTION: 0x005CED70
-ModelPlacementOverrides::ModelPlacementOverrides(const ModelPlacementOverrides &other) : parameters(other.parameters)
-{
-}
-
-} // namespace EC
+// FUNCTION: 0x005CED70 ECBase::ECHashMap<ECBase::ECString,Math::VectorUA4f,ECBase::ECHashParams<ECBase::ECString> >::ECHashMap(const ECBase::ECHashMap<ECBase::ECString,Math::VectorUA4f,ECBase::ECHashParams<ECBase::ECString> > &)
 
 // FUNCTION: 0x005CEDD0
 EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &other)
@@ -1249,7 +1241,7 @@ EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &othe
     scale = other.scale;
     defaultAnimation = other.defaultAnimation;
     blendTreeName = other.blendTreeName;
-    overrides.parameters = other.overrides.parameters;
+    overrides = other.overrides;
     objectParams.operator=(other.objectParams);
     cutAwayOverride = other.cutAwayOverride;
     isProp = other.isProp;
