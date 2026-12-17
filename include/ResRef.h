@@ -17,10 +17,7 @@ class ResRef : public CResRef
     ResRef(const ECBase::ECString &s) : CResRef(s)
     {
     }
-    __forceinline ResRef(const char *name, unsigned char length)
-    {
-        Set(name, length);
-    }
+    ResRef(const char *name, unsigned char length);
     // 0x00A29E70: copies up to `length` characters of name, clearing the rest
     ResRef *Set(const char *name, unsigned char length);
     // 0x00A29EE0: assigns the NUL-terminated name to the string

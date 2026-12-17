@@ -27,6 +27,22 @@ ResRef *ResRef::Set(const char *name, unsigned char length)
     return this;
 }
 
+ResRef::ResRef(const char *name, unsigned char length)
+{
+    if (name != 0)
+    {
+        if (length >= 0x20)
+        {
+            length = 0x20;
+        }
+        unsigned char count = (unsigned char)(0x20 - length);
+        memset(this->name + (0x20 - count), 0, count);
+        memcpy(this->name, name, 0x20 - count);
+        return;
+    }
+    memset(this->name, 0, sizeof(this->name));
+}
+
 // FUNCTION: 0x00A29EE0
 void ResRef::ToString(ECBase::ECString *outString) const
 {

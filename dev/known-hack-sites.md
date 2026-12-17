@@ -1002,9 +1002,6 @@ Not explained:
   out of line (711 bytes differ).
 - CCObject.h `__forceinline DeliverNamedEvent` (ECString by value; six call sites in four units, all expanded in the
   exe): kept as a helper.
-- ResRef.h `__forceinline ResRef(const char *, unsigned char)` (CResGFF::ReadFieldCResRef 0x00A37130, its one caller):
-  as plain `inline` the constructor is called and the body has 0 differing bytes, but the call target 0x00A29E70 is
-  named `ResRef::Set` (the constructor's body folds with Set's).
 - ECFileAccess/Aliases.h `__forceinline Entry()` and `noinline AliasNode()`: the node as two strings (name, path) with
   `AliasNode()` defined out of line in Aliases.cpp matches Aliases.cpp, and the constructor body equals the exe's
   0x005B6E30 (`std::pair<ECString, ECString>::pair`, with which it folds), but the header's declaration count drops
