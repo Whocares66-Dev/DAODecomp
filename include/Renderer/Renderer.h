@@ -106,7 +106,6 @@ class Renderer
     unsigned char drawPhysicsDebug;                              // +0x45 (EndRender 0x004598F0 tests it before
                                                                  // DrawPhysicsDebug)
     unsigned char ownSwapChain;                                  // +0x46
-    char pad_0047[0x1];                                          // +0x47
     int clearFlags;                                              // +0x48
     int unk4C;                                                   // +0x4C
     ClearColor clearColor;                                       // +0x50
@@ -114,7 +113,6 @@ class Renderer
     FrameBufferEffects *savedFrameEffects;                       // +0x74
     MoviePlayerInternal *moviePlayer78;                          // +0x78
     unsigned char sceneRenderingEnabled;                         // +0x7C
-    char pad_007D[0x3];                                          // +0x7D
 };
 
 // The address library names the screenshot queue's default element (0x00C1EBB0) after this class.
