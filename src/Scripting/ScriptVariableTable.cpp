@@ -127,18 +127,7 @@ Gff4::Block *Gff4::File::NewFloatValue(const float *value)
 // attachedPointers as raw pointers (unlike the deep-copying copy constructor
 // 0x0069CB10), which would double-free if the source is destroyed while the
 // destination remains live.
-// FUNCTION: 0x00702650
-CScriptEvent &CScriptEvent::operator=(const CScriptEvent &source)
-{
-    CDataArrays::operator=(source);
-    type = source.type;
-    creator = source.creator;
-    target = source.target;
-    ownScript = source.ownScript;
-    resourceNames = source.resourceNames;
-    attachedPointers = source.attachedPointers;
-    return *this;
-}
+// FUNCTION: 0x00702650 CScriptEvent::operator=
 
 // FUNCTION: 0x007026C0
 void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
