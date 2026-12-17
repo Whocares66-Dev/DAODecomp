@@ -211,7 +211,7 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
     }
     if (b->blendProgress >= 1.0f)
     {
-        rawPosition.v = b->targetOrOffset.v;
+        rawPosition = b->targetOrOffset;
         return true;
     }
     float progress = b->blendProgress;
@@ -232,7 +232,7 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
     }
     }
     Math::Vector4f position;
-    rawPosition.v = Vector3::Lerp(&position, &b->startOrFocus, &b->targetOrOffset, progress)->v;
+    rawPosition = *Vector3::Lerp(&position, &b->startOrFocus, &b->targetOrOffset, progress);
     return false;
 }
 
@@ -277,8 +277,8 @@ bool CameraRig::UpdateCutsceneCamera(float dt, CameraRigBehaviour *record)
     Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
     if (GetCutsceneCameraView(&position, &rotation, &fov))
     {
-        rawPosition.v = position.v;
-        finalPosition.v = position.v;
+        rawPosition = position;
+        finalPosition = position;
         orientation = rotation;
         fieldOfViewDegrees = fov;
     }
@@ -1023,7 +1023,7 @@ void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind
     diff.v = _mm_sub_ps(p->v, finalPosition.v);
     if (seconds == 0.0f || sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) < Math::EPSILON)
     {
-        finalPosition.v = p->v;
+        finalPosition = *p;
         return;
     }
     unsigned i = AddBehaviour(BehaviourPositionBlend, 0);
@@ -1117,7 +1117,7 @@ void CameraRig::Update(float dtSeconds)
     }
     const double step = 0.015f;
 
-    rawPosition.v = finalPosition.v;
+    rawPosition = finalPosition;
     bool completed = false;
     int stepQuotient = static_cast<int>(dtSeconds / -step);
     float remainingSeconds = dtSeconds;
