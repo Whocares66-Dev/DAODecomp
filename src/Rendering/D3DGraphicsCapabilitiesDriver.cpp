@@ -26,7 +26,7 @@ bool NvapiStatusIsError(int status)
     {
         return false;
     }
-    FUN_00A1E7A4(status, buf);
+    NvAPI_GetErrorMessage(status, buf);
     return true;
 }
 } // namespace D3DDriver
@@ -104,16 +104,16 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
             vendor = 0;
             if (!D3DDriver::NvapiStatusIsError(NvAPI_Initialize()))
             {
-                if (D3DDriver::NvapiStatusIsError(FUN_00A1E870(dev, 0x926239e2)))
+                if (D3DDriver::NvapiStatusIsError(NvAPI_D3D_RegisterApp(dev, 0x926239e2)))
                 {
                     DAO_LOG(0x79, L"Failed to register the nVidia driver.");
                 }
                 unsigned int logicalCount, physicalCount;
-                if (!D3DDriver::NvapiStatusIsError(FUN_00A1E7C8(logicalGPUs, &logicalCount)) &&
-                    !D3DDriver::NvapiStatusIsError(FUN_00A1E7C2(physicalGPUs, &physicalCount)))
+                if (!D3DDriver::NvapiStatusIsError(NvAPI_EnumLogicalGPUs(logicalGPUs, &logicalCount)) &&
+                    !D3DDriver::NvapiStatusIsError(NvAPI_EnumPhysicalGPUs(physicalGPUs, &physicalCount)))
                 {
                     s[0] = 0x1001c;
-                    if (FUN_00A1E86A(dev, s) == 0)
+                    if (NvAPI_D3D_GetCurrentSLIState(dev, s) == 0)
                     {
                         gpuCount = s[2];
                     }
@@ -128,7 +128,7 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
                     DAO_LOG(0xaa, L"Detected %d Nvidia GPU(s) present.", gpuCount);
                     aaOverrideEnabled = 0;
                     int x, y, z;
-                    if (FUN_00A1E948(dev, &x, &y, &z) == 0 && (x != 0 || y != 0))
+                    if (NvAPI_D3D9_QueryAAOverrideMode(dev, &x, &y, &z) == 0 && (x != 0 || y != 0))
                         aaOverrideEnabled = 1;
                     detected = true;
                 }

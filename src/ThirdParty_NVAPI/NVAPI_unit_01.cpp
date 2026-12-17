@@ -79,7 +79,7 @@ int __cdecl NvAPI_Initialize()
     }
 
 // FUNCTION: 0x00A1E7A4
-int __cdecl FUN_00A1E7A4(int status, char *buf)
+int __cdecl NvAPI_GetErrorMessage(int status, char *buf)
 {
     return g_nvapiSlots[0].function(status, buf);
 }
@@ -90,13 +90,13 @@ NVAPI_STUB(3)
 NVAPI_STUB(4)
 
 // FUNCTION: 0x00A1E7C2
-int __cdecl FUN_00A1E7C2(void *buf, unsigned int *v)
+int __cdecl NvAPI_EnumPhysicalGPUs(void *buf, unsigned int *v)
 {
     return g_nvapiSlots[5].function(buf, v);
 }
 
 // FUNCTION: 0x00A1E7C8
-int __cdecl FUN_00A1E7C8(void *buf, unsigned int *v)
+int __cdecl NvAPI_EnumLogicalGPUs(void *buf, unsigned int *v)
 {
     return g_nvapiSlots[6].function(buf, v);
 }
@@ -129,13 +129,13 @@ NVAPI_STUB(31)
 NVAPI_STUB(32)
 
 // FUNCTION: 0x00A1E86A
-int __cdecl FUN_00A1E86A(void *dev, void *s)
+int __cdecl NvAPI_D3D_GetCurrentSLIState(void *dev, void *s)
 {
     return g_nvapiSlots[33].function(dev, s);
 }
 
 // FUNCTION: 0x00A1E870
-int __cdecl FUN_00A1E870(void *dev, unsigned int id)
+int __cdecl NvAPI_D3D_RegisterApp(void *dev, unsigned int id)
 {
     return g_nvapiSlots[34].function(dev, id);
 }
@@ -177,7 +177,7 @@ NVAPI_STUB(68)
 NVAPI_STUB(69)
 
 // FUNCTION: 0x00A1E948
-int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c)
+int __cdecl NvAPI_D3D9_QueryAAOverrideMode(void *dev, int *a, int *b, int *c)
 {
     return g_nvapiSlots[70].function(dev, a, b, c);
 }

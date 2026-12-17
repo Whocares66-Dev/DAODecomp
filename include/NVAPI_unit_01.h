@@ -1,16 +1,16 @@
 #pragma once
 
 // Free functions defined in NVAPI_unit_01.cpp, declared here once for all users.
-int FUN_00A1E7A4(int, char *);
+int NvAPI_GetErrorMessage(int, char *);
 
 int NvAPI_Initialize();
 
-int FUN_00A1E870(void *, unsigned int);
+int NvAPI_D3D_RegisterApp(void *, unsigned int);
 
-int FUN_00A1E7C8(void *, unsigned int *);
+int NvAPI_EnumLogicalGPUs(void *, unsigned int *);
 
-int FUN_00A1E7C2(void *, unsigned int *);
+int NvAPI_EnumPhysicalGPUs(void *, unsigned int *);
 
-int FUN_00A1E86A(void *, void *);
+int NvAPI_D3D_GetCurrentSLIState(void *, void *);
 
-int FUN_00A1E948(void *, int *, int *, int *);
+int NvAPI_D3D9_QueryAAOverrideMode(void *, int *, int *, int *);
