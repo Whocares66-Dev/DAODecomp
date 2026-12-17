@@ -3790,11 +3790,7 @@ void Actor::ActionLinkToActor::CollectDependencies(Core::ListQueue<Actor *> &act
 
 // From
 // src/Conversation/0x007D7640_EC_Cutscene_Actor_FollowerAniHackEntry_FollowerAniHackEntry.cpp
-// FUNCTION: 0x007D7640
-EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry(const FollowerAniHackEntry &src)
-    : name(src.name), list0(src.list0), list1(src.list1)
-{
-}
+// FUNCTION: 0x007D7640 EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry(const EC::Cutscene::Actor::FollowerAniHackEntry &)
 
 static inline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
 {

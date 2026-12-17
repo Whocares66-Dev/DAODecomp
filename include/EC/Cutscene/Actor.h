@@ -129,11 +129,10 @@ class __declspec(align(16)) Actor
     class FollowerAniHackEntry
     {
       public:
-        FollowerAniHackEntry();                                // 0x007D7CE0
-        FollowerAniHackEntry(const FollowerAniHackEntry &src); // 0x007D7640
-        ECBase::ECString name;                                 // +0x00
-        ECBase::ECDynArray<ECBase::ECString> list0;            // +0x1C
-        ECBase::ECDynArray<ECBase::ECString> list1;            // +0x2C
+        FollowerAniHackEntry();                     // 0x007D7CE0
+        ECBase::ECString name;                      // +0x00
+        ECBase::ECDynArray<ECBase::ECString> list0; // +0x1C
+        ECBase::ECDynArray<ECBase::ECString> list1; // +0x2C
     };
 
     Actor(Gff4::StructReader *reader, CutscenePlayer *player); // 0x007DFC60
