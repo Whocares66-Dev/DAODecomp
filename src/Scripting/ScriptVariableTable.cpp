@@ -42,6 +42,8 @@ unsigned int g_scriptVarTemplateSVS1;
 unsigned int g_scriptVarTemplateSVO1;
 unsigned int g_scriptVarTemplateSVR1;
 
+// FUNCTION: 0x007023D0 CGameEffect::operator=
+
 // FUNCTION: 0x00702490
 bool ScriptVariableTable::SaveStructHasList(Gff4::BlockRef *saveStruct)
 {

@@ -44,7 +44,6 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "CGameEffect.h"
 #include "CGameObject.h"
 #include "Gff4/Field.h"
 #include "Gff4/Template.h"
@@ -828,29 +827,6 @@ void HideGUIScreenMessage::vf24(int, int)
 
 void HideGUIScreenMessage::vf28(int)
 {
-}
-
-// FUNCTION: 0x007023D0
-CGameEffect &CGameEffect::operator=(const CGameEffect &source)
-{
-    CDataArrays::operator=(source);
-    id = source.id;
-    effectType = source.effectType;
-    durationType = source.durationType;
-    duration = source.duration;
-    elapsed = source.elapsed;
-    animation = source.animation;
-    animationPriority = source.animationPriority;
-    flags = source.flags;
-    creatorId = source.creatorId;
-    abilityId = source.abilityId;
-    invalid = source.invalid;
-    syncState = source.syncState;
-    started = source.started;
-    engineParams = source.engineParams;
-    vfxHandle = source.vfxHandle;
-    aoeObjectId = source.aoeObjectId;
-    return *this;
 }
 
 // FUNCTION: 0x00AD73D0 `HideGUIScreenMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
