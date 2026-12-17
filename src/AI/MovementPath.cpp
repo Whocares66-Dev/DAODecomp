@@ -278,7 +278,7 @@ void MovementPath::HoldAtWaypoint()
         const Vector3 *src = p->GetWaypoint(index);
         Math::Vector4f local;
         local.CopyXYZ(&src->x);
-        heldWaypoint.v = local.v;
+        heldWaypoint = local;
         holdState = 1;
         return;
     }
