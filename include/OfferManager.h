@@ -72,9 +72,8 @@ class OfferManager
     ECBase::ECDynArray<Offer> offers80;                     // +0x80
     unsigned char addInTelemetryPending;                    // +0x90
     unsigned char offerAlertPending;                        // +0x91
-    char pad_0092[2];
-    int entitlementStatus;         // +0x94: 404, the response title, or 200 for a content list
-    unsigned char sourcesReleased; // +0x98
-    unsigned char offersLoaded;    // +0x99
-    unsigned char unk9A;           // +0x9A
+    int entitlementStatus;                                  // +0x94: 404, the response title, or 200 for a content list
+    unsigned char sourcesReleased;                          // +0x98
+    unsigned char offersLoaded;                             // +0x99
+    unsigned char unk9A;                                    // +0x9A
 };
