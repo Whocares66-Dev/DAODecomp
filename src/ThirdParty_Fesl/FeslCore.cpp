@@ -5802,7 +5802,7 @@ void TransactorImpl::FUN_00425060(Fesl::PendingTransaction *transaction)
 
 // Processes debug error overrides for pending transactions.
 // FUNCTION: 0x004250D0
-void TransactorImpl::FUN_004250D0()
+void TransactorImpl::ProcessDebugErrorOverrides()
 {
     unsigned n = transactions.size();
     for (unsigned i = 0; i < n; ++i)
@@ -8923,7 +8923,7 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
 
 // Handles a request timeout and dispatches its callback if present.
 // FUNCTION: 0x00429F00
-void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int status)
+void TransactorImpl::HandleTimeout(Fesl::PendingTransaction *transaction, int status)
 {
     if (transaction)
     {
@@ -8969,7 +8969,7 @@ void TransactorImpl::FUN_0042A010(unsigned now)
                 unsigned entryDeadline = entry->timeout;
                 if (now >= entryDeadline)
                 {
-                    FUN_00429F00(entry, -102);
+                    HandleTimeout(entry, -102);
                     clean = false;
                 }
                 else
@@ -10898,7 +10898,7 @@ static inline Fesl::PendingTransaction *FindPendingTransaction(TransactorImpl *s
 // FUNCTION: 0x0042E340
 void TransactorImpl::FUN_0042E340(int value)
 {
-    FUN_00429F00(FindPendingTransaction(this, value), -0x68);
+    HandleTimeout(FindPendingTransaction(this, value), -0x68);
 }
 
 // FUNCTION: 0x0042E390
@@ -10913,7 +10913,7 @@ void TransactorImpl::CancelByOwner(const void *owner)
             if (transaction->callback.receiver == owner)
             {
                 DAT_00C1D9E8->Printf(0x100, "canceling transaction %i due to object deletion.\n", transaction->id);
-                FUN_00429F00(transaction, -104);
+                HandleTimeout(transaction, -104);
             }
         }
     }
@@ -11213,7 +11213,7 @@ int FUN_0042F420(Fesl::TxnPacket *request, const char *direction, Fesl::AriesCon
 void TransactorImpl::Idle(int now)
 {
     if (submittedTransactionCount > 0)
-        FUN_004250D0();
+        ProcessDebugErrorOverrides();
 
     ErrorCase rec;
     rec.statusCallback.Clear();
