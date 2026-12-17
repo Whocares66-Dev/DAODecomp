@@ -289,20 +289,9 @@ void GUI::GUIStore::RegisterClass()
     }
 }
 
-// FUNCTION: 0x0072A0C0
-SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &other)
-    : Messages::Observer(other), text(other.text), resolved(other.resolved), dirty(other.dirty),
-      singlePath(other.singlePath), finalAttribute(other.finalAttribute), reserved38(other.reserved38),
-      delay(other.delay), elapsed(other.elapsed)
-{
-}
+// FUNCTION: 0x0072A0C0 SmartData::TokenStringObserver::TokenStringObserver(const SmartData::TokenStringObserver &)
 
-// FUNCTION: 0x0072A160
-GUI::GUIStore::GUIStore(const GUIStore &other)
-    : GUIScene(other), backpackView(other.backpackView), storeView(other.storeView),
-      backpackNotifier(other.backpackNotifier), storeNotifier(other.storeNotifier)
-{
-}
+// FUNCTION: 0x0072A160 GUI::GUIStore::GUIStore(const GUI::GUIStore &)
 
 // FUNCTION: 0x0072A250
 SmartData::SmartObject *GUI::GUIStore::Clone()

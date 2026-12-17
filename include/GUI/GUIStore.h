@@ -30,7 +30,6 @@ class GUIStore : public GUIScene
     virtual void OnShow();                   // override slot 5, 0x007296B0
     virtual void Close();                    // override slot 6, 0x00729820
     GUIStore();                              // 0x00729D60
-    GUIStore(const GUIStore &other);         // 0x0072A160
 
     typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> ItemViewAttribute;
 

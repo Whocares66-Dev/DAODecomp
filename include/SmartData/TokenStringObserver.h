@@ -44,7 +44,6 @@ class TokenStringObserver : public Messages::Observer
     // is stored as the float at +0x3C (0x005C7A67 fld [esp+0x24], fstp
     // [esi+0x3C])
     TokenStringObserver(const ECBase::ECString *path, float delay);     // 0x005C7A20
-    TokenStringObserver(const TokenStringObserver &other);              // 0x0072A0C0, ret 4
     virtual void OnNotify(void *attribute);                             // slot 0, 0x005C7550
     virtual void OnNotifierDestroyed(Messages::Observable *observable); // slot 1, 0x005C7580
     virtual ~TokenStringObserver();                                     // slot 2, 0x005C7820 (the body 0x005C7660)
@@ -65,7 +64,6 @@ class TokenStringObserver : public Messages::Observer
                                 // (0x005C7557), tested by Update (0x005C7CFC)
     bool singlePath;            // +0x32: 1 in the constructor (0x005C7A92); tested by
                                 // Resolve (0x005C7B11)
-    unsigned char pad_0033;     // +0x33: nothing reads or writes it
     IAttribute *finalAttribute; // +0x34: 0 in the constructor (0x005C7A88); the
                                 // ResolvePath result stored by Resolve (0x005C7B4B)
     int reserved38;             // +0x38: -1 in the constructor (0x005C7A8B)
