@@ -513,8 +513,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
     for (unsigned i = 0; i < count; ++i)
     {
         Gff4::StructReader entry = ReadChild(list, i);
-        Gff4::TemplateView label;
-        if (entry.GetTemplateView(&label)->GetLabel() == 'tame')
+        if (entry.GetTemplateView().GetLabel() == 'tame')
         {
             EmitterPhysicsBindRule attachment;
             attachment.type = ReadEntryDword(&entry, Gff4::FieldId::MMHEmitterEmitterAttachmentType, 0);
@@ -555,8 +554,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
         do
         {
             Gff4::StructReader elementReader = ReadChild(list, *entry);
-            Gff4::TemplateView view;
-            if (elementReader.GetTemplateView(&view)->GetLabel() == 'lema')
+            if (elementReader.GetTemplateView().GetLabel() == 'lema')
             {
                 ReadAgeMapElement(&elementReader, &(*ages)[i]);
             }

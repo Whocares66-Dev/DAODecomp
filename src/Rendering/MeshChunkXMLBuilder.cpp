@@ -42,12 +42,12 @@ extern template std::pair<Online::NameValueMap::_Mybase::iterator, bool> Online:
 
 static inline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
-    r.SetOffsetField(r.GetTemplateView(&tv)->FindFieldById(id), val);
+    r.SetOffsetField(r.GetTemplateView().FindFieldById(id), val);
 }
 
 static inline void SetByteById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned char val)
 {
-    r.SetByteField(r.GetTemplateView(&tv)->FindFieldById(id), &val);
+    r.SetByteField(r.GetTemplateView().FindFieldById(id), &val);
 }
 
 namespace Gff4
@@ -66,8 +66,7 @@ inline unsigned int FlatListRef::GetCount()
 
 inline void WriteDwordField(Gff4::FlatRef *fr, unsigned int id, const unsigned int *v)
 {
-    Gff4::TemplateView out;
-    fr->SetDwordField(fr->GetTemplateView(&out)->FindFieldById(id), v);
+    fr->SetDwordField(fr->GetTemplateView().FindFieldById(id), v);
 }
 
 int g_meshVertexDeclaratorTemplate = 0;
@@ -317,8 +316,7 @@ bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *nam
 // FUNCTION: 0x0057F9B0
 Gff4::FlatRef Gff4::FlatRef::GetFieldRefById(unsigned int id)
 {
-    Gff4::TemplateView local;
-    Field *field = GetTemplateView(&local)->FindFieldById(id);
+    Field *field = GetTemplateView().FindFieldById(id);
     FlatRef ref;
     if (field != 0)
     {
@@ -334,10 +332,9 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteBounds(const Math::Vector4f &
                                                           const Math::Vector4f &sphere)
 {
     Gff4::FlatRef bounds = flatRef.GetFieldRefById(Gff4::FieldId::MeshChunkBounds);
-    Gff4::TemplateView view;
-    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshBoundsBoxMin), boxMin);
-    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshBoundsBoxMax), boxMax);
-    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshBoundsSphere), sphere);
+    bounds.SetVector4Field(bounds.GetTemplateView().FindFieldById(Gff4::FieldId::MeshBoundsBoxMin), boxMin);
+    bounds.SetVector4Field(bounds.GetTemplateView().FindFieldById(Gff4::FieldId::MeshBoundsBoxMax), boxMax);
+    bounds.SetVector4Field(bounds.GetTemplateView().FindFieldById(Gff4::FieldId::MeshBoundsSphere), sphere);
 }
 
 // FUNCTION: 0x0057FAB0
@@ -752,8 +749,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t *name)
         unsigned int offset = mesh.AddDwordArray(g_meshChunkTemplate, count, chunkOffsets.DataOrNull());
         Gff4::FlatRef rootBuffer;
         Gff4::FlatRef *root = mesh.GetRootRef(&rootBuffer);
-        Gff4::TemplateView viewBuffer;
-        root->SetOffsetField(root->GetTemplateView(&viewBuffer)->FindFieldById(Gff4::FieldId::MeshChunks), offset);
+        root->SetOffsetField(root->GetTemplateView().FindFieldById(Gff4::FieldId::MeshChunks), offset);
         hasResult = true;
         delete builder;
     }
@@ -902,8 +898,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
 {
     flatRef40.SetStringField(2, &name);
     unsigned int format = model.Get()->indexFormat;
-    Gff4::TemplateView view;
-    flatRef40.SetDwordField(flatRef40.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshIndexFormat), &format);
+    flatRef40.SetDwordField(flatRef40.GetTemplateView().FindFieldById(Gff4::FieldId::MeshIndexFormat), &format);
 }
 
 // Even an aligned record advances to the following 16-byte boundary.

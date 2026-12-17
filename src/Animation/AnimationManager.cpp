@@ -62,8 +62,7 @@ void Animation::AnimationManager::FlushCache()
 
 static inline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    Gff4::Field *field = reader->GetTemplateView().GetFieldByIndex(index);
     return reader->ReadDword(field, &def);
 }
 
@@ -86,8 +85,7 @@ void Animation::AnimationManager::ClearEvents(unsigned char which)
 
 static inline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    Gff4::Field *field = reader->GetTemplateView().GetFieldByIndex(index);
     def = reader->ReadDouble(field, &def);
     return def;
 }

@@ -772,8 +772,7 @@ unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *reader, int b)
     }
     {
         unsigned int defaultValue = baseItemRow;
-        Gff4::TemplateView viewBuf;
-        Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(Gff4::FieldId::ItemBaseID);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::ItemBaseID);
         int v = reader->ReadDword(field, &defaultValue);
         SetBaseItem(v);
     }

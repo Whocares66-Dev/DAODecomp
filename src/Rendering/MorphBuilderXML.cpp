@@ -377,44 +377,38 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
 
 static inline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
     return reader->ReadStringPtr(field, &fallback);
 }
 
 static inline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
     return reader->ReadDword(field, &fallback);
 }
 
 static inline float ReadNodeFloat(Gff4::StructReader *reader, unsigned int id, float fallback)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
     return reader->ReadFloat(field, &fallback);
 }
 
 static inline void ReadNodeList(Gff4::StructReader *reader, Gff4::ListReader *list, unsigned int id)
 {
-    Gff4::TemplateView view;
-    reader->ReadList(list, reader->GetTemplateView(&view)->FindFieldById(id));
+    reader->ReadList(list, reader->GetTemplateView().FindFieldById(id));
 }
 
 static inline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructReader::ListPointer *list,
                                        unsigned int id)
 {
-    Gff4::TemplateView view;
-    reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
+    reader->MakeListReader(list, reader->GetTemplateView().FindFieldById(id));
 }
 
 static inline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
 {
     Math::Vector4f read;
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-    Gff4::TemplateView view;
-    reader->ReadFloatVector3(&read, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
+    reader->ReadFloatVector3(&read, reader->GetTemplateView().FindFieldById(id), &zero.x);
     return Vector3(read.x, read.y, read.z);
 }
 

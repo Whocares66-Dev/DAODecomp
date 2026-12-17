@@ -558,8 +558,7 @@ void CharGen::ReleaseRims()
 // FUNCTION: 0x007B1910
 Gff4::FlatRef *Gff4::FlatRef::GetFieldRefById(FlatRef *out, unsigned int id)
 {
-    Gff4::TemplateView buf;
-    Field *field = GetTemplateView(&buf)->FindFieldById(id);
+    Field *field = GetTemplateView().FindFieldById(id);
     GetFieldRef(out, field);
     return out;
 }

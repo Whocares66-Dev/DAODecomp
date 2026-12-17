@@ -72,8 +72,7 @@ namespace Gff4
 {
 static inline Field *FindFieldInView(FlatRef &ref, unsigned id)
 {
-    TemplateView view;
-    return ref.GetTemplateView(&view)->FindFieldById(id);
+    return ref.GetTemplateView().FindFieldById(id);
 }
 
 static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
@@ -625,8 +624,7 @@ bool Morph::WriteXML(WideStringStream &stream)
 // FUNCTION: 0x0056CC70
 void Gff4::FlatRef::SetStringField(unsigned int fieldId, const ECBase::ECString *text)
 {
-    Gff4::TemplateView buf;
-    Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
+    Field *field = GetTemplateView().FindFieldById(fieldId);
     const wchar_t *s = text->c_str();
     if (field)
     {

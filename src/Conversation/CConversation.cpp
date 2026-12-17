@@ -501,9 +501,7 @@ void ConversationFile::GetLineCut(Gff4::StructReader *out, unsigned int line)
     Gff4::StructReader sr = ReadCutStruct(GetLine(line).GetValueRefById(Gff4::FieldId::ConversationLineCut));
     if (sr.dataPtr != 0)
     {
-        Gff4::TemplateView tvBuf;
-        Gff4::TemplateView *tv = sr.GetTemplateView(&tvBuf);
-        if (tv->GetLabel() == 0x20545543)
+        if (sr.GetTemplateView().GetLabel() == 0x20545543)
         {
             *out = sr;
             return;
@@ -974,8 +972,7 @@ static inline Gff4::ListPtr LineList(const Gff4::StructReader &root)
 
 static inline unsigned int LineLabel(const Gff4::ListPtr &list, unsigned int line)
 {
-    Gff4::TemplateView view;
-    return ReadChild(list, list.Entries()[line]).GetTemplateView(&view)->GetLabel();
+    return ReadChild(list, list.Entries()[line]).GetTemplateView().GetLabel();
 }
 
 static const unsigned int EntryLabel = 0x5952544e; // NTRY

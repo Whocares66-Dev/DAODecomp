@@ -291,8 +291,7 @@ Renderer::FBEffectRequest::FBEffectRequest(FrameBufferEffect *owner, const ECBas
 Gff4::GenericRef Gff4::StructReader::GetValueRefById(unsigned int fieldId)
 {
     Gff4::GenericRef ref;
-    Gff4::TemplateView buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
+    Field *f = GetTemplateView().FindFieldById(fieldId);
     unsigned int *tw = GetFieldTypeWord(&fieldId, f);
     unsigned int t = *tw;
     unsigned int offset = GetFieldRawDword(f);
@@ -602,8 +601,7 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, uns
 // FUNCTION: 0x00456740
 const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, const wchar_t **defaultString)
 {
-    Gff4::TemplateView buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(id);
+    Field *f = GetTemplateView().FindFieldById(id);
     return ReadStringPtr(f, defaultString);
 }
 
@@ -633,8 +631,7 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
 // FUNCTION: 0x00456B40
 Gff4::ListReader *Gff4::StructReader::ReadListById(ListReader *out, unsigned int fieldId)
 {
-    Gff4::TemplateView buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
+    Field *f = GetTemplateView().FindFieldById(fieldId);
     ReadList(out, f);
     return out;
 }

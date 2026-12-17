@@ -53,8 +53,7 @@ Messages::ClassInfo *RimUnloadedMessage::GetType() const
 // FUNCTION: 0x004E4430
 unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned int *value)
 {
-    Gff4::TemplateView buf;
-    Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
+    Field *field = GetTemplateView().FindFieldById(fieldId);
     return ReadDword(field, value);
 }
 
@@ -94,16 +93,14 @@ TlkFile *CTlkTable::Create(ECBase::ECString path)
 
 static inline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId, unsigned int *fallback)
 {
-    Gff4::TemplateView entryTemplate;
-    Gff4::Field *keyField = entry.GetTemplateView(&entryTemplate)->FindFieldById(fieldId);
+    Gff4::Field *keyField = entry.GetTemplateView().FindFieldById(fieldId);
     return entry.ReadDword(keyField, fallback);
 }
 
 static inline const wchar_t *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId,
                                                  const wchar_t **fallback)
 {
-    Gff4::TemplateView stringTemplate;
-    Gff4::Field *stringField = entry.GetTemplateView(&stringTemplate)->FindFieldById(fieldId);
+    Gff4::Field *stringField = entry.GetTemplateView().FindFieldById(fieldId);
     return entry.ReadStringPtr(stringField, fallback);
 }
 
@@ -116,8 +113,7 @@ const wchar_t *TlkFile::FindString(unsigned int key)
     image.GetRootStructReader(&root);
     Gff4::Field *listField;
     {
-        Gff4::TemplateView rootTemplate;
-        listField = root.GetTemplateView(&rootTemplate)->FindFieldById(0x4a39);
+        listField = root.GetTemplateView().FindFieldById(0x4a39);
     }
     if (listField != 0)
     {

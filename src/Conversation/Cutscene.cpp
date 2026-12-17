@@ -1866,9 +1866,8 @@ void EC::Cutscene::Actor::ActionDrawWeapon::AttachSlot(unsigned char slot, unsig
 // FUNCTION: 0x007CFE70
 const wchar_t *Clip::EventKey::GetString()
 {
-    Gff4::TemplateView view;
     const wchar_t *defaultValue = 0;
-    Gff4::Field *field = GetTemplateView(&view)->GetFieldByIndex(3);
+    Gff4::Field *field = GetTemplateView().GetFieldByIndex(3);
     return ReadStringPtr(field, &defaultValue);
 }
 
@@ -4402,22 +4401,21 @@ EC::Cutscene::Actor::Action::Action(Gff4::StructReader *reader, EC::Cutscene::Ac
     : start(0.0f), stop(0.0f), type(0xff), curves(0)
 {
     unsigned char typeDefault = 0;
-    Gff4::TemplateView buf;
-    Gff4::Field *f = reader->GetTemplateView(&buf)->FindFieldById(0x14b4);
+    Gff4::Field *f = reader->GetTemplateView().FindFieldById(0x14b4);
     type = reader->ReadByte(f, &typeDefault);
     {
         float startDefault = 0.0f;
-        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b5);
+        f = reader->GetTemplateView().FindFieldById(0x14b5);
         start = reader->ReadFloat(f, &startDefault);
     }
     {
         float stopDefault = 0.0f;
-        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b6);
+        f = reader->GetTemplateView().FindFieldById(0x14b6);
         stop = reader->ReadFloat(f, &stopDefault);
     }
     {
         unsigned char categoryDefault = 0xff;
-        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b8);
+        f = reader->GetTemplateView().FindFieldById(0x14b8);
         category = reader->ReadByte(f, &categoryDefault);
     }
     firstFrame = true;
@@ -5575,10 +5573,9 @@ void EC::Cutscene::Actor::AddAnimationTree(const ECBase::ECString *animName)
 // FUNCTION: 0x007DDAA0
 EC::Cutscene::Actor::Action *EC::Cutscene::Actor::CreateAction(Gff4::StructReader *reader)
 {
-    Gff4::TemplateView view;
     unsigned char def = 0;
     Action *action = 0;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::CutsceneActionType);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::CutsceneActionType);
     unsigned char type = reader->ReadByte(field, &def);
     switch (type)
     {
@@ -5963,18 +5960,16 @@ EC::Cutscene::Actor *CutscenePlayer::AddActor(Gff4::StructReader *gff4Struct)
 
 static inline const wchar_t *ReadActorString(Gff4::StructReader *r, unsigned id)
 {
-    Gff4::TemplateView view;
     const wchar_t *fallback = L"";
-    Gff4::Field *field = r->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = r->GetTemplateView().FindFieldById(id);
     return r->ReadStringPtr(field, &fallback);
 }
 
 static inline void ReadActorPosition(Gff4::StructReader *r, unsigned posId, Math::Vector4f &position)
 {
     Math::Vector4f out;
-    Gff4::TemplateView view;
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-    r->ReadFloatVector3(&out, r->GetTemplateView(&view)->FindFieldById(posId), &zero.x);
+    r->ReadFloatVector3(&out, r->GetTemplateView().FindFieldById(posId), &zero.x);
     position.v = out.v;
 }
 

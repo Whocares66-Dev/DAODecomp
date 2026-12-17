@@ -317,9 +317,8 @@ const wchar_t *Conversation::GetVOBank()
 {
     const wchar_t *defaultValue = L"";
     Gff4::StructReader root;
-    Gff4::TemplateView tmp;
     dlgImage.GetRootStructReader(&root);
-    Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
+    Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationVOBank);
     return root.ReadStringPtr(field, &defaultValue);
 }
 
@@ -1361,8 +1360,7 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
             unsigned char fallback = 0;
             Gff4::StructReader root;
             conversation->dlgImage.GetRootStructReader(&root);
-            Gff4::TemplateView lineView;
-            Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
+            Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineList);
             int ofs;
             Gff4::ListPtr list;
             if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
@@ -1378,9 +1376,7 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
                 list.imageSize = root.imageSize;
             }
             Gff4::StructReader sub = ReadChild(list, list.Entries()[id]);
-            Gff4::TemplateView replyView;
-            Gff4::Field *fastPath =
-                sub.GetTemplateView(&replyView)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);
+            Gff4::Field *fastPath = sub.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineFastPath);
             ok = sub.ReadByte(fastPath, &fallback);
         }
         if (ok != 0)

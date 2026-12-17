@@ -284,7 +284,7 @@ void IAreaLayout::ReadLightSubsets(Gff4::StructReader *reader)
     Gff4::ListReader list;
     {
         Gff4::TemplateView view;
-        reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::LvlLightSubsetList));
+        reader->ReadList(&list, reader->GetTemplateView().FindFieldById(Gff4::FieldId::LvlLightSubsetList));
     }
     if (!Gff4::ListCount(list))
         return;
@@ -303,10 +303,8 @@ void IAreaLayout::ReadLightSubsets(Gff4::StructReader *reader)
     for (unsigned int i = 0; i < subsetCount; ++i)
     {
         Gff4::StructReader element = list.GetStructElement(i);
-        Gff4::TemplateView view;
         ListPointer listRef;
-        element.MakeListReader(&listRef,
-                               element.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::LvlLightSubsetEntry));
+        element.MakeListReader(&listRef, element.GetTemplateView().FindFieldById(Gff4::FieldId::LvlLightSubsetEntry));
         char *base = listRef.data;
         const unsigned int offset = listRef.offset;
         const unsigned int count = listRef.Count();

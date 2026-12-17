@@ -1845,9 +1845,8 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
 {
     Math::Vector4f loadedPosition;
     {
-        Gff4::TemplateView view;
-        reader->ReadFloatVector3(&loadedPosition,
-                                 reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::Position), &position.x);
+        reader->ReadFloatVector3(&loadedPosition, reader->GetTemplateView().FindFieldById(Gff4::FieldId::Position),
+                                 &position.x);
     }
     SetPosition(&loadedPosition, false);
     {

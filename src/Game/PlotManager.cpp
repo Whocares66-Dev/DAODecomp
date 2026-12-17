@@ -195,8 +195,7 @@ LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const
 // FUNCTION: 0x0075C160
 LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
 {
-    TemplateView buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
+    Field *f = GetTemplateView().FindFieldById(fieldId);
     return ReadLocalisedString(f, defaultValue);
 }
 
@@ -237,8 +236,7 @@ Gff4::StructReader *Plots::FindFlagStruct(Gff4::StructReader *out, unsigned int 
     {
         Gff4::StructReader flag = list.GetStructElement(i);
         plotIndex = 0;
-        Gff4::TemplateView view;
-        Gff4::Field *f = flag.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagID);
+        Gff4::Field *f = flag.GetTemplateView().FindFieldById(Gff4::FieldId::PlotFlagID);
         if (flag.ReadDword(f, &plotIndex) == flagId)
         {
             *out = flag;
@@ -257,9 +255,8 @@ Gff4::StructReader Plots::GetFlagAssistStruct(unsigned int plotIndex, int flagId
 {
     Gff4::ListReader list;
     Gff4::StructReader found;
-    Gff4::TemplateView view;
     Gff4::StructReader *reader = FindFlagStruct(&found, plotIndex, flagId);
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotAssistList);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::PlotAssistList);
     reader->ReadList(&list, field);
     return list.GetStructElement(index);
 }
@@ -311,12 +308,11 @@ bool Plots::GetPlotAllowPausing(unsigned int line)
 const wchar_t *Plots::GetFlagName(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
-    Gff4::TemplateView view;
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
         const wchar_t *defaultName = L"";
-        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagName);
+        Gff4::Field *field = local.GetTemplateView().FindFieldById(Gff4::FieldId::PlotFlagName);
         return local.ReadStringPtr(field, &defaultName);
     }
     return L"";
@@ -326,12 +322,11 @@ const wchar_t *Plots::GetFlagName(unsigned int plotIndex, int flagId)
 int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
-    Gff4::TemplateView view;
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
         unsigned int defaultValue = 0;
-        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagReward);
+        Gff4::Field *field = local.GetTemplateView().FindFieldById(Gff4::FieldId::PlotFlagReward);
         return local.ReadDword(field, &defaultValue);
     }
     return 0;
@@ -341,12 +336,11 @@ int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
 const wchar_t *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
-    Gff4::TemplateView view;
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
         const wchar_t *defaultName = L"";
-        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagAreaLocationTag);
+        Gff4::Field *field = local.GetTemplateView().FindFieldById(Gff4::FieldId::PlotFlagAreaLocationTag);
         return local.ReadStringPtr(field, &defaultName);
     }
     return L"";
@@ -366,12 +360,11 @@ LocString Plots::GetFlagJournalText(unsigned int plotIndex, int flagId)
 bool Plots::GetFlagEndsPlot(unsigned int plotIndex, unsigned int flagId)
 {
     Gff4::StructReader reader;
-    Gff4::TemplateView view;
     FindFlagStruct(&reader, plotIndex, flagId);
     if (reader.dataPtr != 0)
     {
         unsigned char defaultValue = 0;
-        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagEndsPlot);
+        Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::PlotFlagEndsPlot);
         return reader.ReadByte(field, &defaultValue) != 0;
     }
     return false;
@@ -381,12 +374,11 @@ bool Plots::GetFlagEndsPlot(unsigned int plotIndex, unsigned int flagId)
 const wchar_t *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
 {
     Gff4::StructReader local;
-    Gff4::TemplateView view;
     FindFlagStruct(&local, plot, flag);
     if (local.dataPtr != 0)
     {
         const wchar_t *defaultName = L"";
-        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagOfferID);
+        Gff4::Field *field = local.GetTemplateView().FindFieldById(Gff4::FieldId::PlotFlagOfferID);
         return local.ReadStringPtr(field, &defaultName);
     }
     return L"";
@@ -403,9 +395,8 @@ int Plots::GetFlagAssistCount(unsigned int plot, int flag)
 {
     Gff4::ListReader list;
     Gff4::StructReader plotReader;
-    Gff4::TemplateView view;
     Gff4::StructReader *reader = FindFlagStruct(&plotReader, plot, flag);
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotAssistList);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::PlotAssistList);
     reader->ReadList(&list, field);
     return Gff4::ListCount(list);
 }
@@ -436,8 +427,7 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
         if (flag.dataPtr != 0)
         {
             plot = 0;
-            Gff4::TemplateView view;
-            Gff4::Field *f2 = flag.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagID);
+            Gff4::Field *f2 = flag.GetTemplateView().FindFieldById(Gff4::FieldId::PlotFlagID);
             result = flag.ReadDword(f2, &plot);
         }
     }

@@ -76,10 +76,8 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
         Gff4::ListReader list;
         {
             Gff4::StructReader root;
-            Gff4::TemplateView rootTemplate;
             Gff4::StructReader *reader = image.GetRootStructReader(&root);
-            Gff4::Field *field =
-                reader->GetTemplateView(&rootTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveList);
+            Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::AnimationBlendcurveList);
             reader->ReadList(&list, field);
         }
         unsigned int count = Gff4::ListCount(list);
@@ -93,13 +91,13 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
                 Gff4::StructReader element = list.GetStructElement(i);
                 Gff4::TemplateView fromTemplate, toTemplate, curveTemplate;
                 Gff4::Field *fromField =
-                    element.GetTemplateView(&fromTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimFrom);
+                    element.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimFrom);
                 const wchar_t *from = element.ReadStringPtr(fromField, &defaultFrom);
                 Gff4::Field *toField =
-                    element.GetTemplateView(&toTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimTo);
+                    element.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimTo);
                 const wchar_t *to = element.ReadStringPtr(toField, &defaultTo);
                 Gff4::Field *curveField =
-                    element.GetTemplateView(&curveTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveData);
+                    element.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationBlendcurveData);
                 typedef Gff4::StructReader::ListPointer ListPointer;
                 ListPointer curve;
                 element.MakeListReader(&curve, curveField);

@@ -196,8 +196,7 @@ bool G2DA::GetBoolByRowId(int rowId, unsigned int columnHash, bool *out)
 static inline unsigned int ReadTableKey(Gff4::ListReader &entries, unsigned int index, unsigned int fieldId)
 {
     Gff4::StructReader row = entries.GetStructElement(index);
-    Gff4::TemplateView layout;
-    Gff4::Field *keyField = row.GetTemplateView(&layout)->FindFieldById(fieldId);
+    Gff4::Field *keyField = row.GetTemplateView().FindFieldById(fieldId);
     unsigned int defaultValue = 0;
     return row.ReadDword(keyField, &defaultValue);
 }
@@ -302,13 +301,12 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
     Gff4::ListReader list;
     Gff4::StructReader root;
     imageData->GetRootStructReader(&root);
-    Gff4::TemplateView layout;
-    Gff4::Field *field = root.GetTemplateView(&layout)->FindFieldById(Gff4::FieldId::G2DARowList);
+    Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::G2DARowList);
     Gff4::ReadListField(list, root, field);
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     {
         float defaultValue = 0.0f;
-        Gff4::Field *cell = row.GetTemplateView(&layout)->FindFieldById(columnIndex + Gff4::FieldId::G2DAColumn1);
+        Gff4::Field *cell = row.GetTemplateView().FindFieldById(columnIndex + Gff4::FieldId::G2DAColumn1);
         *out = row.ReadFloat(cell, &defaultValue);
     }
     return true;
@@ -318,15 +316,14 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
 bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 {
     Gff4::StructReader root;
-    Gff4::TemplateView layout;
     imageData->GetRootStructReader(&root);
-    Gff4::Field *rows = root.GetTemplateView(&layout)->FindFieldById(Gff4::FieldId::G2DARowList);
+    Gff4::Field *rows = root.GetTemplateView().FindFieldById(Gff4::FieldId::G2DARowList);
     Gff4::ListReader list;
     Gff4::ReadListField(list, root, rows);
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     unsigned int column = columnIndex + Gff4::FieldId::G2DAColumn1;
     unsigned int defaultValue = 0;
-    Gff4::Field *cell = row.GetTemplateView(&layout)->FindFieldById(column);
+    Gff4::Field *cell = row.GetTemplateView().FindFieldById(column);
     *out = row.ReadDword(cell, &defaultValue);
     return true;
 }
@@ -336,15 +333,14 @@ bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, bool *out)
 {
     Gff4::ListReader list;
     Gff4::StructReader root;
-    Gff4::TemplateView layout;
     imageData->GetRootStructReader(&root);
-    Gff4::Field *rows = root.GetTemplateView(&layout)->FindFieldById(Gff4::FieldId::G2DARowList);
+    Gff4::Field *rows = root.GetTemplateView().FindFieldById(Gff4::FieldId::G2DARowList);
     Gff4::ReadListField(list, root, rows);
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     unsigned int column = columnIndex + Gff4::FieldId::G2DAColumn1;
     {
         unsigned char defaultValue = 0;
-        Gff4::Field *cell = row.GetTemplateView(&layout)->FindFieldById(column);
+        Gff4::Field *cell = row.GetTemplateView().FindFieldById(column);
         *out = row.ReadByte(cell, &defaultValue) != 0;
     }
     return true;

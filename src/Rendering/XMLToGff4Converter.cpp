@@ -413,8 +413,7 @@ GraphicsStructures::XMLNodeType __stdcall GraphicsStructures::ParseNodeType(cons
 // FUNCTION: 0x00597A20
 void Gff4::FlatRef::SetStructRefFieldById(unsigned int id, FlatRef *target)
 {
-    TemplateView local;
-    SetStructRefField(GetTemplateView(&local)->FindFieldById(id), target);
+    SetStructRefField(GetTemplateView().FindFieldById(id), target);
 }
 
 // FUNCTION: 0x00597A60
@@ -655,19 +654,15 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLCollisionObject(XML_Document
 // FUNCTION: 0x00598ED0
 void GraphicsStructures::XMLToGff4Converter::WriteVertexDeclaratorElement(VertexElement *e, Gff4::FlatRef *ref)
 {
-    Gff4::TemplateView buf;
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorStream),
-                       &e->stream);
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorOffset),
-                       &e->offset);
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexDeclaratorStream), &e->stream);
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexDeclaratorOffset), &e->offset);
     unsigned int v = e->type;
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorDatatype), &v);
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexDeclaratorDatatype), &v);
     v = e->usage;
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsage), &v);
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsageIndex),
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsage), &v);
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsageIndex),
                        &e->usageIndex);
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorMethod),
-                       &e->method);
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexDeclaratorMethod), &e->method);
 }
 
 // FUNCTION: 0x00598FD0
@@ -1881,10 +1876,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle(XML_Document_N
     out->SetStringField(Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName,
                         &node->GetAttribute(L"MaterialObject", g_emptyString));
     {
-        Gff4::TemplateView t;
         out->SetDword4Field(
-            out->GetTemplateView(&t)->FindFieldById(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier),
-            &color.r);
+            out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier), &color.r);
     }
     unsigned int flip = ParseFlipbookType(&node->GetAttribute(L"FlipbookType", g_emptyString));
     out->SetByteFieldById(Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType, flip);
