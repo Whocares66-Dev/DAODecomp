@@ -10,8 +10,8 @@ class InputBinding
     InputBinding(int key);
     InputBinding(int key1, int key2);
 
-    InputWord *FirstKey(InputWord *out);
-    InputWord *SecondKey(InputWord *out);
+    InputWord FirstKey();
+    InputWord SecondKey();
 
     InputWord firstKey;
     InputWord secondKey;
