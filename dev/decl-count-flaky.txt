@@ -217,3 +217,15 @@
 # 0x0087D690; removing the duplicate member front(Cursor *) (same body as GetFirst) restored all four. The list
 # constructor stays defined below the class: defined inside it, its explicit specializations are expanded inline
 # (DeviceStates::DeviceStates 0x0087DD00) and 0x007C0480 ForScript_PreloadCharGen leaves its window by one.
+# 2026-12-17, after the engine list members, the vector assignment operators, the pooled list template and the
+# by-value template views (four ties moved; each brought back inside its own unit, nothing registered):
+# 0x00845D80 TextureManager::Load  matched again without TexManager/FillTGADataOp.h, which the unit does not use
+#   (window before: fails at k = 0 7 13 16-17 21 25-27 43 57).
+# 0x007F3740 ReadPortraitRow  the tied symbols start at g_TagPlayer: the two tag strings now come before the rules
+#   extern and the table constants (window before: k = 24-51; about 2 declarations of margin on one side now).
+# 0x00A289C0 TreeInstanceArray::Resize  TreeInstance.h and TreeInstanceArray.h are included right after
+#   EC/ModelPlacement.h (window now k = 60-63 0-2 at top: narrow, the next header change may move it again).
+# 0x006B19B0 ReapplyGoreThreshold  matched again without Animation/AnimationTree.h, which the unit does not use
+#   (window before: fails only at k = 0-2).
+# 0x00815FB0 ModelAnimation::Load  flipped (4 bytes) with the hash map assignment and came back with the list and
+#   vector header changes; not registered.
