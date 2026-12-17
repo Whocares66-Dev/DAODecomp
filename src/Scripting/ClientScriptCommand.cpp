@@ -118,9 +118,6 @@
 #include "CVirtualMachineCmdImplementer.h"
 #include "TickCount.h"
 
-// ScriptCommand.cpp owns the command pool allocation (0x00674A90).
-extern template Command *ChunkPool<Command>::AcquireAndInit();
-
 namespace ScriptType = Scripting::ScriptType;
 
 namespace VMError = Scripting::VMError;

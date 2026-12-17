@@ -32,12 +32,6 @@
 #include "CSSubActionHandler.h"
 #include "Gff4/FieldIds.h"
 
-// ScriptCommand.cpp owns ChunkPool<Command>::Grow (0x006744E0).
-extern template bool ChunkPool<Command>::Grow(unsigned int);
-extern template Command *ChunkPool<Command>::AcquireAndInit();
-// CCObjectCommandQueue.cpp instantiates the subaction pool operations.
-extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
-
 extern CRules *g_rules;
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Math::VectorUA4f &position);
