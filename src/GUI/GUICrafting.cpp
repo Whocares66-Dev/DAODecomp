@@ -287,10 +287,7 @@ GUI::GUICrafting::~GUICrafting()
 
 // FUNCTION: 0x007275C0 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x00727640
-GUI::GUICrafting::GUICrafting(const GUICrafting &src) : GUIScene(src), skill(src.skill), recipes(src.recipes)
-{
-}
+// FUNCTION: 0x00727640 GUI::GUICrafting::GUICrafting(const GUI::GUICrafting &)
 
 // FUNCTION: 0x007276E0
 void GUI::GUICrafting::OnShow()

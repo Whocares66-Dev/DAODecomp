@@ -39,7 +39,6 @@ class GUICrafting : public GUIScene
     virtual ~GUICrafting();                 // override slot 4, 0x00727C80 (body 0x00727470)
     virtual void OnShow();                  // override slot 5, 0x007276E0
     virtual void Close();                   // override slot 6, 0x00727BF0
-    GUICrafting(const GUICrafting &src);    // 0x00727640
     GUICrafting();                          // 0x00727E20
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
