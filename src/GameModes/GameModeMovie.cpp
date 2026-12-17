@@ -180,13 +180,7 @@ inline void GameModeMovie::RegisterClass()
     }
 }
 
-// FUNCTION: 0x006DC480
-GameModeMovie::GameModeMovie(const GameModeMovie &other)
-    : GameMode(other), playing(other.playing), movieQueue(other.movieQueue)
-{
-    returnToStartMenu = other.returnToStartMenu;
-    disabled = other.disabled;
-}
+// FUNCTION: 0x006DC480 GameModeMovie::GameModeMovie(const GameModeMovie &)
 
 // FUNCTION: 0x006DC530
 SmartData::SmartObject *GameModeMovie::Clone()

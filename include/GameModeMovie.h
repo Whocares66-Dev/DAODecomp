@@ -30,7 +30,6 @@ class GameModeMovie : public GameMode
     virtual bool RunsWorld();                    // override slot 18, 0x005C5E80
     virtual void UpdateCursorShape(float dt);    // override slot 28, 0x0068CD50
     void Finish();                               // 0x006DC040
-    GameModeMovie(const GameModeMovie &other);   // 0x006DC480
     GameModeMovie(GameModeController *controller,
                   CameraRig *camera);              // 0x006DC5A0
     void PlayMovie(const ECBase::ECString &name);  // 0x006DC680
@@ -39,7 +38,6 @@ class GameModeMovie : public GameMode
     bool StartMovie(const ECBase::ECString &name); // 0x006DBEF0
 
     bool playing;                                    // +0x84
-    char pad_0085[0x3];                              // +0x85 nothing proves a field here
     ECBase::ECDynArray<ECBase::ECString> movieQueue; // +0x88
     bool returnToStartMenu;                          // +0x98
     bool disabled;                                   // +0x99
