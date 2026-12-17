@@ -1507,7 +1507,7 @@ void SpeedTreeForest::UpdateCameraMoved()
     {
         this->drawFlags |= 1;
     }
-    this->cameraPos.v = g_speedTreeCameraPosition.v;
+    this->cameraPos = g_speedTreeCameraPosition;
 }
 
 // FUNCTION: 0x0052E5A0
@@ -3827,7 +3827,7 @@ SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, bool plainForest)
     matA = *Math::Matrix4x4f::GetIdentity();
     matB = *Math::Matrix4x4f::GetIdentity();
     Math::Vector4f zero(0, 0, 0);
-    cameraPos.v = zero.v;
+    cameraPos = zero;
     culler = Renderer::ICuller::Create(0);
 }
 

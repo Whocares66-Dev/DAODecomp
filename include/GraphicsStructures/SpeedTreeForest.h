@@ -9,6 +9,7 @@
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Sphere.h"
+#include "Pathfinding/Vector4f.h"
 #include "Renderer/ICuller.h"
 #include "Renderer/LightState.h"
 
@@ -93,7 +94,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     ECBase::ECString name;                               // +0x4C
     ModelGroup *lastGroup;                               // +0x68
     char pad_006C[0x4];                                  // +0x6C unproven
-    Math::Vector4f cameraPos;                            // +0x70
+    Pathfinding::Vector4f cameraPos;                     // +0x70
     Math::Matrix4x4f matA;                               // +0x80
     Math::Matrix4x4f matB;                               // +0xC0
     Renderer::ICuller *culler;                           // +0x100
