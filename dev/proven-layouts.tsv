@@ -15416,8 +15416,8 @@ CCCreature	0xCEC	4	?	approachTimer	1	1	src/Game/0x007AA560_CSSubActionHandler_Ap
 CCCreature	0xCF0	4	bool	approachTimerActive	3	2	src/Game/0x0069F150_CCCreature_UpdateApproachTimeout.cpp	own
 CCCreature	0xCF0	16	bool	approachTimerActive	1	1	src/Game/0x006B4070_CCCreature_InitMembers.cpp	own
 CCCreature	0xCF0	4	?	approachTimerActive	1	1	src/Game/0x007AA560_CSSubActionHandler_ApproachMelee.cpp	used
-CCCreature	0xCF4	4	int	field_0xCF4	2	2	src/Game/0x006B9ED0_CCCreature_CCCreature.cpp	own
-CCCreature	0xCF4	4	int	field_0xCF4	1	1	src/GUI/0x00765880_GameModePartyPicker_StageEntry_Update.cpp	used
+CCCreature	0xCF4	4	int	animationSignal	2	2	src/Game/0x006B9ED0_CCCreature_CCCreature.cpp	own
+CCCreature	0xCF4	4	int	animationSignal	1	1	src/GUI/0x00765880_GameModePartyPicker_StageEntry_Update.cpp	used
 CCCreature	0xCF8	4	int	importance	2	2	src/Game/0x006B9ED0_CCCreature_CCCreature.cpp	own
 CCCreature	0xCFC	1	bool	modelOnScreen	2	2	src/Game/0x006AA890_CCCreature_SetVisible.cpp	own
 CCCreature	0xCFC	4	unsigned char	modelOnScreen	1	1	src/Game/0x006A42E0_CCCreature_UpdateModelOnScreen.cpp	own

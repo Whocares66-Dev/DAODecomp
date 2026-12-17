@@ -254,9 +254,9 @@ void GameModePartyPicker::StageEntry::Update(float dt)
     clone->UpdateLookAt(dt);
     clone->UpdateCoarseSelectionActor();
     clone->UpdateMovement(dt);
-    if (clone->field_0xCF4 != 0)
+    if (clone->animationSignal != 0)
     {
-        clone->field_0xCF4 = 0;
+        clone->animationSignal = 0;
         EndEffect(0);
     }
 }

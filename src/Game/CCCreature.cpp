@@ -10563,7 +10563,7 @@ CCCreature::CCCreature(int id, int a, int b)
       offscreenIndicatorFloaty(0), itemConditionResult(0), ambientAccumulatorMs(0.0f), decayTime(0),
       decayDelaySet(false), ghost(0), isStatue(false), inPartyByte(false), heartbeatPeriod(0.0f), heartbeatTimer(0.0f),
       temporaryAnimationTrees(0), equippableSlotMask(-1), showAsAllyOnMap(false), equippedItemsScaled(false),
-      roamCenter(0.0f, 0.0f, 0.0f), roamDistance(0.0f), roamReturnPending(false), roamCheckTimer(0), field_0xCF4(0),
+      roamCenter(0.0f, 0.0f, 0.0f), roamDistance(0.0f), roamReturnPending(false), roamCheckTimer(0), animationSignal(0),
       importance(0), modelOnScreen(false), timeSinceFullUpdate(0.0f), mapIconPosition(0.0f, 0.0f, 0.0f)
 {
     InitMembers();
@@ -12619,7 +12619,7 @@ bool CCCreature::OnAnimationEvent(AnimationEvent *event, bool skip)
             break;
         case 8: {
             const wchar_t *value = event->value;
-            field_0xCF4 = ECBase::ECString(value).WideToLongSigned();
+            animationSignal = ECBase::ECString(value).WideToLongSigned();
             break;
         }
         case 0x27:

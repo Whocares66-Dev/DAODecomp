@@ -404,11 +404,11 @@ class CCCreature : public CCObject, public ItemPossessor
     int IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, CRoom *room, const Math::Vector4f *,
                          unsigned char *stealthed); // 0x006A8D60
     bool IsWithinCombatApproachRange(unsigned int *outId, const Math::Vector4f *tpos,
-                                     bool checkFacing);                                            // 0x006A8380
-    void JoinPartyInventory(Inventory *partyInventory);                                            // 0x006A8C10
-    void LeaveCombat();                                                                            // 0x006ABBF0
+                                     bool checkFacing);                                                    // 0x006A8380
+    void JoinPartyInventory(Inventory *partyInventory);                                                    // 0x006A8C10
+    void LeaveCombat();                                                                                    // 0x006ABBF0
     int Load(CResGFF *templateReader, unsigned int *structHandle, Gff4::BlockRef *saveStruct, bool async); // 0x006ABDC0
-    int LoadAppearance(CAppearance *a, bool async, bool flag, bool force);                         // 0x006C1E00
+    int LoadAppearance(CAppearance *a, bool async, bool flag, bool force);                                 // 0x006C1E00
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
                            bool replaceInventory); // 0x006BCC30
     void LoadEquipmentLayout();                    // 0x006A3EB0
@@ -803,9 +803,11 @@ class CCCreature : public CCObject, public ItemPossessor
     int approachTimer;        // +0xCEC
     bool approachTimerActive; // +0xCF0
     unsigned char unkCF1[0x3];
-    int field_0xCF4;    // +0xCF4
-    int importance;     // +0xCF8
-    bool modelOnScreen; // +0xCFC
+    int animationSignal; // +0xCF4: OnAnimationEvent 0x006C0CF8 stores the value of an animation event of type 8;
+                         // GameModePartyPicker::StageEntry::Update 0x007658BD tests it on the stage clone, clears
+                         // it and releases the entry's held effect (EndEffect 0x00765400)
+    int importance;      // +0xCF8
+    bool modelOnScreen;  // +0xCFC
     unsigned char unkCFD[0x3];
     float timeSinceFullUpdate; // +0xD00
     unsigned char unkD04[0xC];
