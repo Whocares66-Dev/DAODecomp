@@ -69,10 +69,6 @@ static inline PhysicsScene *SceneOwner(PhysicsScene *scene)
     return static_cast<PhysicsScene *>(scene->nxScene->userData);
 }
 
-static inline NxForceMode ToNxForceMode(int &mode)
-{
-    return static_cast<NxForceMode>(ToNxEnum(&mode));
-}
 } // namespace Physics
 
 // FUNCTION: 0x0081CCE0
@@ -390,7 +386,7 @@ void Physics::PhysicsActor::AddForceAtPos(const float *force, const float *pos, 
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addForceAtPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -406,7 +402,7 @@ void Physics::PhysicsActor::AddForceAtLocalPos(const float *force, const float *
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addForceAtLocalPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -422,7 +418,7 @@ void Physics::PhysicsActor::AddLocalForceAtPos(const float *force, const float *
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addLocalForceAtPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -438,7 +434,7 @@ void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float *force, const fl
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addLocalForceAtLocalPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -453,7 +449,7 @@ void Physics::PhysicsActor::AddForce(const float *force, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addForce(f, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -468,7 +464,7 @@ void Physics::PhysicsActor::AddLocalForce(const float *force, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addLocalForce(f, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -483,7 +479,7 @@ void Physics::PhysicsActor::AddTorque(const float *torque, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 t = ToNxVec3(torque);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addTorque(t, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -498,7 +494,7 @@ void Physics::PhysicsActor::AddLocalTorque(const float *torque, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 t = ToNxVec3(torque);
-    NxForceMode m = ToNxForceMode(mode);
+    NxForceMode m = static_cast<NxForceMode>(ToNxEnum(&mode));
     nxActors[0]->addLocalTorque(t, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
