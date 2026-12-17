@@ -178,9 +178,9 @@ SubAction::SubAction()
 {
     type = 0;
     uninterruptible = 0;
-    savedField415D = 0;
+    interruptable = 0;
     elapsedMs = 0;
-    savedField415F = 0;
+    lastTimeIndex = 0;
     durationMs = 0;
     startDelayMs = 0;
     data = 0;
@@ -861,10 +861,10 @@ void SubAction::Write(Gff4::BlockRef *structRef)
     structRef->SetUInt32(Gff4::FieldId::SavegameSubactionID, type);
     unsigned char b = uninterruptible;
     structRef->SetUInt8(Gff4::FieldId::SavegameSubactionCoreSubaction, b);
-    b = (unsigned char)savedField415D;
+    b = (unsigned char)interruptable;
     structRef->SetUInt8(Gff4::FieldId::SavegameSubactionCoreInterruptable, b);
     structRef->SetInt32(Gff4::FieldId::SavegameSubactionTimeIndex, elapsedMs);
-    structRef->SetInt32(Gff4::FieldId::SavegameSubactionLastTimeIndex, savedField415F);
+    structRef->SetInt32(Gff4::FieldId::SavegameSubactionLastTimeIndex, lastTimeIndex);
     structRef->SetInt32(Gff4::FieldId::SavegameSubactionLength, durationMs);
     structRef->SetInt32(Gff4::FieldId::SaveNameSubactionStartTime, startDelayMs);
     Gff4::BlockRef buf = structRef->GetStructField(Gff4::FieldId::SavegameSubactionData);
@@ -1288,10 +1288,10 @@ int SubAction::Read(Gff4::BlockRef *gffStruct)
     type = gffStruct->GetUInt32(Gff4::FieldId::SavegameSubactionID, type);
     unsigned char b = uninterruptible;
     uninterruptible = gffStruct->GetUInt8(Gff4::FieldId::SavegameSubactionCoreSubaction, b) != 0;
-    b = (unsigned char)savedField415D;
-    savedField415D = gffStruct->GetUInt8(Gff4::FieldId::SavegameSubactionCoreInterruptable, b);
+    b = (unsigned char)interruptable;
+    interruptable = gffStruct->GetUInt8(Gff4::FieldId::SavegameSubactionCoreInterruptable, b);
     elapsedMs = gffStruct->GetInt32(Gff4::FieldId::SavegameSubactionTimeIndex, elapsedMs);
-    savedField415F = gffStruct->GetInt32(Gff4::FieldId::SavegameSubactionLastTimeIndex, savedField415F);
+    lastTimeIndex = gffStruct->GetInt32(Gff4::FieldId::SavegameSubactionLastTimeIndex, lastTimeIndex);
     durationMs = gffStruct->GetInt32(Gff4::FieldId::SavegameSubactionLength, durationMs);
     startDelayMs = gffStruct->GetInt32(Gff4::FieldId::SaveNameSubactionStartTime, startDelayMs);
     Gff4::BlockRef buf = gffStruct->GetStructField(Gff4::FieldId::SavegameSubactionData);
