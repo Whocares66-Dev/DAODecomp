@@ -156,7 +156,7 @@
 #include "Fesl/StatsReader.h"
 #include "Fesl/FeslStatService.h"
 
-extern unsigned char DAT_00BF1DE8;
+extern unsigned char g_feslLogAtLineStart;
 
 static void __cdecl NoOp()
 {
@@ -167,7 +167,7 @@ namespace Fesl
 extern const char *g_achiStrNull;
 } // namespace Fesl
 
-extern const char DAT_00AE4158[] = "\n%s\n";
+extern const char kDumpTitleFormat[] = "\n%s\n";
 
 static inline void Dispatch(Fesl::MemberCallback *callback, Fesl::TxnPacket *response, void *context)
 {
@@ -290,7 +290,7 @@ static const unsigned char s_hexLo[] = "0123456789abcdef0123456789abcdef01234567
                                        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
                                        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
-extern const unsigned char DAT_00ae1108[256] = {
+extern const unsigned char kTxnFieldKeyChars[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38,
@@ -307,7 +307,7 @@ extern const unsigned char DAT_00ae1108[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-extern char DAT_00bf1482;
+extern char g_txnFieldSeparator;
 
 namespace Fesl
 {
@@ -1566,7 +1566,7 @@ Fesl::Debug *Fesl::Debug::GetInstance()
 // FUNCTION: 0x0041DF70
 void __cdecl FUN_0041DF70(int, const char *message)
 {
-    if (DAT_00BF1DE8 == 1 && *message != '\n')
+    if (g_feslLogAtLineStart == 1 && *message != '\n')
     {
         __time64_t now;
         _time64(&now);
@@ -1580,9 +1580,9 @@ void __cdecl FUN_0041DF70(int, const char *message)
     }
     int n = strlen(message) - 1;
     if (n > 0 && message[n] == '\n')
-        DAT_00BF1DE8 = 1;
+        g_feslLogAtLineStart = 1;
     else
-        DAT_00BF1DE8 = 0;
+        g_feslLogAtLineStart = 0;
 }
 
 // FUNCTION: 0x0041E010
@@ -2927,9 +2927,9 @@ int __cdecl FUN_0041FEB0(char *buffer, int size, const char *text)
         {
             ++p;
         } while (*p);
-        if (p == buffer || Byte(p[-1]) < ' ' || Byte(p[-1]) == DAT_00bf1482 || p >= buffer + size - 1)
+        if (p == buffer || Byte(p[-1]) < ' ' || Byte(p[-1]) == g_txnFieldSeparator || p >= buffer + size - 1)
             goto ready;
-        *p++ = DAT_00bf1482;
+        *p++ = g_txnFieldSeparator;
         *p = 0;
         end = p;
         output = p;
@@ -2946,11 +2946,11 @@ int __cdecl FUN_0041FEB0(char *buffer, int size, const char *text)
             ++p;
             continue;
         }
-        if (DAT_00ae1108[current] == 1)
+        if (kTxnFieldKeyChars[current] == 1)
             goto ready;
         _ReadBarrier();
-        Byte a = DAT_00ae1108[Byte(*p)];
-        Byte b = DAT_00ae1108[first];
+        Byte a = kTxnFieldKeyChars[Byte(*p)];
+        Byte b = kTxnFieldKeyChars[first];
         if (a == b)
         {
             const char *q = text;
@@ -2959,8 +2959,8 @@ int __cdecl FUN_0041FEB0(char *buffer, int size, const char *text)
             {
                 if (a < 2)
                     break;
-                a = DAT_00ae1108[Byte(q[offset + 1])];
-                b = DAT_00ae1108[Byte(q[1])];
+                a = kTxnFieldKeyChars[Byte(q[offset + 1])];
+                b = kTxnFieldKeyChars[Byte(q[1])];
                 ++q;
             } while (a == b);
         }
@@ -2976,9 +2976,9 @@ int __cdecl FUN_0041FEB0(char *buffer, int size, const char *text)
     } while (*p);
     if (!matched)
     {
-        if (p != buffer && Byte(p[-1]) >= ' ' && Byte(p[-1]) != DAT_00bf1482 && p < buffer + size - 1)
+        if (p != buffer && Byte(p[-1]) >= ' ' && Byte(p[-1]) != g_txnFieldSeparator && p < buffer + size - 1)
         {
-            *p++ = DAT_00bf1482;
+            *p++ = g_txnFieldSeparator;
             *p = 0;
         }
     ready:
@@ -3017,12 +3017,12 @@ found:
             memmove(output, output - delta, p - (output - delta));
     }
     memcpy(output, text, count);
-    if (!output[count] && DAT_00bf1482 != 10)
+    if (!output[count] && g_txnFieldSeparator != 10)
     {
         output[count - 1] = 0;
         return count;
     }
-    output[count - 1] = (volatile char &)DAT_00bf1482;
+    output[count - 1] = (volatile char &)g_txnFieldSeparator;
     return count;
 }
 
@@ -6024,9 +6024,9 @@ namespace
 {
 bool s_httpgetCommandsInitialized = false;
 } // namespace
-bool DAT_00C1D9FC = false;
-bool DAT_00C1D9FD = false;
-bool DAT_00C1D9FE = false;
+bool g_feslOwnsAllocator = false;
+bool g_feslOwnsDebug = false;
+bool g_feslInIdle = false;
 namespace
 {
 bool s_pnowCommandsInitialized = false;
@@ -6425,7 +6425,7 @@ namespace Fesl
 {
 unsigned short g_defaultLanBroadcastPort = 9999;
 } // namespace Fesl
-char DAT_00bf1482 = 10;
+char g_txnFieldSeparator = 10;
 
 namespace Fesl
 {
@@ -6726,16 +6726,16 @@ Fesl::FeslTransactionTransport g_feslTransactionTransport;
 // FUNCTION: 0x00AD5370 `dynamic atexit destructor for 'g_theaterTransactionTransport''
 Fesl::TheaterTransactionTransport g_theaterTransactionTransport;
 
-// FUNCTION: 0x00ACE4C0 `dynamic initializer for 'DAT_00BF1DE4''
-// FUNCTION: 0x00AD5380 `dynamic atexit destructor for 'DAT_00BF1DE4''
-Fesl::TheaterTransactionTransportV2 DAT_00BF1DE4;
+// FUNCTION: 0x00ACE4C0 `dynamic initializer for 'g_theaterTransactionTransportV2''
+// FUNCTION: 0x00AD5380 `dynamic atexit destructor for 'g_theaterTransactionTransportV2''
+Fesl::TheaterTransactionTransportV2 g_theaterTransactionTransportV2;
 
 static inline unsigned char MakeLogNewlineDefault()
 {
     return 1;
 }
 
-unsigned char DAT_00BF1DE8 = MakeLogNewlineDefault();
+unsigned char g_feslLogAtLineStart = MakeLogNewlineDefault();
 
 namespace Fesl
 {
@@ -7993,13 +7993,13 @@ void FUN_00427E20()
         delete g_feslTitleParameters;
         g_feslTitleParameters = 0;
     }
-    if (DAT_00C1D9FD)
+    if (g_feslOwnsDebug)
     {
         if (g_feslDebug)
             delete g_feslDebug;
         g_feslDebug = 0;
     }
-    if (DAT_00C1D9FC && g_feslAllocator)
+    if (g_feslOwnsAllocator && g_feslAllocator)
     {
         if (g_feslTitleParameters)
         {
@@ -8830,7 +8830,7 @@ Fesl::ServiceRegistrar *Fesl::TitleParametersImpl::GetSubobject1D8()
 void Fesl::TitleParametersImpl::Dump(const char *name)
 {
     Debug *log = g_feslDebug;
-    log->Printf(0, DAT_00AE4158, name);
+    log->Printf(0, kDumpTitleFormat, name);
     log->Write("---------------------------------------\n");
     serverInfo.Dump();
     log->Write("\n");
@@ -11071,14 +11071,14 @@ void Fesl::SystemService::RegisterHandlers()
 void FUN_0042EBD0()
 {
     ServiceHubImpl *hub = g_feslServiceHub;
-    DAT_00C1D9FE = true;
+    g_feslInIdle = true;
     if (g_feslConnectionManager)
         g_feslConnectionManager->Tick();
     else
     {
         if (!hub)
         {
-            DAT_00C1D9FE = false;
+            g_feslInIdle = false;
             return;
         }
         if (!(g_feslTitleParameters->GetFrameworkParameters()->GetOptions() & 2))
@@ -11086,7 +11086,7 @@ void FUN_0042EBD0()
     }
     if (hub)
         hub->Idle();
-    DAT_00C1D9FE = false;
+    g_feslInIdle = false;
 }
 
 // Stops telemetry and cancels this manager's pending transactions.
@@ -11881,12 +11881,12 @@ int FUN_004310B0(const Fesl::TitleParameters *p)
         {
             void *mem = malloc(sizeof(Fesl::AllocatorImpl));
             g_feslAllocator = mem ? ::new (mem) Fesl::AllocatorImpl(DefaultAllocFn, DefaultFreeFn) : 0;
-            DAT_00C1D9FC = 1;
+            g_feslOwnsAllocator = 1;
         }
         if (!g_feslDebug)
         {
             Fesl::Debug::Init();
-            DAT_00C1D9FD = 1;
+            g_feslOwnsDebug = 1;
         }
         FUN_00430B10();
         const Fesl::FrameworkParameters *framework = p->GetFrameworkParameters();

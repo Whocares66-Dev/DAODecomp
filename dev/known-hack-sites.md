@@ -824,7 +824,7 @@ Not explained:
   Plain `size` with `payloadCallback = callback`, with `length = size` before or after the copy, `Printf(..., size,
   length)`, `size = 16` in the branch, and `length = size > 16 ? 16 : size`: 181 to 187 bytes against 183; the best
   form (184) still stores the sixth word before it loads `size` and passes `size` in eax.
-- FeslCore.cpp FUN_0041FEB0 `(volatile char &)DAT_00bf1482`: without the cast the function is 687 bytes against 693,
+- FeslCore.cpp FUN_0041FEB0 `(volatile char &)g_txnFieldSeparator`: without the cast the function is 687 bytes against 693,
   the six extra bytes being register renumbering (esi/edi/ebp) after the length loop. The `goto ready` / `goto found`
   flow written as nested blocks (one `while` for the key search, a shared separator append) gives 607 bytes: the exe
   repeats the separator append and the end search on both paths.
