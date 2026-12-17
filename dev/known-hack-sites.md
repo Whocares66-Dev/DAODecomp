@@ -92,6 +92,12 @@ Not explained:
   `fcom qword [0x00ADE210]` moves below the `entry->id` store (10 bytes); computing the clamped threat into a local
   before the store: 16 bytes. The constant (0.0 as a double) written as the literal `0.0` lets VC8 keep it in a
   register (`fldz` once, `fcom st(1)`), and UpdateAndSort 0x00741AC0 changes (363 bytes).
+- MapAbstraction.cpp Load 0x00A4A9F0, `new (&storage)` for the memory list, the sector list and the sector count: the
+  exe keeps the list at [esp+0x18] (memory list: data / offset, then the sector list's `base`, then the sector count
+  written over it) and its template-view temporary at [esp+0x28] for both reads. Plain locals give 8 bytes more frame;
+  the memory list and the sector list in sibling `{}` scopes put the sector list at 0x28 and the template-view
+  temporary at 0x18 (38 bytes); the sector list at function scope with only the memory list scoped keeps all four
+  separate (48 bytes).
 
 ## src/Animation
 
@@ -124,6 +130,17 @@ Helpers the exe expands:
 Not explained:
 - AnimBase.cpp `AnimModelLods *__restrict lods` in StopAnimation 0x00A606B0: 2 bytes (eax / ecx), also with the local
   plain or dropped.
+- PartLookAtController.cpp Update 0x007F53E0, `new (&identityNormal)`, `new (&cross)`, `new (&stepAxis)` and the two
+  `Quaternion::Quaternion(FromYawPitchRoll(...))` calls: the frame holds cross 0x20, limitAxis 0x30, the first
+  quaternion temporary 0x40, stepAxis 0x50, then the identity / input axis vectors at 0x60, 0x70, 0x80; the else
+  branch reuses 0x40 / 0x60 for the target axis and 0x80 / 0x70 for the current one. With the four axis vectors in a
+  `{}` block, a plain `Quaternion tmp` in the `if`, assignments from `Quaternion::FromYawPitchRoll` and block locals in
+  the else branch the code is the same size but the slots differ (51 bytes: the axis vectors land at 0x50 / 0x60 /
+  0x70 / 0x80 in an order that does not follow declaration order). A plain `Quaternion` temporary without the block
+  grows the function by 6 bytes.
+- LookAt.cpp Update 0x006CAD80, `new (&directions[1])` for the product and the forward vector: a `{}` block holding the
+  product and a later `const Vector4f forward(direction->v)` takes its own slot (frame 0x10 larger), so the product and
+  the forward vector do not share. The mixed-type `VectorUA4f(const Quaternion *)` at +0x300 was left (no new operator).
 
 ## src/App
 
@@ -157,6 +174,10 @@ Not explained:
 - CContent_FMOD.cpp `FMOD::EventSystem *__restrict system` in CMusicThemeContent_FMOD::LoadTheme 0x005C27A0: the exe
   reads the vtable slot (`mov eax,[ebp]; mov eax,[eax+0x2c]`) before it stores `project = 0` and pushes its address;
   without the qualifier the store and push come first, at both `getProject` calls (34 bytes).
+- CContent_FMOD.cpp ReverbChannelGroup_SetPreset 0x005C23E0, `if (0)` block with a `PoolCharString` and a
+  `getReverbPreset` call: the exe's unwind map has the `tmp` entry (-1, ~string) and a second entry (-1, no action).
+  Without the block the function is 986 bytes against 953 (the `_Tidy` stores on `tmp` stay); with `tmp` declared at
+  function scope and assigned in the else branch 1060 bytes and two literals move.
 
 ## src/Camera
 
@@ -383,6 +404,12 @@ Not explained:
   sites): the exe loads all three words of the returned BlockRef before storing the first. Without `__restrict`, and
   with `elem = *list.GetStructListElement(&tmp, i)` written directly, the loads and stores interleave (17 bytes in
   WriteToSave; each site alone changes its function).
+- CCCreature.cpp ApplyRootMotion 0x006A3150, `model.position.Vector4f::Vector4f(currentModel->GetPlace())` /
+  `model.rotation.Quaternion::Quaternion(currentModel->GetOrientation())`: written as assignments they build a
+  temporary and copy (1297 bytes against 1208); as declarations `Vector4f modelPosition = currentModel->GetPlace();`
+  / `Quaternion modelRotation = currentModel->GetOrientation();` the code is 1208 bytes with 20 bytes of slot
+  differences. The three vectors as separate locals in all six declaration orders give the same 28-byte score, so the
+  order does not decide their slots.
 
 ## src/GameModes
 
@@ -463,6 +490,10 @@ Not explained:
   and ebx (687 / 2735 bytes differ). One index declared at function scope for all six loops: 743; for the two string
   loops only: 687; `names.Count()`, `ReadCount(data, offset)`, `ListPointer::Count()` or `*HeaderAt(data, offset)` as
   the loop condition: the loop is rotated (3049 bytes against 3033).
+- ScaleformManager.cpp the `if (0)` fallback of the image-info creation (`GPtr<GTexture>`, `GImageInfo`) and
+  D3DPixelShader.cpp the `if (0)` block with two `std::string` locals in the compiling constructor: daocheck sees no
+  difference without them (the three dead unwind entries 0x00BA398C, the two at 0x00BDE5A4 are data), so only the
+  unwind tables can tell; no source form with live code was found that makes those entries.
 
 ## src/Input
 
@@ -696,6 +727,10 @@ Not explained:
   `indexList` move to the function entry instead of after the constructor; the exe loads `indexList` first, then
   `vertexList`, at each use). ReadXMLJoint 0x005A5620 with plain locals instead of the two structs: 2764 bytes against
   2695, the parameter `node` keeps a stack copy in the exe (`mov [esp+0x30], edi`).
+- Graphics_ProvideMatrixParameter.cpp ProvideRemoteMaterialParams 0x004F8F50: the exe puts `alpha` in `renderContext`'s
+  slot, `invertFresnel` in `usageId`'s slot and `fresnelFalloff` in a new one; the six declaration orders of the three
+  plain floats (frame 0x28 against 0x24) all give one parameter slot used (score 41 to 46), and a `{}` block around
+  them gives the same.
 
 ## src/Resources
 
@@ -804,6 +839,11 @@ Not explained:
 - ScriptVariableTable.cpp `const Gff4::BlockRef *__restrict source` in WriteToSave 0x00705A70: without it the three
   words are stored as they are loaded (39 bytes differ); the exe loads all three first, as for a by-value BlockRef
   return. `GenericBlockRef::ResolveStruct` is declared returning `BlockRef *` and is called from seven other units.
+- ScriptVariableTable.cpp GenericBlockRef::SetFloat 0x00702800, `new (&value) unsigned int(kFieldTypeFloat32)`: the
+  exe stores the field type into the `value` argument's slot after `NewFloatValue(&value)`. SetInt32 / SetUInt32 /
+  SetWideString match with a plain `unsigned int type` (their own slot, `push ecx`); for SetFloat a plain local, the
+  local declared at the top, a block-scoped local and a temporary behind a `const unsigned int &` cast all keep the
+  extra slot (62 bytes against 60).
 
 ## src/ThirdParty_AMDMultiGPU
 
