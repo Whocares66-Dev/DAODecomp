@@ -402,7 +402,7 @@ void EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *current, int *ma
 // FUNCTION: 0x005BE790
 void EclipsePrivate::CContentRenderer_FMOD::SetListenerPosition(const Math::Vector4f *position)
 {
-    listenerPosition.v = position->v;
+    listenerPosition = *position;
     if (g_fmodUp != 0 && g_fmodEventSystem != 0)
     {
         FMOD_VECTOR p;
@@ -424,8 +424,8 @@ void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const Math::V
     {
         Vector3::Normalized(&forwardVector, forward);
         Vector3::Normalized(&upVector, up);
-        listenerUp.v = upVector.v;
-        listenerForward.v = forwardVector.v;
+        listenerUp = upVector;
+        listenerForward = forwardVector;
         if (g_fmodUp)
         {
             FMOD_VECTOR fmodForward;

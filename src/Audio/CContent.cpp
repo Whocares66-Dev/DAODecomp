@@ -25,14 +25,14 @@ EclipsePrivate::CContentRenderer::~CContentRenderer()
 // FUNCTION: 0x005BDD00
 void EclipsePrivate::CContentRenderer::SetListenerPosition(const Math::Vector4f *position)
 {
-    listenerPosition.v = position->v;
+    listenerPosition = *position;
 }
 
 // FUNCTION: 0x005BDD20
 void EclipsePrivate::CContentRenderer::SetListenerOrientation(const Math::Vector4f *forward, const Math::Vector4f *up)
 {
-    listenerUp.v = up->v;
-    listenerForward.v = forward->v;
+    listenerUp = *up;
+    listenerForward = *forward;
 }
 
 // The exe shares this with other identical functions (0x00738C90).
