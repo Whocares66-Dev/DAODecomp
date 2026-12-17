@@ -3095,7 +3095,7 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     rot.y = p1->SlopeAt(t1);
     float t2 = TimeValue(tLocal) + start;
     rot.z = p2->SlopeAt(t2);
-    this->actor->travelSlope.v = rot.v;
+    this->actor->travelSlope = rot;
 }
 
 // FUNCTION: 0x007D3460

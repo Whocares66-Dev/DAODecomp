@@ -229,7 +229,7 @@ class __declspec(align(16)) Actor
     ECBase::ECString mappingTag;              // +0x44
     char mappingRequired;                     // +0x60
     float fov;                                // +0x64
-    Math::Vector4f travelSlope;               // +0x70
+    Pathfinding::Vector4f travelSlope;        // +0x70
     int cameraTarget;                         // +0x80
     Actor *cameraTargetActor;                 // +0x84 (EC::Cutscene::Actor*)
     Pathfinding::Vector4f basePosition;       // +0x90
