@@ -382,7 +382,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
     {
         StructReader reader(image.data, image.size, type.value & 0xffff, field);
         TemplateView layout = reader.GetTemplateView();
-        for (unsigned int i = 0; i < static_cast<unsigned int>(layout.GetFieldCount()); ++i)
+        for (unsigned int i = 0; i < layout.GetFieldCount(); ++i)
         {
             Field *member = layout.GetFieldByIndex(i);
             unsigned int memberOffset = member->offset + offset;
@@ -471,7 +471,7 @@ void Gff4::SwapImageEndian(void *image, unsigned int size)
     {
         TemplateView layout;
         view.GetTemplateView(&layout, templateIndex);
-        for (unsigned int fieldIndex = 0; fieldIndex < static_cast<unsigned int>(layout.GetFieldCount()); ++fieldIndex)
+        for (unsigned int fieldIndex = 0; fieldIndex < layout.GetFieldCount(); ++fieldIndex)
         {
             layout.GetFieldByIndex(fieldIndex)->SwapEndian();
         }
@@ -526,7 +526,7 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
     ECBase::ECDynArray<Field> &fields = result.fields;
     result.templateId = view.GetLabel();
     result.structSize = total;
-    for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i)
+    for (unsigned i = 0; i < view.GetFieldCount(); ++i)
     {
         Field *source = view.GetFieldByIndex(i);
         Field field;

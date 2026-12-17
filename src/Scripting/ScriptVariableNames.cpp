@@ -81,7 +81,7 @@ void ScriptVariableNames::RegisterEntry(Entry *entry)
     entry->next = s_instance.buckets[bucket];
     s_instance.buckets[bucket] = entry;
     unsigned int n = s_instance.entries.size();
-    for (int i = (int)n; i <= entry->id; ++i)
+    for (int i = n; i <= entry->id; ++i)
     {
         s_instance.entries.push_back(0);
     }

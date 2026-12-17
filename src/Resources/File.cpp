@@ -1837,7 +1837,7 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
     ECBase::ECDynArray<Field> &fields = result.fields;
     result.templateId = view.GetLabel();
     result.structSize = total;
-    for (unsigned int j = 0; j < static_cast<unsigned int>(view.GetFieldCount()); ++j)
+    for (unsigned int j = 0; j < view.GetFieldCount(); ++j)
     {
         Field *source = view.GetFieldByIndex(j);
         Field field;

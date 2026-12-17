@@ -1386,7 +1386,7 @@ void SaveGame::RecordStorySoFarLevelUp()
         if (level.block)
         {
             unsigned recorded = level.GetRawDword(Gff4::FieldId::SavegameStorySoFarLevel, 0U);
-            if (recorded == unsigned(hero->GetLevel()))
+            if (recorded == hero->GetLevel())
                 return;
         }
     }

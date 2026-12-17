@@ -273,7 +273,7 @@ void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
 {
     for (unsigned int i = 0; i < 9; ++i)
     {
-        if (FormPackage::s_slots[i].abilityId == (int)id && FormPackage::s_slots[i].templateName.size() == 0 &&
+        if (FormPackage::s_slots[i].abilityId == id && FormPackage::s_slots[i].templateName.size() == 0 &&
             FormPackage::s_slots[i].loaded)
         {
             RimRefCount::Release(&FormPackage::s_slots[i].rimName);

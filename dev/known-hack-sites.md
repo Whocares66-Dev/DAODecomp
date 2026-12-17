@@ -449,6 +449,9 @@ Names (the exe calls the resize; the body is the vector's `resize(n)`, expected 
 - ShaderConstantTable.cpp `noinline vector<ShaderParameter>::resize` 0x0087B420.
 - D3DPixelShader.cpp `noinline vector<ShaderMember>::resize` 0x008727A0.
 - ObjectNodeCloth.cpp `noinline vector<RangePair>::resize` 0x00564E90.
+- VertexElement.cpp `noinline vector<StreamIndices>::resize` 0x0053B720: `groups.Resize(n)` in
+  GroupVertexElementsByStream 0x0053B750 gives 0 differing bytes; the target is named
+  `std::vector<std::vector<?>>::resize(unsigned int)`.
 - SpeedTreeForest.cpp `noinline vector<float>::resize` 0x00534B10 (named `std::vector<float>::resize`).
 - GraphicsStructures.cpp `extern template vector<unsigned int>::resize` (0x0063D330): BuildPrimitiveBlueprint
   0x00557590 flips (dev/decl-count-flaky.txt) when it is removed.

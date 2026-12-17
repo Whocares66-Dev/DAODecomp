@@ -152,7 +152,7 @@ GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElemen
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int sz = groups.size();
-        if (static_cast<unsigned int>(elements[i].stream) >= sz)
+        if (elements[i].stream >= sz)
         {
             groups.resize(elements[i].stream + 1);
         }
