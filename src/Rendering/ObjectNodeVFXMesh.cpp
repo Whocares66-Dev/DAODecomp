@@ -47,11 +47,6 @@ namespace GraphicsStructures
 {
 using namespace Graphics;
 
-static inline ObjectNodeMeshBlueprint *MeshBlueprint(ObjectNodeBlueprint *blueprint)
-{
-    return static_cast<ObjectNodeMeshBlueprint *>(blueprint);
-}
-
 extern unsigned short s_frameStamp; // 0x00BF8510
 } // namespace GraphicsStructures
 
@@ -255,13 +250,13 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
 // FUNCTION: 0x0055A360
 ECBase::ECString *GraphicsStructures::ObjectNodeMesh::GetMeshName()
 {
-    return &MeshBlueprint(blueprint)->meshName;
+    return &static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshName;
 }
 
 // FUNCTION: 0x0055A370
 unsigned char GraphicsStructures::ObjectNodeMesh::GetMeshChunkFlag_0x1D0()
 {
-    MeshChunk *p = MeshBlueprint(blueprint)->boundingShape;
+    MeshChunk *p = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->boundingShape;
     if (p == 0)
         return 0;
     return p->hasBounds;
@@ -270,7 +265,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetMeshChunkFlag_0x1D0()
 // FUNCTION: 0x0055A390
 void GraphicsStructures::ObjectNodeMesh::GetBounds(Math::Sphere *sphere, Math::AABB *aabb)
 {
-    MeshChunk *c = MeshBlueprint(blueprint)->boundingShape;
+    MeshChunk *c = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->boundingShape;
     if (c != 0)
     {
         c->GetBounds(sphere, aabb);
@@ -280,7 +275,7 @@ void GraphicsStructures::ObjectNodeMesh::GetBounds(Math::Sphere *sphere, Math::A
 // FUNCTION: 0x0055A3B0
 void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 {
-    unsigned index = MeshBlueprint(blueprint)->meshIndex;
+    unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
     Graphics::RenderStream *buf = owner->GetBlueprint()->Get()->GetMesh(index)->Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
@@ -290,7 +285,7 @@ void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 // FUNCTION: 0x0055A400
 void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 {
-    unsigned index = MeshBlueprint(blueprint)->meshIndex;
+    unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
     Graphics::RenderStream *v = owner->GetBlueprint()->Get()->GetMesh(index)->Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
     m->GetCurrentDriver()->UnlockBuffer(v);
@@ -484,7 +479,7 @@ void GraphicsStructures::ObjectNodeMesh::ApplyTextureVariant()
     {
         Object *object = owner;
         unsigned int n = object->textureVariant.size();
-        ObjectNodeMeshBlueprint *meshBlueprint = MeshBlueprint(blueprint);
+        ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
         if (n == 0)
         {
             materialInstance->ApplyDeclaredTextures(g_emptyString);
@@ -634,7 +629,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
         const unsigned int stamp = s_frameStamp;
         if (bonePaletteStamp != static_cast<unsigned short>(stamp))
         {
-            ECBase::ECDynArray<unsigned int> &boneIndices = MeshBlueprint(blueprint)->boneIndices;
+            ECBase::ECDynArray<unsigned int> &boneIndices = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->boneIndices;
             unsigned int boneCount = boneIndices.InlineSize();
             unsigned int *bones = boneIndices.Begin();
             Math::Float4 *palette = bonePalette;
@@ -784,7 +779,7 @@ GraphicsStructures::ObjectNodeVFXMesh::~ObjectNodeVFXMesh()
 bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(Morph *morph, bool highLod, int mode)
 {
     bool result = ObjectNode::ApplyMorph(morph, highLod, mode);
-    ObjectNodeMeshBlueprint *meshBlueprint = MeshBlueprint(blueprint);
+    ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     if (meshBlueprint->boundingShape != 0)
     {
         const ECBase::ECString *key = meshBlueprint->GetName();
@@ -814,7 +809,7 @@ namespace GraphicsStructures
 // FUNCTION: 0x0055B680
 bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *vertexDeclaration)
 {
-    ObjectNodeMeshBlueprint *mesh = MeshBlueprint(blueprint);
+    ObjectNodeMeshBlueprint *mesh = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     if (!mesh || !owner || !mesh->boundingShape)
         return false;
     MeshChunk *chunk = mesh->boundingShape;
@@ -860,7 +855,7 @@ GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(Object *owner, GraphicsStruct
     : ObjectNode(owner, blueprint), bonePalette(0), bonePaletteRowCount(0), bonePaletteStamp(0), ptr1B8(0),
       lightState1BC(0), sp1C0(0)
 {
-    ObjectNodeMeshBlueprint *meshBlueprint = MeshBlueprint(blueprint);
+    ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     castRuntimeShadow = meshBlueprint->GetCastRuntimeShadow();
     cutAway = meshBlueprint->GetCutAway();
     punchThrough = meshBlueprint->GetPunchThrough();
@@ -884,7 +879,7 @@ GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(Object *owner,
 // FUNCTION: 0x0055BA50
 void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(VertexElement **decl, unsigned int *byte_size)
 {
-    ObjectNodeMeshBlueprint *bp = MeshBlueprint(blueprint);
+    ObjectNodeMeshBlueprint *bp = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     MeshChunk *chunk = bp->boundingShape;
     if (decl != 0)
     {
@@ -904,7 +899,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(VertexElement **decl,
 // FUNCTION: 0x0055BB30
 void *GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int *a, unsigned int *byte_size)
 {
-    ObjectNodeMeshBlueprint *bp = MeshBlueprint(blueprint);
+    ObjectNodeMeshBlueprint *bp = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     unsigned int index = bp->meshIndex;
     Multithreading::SynchSafePointer<Mesh> mesh(*owner->GetBlueprint()->Get()->GetMesh(index));
     if (byte_size != 0)
@@ -956,7 +951,7 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(ECBase::ECString *resourceN
         Graphics::RenderStream *extraBuffer = mesh->deviceBuffer0;
         if (extraBuffer)
         {
-            ObjectNodeMeshBlueprint *meshBlueprint = MeshBlueprint(blueprint);
+            ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
             MeshChunk *base = meshBlueprint->boundingShape;
             Renderer::VertexStreamEntry stream;
             stream.stream = meshBlueprint->vertexBuffer;
