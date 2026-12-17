@@ -51,7 +51,7 @@ class UserManagerImpl : public UserManager
     {
         vf3C(names, count, 0, callback);
     }
-    virtual char *FUN_004431F0() // slot 11, 0x004431F0
+    virtual char *GetCurrentUserNuid() // slot 11, 0x004431F0
     {
         return currentUserName;
     }

@@ -254,7 +254,7 @@ void PoolNodeList::Append(void *value, bool release)
 // FUNCTION: 0x004431A0 Fesl::UserManagerImpl::GetCurrentUser
 // FUNCTION: 0x004431B0 Fesl::UserManagerImpl::vf38
 // FUNCTION: 0x004431D0 Fesl::UserManagerImpl::vf40
-// FUNCTION: 0x004431F0 Fesl::UserManagerImpl::FUN_004431F0
+// FUNCTION: 0x004431F0 Fesl::UserManagerImpl::GetCurrentUserNuid
 // FUNCTION: 0x00443200 Fesl::UserManagerImpl::vf30
 
 // Clears both pools before their destructors run.
