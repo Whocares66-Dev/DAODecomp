@@ -16,8 +16,8 @@
 #include <d3d9.h>
 #include <d3dx9tex.h>
 
-extern const unsigned int DAT_00AF0448;
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileAccessReadWrite;
+extern const unsigned int kFileOpenExisting;
 
 // FUNCTION: 0x00876630
 inline Graphics::RenderTarget::~RenderTarget()
@@ -420,7 +420,7 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
     switch (format)
     {
     case 3: {
-        ECFileAccess::PNGFileAccess png(path, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::PNGFileAccess png(path, kFileAccessReadWrite, kFileOpenExisting, 2);
         if (png.handle != INVALID_HANDLE_VALUE)
         {
             png.WriteDescriptionAndEndChunks();
@@ -428,7 +428,7 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
         break;
     }
     case 4: {
-        ECFileAccess::JPGFileAccess jpg(path, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::JPGFileAccess jpg(path, kFileAccessReadWrite, kFileOpenExisting, 2);
         if (jpg.handle != INVALID_HANDLE_VALUE)
         {
             jpg.WriteExifIfAny(info);

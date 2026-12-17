@@ -19,8 +19,8 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECFileAccess/ImageTextInfo.h"
 
-extern const unsigned int DAT_00AF0448;
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileAccessReadWrite;
+extern const unsigned int kFileOpenExisting;
 
 namespace D3DDriver
 {
@@ -204,7 +204,7 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
     switch (imageFormat)
     {
     case 3: {
-        ECFileAccess::PNGFileAccess png(fileName, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::PNGFileAccess png(fileName, kFileAccessReadWrite, kFileOpenExisting, 2);
         if (png.handle != INVALID_HANDLE_VALUE)
         {
             png.WriteDescriptionAndEndChunks();
@@ -212,7 +212,7 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
         break;
     }
     case 4: {
-        ECFileAccess::JPGFileAccess jpg(fileName, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::JPGFileAccess jpg(fileName, kFileAccessReadWrite, kFileOpenExisting, 2);
         if (jpg.handle != INVALID_HANDLE_VALUE)
         {
             jpg.WriteExifIfAny(imageTextInfo);
@@ -420,13 +420,13 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
         switch (format)
         {
         case 3: {
-            ECFileAccess::PNGFileAccess file(path, DAT_00AF0448, DAT_00AF0458, 2);
+            ECFileAccess::PNGFileAccess file(path, kFileAccessReadWrite, kFileOpenExisting, 2);
             if (file.handle != INVALID_HANDLE_VALUE)
                 file.WriteDescriptionAndEndChunks();
             break;
         }
         case 4: {
-            ECFileAccess::JPGFileAccess file(path, DAT_00AF0448, DAT_00AF0458, 2);
+            ECFileAccess::JPGFileAccess file(path, kFileAccessReadWrite, kFileOpenExisting, 2);
             if (file.handle != INVALID_HANDLE_VALUE)
             {
                 file.WriteExifIfAny(info);

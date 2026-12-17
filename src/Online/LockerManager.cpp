@@ -56,17 +56,17 @@ extern const float kLockerManagerZero = 0.0f; // 0x00AEBE70
 
 extern LockerManager *g_lockerManager;
 
-extern const unsigned int DAT_00AF0448;
+extern const unsigned int kFileAccessReadWrite;
 
 extern const unsigned int kFileAccessWrite;
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
 extern const unsigned int kFileCreateNew;
 
 extern const int kFileCreateAlways;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 static inline void SetInfoEntry(ECFileAccess::ImageTextInfo &info, const ECBase::ECString &key, LocString &val)
 {
@@ -684,8 +684,8 @@ bool LockerManager::StartUpload()
             fullPath = dirPath + "\\" + fileName;
         }
 
-        transferFile =
-            new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(fullPath), DAT_00AF0444, DAT_00AF0458, 2);
+        transferFile = new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(fullPath), kFileAccessRead,
+                                                    kFileOpenExisting, 2);
         if (transferFile != 0 && transferFile->handle != INVALID_HANDLE_VALUE && transferFile->Size() > 0)
         {
             unsigned int sz = transferFile->Size();
@@ -954,7 +954,7 @@ void LockerManager::FinishUpload(LockerTransfer *locker, int result)
             {
                 if (path.size() != 0 && kind >= 5 && kind <= 7)
                 {
-                    ECFileAccess::JPGFileAccess jpg(path, DAT_00AF0448, DAT_00AF0458, 2);
+                    ECFileAccess::JPGFileAccess jpg(path, kFileAccessReadWrite, kFileOpenExisting, 2);
                     if (jpg.handle != INVALID_HANDLE_VALUE)
                     {
                         ECFileAccess::ImageTextInfo info(jpg.imageText);

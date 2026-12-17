@@ -215,9 +215,9 @@ static inline void AddTextureSource(const ECBase::ECString &name, int priority, 
 
 extern ECBase::ECString g_emptyString;
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 static inline void SetLogDirectory(const ECBase::ECString &logs)
 {
@@ -400,7 +400,7 @@ bool EclipseGame::ShutdownUtilities()
 void EclipseGame::LoadAddInsXml(bool skipRescan)
 {
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"AddIns.xml";
-    ECFileAccess::FileAccess fa(path, DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess fa(path, kFileAccessRead, kFileOpenExisting, 2);
 
     if (fa.handle == INVALID_HANDLE_VALUE)
     {
@@ -1202,7 +1202,8 @@ void EclipseGame::PauseWhileChunksPending()
 // FUNCTION: 0x00405A40
 void EclipseGame::ProcessCommandIni()
 {
-    ECFileAccess::FileAccess *f = new ECFileAccess::FileAccess(L".\\command.ini", DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess *f =
+        new ECFileAccess::FileAccess(L".\\command.ini", kFileAccessRead, kFileOpenExisting, 2);
     ECBase::ECString text;
     ECBase::ECString key;
     ECBase::ECString value;

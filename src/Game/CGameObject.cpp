@@ -10,21 +10,21 @@
 
 // Game object type ids the exe compares against from memory (0x00B593FA..0x00B5940C,
 // immediately preceding L"CGameObject" at 0x00B59410 in GOG .rdata).
-extern const unsigned char DAT_00B593FA = 3;
-extern const unsigned char DAT_00B593FB = 4;
+extern const unsigned char kObjectTypeModule = 3;
+extern const unsigned char kObjectTypeArea = 4;
 extern const unsigned char kObjectTypeCreature = 6;
 extern const unsigned char kObjectTypeItem = 7;
-extern const unsigned char DAT_00B593FE = 8;
-extern const unsigned char DAT_00B593FF = 9;
-extern const unsigned char DAT_00B59400 = 0xA;
-extern const unsigned char DAT_00B59401 = 0xC;
+extern const unsigned char kObjectTypeTrigger = 8;
+extern const unsigned char kObjectTypeProjectile = 9;
+extern const unsigned char kObjectTypePlaceable = 0xA;
+extern const unsigned char kObjectTypeAreaOfEffectObject = 0xC;
 extern const unsigned char kObjectTypeWaypoint = 0xD;
 extern const unsigned char kObjectTypeStore = 5;
-extern const unsigned char DAT_00B59404 = 0xF;
+extern const unsigned char kObjectTypeSound = 0xF;
 extern const unsigned char kObjectTypeParty = 0x10;
-extern const unsigned char DAT_00B59406 = 0x11;
+extern const unsigned char kObjectTypeMapPatch = 0x11;
 extern const unsigned char kObjectTypeVisualEffect = 0x12;
-extern const unsigned char DAT_00B59408 = 0x13;
+extern const unsigned char kObjectTypeMap = 0x13;
 extern const bool DAT_00B59409 = false;
 extern const int kInvalidObjectId = -1;
 

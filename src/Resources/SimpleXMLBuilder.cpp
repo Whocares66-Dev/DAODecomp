@@ -10,8 +10,8 @@
 extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
 extern const unsigned int DAT_00AF046C;
-extern const unsigned int DAT_00AF0458;
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileOpenExisting;
+extern const unsigned int kFileAccessRead;
 
 // FUNCTION: 0x00852030
 XMLParser2::SimpleXMLBuilderHelper::~SimpleXMLBuilderHelper()
@@ -52,7 +52,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(const ECBase::ECStrin
     }
     else
     {
-        ECFileAccess::FileAccess f(name, DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess f(name, kFileAccessRead, kFileOpenExisting, 2);
         if (f.handle != INVALID_HANDLE_VALUE)
         {
             unsigned int sz = f.Size();

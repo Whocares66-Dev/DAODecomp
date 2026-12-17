@@ -24,7 +24,7 @@ static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int 
 }
 
 extern const unsigned int DAT_00AF046C;
-extern const unsigned short DAT_00AF02C0;
+extern const unsigned short g_consoleToggleKey;
 
 extern const wchar_t g_consoleLineBreak[]; // "["
 
@@ -732,7 +732,7 @@ ECBase::ECString *Console::Console::OnCharacter(unsigned short ch)
     lock.Lock(-1);
     if (isOpen == 0)
     {
-        if (ch == DAT_00AF02C0)
+        if (ch == g_consoleToggleKey)
         {
             SetOpen(1);
         }

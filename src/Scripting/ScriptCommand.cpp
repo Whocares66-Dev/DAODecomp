@@ -1185,7 +1185,7 @@ extern const int kInvalidObjectId;
 
 extern const unsigned char kObjectTypeCreature;
 
-extern const unsigned char DAT_00B59400;
+extern const unsigned char kObjectTypePlaceable;
 
 extern const unsigned char kObjectTypeStore;
 
@@ -16535,7 +16535,7 @@ int CVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argumentCoun
                 }
             }
         }
-        else if (obj->objectType == DAT_00B59400) // 10 (placeable)
+        else if (obj->objectType == kObjectTypePlaceable) // 10 (placeable)
         {
             CCPlaceable *placeable = obj->AsPlaceable();
             if (placeable && placeable->inventory.Get())

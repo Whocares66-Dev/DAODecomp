@@ -43,9 +43,9 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
 bool __cdecl DeleteFile(const ECBase::ECString &path);
 } // namespace ECFileAccess
 
-extern const unsigned int DAT_00AF0444;
-extern const unsigned int DAT_00AF0448;
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileAccessRead;
+extern const unsigned int kFileAccessReadWrite;
+extern const unsigned int kFileOpenExisting;
 
 typedef ECBase::ECDynArray<StrAttr> StringArray;
 typedef ECBase::ECDynArray<BoolAttr> BoolArray;
@@ -177,8 +177,8 @@ void GUI::GUIScreenshots::SaveChangedDescriptions()
     {
         if ((*descriptionChanged.GetValueAddress())[i].Get() == true)
         {
-            ECFileAccess::PNGFileAccess png(basePath + *(*fileList)[i].GetValueAddress(), DAT_00AF0448, DAT_00AF0458,
-                                            2);
+            ECFileAccess::PNGFileAccess png(basePath + *(*fileList)[i].GetValueAddress(), kFileAccessReadWrite,
+                                            kFileOpenExisting, 2);
             if (png.handle != INVALID_HANDLE_VALUE && png.descriptionWritten == 1)
             {
                 png.WriteTextChunk(L"Description", *(*descriptions.GetValueAddress())[i].GetValueAddress());
@@ -344,7 +344,7 @@ void GUI::GUIScreenshots::RefreshData()
     {
         {
             ECFileAccess::DirectoryEntry entry(it.second ? *it.first : files.defaultValue);
-            ECFileAccess::PNGFileAccess png(dir + entry.name, DAT_00AF0444, DAT_00AF0458, 2);
+            ECFileAccess::PNGFileAccess png(dir + entry.name, kFileAccessRead, kFileOpenExisting, 2);
             if (png.handle != INVALID_HANDLE_VALUE && png.descriptionWritten == 1)
             {
                 ECBase::ECString desc;

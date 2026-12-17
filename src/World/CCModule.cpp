@@ -97,7 +97,7 @@ template <> ECBase::ECDynArray<TagIndexEntry>::ECDynArray(unsigned int count)
     }
 }
 
-extern const unsigned char DAT_00B593FA;
+extern const unsigned char kObjectTypeModule;
 
 extern const unsigned char kObjectTypeWaypoint;
 
@@ -1233,7 +1233,7 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false), eventListeners(0),
+    : CGameObject(kObjectTypeModule, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false), eventListeners(0),
       tagIndex(0), extraEventScriptNames(0), clientScriptNames(0), areaMap(-1), addInAreaMaps(0),
       campaignStruct(0, 0, 0), areaListReader(0, 0, 0, 0), cifAreaLists(0), unk33C(-1), linkedMiniMaps(0), cifs(0),
       worldMap(0), journal(0), armyControl(0), tutorialControl(0)

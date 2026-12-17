@@ -9,7 +9,7 @@
 #include "GraphicsStructures/EmitterUpdateTask.h"
 
 extern const double g_randomScale15 = 2.0f / 32767.0f; // 0x00AF7EB8
-extern const float DAT_00AFDD34;
+extern const float kMeshParticleEpsilon;
 
 namespace GraphicsStructures
 {
@@ -51,7 +51,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     Math::Vector4f offset;
     Vector3f midpoint(Vector3f::Uninitialized);
 
-    if (emitter->inheritsMotion && DAT_00AFDD34 < dt)
+    if (emitter->inheritsMotion && kMeshParticleEpsilon < dt)
     {
         offset.v = (Vector3f(position.v) - Vector3f(emitter->previousInheritPosition.v)).simd;
         position.v = Quaternion::RotateVector(&midpoint.xyzw, &emitter->previousInheritRotationConjugate, &offset)->v;
@@ -86,7 +86,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     {
         Math::Vector4f direction(_mm_sub_ps(properties->targetPosition.v, position.v));
         float distance = VectorLength(direction);
-        if (DAT_00AFDD34 > distance)
+        if (kMeshParticleEpsilon > distance)
         {
             direction.v = Vector3::Normalized(&offset, &velocity)->v;
         }

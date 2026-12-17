@@ -39,8 +39,8 @@ Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 #undef DeleteFile
 #endif
 
-extern const unsigned int DAT_00AF0448;
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileAccessReadWrite;
+extern const unsigned int kFileOpenExisting;
 extern CClientOptions *g_ClientOptions;
 
 namespace ECFileAccess
@@ -1181,7 +1181,7 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
     {
         return;
     }
-    ECFileAccess::JPGFileAccess jpg(*info->filename.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
+    ECFileAccess::JPGFileAccess jpg(*info->filename.GetValueAddress(), kFileAccessReadWrite, kFileOpenExisting, 2);
     if (jpg.handle != INVALID_HANDLE_VALUE && jpg.isDragonAgeImage == 1)
     {
         ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
@@ -1234,7 +1234,8 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
             GUIScreenshotInfo *info = (*arr)[idx];
             if (info != 0 && !info->loaded)
             {
-                ECFileAccess::JPGFileAccess f(*info->filename.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
+                ECFileAccess::JPGFileAccess f(*info->filename.GetValueAddress(), kFileAccessReadWrite,
+                                              kFileOpenExisting, 2);
                 if (f.handle != INVALID_HANDLE_VALUE && f.isDragonAgeImage)
                 {
                     info->hero.Set(ExifValue(f.imageText, L"Hero"));
@@ -1271,7 +1272,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
             break;
         }
     }
-    ECFileAccess::JPGFileAccess file(pendingUploadFileName, DAT_00AF0448, DAT_00AF0458, 2);
+    ECFileAccess::JPGFileAccess file(pendingUploadFileName, kFileAccessReadWrite, kFileOpenExisting, 2);
     if (file.handle != INVALID_HANDLE_VALUE && file.isDragonAgeImage)
     {
         ExifValue(file.imageText, L"Status") = *LocString(0x5c000).GetText();

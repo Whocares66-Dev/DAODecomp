@@ -308,7 +308,7 @@ extern const bool DAT_00B59409;
 
 extern const unsigned char kObjectTypeCreature;
 
-extern const unsigned char DAT_00B59400;
+extern const unsigned char kObjectTypePlaceable;
 
 extern const float g_lineOfSightEyeHeight;
 
@@ -3669,7 +3669,7 @@ int CClientVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argume
                 }
             }
         }
-        else if (obj->objectType == DAT_00B59400)
+        else if (obj->objectType == kObjectTypePlaceable)
         {
             CCPlaceable *placeable = obj->AsPlaceable();
             if (placeable && placeable->inventory.Get())

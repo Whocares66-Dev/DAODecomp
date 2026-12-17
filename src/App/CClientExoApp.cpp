@@ -109,21 +109,21 @@ void InitializeLookAtThresholds(); // 0x006C9E80
 unsigned int g_randomSeed = 0; // 0x00C327E8: the srand seed Initialize keeps
 
 extern const unsigned char DAT_00B588D6;
-extern const unsigned char DAT_00B593FA;
-extern const unsigned char DAT_00B593FB;
+extern const unsigned char kObjectTypeModule;
+extern const unsigned char kObjectTypeArea;
 extern const unsigned char kObjectTypeCreature;
 extern const unsigned char kObjectTypeItem;
-extern const unsigned char DAT_00B593FE;
-extern const unsigned char DAT_00B593FF;
-extern const unsigned char DAT_00B59400;
-extern const unsigned char DAT_00B59401;
-extern const unsigned char DAT_00B59404;
-extern const unsigned char DAT_00B59406;
-extern const unsigned char DAT_00B59408;
+extern const unsigned char kObjectTypeTrigger;
+extern const unsigned char kObjectTypeProjectile;
+extern const unsigned char kObjectTypePlaceable;
+extern const unsigned char kObjectTypeAreaOfEffectObject;
+extern const unsigned char kObjectTypeSound;
+extern const unsigned char kObjectTypeMapPatch;
+extern const unsigned char kObjectTypeMap;
 extern const bool DAT_00B59409;
 extern const int kInvalidObjectId;
-extern const unsigned int DAT_00AF0444;
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileAccessRead;
+extern const unsigned int kFileOpenExisting;
 
 extern CClientOptions *g_ClientOptions;
 extern int g_udpNetworkHandle;
@@ -691,7 +691,7 @@ CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
 CCModule *CClientExoApp::GetModuleById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FA)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeModule)
     {
         return obj->AsModule();
     }
@@ -702,7 +702,7 @@ CCModule *CClientExoApp::GetModuleById(unsigned int id)
 CCArea *CClientExoApp::GetAreaById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FB)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeArea)
     {
         return obj->AsArea();
     }
@@ -713,7 +713,7 @@ CCArea *CClientExoApp::GetAreaById(unsigned int id)
 CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59404)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeSound)
     {
         return obj->AsSoundObject();
     }
@@ -724,7 +724,7 @@ CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59408)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeMap)
     {
         return obj->AsMapObject();
     }
@@ -735,7 +735,7 @@ MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59406)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeMapPatch)
     {
         return obj->AsMapLocation();
     }
@@ -746,7 +746,7 @@ MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FE)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeTrigger)
     {
         return obj->AsTrigger();
     }
@@ -757,7 +757,7 @@ CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
 CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FF)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeProjectile)
     {
         return obj->AsProjectile();
     }
@@ -768,7 +768,7 @@ CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
 CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59400)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypePlaceable)
     {
         return obj->AsPlaceable();
     }
@@ -779,7 +779,8 @@ CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59401)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 &&
+        obj->objectType == kObjectTypeAreaOfEffectObject)
     {
         return obj->AsAreaOfEffectObject();
     }
@@ -1477,12 +1478,13 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
     filename.append(L".cif");
 
     ECFileAccess::FileAccess *file =
-        new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, DAT_00AF0444, DAT_00AF0458, 2);
+        new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, kFileAccessRead, kFileOpenExisting, 2);
     if (!file || file->handle == INVALID_HANDLE_VALUE)
     {
         filename.Assign(L"campaign.cif");
         delete file;
-        file = new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, DAT_00AF0444, DAT_00AF0458, 2);
+        file =
+            new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, kFileAccessRead, kFileOpenExisting, 2);
     }
 
     if (file != 0)
@@ -1852,7 +1854,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
     {
         path = ECFileAccess::Aliases::Get()->Path(BuildModulePath(name, 1) + L"\\" + filename);
     }
-    ECFileAccess::FileAccess *file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess *file = new ECFileAccess::FileAccess(path, kFileAccessRead, kFileOpenExisting, 2);
     if (file == 0 || file->handle == INVALID_HANDLE_VALUE)
     {
         if (file != 0)
@@ -1860,7 +1862,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
             delete file;
         }
         path = ECFileAccess::Aliases::Get()->Path(BuildModulePath(name, 0) + L"\\" + filename);
-        file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
+        file = new ECFileAccess::FileAccess(path, kFileAccessRead, kFileOpenExisting, 2);
     }
     if (file == 0 || file->handle == INVALID_HANDLE_VALUE)
     {
@@ -1870,7 +1872,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
         }
         name.Assign(L"campaign.cif");
         path = ECFileAccess::Aliases::Get()->Path(BuildModulePath(name, 0) + L"\\" + filename);
-        file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
+        file = new ECFileAccess::FileAccess(path, kFileAccessRead, kFileOpenExisting, 2);
     }
 
     if (file == 0 || file->handle == INVALID_HANDLE_VALUE)

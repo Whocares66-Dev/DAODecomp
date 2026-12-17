@@ -118,7 +118,7 @@ void TakeScreenshotMessage::vf0C()
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
-extern const unsigned short DAT_00AF02C0;
+extern const unsigned short g_consoleToggleKey;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -295,7 +295,7 @@ bool GameModeController::HandleMessage(const OpenConsoleMessage &message)
         PushInputMode(L"Console");
     }
     EclipseGame::Get()->consoleActive = true;
-    Console::Console::Get()->OnCharacter(DAT_00AF02C0);
+    Console::Console::Get()->OnCharacter(g_consoleToggleKey);
     return true;
 }
 

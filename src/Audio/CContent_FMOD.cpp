@@ -35,9 +35,9 @@ unsigned long EclipsePrivate::CContentRenderer_FMOD::s_initThreadId;
 
 extern const unsigned char kFileSeekBegin;
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 extern const float g_reverbDefaultFadeSeconds = 0.33f;
 
@@ -1819,7 +1819,7 @@ FMOD_RESULT F_CALLBACK FMODFileOpenCallback(const char *name, int unicode, unsig
         ECBase::ECString fileName(name);
         ECResMan::Manager()->ResolveFilePath(&fileName);
         ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(fileName);
-        stream->file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
+        stream->file = new ECFileAccess::FileAccess(path, kFileAccessRead, kFileOpenExisting, 2);
         if (stream->file->handle == INVALID_HANDLE_VALUE)
         {
             delete stream->file;

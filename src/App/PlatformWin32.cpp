@@ -663,7 +663,7 @@ void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isP
     DeviceStates::Get()->GetRawInputDevice()->QueueEvent(event);
 }
 
-extern const unsigned short DAT_00AF02C0;
+extern const unsigned short g_consoleToggleKey;
 
 // FUNCTION: 0x00414970
 int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
@@ -733,7 +733,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         enabled = true;
         if (!GetEclipseGame() || (enabled = GetEclipseGame()->IsConsoleEnabled()))
         {
-            if (LOWORD(wp) == DAT_00AF02C0)
+            if (LOWORD(wp) == g_consoleToggleKey)
             {
                 PushInputMode(L"Console");
                 EclipseGame::Get()->consoleActive = true;

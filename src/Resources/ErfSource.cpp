@@ -9,9 +9,9 @@
 #include "OnlineFeatures.h"
 #include "ECResMan/ResMan.h"
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 extern const int DAT_00AF0464;
 
@@ -159,7 +159,7 @@ bool ECResMan::ErfSource::OpenFile()
         int disposition = 1;
         if (name.EndsWithNoCase(L".rim", 4))
             disposition = 0;
-        file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, disposition);
+        file = new ECFileAccess::FileAccess(path, kFileAccessRead, kFileOpenExisting, disposition);
     }
     ECFileAccess::FileAccess *f = file;
     return f != 0 && f->handle != INVALID_HANDLE_VALUE;

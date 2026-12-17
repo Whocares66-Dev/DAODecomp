@@ -233,9 +233,9 @@ extern ECBase::ECString g_emptyString;
 
 // Built at startup (0x00AD0E70): what FindNearestNamedEntry returns when nothing is near.
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 extern CRules *g_rules;
 
@@ -318,7 +318,7 @@ extern const unsigned int DAT_00AF046C;
 
 extern const float DAT_00B0F268;
 
-extern const unsigned char DAT_00B59400;
+extern const unsigned char kObjectTypePlaceable;
 
 namespace ECBase
 {
@@ -336,7 +336,7 @@ void __cdecl AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *regis
 
 } // namespace SaveSchema
 
-extern const unsigned char DAT_00B593FE;
+extern const unsigned char kObjectTypeTrigger;
 
 static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::Vector4f &fwd)
 {
@@ -813,7 +813,7 @@ void CCArea::LoadStaticPhysicsFile(const Math::Vector4f *position)
                 EC::ChunkManager *layout = chunkManager;
                 ECBase::ECString path = layout->layoutName + L".bin";
                 unsigned int size = 0;
-                ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
+                ECFileAccess::FileAccess file(path, kFileAccessRead, kFileOpenExisting, 2);
                 if (file.handle != INVALID_HANDLE_VALUE)
                 {
                     file.Read(&size, 4, 1);

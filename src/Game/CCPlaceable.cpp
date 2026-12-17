@@ -170,7 +170,7 @@ extern LodManager g_lodManager;
 
 extern const float DAT_00B0F268;
 
-extern const unsigned char DAT_00B59400;
+extern const unsigned char kObjectTypePlaceable;
 
 // OnAnimEventProjectileLoad calls the out-of-line list insertion at 0x00698C30.
 
@@ -2231,7 +2231,7 @@ void CCPlaceable::SetLocation(CCArea *area, const Math::Vector4f *position, int 
 
 // FUNCTION: 0x00750CE0
 CCPlaceable::CCPlaceable(int id)
-    : CCObject(DAT_00B59400, id), ItemPossessor(), isPlaceable(true), placeableName(LocString()),
+    : CCObject(kObjectTypePlaceable, id), ItemPossessor(), isPlaceable(true), placeableName(LocString()),
       primaryAction(LocString()), secondaryAction(LocString()), inventory(0), walkPatches(0), positionList(0)
 {
     loadFinished = 0;

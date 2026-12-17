@@ -118,9 +118,9 @@ extern CRules *g_rules;
 extern AddInsManager g_addInsManager;
 extern const char *g_localeCodes[];
 extern const unsigned int kFileAccessWrite;
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 extern const int kFileCreateAlways;
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 extern MessageRegistry *g_messageRegistry;
 
 #ifdef DeleteFile
@@ -3250,7 +3250,7 @@ bool OnlineFeatures::LoadProfile()
     path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"Profile.dap";
     path = ECFileAccess::Aliases::Get()->Path(path);
     {
-        ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess file(path, kFileAccessRead, kFileOpenExisting, 2);
         if (!LoadProfileFile(&file, &path))
         {
             if (!IsLogSuppressed() && EngineServices::Get())
@@ -4656,7 +4656,7 @@ void OnlineFeatures::CancelLogin()
 bool OnlineFeatures::LoadOrCreateProfile()
 {
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"Profile.dap";
-    ECFileAccess::FileAccess file(path, kFileAccessWrite, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess file(path, kFileAccessWrite, kFileOpenExisting, 2);
     if (file.handle == INVALID_HANDLE_VALUE)
     {
         // Create the default profile and its achievement records.

@@ -24,7 +24,7 @@ ECBase::ECString::~ECString()
 // immediately before L"%ld" (0x00AF02C4).
 extern const wchar_t g_consoleLineBreak[] = L"[";
 extern const wchar_t g_consolePromptDelim[] = L"]";
-extern const unsigned short DAT_00AF02C0 = 0x60;
+extern const unsigned short g_consoleToggleKey = 0x60;
 
 static inline void UpperAscii(wchar_t &c)
 {

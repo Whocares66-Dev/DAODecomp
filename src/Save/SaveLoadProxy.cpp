@@ -60,9 +60,9 @@ enum SaveSlotCount
 };
 } // namespace
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -184,7 +184,7 @@ ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character
     ECBase::ECString result = SaveGame::SlotFolder(character, slot, kind) + L"\\" + L"screen.dds";
     if (checkExists)
     {
-        ECFileAccess::FileAccess fa(result, DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess fa(result, kFileAccessRead, kFileOpenExisting, 2);
         if (fa.handle == INVALID_HANDLE_VALUE)
         {
             result.Assign(L"");
@@ -208,7 +208,7 @@ void SaveLoadProxy::SetLastPlayedGame(const ECBase::ECString &path)
 // FUNCTION: 0x006CB910
 bool SaveLoadProxy::CanOpenForRead(ECBase::ECString *path)
 {
-    ECFileAccess::FileAccess local(*path, DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess local(*path, kFileAccessRead, kFileOpenExisting, 2);
     return local.handle != INVALID_HANDLE_VALUE;
 }
 
@@ -759,7 +759,8 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
     {
         unsigned size = 0;
         unsigned char *data = 0;
-        ECFileAccess::FileAccess file(ElementOrDefault(folders, i).savePath + L".met", DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess file(ElementOrDefault(folders, i).savePath + L".met", kFileAccessRead,
+                                      kFileOpenExisting, 2);
         ReadSaveMetadata(file, data, size);
         Gff4::ImageView image(data, size);
         Gff4::StructReader reader(0, 0, 0);
@@ -975,8 +976,8 @@ void SaveLoadProxy::GatherSaves(SaveKind kind, int *outSlot)
 
                 unsigned int metaSize = 0;
                 unsigned char *metaData = 0;
-                ECFileAccess::FileAccess metaFile(subFolder + L"\\" + fileEntry.name + L".met", DAT_00AF0444,
-                                                  DAT_00AF0458, 2);
+                ECFileAccess::FileAccess metaFile(subFolder + L"\\" + fileEntry.name + L".met", kFileAccessRead,
+                                                  kFileOpenExisting, 2);
                 ReadSaveMetadata(metaFile, metaData, metaSize);
                 Gff4::ImageView view(metaData, metaSize);
                 Gff4::StructReader reader(0, 0, 0);

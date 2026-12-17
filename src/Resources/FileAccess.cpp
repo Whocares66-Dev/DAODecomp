@@ -544,13 +544,13 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool deleteFiles, bool rem
 // File access modes and open dispositions (0x00AF0440..0x00AF046C, immediately before ECFileAccess::FileAccess::vftable
 // at 0x00AF0474).
 extern const unsigned int kFileAccessWrite = GENERIC_WRITE;
-extern const unsigned int DAT_00AF0444 = GENERIC_READ;
-extern const unsigned int DAT_00AF0448 = GENERIC_READ | GENERIC_WRITE;
+extern const unsigned int kFileAccessRead = GENERIC_READ;
+extern const unsigned int kFileAccessReadWrite = GENERIC_READ | GENERIC_WRITE;
 extern const unsigned int kFileAccessListDirectory = FILE_LIST_DIRECTORY;
 extern const unsigned int kFileCreateNew = CREATE_NEW;
 extern const int kFileCreateAlways = CREATE_ALWAYS;
-extern const unsigned int DAT_00AF0458 = OPEN_EXISTING;
-extern const unsigned int DAT_00AF045C = OPEN_ALWAYS;
+extern const unsigned int kFileOpenExisting = OPEN_EXISTING;
+extern const unsigned int kFileOpenAlways = OPEN_ALWAYS;
 extern const unsigned char kFileSeekBegin = FILE_BEGIN;
 extern const unsigned char kFileSeekCurrent = FILE_CURRENT;
 extern const unsigned char kFileSeekEnd = FILE_END;

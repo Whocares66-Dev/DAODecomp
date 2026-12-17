@@ -15,7 +15,7 @@ extern const double g_randomScale15;
 
 extern const float kParticleGravity = -9.8f; // 0x00AFA644
 
-extern const float DAT_00AFA650;
+extern const float kSpriteParticleMinTargetDistanceSq;
 
 namespace GraphicsStructures
 {
@@ -167,7 +167,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     double y = offset.y, x = offset.x, z = offset.z;
     float lengthSquared = x * x + y * y + z * z;
     const Vector3 &fallbackVelocity = velocity.xyz;
-    const bool tooClose = DAT_00AFA650 > lengthSquared;
+    const bool tooClose = kSpriteParticleMinTargetDistanceSq > lengthSquared;
     if (tooClose)
     {
         Vector3f temp(Vector3f::Uninitialized);

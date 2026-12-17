@@ -15,9 +15,9 @@
 // FUNCTION: 0x00AD58D0 `dynamic atexit destructor for 'ECResMan::ReadRequestTask::s_taskPool''
 ChunkPool<ECResMan::ReadRequestTask> ECResMan::ReadRequestTask::s_taskPool(4);
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 extern const unsigned char kFileSeekBegin;
 
@@ -84,7 +84,7 @@ int ECResMan::ReadRequestTask::Execute(float dt)
         Resource *resource = st->resource;
         if (f == 0 && this->name.size() > 0)
         {
-            f = new ECFileAccess::FileAccess(this->name, DAT_00AF0444, DAT_00AF0458, this->accessHint);
+            f = new ECFileAccess::FileAccess(this->name, kFileAccessRead, kFileOpenExisting, this->accessHint);
         }
         if (f != 0 && f->handle != INVALID_HANDLE_VALUE && f->Seek(kFileSeekBegin, resource->offset, 0) != 0xffffffff)
         {

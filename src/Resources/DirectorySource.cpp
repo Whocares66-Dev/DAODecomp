@@ -23,11 +23,11 @@ bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<Directory
 
 extern ECBase::ECString g_emptyString;
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
 extern const unsigned int kFileAccessListDirectory;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 namespace ECResMan
 {
@@ -280,7 +280,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
             }
             if (watchFlag)
             {
-                watcher = new ECFileAccess::FileAccess(folder, kFileAccessListDirectory, DAT_00AF0458, 2);
+                watcher = new ECFileAccess::FileAccess(folder, kFileAccessListDirectory, kFileOpenExisting, 2);
                 if (watcher)
                 {
                     if (watcher->handle != INVALID_HANDLE_VALUE)
@@ -452,7 +452,7 @@ bool DirectorySource::Add(ECBase::ECString *resName, unsigned int size)
     {
         if (fileSize == 0)
         {
-            ECFileAccess::FileAccess file(folder + *resName, DAT_00AF0444, DAT_00AF0458, 2);
+            ECFileAccess::FileAccess file(folder + *resName, kFileAccessRead, kFileOpenExisting, 2);
             if (file.handle != INVALID_HANDLE_VALUE)
             {
                 fileSize = file.Size();

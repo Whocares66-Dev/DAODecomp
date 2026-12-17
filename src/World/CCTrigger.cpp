@@ -58,7 +58,7 @@
 #include "PCH/AudioPCH.h"
 #include <list>
 
-extern const unsigned char DAT_00B593FE;
+extern const unsigned char kObjectTypeTrigger;
 
 static inline float LengthXYZ(const Math::Vector4f &v)
 {
@@ -1011,10 +1011,10 @@ inline int CCTriggerAudioReverb::GetDataClass()
 
 // FUNCTION: 0x0079B0B0
 CCTrigger::CCTrigger()
-    : CCObject(DAT_00B593FE, -1), linkedToFlags(0), autoRemoveKey(0), trapOneShot(1), cursor(0), highlightHeight(0.1f),
-      pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1), unk4A4(-1), unk4A8(-1),
-      reserved4AC(0), trackedIds4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), reserved4D0(0),
-      cachedQuery(0.0f, 0.0f, 0.0f), cachedNearest(0.0f, 0.0f, 0.0f), spawnHandled(0)
+    : CCObject(kObjectTypeTrigger, -1), linkedToFlags(0), autoRemoveKey(0), trapOneShot(1), cursor(0),
+      highlightHeight(0.1f), pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1),
+      unk4A4(-1), unk4A8(-1), reserved4AC(0), trackedIds4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f),
+      reserved4D0(0), cachedQuery(0.0f, 0.0f, 0.0f), cachedNearest(0.0f, 0.0f, 0.0f), spawnHandled(0)
 {
     g_clientExoApp->aiMaster->SetAILevel(this, 0);
 }

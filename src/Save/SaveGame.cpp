@@ -107,9 +107,9 @@ unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 } // namespace Gff4
 
 extern const unsigned int kFileAccessWrite;
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 extern const int kFileCreateAlways;
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 // FUNCTION: 0x00642BA0
 SaveGame::SaveGame() : timestamp(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
@@ -1117,7 +1117,7 @@ bool SaveGame::Read(const ECBase::ECString &path)
     unsigned char *buffer = 0;
     unsigned int size = 0;
     {
-        ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess file(path, kFileAccessRead, kFileOpenExisting, 2);
         if (file.handle != INVALID_HANDLE_VALUE)
         {
             size = file.Size();

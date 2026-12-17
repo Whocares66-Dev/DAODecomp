@@ -131,9 +131,9 @@ extern unsigned char g_textureManagerCreated;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern const unsigned int DAT_00AF0444;
+extern const unsigned int kFileAccessRead;
 
-extern const unsigned int DAT_00AF0458;
+extern const unsigned int kFileOpenExisting;
 
 extern const unsigned int DAT_00AF0468;
 
@@ -789,7 +789,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
                                                                                                 int flags)
 {
     Multithreading::SynchSafePointer<Graphics::Texture> result(0);
-    ECFileAccess::FileAccess file(*path, DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess file(*path, kFileAccessRead, kFileOpenExisting, 2);
     if (file.handle != INVALID_HANDLE_VALUE)
     {
         unsigned int size = file.Size();
