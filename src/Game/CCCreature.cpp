@@ -2047,13 +2047,13 @@ bool __cdecl CAppearance::ApplyModelScale(const CAppearance *appearance, AnimBas
 }
 
 // FUNCTION: 0x006A1470
-bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
+bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int oldRow, int newRow, unsigned int columnHash,
                                           unsigned char gender, unsigned char gender2, unsigned char isOverride)
 {
     ECBase::ECString oldTree;
     ECBase::ECString newTree;
-    bool hasOld = g_rules->GetString(2, row, columnHash, &oldTree);
-    bool hasNew = g_rules->GetString(2, arg3, columnHash, &newTree);
+    bool hasOld = g_rules->GetString(2, oldRow, columnHash, &oldTree);
+    bool hasNew = g_rules->GetString(2, newRow, columnHash, &newTree);
     bool changed = false;
 
     if (hasOld && gender2 == ScriptConst::GENDER_FEMALE && oldTree.size() != 0)
@@ -6425,7 +6425,7 @@ void CCCreature::LeaveCombat()
 }
 
 // FUNCTION: 0x006ABDC0
-int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, bool async)
+int CCCreature::Load(CResGFF *templateReader, unsigned int *structHandle, Gff4::BlockRef *saveStruct, bool async)
 {
     bool savedAllowed = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -6446,18 +6446,18 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
     }
     else if (templateReader != 0)
     {
-        templateRes.CopyLowered(templateReader->ReadFieldCResRef(arg2, "TemplateResRef", &success, ResRef("")));
+        templateRes.CopyLowered(templateReader->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
         if (success == 1 && templateRes.IsNotEqualNoCase("") != 0)
         {
             result = LoadTemplate(&templateRes, false, 0);
             if (result != 0)
             {
                 if (CResRef(templateReader->ref68).IsNotEqual(&templateRes) != 0)
-                    result = ReadFields(templateReader, arg2, 2);
+                    result = ReadFields(templateReader, structHandle, 2);
             }
         }
     }
-    ResRef dialog = templateReader->ReadFieldCResRef(arg2, "DialogResRef", &success, ResRef(""));
+    ResRef dialog = templateReader->ReadFieldCResRef(structHandle, "DialogResRef", &success, ResRef(""));
     if (success != 0)
     {
         resRef.CopyLowered(dialog);
@@ -12132,7 +12132,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
         {
             float fallback;
-            memset(&fallback, 0, sizeof(fallback));
+    memset(&fallback, 0, sizeof(fallback));
             (*portraitProperties.GetValueAddress())
                 ->portraitTint.Set(block->GetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, fallback));
         }
