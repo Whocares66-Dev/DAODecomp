@@ -58,13 +58,13 @@ extern LockerManager *g_lockerManager;
 
 extern const unsigned int DAT_00AF0448;
 
-extern const unsigned int DAT_00AF0440;
+extern const unsigned int kFileAccessWrite;
 
 extern const unsigned int DAT_00AF0444;
 
-extern const unsigned int DAT_00AF0450;
+extern const unsigned int kFileCreateNew;
 
-extern const int DAT_00AF0454;
+extern const int kFileCreateAlways;
 
 extern const unsigned int DAT_00AF0458;
 
@@ -394,13 +394,14 @@ bool LockerManager::StartDownload()
     int type = request.resourceType;
     ECBase::ECString extension = ECFileAccess::Aliases::Get()->GetExtensionForType(type);
     ECBase::ECString path = second + "\\" + first + L"." + extension;
-    unsigned int disposition = DAT_00AF0450;
+    unsigned int disposition = kFileCreateNew;
     if (request.overwrite)
     {
-        disposition = DAT_00AF0454;
+        disposition = kFileCreateAlways;
     }
 
-    transferFile = new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(path), DAT_00AF0440, disposition, 2);
+    transferFile =
+        new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(path), kFileAccessWrite, disposition, 2);
     if (transferFile == 0 || transferFile->handle == INVALID_HANDLE_VALUE)
     {
         ECBase::ECString error(*LocString(0x5b699).GetText());

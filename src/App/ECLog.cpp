@@ -27,7 +27,7 @@
 
 extern ECBase::ECString g_emptyString;
 
-extern const unsigned int DAT_00AF0440;
+extern const unsigned int kFileAccessWrite;
 
 extern const unsigned int DAT_00AF045C;
 
@@ -134,7 +134,7 @@ void ECLog::OpenLogFile()
     }
     logFileIndex = 1;
     ECBase::ECString name = logFolder + logName + L'_' + (long)logFileIndex + L".log";
-    file = new ECFileAccess::FileAccess(name, DAT_00AF0440, DAT_00AF045C, 2);
+    file = new ECFileAccess::FileAccess(name, kFileAccessWrite, DAT_00AF045C, 2);
     if (file != 0 && file->handle != INVALID_HANDLE_VALUE)
     {
         file->Seek(DAT_00AF0462, 0, 0);

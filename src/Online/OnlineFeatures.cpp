@@ -117,9 +117,9 @@ extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern AddInsManager g_addInsManager;
 extern const char *g_localeCodes[];
-extern const unsigned int DAT_00AF0440;
+extern const unsigned int kFileAccessWrite;
 extern const unsigned int DAT_00AF0444;
-extern const int DAT_00AF0454;
+extern const int kFileCreateAlways;
 extern const unsigned int DAT_00AF0458;
 extern MessageRegistry *g_messageRegistry;
 
@@ -830,7 +830,7 @@ void OnlineFeatures::SaveTermsOfService(char *text)
 {
     ECBase::ECString full = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"TOS.txt";
     ECFileAccess::FileAccess *file =
-        new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(full), DAT_00AF0440, DAT_00AF0454, 2);
+        new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(full), kFileAccessWrite, kFileCreateAlways, 2);
     if (file != 0)
     {
         if (file->handle != INVALID_HANDLE_VALUE)
@@ -4652,7 +4652,7 @@ void OnlineFeatures::CancelLogin()
 bool OnlineFeatures::LoadOrCreateProfile()
 {
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"Profile.dap";
-    ECFileAccess::FileAccess file(path, DAT_00AF0440, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess file(path, kFileAccessWrite, DAT_00AF0458, 2);
     if (file.handle == INVALID_HANDLE_VALUE)
     {
         // Create the default profile and its achievement records.
@@ -4741,7 +4741,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
         ECBase::ECDynArray<unsigned char> bytes(0);
         if (!profileFile->Write(bytes))
             return false;
-        ECFileAccess::FileAccess output(path, DAT_00AF0440, DAT_00AF0454, 2);
+        ECFileAccess::FileAccess output(path, kFileAccessWrite, kFileCreateAlways, 2);
         if (output.handle == INVALID_HANDLE_VALUE)
             return false;
         output.Write(bytes.DataOrNull(), bytes.size(), 1);

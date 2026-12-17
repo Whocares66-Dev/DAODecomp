@@ -106,9 +106,9 @@ unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
 } // namespace Gff4
 
-extern const unsigned int DAT_00AF0440;
+extern const unsigned int kFileAccessWrite;
 extern const unsigned int DAT_00AF0444;
-extern const int DAT_00AF0454;
+extern const int kFileCreateAlways;
 extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x00642BA0
@@ -1322,14 +1322,14 @@ void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECS
 
     ECBase::ECString folder = SlotFolder(characterFolderName, slot, kind);
     ECBase::ECString dasPath = folder + L"\\" + fileName + L".das";
-    ECFileAccess::FileAccess dasFile(dasPath, DAT_00AF0440, DAT_00AF0454, 2);
+    ECFileAccess::FileAccess dasFile(dasPath, kFileAccessWrite, kFileCreateAlways, 2);
     if (dasFile.handle == INVALID_HANDLE_VALUE)
     {
         return;
     }
 
     ECBase::ECString metPath = dasPath + L".met";
-    ECFileAccess::FileAccess metFile(metPath, DAT_00AF0440, DAT_00AF0454, 2);
+    ECFileAccess::FileAccess metFile(metPath, kFileAccessWrite, kFileCreateAlways, 2);
     if (metFile.handle == INVALID_HANDLE_VALUE)
     {
         return;
