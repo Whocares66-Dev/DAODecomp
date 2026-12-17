@@ -105,8 +105,7 @@ const wchar_t *__cdecl Gff4::Block::GetBlockData(const Block *block, unsigned in
 // FUNCTION: 0x0062A090
 void Gff4::BlockRef::SetInt8(unsigned int fieldId, const char &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -152,8 +151,7 @@ void CreatureAbilities::ReadItemDisplay(AbilityInstance *instance, const ResRef 
 // FUNCTION: 0x0062A260
 const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const wchar_t *const &defaultValue)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {

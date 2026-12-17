@@ -367,43 +367,39 @@ bool Gff4::File::StructTypesMatch(File *fileA, TypeWord typeA, File *fileB, Type
 }
 
 // FUNCTION: 0x004D9F10
-Gff4::TemplateView *Gff4::File::GetTemplateViewRef(TemplateView *out, unsigned int index)
+Gff4::TemplateView Gff4::File::GetTemplateViewRef(unsigned int index)
 {
-    GetTemplateView(out, index);
-    return out;
+    TemplateView view;
+    GetTemplateView(&view, index);
+    return view;
 }
 
 // FUNCTION: 0x004D9F30
 unsigned int Gff4::BlockRef::GetStructLabel()
 {
-    Gff4::TemplateView buf;
     Gff4::File *f = block->file;
-    Gff4::TemplateView *v = f->GetTemplateViewRef(&buf, offset);
-    return v->GetLabel();
+    return f->GetTemplateViewRef(offset).GetLabel();
 }
 
 // FUNCTION: 0x004D9F60
 Gff4::Field *Gff4::BlockRef::GetField(unsigned int id)
 {
-    Gff4::TemplateView buf;
     Gff4::File *file = block->file;
-    return file->GetTemplateViewRef(&buf, offset)->FindFieldById(id);
+    return file->GetTemplateViewRef(offset).FindFieldById(id);
 }
 
 // FUNCTION: 0x004D9F90
 bool Gff4::BlockRef::HasField(unsigned int id)
 {
-    Gff4::TemplateView buf;
     Gff4::File *f = block->file;
-    return f->GetTemplateViewRef(&buf, offset)->FindFieldById(id) != 0;
+    return f->GetTemplateViewRef(offset).FindFieldById(id) != 0;
 }
 
 // FUNCTION: 0x004D9FC0
 Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
 {
-    TemplateView view;
     Gff4::File *file = block->file;
-    Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(fieldId);
+    Field *field = file->GetTemplateViewRef(offset).FindFieldById(fieldId);
     if (field)
     {
         TypeWord type(field->typeWord);
@@ -432,9 +428,8 @@ static inline Gff4::BlockRef *SetListFieldRef(Gff4::BlockRef *out, const Gff4::B
 // FUNCTION: 0x004DA040
 Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int id)
 {
-    Gff4::TemplateView view;
     Gff4::File *file = block->file;
-    Gff4::Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(id);
+    Gff4::Field *field = file->GetTemplateViewRef(offset).FindFieldById(id);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -452,9 +447,8 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
 // FUNCTION: 0x004DA0C0
 Gff4::GenericBlockRef Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
 {
-    Gff4::TemplateView view;
     Gff4::File *file = block->file;
-    Gff4::Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(fieldId);
+    Gff4::Field *field = file->GetTemplateViewRef(offset).FindFieldById(fieldId);
     if (field != 0)
     {
         if (IsGenericValue(field->typeWord))
@@ -468,9 +462,8 @@ Gff4::GenericBlockRef Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
 // FUNCTION: 0x004DA130
 Gff4::BlockRef *Gff4::BlockRef::GetGenericListField(BlockRef *out, unsigned int id)
 {
-    Gff4::TemplateView view;
     Gff4::File *file = block->file;
-    Gff4::Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(id);
+    Gff4::Field *field = file->GetTemplateViewRef(offset).FindFieldById(id);
     if (field)
     {
         unsigned int flags = field->typeWord;
@@ -725,8 +718,7 @@ Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int cou
 // FUNCTION: 0x004DAAA0
 Gff4::BlockRef Gff4::RootedFile::GetRootRef()
 {
-    TemplateView view;
-    GetTemplateViewRef(&view, 0);
+    Gff4::TemplateView view = GetTemplateViewRef(0);
     return BlockRef(rootBlock, 0, TypeWord(view.GetLabel()));
 }
 
@@ -932,8 +924,7 @@ bool Gff4::File::IsBlockSizeValid(Block *block)
 // FUNCTION: 0x004DB240
 bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
@@ -1700,8 +1691,7 @@ bool Gff4::File::ReadValueFromImage(const char *image, unsigned size, Block *blo
     }
     else if (TypeFlag(typeWord, StructBit))
     {
-        TemplateView view;
-        GetTemplateViewRef(&view, typeWord.value & 0xffff);
+        Gff4::TemplateView view = GetTemplateViewRef(typeWord.value & 0xffff);
         unsigned count = view.GetFieldCount();
         for (unsigned i = 0; i < count; ++i)
         {

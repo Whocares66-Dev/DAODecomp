@@ -265,8 +265,7 @@ void Gff4::BlockRef::SetListElementFloat(unsigned int index, const float &value)
 // FUNCTION: 0x00A5A8E0
 Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, unsigned int fieldId)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field)
     {

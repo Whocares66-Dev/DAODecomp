@@ -20,8 +20,7 @@ template <class T> void Gff4::Block::WriteUInt16(unsigned int offset, const T *v
 
 inline __declspec(noinline) void Gff4::BlockRef::SetUInt8(unsigned int fieldId, const unsigned char &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -34,8 +33,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt8(unsigned int fieldId, 
 
 template <class T> void Gff4::BlockRef::SetUInt16(unsigned int fieldId, const T &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {

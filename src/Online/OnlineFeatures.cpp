@@ -1340,8 +1340,7 @@ void Gff4::BlockRef::SetListUInt8(unsigned int index, const unsigned char &value
 // FUNCTION: 0x004783B0
 inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, const int &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -1355,8 +1354,7 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, const int &value)
 // FUNCTION: 0x00478420
 inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, const unsigned int &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -1709,8 +1707,7 @@ bool OnlineFeatures::OpenWebPage(ECBase::ECString url)
 // FUNCTION: 0x004799E0
 inline void Gff4::BlockRef::SetStringById(unsigned int id, const ECBase::ECString *value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {

@@ -221,8 +221,7 @@ CCArea *CCModule::CurrentArea()
 // FUNCTION: 0x005FE630
 void Gff4::BlockRef::SetVector3(unsigned int label, Math::Vector4f *value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
@@ -580,8 +579,7 @@ void CCModule::ReleaseResources()
 Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned int label,
                                                 const Math::Vector4f &defaultValue)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {

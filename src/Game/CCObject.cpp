@@ -1272,8 +1272,7 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
 // FUNCTION: 0x006968E0
 void Gff4::BlockRef::SetQuaternion(unsigned int label, const Quaternion *value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
@@ -1864,8 +1863,7 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
 // FUNCTION: 0x00697C10
 Quaternion Gff4::BlockRef::GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue)
 {
-    TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Field *field = view.FindFieldById(fieldId);
     if (field != 0)
         return block->ReadQuaternionChecked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));

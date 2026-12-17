@@ -75,8 +75,7 @@ class File
     int FindTemplate(unsigned int label);                // 0x004DAAE0
     unsigned int GetTypeAlignmentFwd(TypeWord typeWord); // 0x004DAAF0
     unsigned int GetTypeSizeFwd(TypeWord typeWord);      // 0x004DAB10
-    TemplateView *GetTemplateViewRef(TemplateView *out,
-                                     unsigned int index); // 0x004D9F10
+    TemplateView GetTemplateViewRef(unsigned int index);  // 0x004D9F10
     bool FieldLess(const Field &a, const Field &b);       // 0x004DAB30
     bool WriteBlock(Block *block, unsigned int offset, unsigned char *dest,
                     unsigned int capacity); // 0x004DADD0

@@ -3548,8 +3548,7 @@ int CCCreature::IsStealthedHostileTo(int otherId)
 // FUNCTION: 0x006A4860
 void Gff4::BlockRef::SetSint16(unsigned int fieldId, const short &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -6926,8 +6925,7 @@ EffectGUIInfo *__cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<Effe
 // FUNCTION: 0x006AD530
 unsigned short Gff4::BlockRef::GetUInt16(int fieldId, const unsigned short &defaultValue)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {

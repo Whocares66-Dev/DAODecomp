@@ -498,8 +498,7 @@ ECBase::ECString *HideUberAlertMessage::GetName()
 // FUNCTION: 0x0062F610
 void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -931,8 +930,7 @@ PartyMemberApproval::PartyMemberApproval()
 // FUNCTION: 0x00630810
 void Gff4::BlockRef::SetTlkString(unsigned int fieldId, LocString *value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -944,8 +942,7 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, LocString *value)
 // FUNCTION: 0x00630880
 LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &defaultValue)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {

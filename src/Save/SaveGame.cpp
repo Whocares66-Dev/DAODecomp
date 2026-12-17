@@ -401,8 +401,7 @@ Gff4::BlockRef Gff4::Handle::ResolveReference()
 // FUNCTION: 0x006432A0
 void Gff4::BlockRef::SetWideString(int fieldId, const wchar_t **text)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -416,8 +415,7 @@ void Gff4::BlockRef::SetWideString(int fieldId, const wchar_t **text)
 // FUNCTION: 0x00643310
 Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field)
     {
@@ -435,8 +433,7 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
 // FUNCTION: 0x00643390
 void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &value)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
@@ -785,8 +782,7 @@ ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character,
 // FUNCTION: 0x00643ED0
 unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, const unsigned long long &defaultValue)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::TemplateView view = block->file->GetTemplateViewRef(offset);
     Gff4::Field *f = view.FindFieldById(fieldId);
     if (f != 0)
     {
