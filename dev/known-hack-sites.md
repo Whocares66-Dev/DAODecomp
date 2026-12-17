@@ -253,9 +253,6 @@ Engine list members:
   QueuePerceivedOfGroup 220/204, UpdatePerception 880/875; the call sits at weight 1/2 in GetMoveToLocationTarget.
 
 Shared header or class:
-- CCCreature.cpp `template __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned)`: the LockedQueue constructor
-  0x006B9CB0 calls the constructor (19 bytes) without it; a plain instantiation or none gives the same. CameraRig
-  and PooledList call the same constructor out of line, so it cannot become inline in ChunkPool.h.
 - CCPlaceable.cpp `PositionReference` (holds `const Vector4f &`) for CheckReach / InMeleeReach 0x0074D0A0: the original
   takes a by-value position parameter. `Math::Vector4f` by value: C2719 (aligned type as formal parameter);
   `const Vector4f &` parameters: InMeleeReach's load order changes; `Math::VectorUA4f` by value (copy-constructed from

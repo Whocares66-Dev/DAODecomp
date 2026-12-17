@@ -179,8 +179,6 @@
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 extern template void std::vector<int>::push_back(const int &);
-// LockedQueue's constructor (0x006B9CB0) inlines the pool constructor.
-template __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count);
 
 // CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
 // CreatePhysicsController's s_minHeight/s_minRadius, 0x00B0F2A4 is Math::EPSILON). External linkage keeps
@@ -10567,10 +10565,7 @@ template bool SoundSetMap::Insert(const ECBase::ECString &key, const Resources &
 
 // FUNCTION: 0x006B9C40 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
-// FUNCTION: 0x006B9CB0
-CCCreature::LockedQueue::LockedQueue(unsigned int capacity) : ChunkPool<ChunkRecord8>(capacity)
-{
-}
+// FUNCTION: 0x006B9CB0 ChunkPool<ChunkRecord8>::ChunkPool
 
 // FUNCTION: 0x006B9D40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 

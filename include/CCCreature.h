@@ -80,15 +80,6 @@ class PartyTactics;
 class CCCreature : public CCObject, public ItemPossessor
 {
   public:
-    // the creature's locked-queue (0x44 bytes, constructor 0x006B9ED0 builds it
-    // with the capacity)
-    class LockedQueue : public ChunkPool<ChunkRecord8>
-    {
-      public:
-        LockedQueue(unsigned int capacity);
-        // no destructor of its own: ~CCCreature 0x006BAFE0 calls ChunkPool<ChunkRecord8>'s
-        // 0x006AF790 for the member
-    };
     // the creature's sound set: the set's entries by name, with the default key and
     // entry (0x48 bytes; constructor 0x006B9B30, destructor 0x006B0F10, Insert 0x006B9BC0)
     typedef ECBase::ECHashMap<ECBase::ECString, Resources> SoundSetMap;
@@ -693,8 +684,8 @@ class CCCreature : public CCObject, public ItemPossessor
     bool controllable;                  // +0x7F9
     unsigned short unk7FA;
     ECBase::ECDynArray<void *>
-        field_0x7FC;         // +0x7FC (built by ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 in 0x006BA890)
-    LockedQueue lockedQueue; // +0x80C
+        field_0x7FC; // +0x7FC (built by ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 in 0x006BA890)
+    ChunkPool<ChunkRecord8> lockedQueue;    // +0x80C
     ECBase::ECDynArray<void *> field_0x850; // +0x850 (built by 0x005D27A0 in 0x006BA890)
     unsigned char dialogNotEmpty;           // +0x860
     unsigned char unk861[0xF];
