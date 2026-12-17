@@ -21,18 +21,9 @@ int Resources::State()
 }
 
 // FUNCTION: 0x004D5540
-int Resources::LockSource() const
+bool Resources::LockSource() const
 {
-    if (resource != 0)
-    {
-        ECResMan::ResourceSource *s = resource->source;
-        if (s != 0)
-        {
-            if (s->Lock(false))
-                return true;
-        }
-    }
-    return false;
+    return resource != 0 && resource->source != 0 && resource->source->Lock(false);
 }
 
 // FUNCTION: 0x004D5570
@@ -77,7 +68,7 @@ bool Resources::SourceIsRim()
 void *Resources::Data() const
 {
     void *result = 0;
-    if ((unsigned char)LockSource())
+    if (LockSource())
     {
         result = resource->GetBuffer();
         UnlockSource();
@@ -108,7 +99,7 @@ void *Resources::Data() const
 int Resources::Size() const
 {
     int result = 0;
-    if ((unsigned char)LockSource())
+    if (LockSource())
     {
         result = resource->length;
         UnlockSource();
@@ -120,7 +111,7 @@ int Resources::Size() const
 ECBase::ECString Resources::GetName()
 {
     ECBase::ECString result;
-    if ((unsigned char)LockSource())
+    if (LockSource())
     {
         result = resource->name;
         UnlockSource();
@@ -133,7 +124,7 @@ void Resources::Release()
 {
     if (resource != 0)
     {
-        if ((unsigned char)LockSource())
+        if (LockSource())
         {
             Resource *r = resource;
             ECResMan::Manager()->ReleaseResource(r);
@@ -157,7 +148,7 @@ void Resources::Assign(const Resources *other)
         if (resource != 0)
             Release();
         resource = other->resource;
-        if ((unsigned char)LockSource())
+        if (LockSource())
         {
             resource->AddReference();
             UnlockSource();

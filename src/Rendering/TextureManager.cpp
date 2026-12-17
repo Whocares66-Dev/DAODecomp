@@ -846,7 +846,7 @@ TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureRe
     }
     path = name;
     int fmt = GetImageFormat(&path);
-    if ((unsigned char)resource->LockSource())
+    if (resource->LockSource())
     {
         void *data = resource->Data();
         if (data)

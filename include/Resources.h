@@ -33,7 +33,7 @@ class Resources
 {
   public:
     int State();
-    int LockSource() const;   // 0x004D5540
+    bool LockSource() const;  // 0x004D5540
     int UnlockSource() const; // 0x004D5570
     ECBase::ECString GetSourceName();
     bool SourceIsRim();
