@@ -833,36 +833,23 @@ void HideGUIScreenMessage::vf28(int)
 // FUNCTION: 0x007023D0
 CGameEffect &CGameEffect::operator=(const CGameEffect &source)
 {
-    const CGameEffect *s = &source;
-    CDataArrays::integers = s->CDataArrays::integers;
-    CDataArrays::floats = s->CDataArrays::floats;
-    CDataArrays::flags = s->CDataArrays::flags;
-    CDataArrays::objects = s->CDataArrays::objects;
-    CDataArrays::strings = s->CDataArrays::strings;
-    CDataArrays::vectors = s->CDataArrays::vectors;
-    CDataArrays::quaternions = s->CDataArrays::quaternions;
-    id = s->id;
-    effectType = s->effectType;
-    durationType = s->durationType;
-    duration = s->duration;
-    elapsed = s->elapsed;
-    animation = s->animation;
-    animationPriority = s->animationPriority;
-    flags = s->flags;
-    creatorId = s->creatorId;
-    abilityId = s->abilityId;
-    invalid = s->invalid;
-    syncState = s->syncState;
-    started = s->started;
-    engineParams.integers = s->engineParams.integers;
-    engineParams.floats = s->engineParams.floats;
-    engineParams.flags = s->engineParams.flags;
-    engineParams.objects = s->engineParams.objects;
-    engineParams.strings = s->engineParams.strings;
-    engineParams.vectors = s->engineParams.vectors;
-    engineParams.quaternions = s->engineParams.quaternions;
-    vfxHandle = s->vfxHandle;
-    aoeObjectId = s->aoeObjectId;
+    CDataArrays::operator=(source);
+    id = source.id;
+    effectType = source.effectType;
+    durationType = source.durationType;
+    duration = source.duration;
+    elapsed = source.elapsed;
+    animation = source.animation;
+    animationPriority = source.animationPriority;
+    flags = source.flags;
+    creatorId = source.creatorId;
+    abilityId = source.abilityId;
+    invalid = source.invalid;
+    syncState = source.syncState;
+    started = source.started;
+    engineParams = source.engineParams;
+    vfxHandle = source.vfxHandle;
+    aoeObjectId = source.aoeObjectId;
     return *this;
 }
 
