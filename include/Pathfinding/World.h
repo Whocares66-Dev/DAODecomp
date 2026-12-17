@@ -25,7 +25,7 @@ class World
     static World *CreateInstance();
     static void DestroyInstance();
     bool AddAreaGrid(unsigned int areaId, unsigned int gridFlags, Gff4::StructReader reader, const wchar_t *name);
-    bool RemoveAreaGrid(int a0);
+    bool RemoveAreaGrid(int areaId);
     bool CanWalkStraight(const PathEnd &start, const PathEnd &goal, int flagA, int flagB);
     bool CanWalkStraightInArea(int areaId, const Math::Vector4f &from, const Math::Vector4f &to, int flagA, int flagB);
     int StepPath(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);

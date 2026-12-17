@@ -32,7 +32,7 @@ class CRoom : public IRoomLayout
                       bool background); // override slot 6, 0x005D2F00
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused);                     // override slot 7, 0x005D31D0
-    virtual void Unload(IAreaLayout *layout, int arg2);    // override slot 8, 0x005D30E0
+    virtual void Unload(IAreaLayout *layout, int coarseOnly);// override slot 8, 0x005D30E0
     virtual int GetIndex();                                // override slot 9, 0x005D33D0
     virtual EC::ModelPlacementArray *GetModelPlacements(); // override slot 10, 0x005D33F0
     virtual int GetModelPlacementCount();                  // override slot 11, 0x005D3400

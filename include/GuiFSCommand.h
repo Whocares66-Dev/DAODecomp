@@ -62,14 +62,14 @@ class GuiFSCommand
                                     const char *text); // 0x00714FD0
     static void ListTacticActions(GuiMovie *movie,
                                   const char *text); // 0x00714E20
-    static void ListTacticBaseConditions(GuiMovie *param_1,
-                                         const char *param_2); // 0x00714A00
+    static void ListTacticBaseConditions(GuiMovie *movie,
+                                         const char *text); // 0x00714A00
     static void ListTacticConditions(GuiMovie *movie,
                                      const char *text);            // 0x00714AF0
-    static void ListTacticItems(GuiMovie *param_1, const char *param_2); // 0x00714770
-    static void ListTacticModalAbilities(GuiMovie *param_1,
-                                         const char *param_2);             // 0x00714D30
-    static void ListTacticTargets(GuiMovie *param_1, const char *param_2); // 0x00714860
+    static void ListTacticItems(GuiMovie *movie, const char *text);      // 0x00714770
+    static void ListTacticModalAbilities(GuiMovie *movie,
+                                         const char *text);              // 0x00714D30
+    static void ListTacticTargets(GuiMovie *movie, const char *text);    // 0x00714860
     static void LoadModule(GuiMovie *movie, const char *text);       // 0x0051B8D0
     static void LoadMovie(GuiMovie *, const char *name);             // 0x0051B720
     static void PlayGUISound(GuiMovie *, const char *text);          // 0x0051BB60

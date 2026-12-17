@@ -294,8 +294,8 @@ SmartData::SmartObject *GameModeCutscene::Clone()
 // FUNCTION: 0x00692820 GameModeCutscene::`scalar deleting destructor'
 
 // FUNCTION: 0x00692840
-GameModeCutscene::GameModeCutscene(GameModeController *arg1, CameraRig *camera)
-    : GameMode(arg1, camera), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), subtitleText(ECBase::ECString())
+GameModeCutscene::GameModeCutscene(GameModeController *controller, CameraRig *camera)
+    : GameMode(controller, camera), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), subtitleText(ECBase::ECString())
 {
     finished = false;
     skipTelemetrySent = false;

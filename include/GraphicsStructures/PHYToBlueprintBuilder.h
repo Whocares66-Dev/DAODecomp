@@ -68,9 +68,12 @@ class PHYToBlueprintBuilder : public PHYBuilder
     virtual void BeginJoint();                                               // override slot 31, matched, 0x005AEE70
     virtual void SetJointType(int type);                                     // override slot 32, matched, 0x005AF9D0
     virtual void SetJointTarget(const wchar_t *wideTarget);                  // override slot 33, matched, 0x005AFC30
-    virtual void SetJointLocalAnchors(const Vector3f *a, const Vector3f *b); // override slot 34, matched, 0x005AFC50
-    virtual void SetJointLocalAxes(const Vector3f *a, const Vector3f *b);    // override slot 35, matched, 0x005AFC80
-    virtual void SetJointLocalNormals(const Vector3f *a, const Vector3f *b); // override slot 36, matched, 0x005AFCB0
+    virtual void SetJointLocalAnchors(const Vector3f *anchorA,
+                                      const Vector3f *anchorB);              // override slot 34, matched, 0x005AFC50
+    virtual void SetJointLocalAxes(const Vector3f *axisA,
+                                   const Vector3f *axisB);                   // override slot 35, matched, 0x005AFC80
+    virtual void SetJointLocalNormals(const Vector3f *normalA,
+                                      const Vector3f *normalB);              // override slot 36, matched, 0x005AFCB0
     virtual void SetJointMaxForce(float maxForce);                           // override slot 37, matched, 0x005AFCE0
     virtual void SetJointMaxTorque(float torque);                            // override slot 38, matched, 0x005AFD00
     virtual void SetJointCollisionEnabled(bool enabled);                     // override slot 39, matched, 0x005AFD20

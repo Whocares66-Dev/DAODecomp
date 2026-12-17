@@ -16,7 +16,7 @@ namespace Eclipse
 class PlatformWin32 : public IPlatform
 {
   public:
-    PlatformWin32(HINSTANCE__ *hInstance, HICON__ *arg2, int nCmdShow); // 0x004168F0
+    PlatformWin32(HINSTANCE__ *hInstance, HICON__ *icon, int nCmdShow); // 0x004168F0
     virtual ~PlatformWin32();                                 // 0x004169B0
     virtual bool IsWindowActive()                             // 0x004169A0
     {

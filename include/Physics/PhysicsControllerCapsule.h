@@ -22,7 +22,7 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
                       unsigned int &collisionFlags, float sharpness,
                       const unsigned int *groupsMask); // slot 4, matched, 0x00838240
     virtual void SetCollision(bool enabled);           // slot 5, matched, 0x00837D00
-    virtual bool GetCollision(int a0);                 // slot 6, matched, 0x00837D20
+    virtual bool GetCollision(int);                    // slot 6, matched, 0x00837D20
     virtual bool SetPosition(const float *pos);        // slot 7, matched, 0x00838310
     virtual Math::Vector4f GetDebugPosition();         // slot 8, matched, 0x00838380
     virtual void SetStepOffset(float offset);          // slot 9, matched, 0x00837DD0

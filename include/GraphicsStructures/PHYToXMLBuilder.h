@@ -80,9 +80,9 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void BeginJoint();                 // override slot 31, matched, 0x005AEC70
     virtual void SetJointType(int type);       // override slot 32, matched, 0x005ADE50
     virtual void SetJointTarget(const wchar_t *wideTarget); // override slot 33, matched, 0x005ADF30
-    virtual void SetJointLocalAnchors(const Vector3f *param_1, const Vector3f *param_2); // override slot 34, matched, 0x005ADF90
-    virtual void SetJointLocalAxes(const Vector3f *a, const Vector3f *b); // override slot 35, matched, 0x005AE040
-    virtual void SetJointLocalNormals(const Vector3f *param_1, const Vector3f *param_2);    // override slot 36, matched, 0x005AE0F0
+    virtual void SetJointLocalAnchors(const Vector3f *anchor1, const Vector3f *anchor2); // override slot 34, matched, 0x005ADF90
+    virtual void SetJointLocalAxes(const Vector3f *axis1, const Vector3f *axis2); // override slot 35, matched, 0x005AE040
+    virtual void SetJointLocalNormals(const Vector3f *normal1, const Vector3f *normal2);    // override slot 36, matched, 0x005AE0F0
     virtual void SetJointMaxForce(float maxForce);       /* override slot 37, not yet matched, named after
                                                             GraphicsStructures::PHYToBlueprintBuilder::SetJointMaxForce
                                                           */

@@ -131,7 +131,7 @@ bool GUI::GUISystem::HasViewportChanged()
 }
 
 // FUNCTION: 0x00523B80
-void GUI::GUISystem::Update(float a, float b, bool paused)
+void GUI::GUISystem::Update(float frameDelta, float worldDelta, bool paused)
 {
     if (guiVisible && scaleformManager != 0)
     {
@@ -139,7 +139,7 @@ void GUI::GUISystem::Update(float a, float b, bool paused)
         {
             scaleformManager->UpdateAllLayouts();
         }
-        scaleformManager->Update(a, b, paused);
+        scaleformManager->Update(frameDelta, worldDelta, paused);
     }
     MessageRegistry *reg = MessageRegistry::Get();
     reg->DeliverPosted();

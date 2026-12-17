@@ -32,7 +32,7 @@ class MeshXMLBuilder : public GraphicsStructures::XMLBuilder
     void SetName(const wchar_t *n);        // 0x0057F610
     void SetVersion(int value);            // 0x0057F620 (folded)
     void WriteIndexFormat();               // 0x005815E0
-    void WriteVertexAndIndexData(const void *a1, const void *a2, int a3, int a4,
+    void WriteVertexAndIndexData(const void *vertices, const void *indices, int vertexBytes, int indexByteCount,
                                  bool flag); // 0x00580B30
 
     ECBase::ECString name;                        // +0x8

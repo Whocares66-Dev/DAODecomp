@@ -352,7 +352,7 @@ void CRoom::QueueObjectTasks()
 }
 
 // FUNCTION: 0x005D2D30
-int RoomLoadingTask::Execute(float arg1)
+int RoomLoadingTask::Execute(float)
 {
     roomField->QueueObjectTasks();
     roomField->loadingInBackground = 0;
@@ -485,7 +485,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
 }
 
 // FUNCTION: 0x005D30E0
-void CRoom::Unload(IAreaLayout *layout, int arg2)
+void CRoom::Unload(IAreaLayout *layout, int)
 {
     ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     for (unsigned int i = 0; i < objects->size(); ++i)

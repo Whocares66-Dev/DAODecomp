@@ -41,7 +41,7 @@ class GUISystem : public IGUISystem
     virtual bool Initialize(ECBase::ECString *arg);                                 // slot 5
     virtual bool vf18();                                                // slot 6
     virtual bool Shutdown();                                            // slot 7
-    virtual void Update(float a, float b, bool paused);                 // slot 8
+    virtual void Update(float frameDelta, float worldDelta, bool paused);               // slot 8
     virtual void SetGuiVisible(bool visible);                           // slot 11
     virtual int SceneIdByName(const ECBase::ECString &name);            // slot 12
     virtual void OpenScreen(const ECBase::ECString &name);              // slot 17

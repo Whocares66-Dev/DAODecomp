@@ -30,7 +30,7 @@ class IPhysicsController : public Graphics::IMemoryFootprint
     virtual void Move(const Math::Vector4f &displacement, unsigned int activeGroups, float minDistance,
                       unsigned int &collisionFlags, float sharpness, const unsigned int *groupsMask) = 0;
     virtual void SetCollision(bool enabled) = 0;
-    virtual bool GetCollision(int a0) = 0;
+    virtual bool GetCollision(int) = 0;
     virtual bool SetPosition(const float *pos) = 0;
     virtual Math::Vector4f GetDebugPosition() = 0;
     virtual void SetStepOffset(float offset) = 0;

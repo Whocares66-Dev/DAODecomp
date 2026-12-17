@@ -27,7 +27,7 @@ class IPhysicsWorld
     virtual void vfunction6(IPhysicsScene *scene, ISimulatable *obj) = 0;
     virtual void ReleaseScene(IPhysicsScene *scene) = 0;
     virtual void UpdateDebugLines(IPhysicsScene *scene) = 0;
-    virtual void AddImpulseToAllActors(unsigned int index, float *a, float *b) = 0;
+    virtual void AddImpulseToAllActors(unsigned int index, float *impulse, float *position) = 0;
     virtual void AddRadialImpulse(unsigned int index, const float *position, float magnitude, float radius) = 0;
 };
 } // namespace Physics

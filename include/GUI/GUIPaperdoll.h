@@ -193,7 +193,7 @@ class GUIPaperdoll : public SmartData::SmartObject
 
     DAO_DECLARE_CLASS_INFO(Messages::MessageReceiver::StaticClassInfo())
 
-    GUIPaperdoll(int arg1, int arg2);            // 0x007BFE10
+    GUIPaperdoll(int width, int height);         // 0x007BFE10
     GUIPaperdoll(const GUIPaperdoll &other);     // 0x007BDEE0
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x007BCD10
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x007BE420

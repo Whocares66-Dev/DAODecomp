@@ -1405,8 +1405,8 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
 }
 
 // FUNCTION: 0x00690E70
-GameModeDialog::GameModeDialog(GameModeController *arg1, CameraRig *camera)
-    : GameMode(arg1, camera), conversationData(this), speakerId(-1), savedCameraPosition(0.0f, 0.0f, 0.0f),
+GameModeDialog::GameModeDialog(GameModeController *controller, CameraRig *camera)
+    : GameMode(controller, camera), conversationData(this), speakerId(-1), savedCameraPosition(0.0f, 0.0f, 0.0f),
       savedCameraOrientation(0, 0, 0, 1), savedCameraFov(90.0f), offeredReplies(0), continueWaitsForClick(false),
       deactivatedHostiles(0), conversation(0), pendingConversation(0), lineCutscene(0), lineHasCut(false),
       forced(false), cameraPosition210(0.0f, 0.0f, 0.0f), cameraOrientation220(0, 0, 0, 1), wasPaused(false),

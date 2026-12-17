@@ -91,9 +91,9 @@ void Physics::PhysicsWorld::UpdateDebugLines(IPhysicsScene *scene)
 }
 
 // FUNCTION: 0x00837250
-void Physics::PhysicsWorld::AddImpulseToAllActors(unsigned int index, float *a, float *b)
+void Physics::PhysicsWorld::AddImpulseToAllActors(unsigned int index, float *impulse, float *position)
 {
-    scenes[index]->AddImpulseToAllActors(a, b);
+    scenes[index]->AddImpulseToAllActors(impulse, position);
 }
 
 // FUNCTION: 0x008372B0

@@ -409,11 +409,11 @@ static inline Gff4::ListReader ReadRoomList(Gff4::StructReader &reader)
 }
 
 // FUNCTION: 0x005D1290
-bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
+bool IAreaLayout::Load(ECBase::ECString *name, int areaId)
 {
     const ECBase::ECString &layout = *name;
     layoutName = layout;
-    i70 = arg2;
+    i70 = areaId;
     layoutResource = Resources::Find(layout + L".arl", DAT_00AF046C);
     if (!layoutResource.resource)
         return false;

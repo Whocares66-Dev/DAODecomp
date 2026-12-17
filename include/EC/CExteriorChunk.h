@@ -33,7 +33,7 @@ class CExteriorChunk : public IRoomLayout
                       bool background); // slot 6, 0x0048D0A0 (Stub::NoOp_12)
     virtual void SetState(int state, ChunkManager *layout,
                           int unused);                  // slot 7, 0x0048D0A0 (Stub::NoOp_12)
-    virtual void Unload(IAreaLayout *layout, int arg2); // slot 8, 0x005CE4C0 (ret 8)
+    virtual void Unload(IAreaLayout *layout, int coarseOnly); // slot 8, 0x005CE4C0 (ret 8)
     virtual int GetIndex();                             // slot 9, 0x005CE370
     virtual ModelPlacementArray *GetModelPlacements();  // slot 10, 0x005CE390
     virtual int GetModelPlacementCount();               // slot 11, 0x005CE3C0

@@ -48,7 +48,7 @@ class IAreaLayout
     virtual IRoomLayout *GetRoomAtIndex(int index);      // slot 3, 0x005CFAC0
     virtual IRoomLayout *GetRoomById(int id);            // slot 4, 0x005CFAF0
     virtual IRoomLayout *GetLayoutChunk();               // slot 5 (folded Stub::ReturnZero)
-    virtual bool Load(ECBase::ECString *name, int arg2); // slot 6, 0x005D1290
+    virtual bool Load(ECBase::ECString *name, int areaId); // slot 6, 0x005D1290
     virtual void Clear();                                // slot 7, 0x005CFA40
     void UnloadRooms();                                  // 0x005C81D0
     int CountPendingRooms();                             // 0x005C84D0

@@ -328,7 +328,7 @@ bool Physics::PhysicsScene::RaycastAnyRay(const float *origin, const float *dir,
 // FUNCTION: 0x00821420 Physics::IPhysicsScene::`scalar deleting destructor'
 
 // FUNCTION: 0x00821440
-void Physics::PhysicsScene::AddImpulseToAllActors(float *param_1, float *param_2)
+void Physics::PhysicsScene::AddImpulseToAllActors(float *impulse, float *position)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -336,7 +336,7 @@ void Physics::PhysicsScene::AddImpulseToAllActors(float *param_1, float *param_2
     NxActor **actors = nxScene->getActors();
     for (unsigned int i = 0; i < count; ++i)
     {
-        actors[i]->addForceAtPos(ToNxVec3(param_1), ToNxVec3(param_2), NX_IMPULSE, true);
+        actors[i]->addForceAtPos(ToNxVec3(impulse), ToNxVec3(position), NX_IMPULSE, true);
     }
 }
 
@@ -1129,8 +1129,8 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     NxVec3 rel = corners[i] - projCenter;
                     float sign = (rel.dot(perp) < 0.0f) ? -1.0f : 1.0f;
                     rel = corners[i] - rayStart;
-                    Vector3f v1 = Physics::ToNxVec3(rel);
-                    dots[i] = ToNxVec3(rayEnd - rayStart).Dot(v1) * sign;
+                    Vector3f cornerOffset = Physics::ToNxVec3(rel);
+                    dots[i] = ToNxVec3(rayEnd - rayStart).Dot(cornerOffset) * sign;
                 }
 
                 float maxVal = 0.0f;

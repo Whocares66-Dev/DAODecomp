@@ -158,8 +158,8 @@ class PhysicsScene : public IPhysicsScene
     void Simulate();         // 0x0082CCC0
     void FetchResults();     // 0x00822E20
     void PostFetchResults(); // 0x005BDCF0 (folded no-op)
-    void AddImpulseToAllActors(float *a,
-                               float *b); // 0x00821440 (called by PhysicsWorld::AddImpulseToAllActors)
+    void AddImpulseToAllActors(float *impulse,
+                               float *position); // 0x00821440 (called by PhysicsWorld::AddImpulseToAllActors)
     // 0x00821080: a new PhysicsActor(0, the NxScene's userData), then its
     // Create(prototype, 0, 0, 1)
     PhysicsActor *CreateActor(RigidBodyPrototype *prototype);

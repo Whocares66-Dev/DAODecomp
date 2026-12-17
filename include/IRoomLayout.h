@@ -95,7 +95,7 @@ class IRoomLayout
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused) = 0;                     // slot 7 (CRoom 0x005D31D0)
-    virtual void Unload(IAreaLayout *layout, int arg2) = 0;    // slot 8 (CRoom 0x005D30E0)
+    virtual void Unload(IAreaLayout *layout, int coarseOnly) = 0;// slot 8 (CRoom 0x005D30E0)
     virtual int GetIndex() = 0;                                // slot 9 (CRoom 0x005D33D0)
     virtual EC::ModelPlacementArray *GetModelPlacements() = 0; // slot 10 (CRoom 0x005D33F0)
     virtual int GetModelPlacementCount() = 0;                  // slot 11 (CRoom 0x005D3400)

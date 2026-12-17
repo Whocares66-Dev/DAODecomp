@@ -58,9 +58,9 @@ class PHYBuilder
     virtual void BeginJoint() = 0;
     virtual void SetJointType(int type) = 0;
     virtual void SetJointTarget(const wchar_t *target) = 0;
-    virtual void SetJointLocalAnchors(const Vector3f *a, const Vector3f *b) = 0;
-    virtual void SetJointLocalAxes(const Vector3f *a, const Vector3f *b) = 0;
-    virtual void SetJointLocalNormals(const Vector3f *a, const Vector3f *b) = 0;
+    virtual void SetJointLocalAnchors(const Vector3f *anchor1, const Vector3f *anchor2) = 0;
+    virtual void SetJointLocalAxes(const Vector3f *axis1, const Vector3f *axis2) = 0;
+    virtual void SetJointLocalNormals(const Vector3f *normal1, const Vector3f *normal2) = 0;
     virtual void SetJointMaxForce(float maxForce) = 0;
     virtual void SetJointMaxTorque(float torque) = 0;
     virtual void SetJointCollisionEnabled(bool enabled) = 0;

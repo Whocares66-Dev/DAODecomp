@@ -1395,7 +1395,7 @@ void GUI::ScaleformManager::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x00516760
-void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
+void GUI::ScaleformManager::Update(float frameDelta, float worldDelta, bool paused)
 {
     static bool s_updateAlways = true;
     static bool s_updatePending;
@@ -1424,7 +1424,7 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
             GuiMovie *m = CurrentMovie(*set, it);
             if (m->IsShown())
             {
-                m->Step(param_1, param_2, param_3);
+                m->Step(frameDelta, worldDelta, paused);
             }
             set->Next(it);
         } while (it.second);
@@ -1462,7 +1462,7 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
             gs->SetDefaultCursorName("standard");
         }
     }
-    if (!param_3)
+    if (!paused)
     {
         RemoveUnshownMovies();
     }
