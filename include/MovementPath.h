@@ -46,7 +46,6 @@ class MovementPath
     MovementParameters *parameters; // +0x10
     Pathfinding::Path *path;        // +0x14
     int holdState;                  // +0x18
-    int p7;                         // +0x1C
     Vector4f heldWaypoint;          // +0x20
     Pathfinding::PathEnd goal;      // +0x30
     Pathfinding::PathEnd start;     // +0x60
