@@ -53,6 +53,9 @@ class WideStringStream
     // 0x004D2870` (std::wistream::peek); AtEnd calls it (0x004D29DD) and
     // compares ax with WEOF; XML parsers pass its wint_t result to iswdigit.
     wint_t Peek();
+    // 0x004D29A0: get(wchar_t &) on the stream (its body expanded: get(), the character stored unless WEOF),
+    // returns the stream; out of line like Peek, so the XML readers call it in their scanning loops.
+    std::wistream &Get(wchar_t &ch);
 
     std::wstringstream stream;
 };

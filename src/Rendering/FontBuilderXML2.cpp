@@ -11,9 +11,6 @@
 #include <string.h>
 #include <wchar.h>
 
-// WideStringStream.cpp owns get(wchar_t &) at 0x004D29A0.
-extern template std::wistream &std::wistream::get(wchar_t &);
-
 // From
 // src/Rendering/0x0055D280_GraphicsStructures_FontBuilderXML2_ReadAttributes.cpp
 // FUNCTION: 0x0055D280
@@ -146,7 +143,7 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
             {
                 if (iswdigit(input.Peek()) != 0 || input.Peek() == L'.')
                     break;
-                ss.get(ch);
+                input.Get(ch);
             }
             if (input.AtEnd() == 1)
                 break;

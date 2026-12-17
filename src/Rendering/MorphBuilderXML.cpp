@@ -40,9 +40,6 @@ inline void StoreVector(Math::Vector4f &out, const float &x, const float &y, con
     out.v = v.v;
 }
 
-// WideStringStream.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
-extern template std::wistream &std::wistream::get(wchar_t &ch);
-
 ECBase::ECString g_morphBuilderMorExtension(L".mor");
 
 ECBase::ECString g_morphNameAttribute(L"Name");
@@ -604,7 +601,7 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
         int d = iswdigit(ss.Peek());
         while (!d && (wchar_t)ss.Peek() != L'.' && (wchar_t)ss.Peek() != L'-' && !ss.AtEnd())
         {
-            ss.stream.get(ch);
+            ss.Get(ch);
             d = iswdigit(ss.Peek());
         }
         if (ss.AtEnd() == 1)

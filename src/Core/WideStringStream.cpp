@@ -21,8 +21,11 @@ ECBase::ECString WideStringStream::str() const
 
 // FUNCTION: 0x004D2870 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::peek
 
-// FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get(wchar_t &)
-template std::wistream &std::wistream::get(wchar_t &);
+// FUNCTION: 0x004D29A0
+std::wistream &WideStringStream::Get(wchar_t &ch)
+{
+    return stream.get(ch);
+}
 
 // FUNCTION: 0x004D29C0
 wint_t WideStringStream::Peek()

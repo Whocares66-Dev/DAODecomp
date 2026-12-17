@@ -28,9 +28,6 @@
 #include <string.h>
 #include <wchar.h>
 
-// WideStringStream.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
-extern template std::wistream &std::wistream::get(wchar_t &ch);
-
 static inline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
     r.SetOffsetField(r.GetTemplateView().FindFieldById(id), val);
@@ -503,7 +500,7 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, char *out)
             if (iswdigit(ss.Peek()))
                 break;
             wchar_t ch;
-            ss.stream.get(ch);
+            ss.Get(ch);
         }
         if (ss.AtEnd() == true)
         {
@@ -546,7 +543,7 @@ int __cdecl ParseVertexD3DColor(const wchar_t *text, char *out)
             {
                 if (AtDecimal(ss))
                     break;
-                ss.stream.get(ch);
+                ss.Get(ch);
             } while (!ss.AtEnd());
         }
         if (ss.AtEnd() == true)
@@ -581,7 +578,7 @@ int __cdecl ParseVertexUDec3(const wchar_t *text, char *out)
                 if (AtDecimal(ss))
                     break;
                 wchar_t ch;
-                ss.stream.get(ch);
+                ss.Get(ch);
             } while (!ss.AtEnd());
         }
         if (ss.AtEnd() == true)
@@ -613,7 +610,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, char *out, int count)
                 break;
             }
             wchar_t ch;
-            ss.stream.get(ch);
+            ss.Get(ch);
         }
         if (ss.AtEnd() == true)
         {
@@ -646,7 +643,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, char *out, int count)
                 break;
             }
             wchar_t ch;
-            ss.stream.get(ch);
+            ss.Get(ch);
         }
         if (ss.AtEnd() == true)
         {
@@ -675,7 +672,7 @@ int __cdecl ParseVertexByte4(const wchar_t *text, char *out)
             if (AtDecimal(ss))
                 break;
             wchar_t ch;
-            ss.stream.get(ch);
+            ss.Get(ch);
         }
         if (ss.AtEnd() == true)
             return count * 4;
