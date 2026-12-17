@@ -37,6 +37,11 @@
 
 struct Vector3f;
 
+namespace Math
+{
+class Vector4f;
+}
+
 namespace Gff4
 {
 class FlatRef;
@@ -84,8 +89,8 @@ class FlatFile : public File
     int Reset(const Template &root);                                // 0x00A2C240
     unsigned int SetRootTemplate(Template *tmpl);                   // 0x0056AE80
     unsigned int AppendArray(unsigned int count, const void *data); // 0x0056B160
-    int AddBlob16(unsigned int count, const void *src);             // 0x0056B1C0
-    int AddString(const wchar_t *const *name)                       // 0x0056B220
+    int AddBlob16(unsigned int count, const Math::Vector4f *src); // 0x0056B1C0: a Vector4f list (type word 0x8000000C)
+    int AddString(const wchar_t *const *name)                     // 0x0056B220
     {
         const wchar_t *s = *name;
         if (s == 0 || *s == L'\0')

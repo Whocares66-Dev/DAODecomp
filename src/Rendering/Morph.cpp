@@ -373,7 +373,7 @@ unsigned int Gff4::FlatFile::AppendArray(unsigned int count, const void *data)
 }
 
 // FUNCTION: 0x0056B1C0
-int Gff4::FlatFile::AddBlob16(unsigned int count, const void *src)
+int Gff4::FlatFile::AddBlob16(unsigned int count, const Math::Vector4f *src)
 {
     if (count == 0)
     {
