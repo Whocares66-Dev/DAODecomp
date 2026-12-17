@@ -59,7 +59,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
 {
   public:
     CCObject(unsigned char objectType, int objectId); // 0x00699670
-    CCObject(const CCObject &other);                  // 0x007515D0
     virtual ~CCObject();                              // 0x0069A140
     // CGameObject's slots CCObject overrides (CCTrigger's tables, 0x00B1FEF4)
     virtual void SetId(int id);   // slot 1, 0x00694CD0

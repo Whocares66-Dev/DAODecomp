@@ -2426,43 +2426,7 @@ void CCPlaceable::OnAnimEventProjectileLoad()
     }
 }
 
-// The script variable buckets are copied through the element copy constructor
-// (eh vector copy constructor iterator), out of line here.
-// FUNCTION: 0x007515D0
-CCObject::CCObject(const CCObject &o)
-    : CGameObject(o), SmartData::SmartObject(o), SEffectsHolder(o), tagAttribute(o.tagAttribute),
-      worldPositionX(o.worldPositionX), worldPositionY(o.worldPositionY), worldOrientationY(o.worldOrientationY),
-      tagText(o.tagText), nameAttribute(o.nameAttribute), attachedIds(o.attachedIds), attachedToId(o.attachedToId),
-      position(o.position), orientation(o.orientation), placementRotation(o.placementRotation), roomId(o.roomId),
-      animBase(o.animBase), effectList(o.effectList), projectileQueue(o.projectileQueue), reserved160(o.reserved160),
-      visualStateLocked(o.visualStateLocked), animationRequestsOnce(o.animationRequestsOnce),
-      animationRequestsLooping(o.animationRequestsLooping), reserved188(o.reserved188),
-      visibilityState(o.visibilityState), visibilityTarget(o.visibilityTarget), fadeValue(o.fadeValue),
-      appliedFadeValue(o.appliedFadeValue), fadeScale(o.fadeScale), appliedFadeScale(o.appliedFadeScale),
-      reserved1A0(o.reserved1A0), fadeFlag(o.fadeFlag), appliedFadeFlag(o.appliedFadeFlag), reserved1A8(o.reserved1A8),
-      visible(o.visible), groundVector(o.groundVector), groundHeight(o.groundHeight),
-      groundCacheValid(o.groundCacheValid), visibilityLock(o.visibilityLock), wsA(o.wsA), wsB(o.wsB), wsC(o.wsC),
-      wsD(o.wsD), shownInRoom(o.shownInRoom), notHeldByCutscene(o.notHeldByCutscene),
-      sceneControlled(o.sceneControlled), lodClass(o.lodClass), lodCost(o.lodCost), reserved248(o.reserved248),
-      reserved24C(o.reserved24C), unusedFlag250(o.unusedFlag250), areaId(o.areaId), animBaseCreated(o.animBaseCreated),
-      isPlotDestination(o.isPlotDestination), isPlotGiver(o.isPlotGiver),
-      mapNoteVisibleAttribute(o.mapNoteVisibleAttribute), eventScriptName(o.eventScriptName),
-      eventScriptSet(o.eventScriptSet), disabledEvents(o.disabledEvents), eventListeners(o.eventListeners),
-      currentScriptEvent(o.currentScriptEvent), redirectedEvent(o.redirectedEvent), aiLevel(o.aiLevel),
-      aiLevelLock(o.aiLevelLock), objectTimer(o.objectTimer), destroyable(o.destroyable),
-      destroyRequested(o.destroyRequested), immortal(o.immortal), plot(o.plot), active(o.active),
-      alwaysVisible(o.alwaysVisible), previousCommand(o.previousCommand), commandQueue(o.commandQueue),
-      currentActionQueue(o.currentActionQueue), scriptVariables(o.scriptVariables),
-      lastHostileActor(o.lastHostileActor), reactionOverrideSet(o.reactionOverrideSet),
-      reactionOverrideValue(o.reactionOverrideValue), groupId(o.groupId), teamId(o.teamId),
-      originalTeamId(o.originalTeamId), interactionRadius(o.interactionRadius), animPlayFlag(o.animPlayFlag),
-      commandResult(o.commandResult), resRef(o.resRef), room(o.room), manualPlacement(o.manualPlacement),
-      deactivationPending(o.deactivationPending), savedUnavailableLodLevels(o.savedUnavailableLodLevels),
-      savedModelLodLevel(o.savedModelLodLevel), interactive(o.interactive), highlighted(o.highlighted),
-      areaTargetHighlight(o.areaTargetHighlight), mouseOver(o.mouseOver), dragSelectHighlight(o.dragSelectHighlight),
-      registeredInWorld(o.registeredInWorld)
-{
-}
+// FUNCTION: 0x007515D0 CCObject::CCObject(const CCObject &)
 
 // FUNCTION: 0x00751C30
 unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
