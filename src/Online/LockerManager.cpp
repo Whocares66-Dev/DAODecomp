@@ -84,17 +84,7 @@ static inline GUI::GUICommunityFeatures *GetCommunityFeatures(IGUISystem *gui)
     return gui ? GUI::GUICommunityFeatures::FromSystem(*gui) : 0;
 }
 
-// FUNCTION: 0x004911E0
-LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &other)
-    : buffer(other.buffer), bufferSize(other.bufferSize), fileName(other.fileName), directory(other.directory),
-      description(other.description)
-{
-    resourceType = other.resourceType;
-    category = other.category;
-    overwrite = other.overwrite;
-    isPublic = other.isPublic;
-    silent = other.silent;
-}
+// FUNCTION: 0x004911E0 LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &)
 
 // FUNCTION: 0x00491280
 LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &other)
@@ -245,21 +235,7 @@ void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
     }
 }
 
-// FUNCTION: 0x00491900
-inline LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadRequest &other)
-{
-    buffer = other.buffer;
-    bufferSize = other.bufferSize;
-    fileName = other.fileName;
-    directory = other.directory;
-    description = other.description;
-    resourceType = other.resourceType;
-    category = other.category;
-    overwrite = other.overwrite;
-    isPublic = other.isPublic;
-    silent = other.silent;
-    return *this;
-}
+// FUNCTION: 0x00491900 LockerUploadRequest::operator=
 
 // FUNCTION: 0x00491960
 int LockerManager::ReadChunk(LockerTransfer *transfer, int count)

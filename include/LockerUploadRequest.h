@@ -6,8 +6,6 @@ class LockerUploadRequest
 {
   public:
     LockerUploadRequest();
-    LockerUploadRequest(const LockerUploadRequest &other);
-    LockerUploadRequest &operator=(const LockerUploadRequest &other);
     ~LockerUploadRequest();
     char *buffer;                 // +0x0: upload data in memory, freed by the destructor; StartUpload
                                   // 0x004945C0 hands it to the locker when bufferSize > 0
