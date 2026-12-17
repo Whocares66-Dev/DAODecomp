@@ -80,34 +80,28 @@ bool GraphicsStructures::ObjectNodePointLight::IsStatic() const
     return static_cast<ObjectNodePointLightBlueprint *>(blueprint)->isStatic;
 }
 
-static inline GraphicsStructures::ObjectNodeLightProbeBlueprint *ProbeBlueprint(
-    GraphicsStructures::ObjectNodeBlueprint *blueprint)
-{
-    return static_cast<GraphicsStructures::ObjectNodeLightProbeBlueprint *>(blueprint);
-}
-
 // FUNCTION: 0x0053C8E0
 Multithreading::SynchSafePointer<Graphics::Texture> *GraphicsStructures::ObjectNodeLightProbe::GetEnvMapHandle()
 {
-    return &ProbeBlueprint(blueprint)->envMapHandle;
+    return &static_cast<GraphicsStructures::ObjectNodeLightProbeBlueprint *>(blueprint)->envMapHandle;
 }
 
 // FUNCTION: 0x0053C8F0
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceRed()
 {
-    return &ProbeBlueprint(blueprint)->irradianceRed;
+    return &static_cast<GraphicsStructures::ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceRed;
 }
 
 // FUNCTION: 0x0053C900
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceGreen()
 {
-    return &ProbeBlueprint(blueprint)->irradianceGreen;
+    return &static_cast<GraphicsStructures::ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceGreen;
 }
 
 // FUNCTION: 0x0053C910
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceBlue()
 {
-    return &ProbeBlueprint(blueprint)->irradianceBlue;
+    return &static_cast<GraphicsStructures::ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceBlue;
 }
 
 // FUNCTION: 0x0053C920
