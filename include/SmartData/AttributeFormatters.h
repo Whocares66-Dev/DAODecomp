@@ -4,7 +4,7 @@
 
 namespace String
 {
-inline __declspec(noinline) void __cdecl FromFloat(float *value, ECBase::ECString *textOut)
+inline void __cdecl FromFloat(float *value, ECBase::ECString *textOut)
 {
     std::wstringstream ss;
     ss << *value;
