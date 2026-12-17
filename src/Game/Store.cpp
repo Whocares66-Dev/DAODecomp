@@ -466,13 +466,7 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
     return false;
 }
 
-// FUNCTION: 0x007EC4F0
-Store::Store(const Store &source)
-    : CCObject(source), ItemPossessor(source), inventory(source.inventory), markUp(source.markUp),
-      markDown(source.markDown), money(source.money), maxBuyPrice(source.maxBuyPrice), willNotBuy(source.willNotBuy),
-      willOnlyBuy(source.willOnlyBuy)
-{
-}
+// FUNCTION: 0x007EC4F0 Store::Store(const Store &)
 
 // FUNCTION: 0x007EC600
 unsigned int __cdecl SaveSchema::MakeSTO1Template(Gff4::RootedFile *schema)

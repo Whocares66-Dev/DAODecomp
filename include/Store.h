@@ -61,7 +61,6 @@ class Store : public CCObject, public ItemPossessor
     unsigned int LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
                                     Gff4::BlockRef *blockRef);    // 0x007EB7F0
     bool SellItem(CCCreature *creature, CCItem *item, int count); // 0x007EC2C0
-    Store(const Store &source);                                   // 0x007EC4F0
     Store();                                                      // 0x007ED830
     bool WillBuy(CCItem *item, CCCreature *creature, int count);  // 0x007EBD00
 
@@ -72,7 +71,6 @@ class Store : public CCObject, public ItemPossessor
     int maxBuyPrice;                                                                         // +0x478
     ECBase::ECDynArray<unsigned int> willNotBuy;                                             // +0x47C
     ECBase::ECDynArray<unsigned int> willOnlyBuy;                                            // +0x48C
-    char pad_049C[0x4]; // +0x49C to the end, nothing proves a field
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h).
