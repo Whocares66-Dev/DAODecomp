@@ -51,10 +51,16 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     // the predicate overload of Find (0x00512100). The <GuiMovieEntry> specialization
     // in IGraphicsInternal.cpp constructs its own predicate from a movie view.
     void DeleteAll();
+    void Clear();
     template <class Key> Iterator Find(Key key);
     Set set;         // +0x00
     T *defaultValue; // +0x0C
 };
+
+template <class T, class Pr> void DefaultSet<T, Pr>::Clear()
+{
+    set.clear();
+}
 
 template <class T, class Pr> DefaultSet<T, Pr>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
 {

@@ -247,7 +247,7 @@ Engine list members:
 - CProjectileManager.cpp `extern template list<unsigned int>::size` (instantiated in CCObject.cpp; the call at 0x00679D61 goes to 0x007B51E0).
 - CCCreature.cpp `noinline pair()` (multiset; the list cursors are the engine list's): GetMoveToLocationTarget, TurnToAngle, SteerDrive,
   MoveToLocation, OnGroupChanged, UpdatePerception, FindPerceptionNewcomers, UpdateAbilityEffectStatus change by 100
-  to 400 bytes each; `noinline _Tree::clear` likewise.
+  to 400 bytes each.
   Without the three `pair()` instantiations (sizes against the exe): GetMoveToLocationTarget 173/167, SteerDrive 351/335,
   TurnToAngle 304/301, MoveToLocation 314/295, DefaultSet<unsigned long>::Erase 120/110, OnGroupChanged 519/503,
   QueuePerceivedOfGroup 220/204, UpdatePerception 880/875; the call sits at weight 1/2 in GetMoveToLocationTarget.
@@ -355,13 +355,6 @@ Not explained:
   fade return right after the second test (the first test jumps to it, the second falls into it). One `||` condition
   with the return in its block, and the inverted condition with the main path in the block and the return after it,
   both put the fade return at the end (119 bytes differ).
-- CCParty.cpp UpdateSurvival 0x00631F30, `#pragma inline_depth(0)` around `survivalSet.set.clear()` (the exe calls
-  0x006318E0, named `std::set<unsigned int>::clear`): with the party loop written as a `while` instead of the `for`
-  (so the `for` weight is not carried past the loop) the clear is still expanded and the prologue moves `push ebp`
-  (850 bytes against 787). A `DefaultSet<T>::Clear()` member defined below the class (`set.clear()`) matches all three
-  callers of 0x006318E0 (UpdateSurvival, CCCreature::FindPerceptionNewcomers, ForScript_ClearPerceptionList) without
-  the pragma and CCCreature.cpp's `noinline _Tree::clear`, but its two declarations in DefaultSet.h move
-  PortraitRenderer::ReadPortraitRow 0x007F3740 past its declaration-count window (4 bytes).
 - CCParty.cpp MoveGroupTo 0x006389F0, `CCCreature *__restrict orient`: 11 bytes differ without it.
 - EffectsManager.cpp EffectsManager::AddEffect 0x007A1920, `goto add`: `if (invalid == 0) { if (ApplyEffect(..) == 1)
   SetInvalidWord(1); } else if (invalid == 1) SetInvalidWord(1);` swaps ebx / esi / edi and loads the list before

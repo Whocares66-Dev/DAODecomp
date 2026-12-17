@@ -1418,10 +1418,7 @@ void CCParty::UpdateSurvival()
     {
         survival.survivalRangeScaled = 0.0f;
         survival.survivalTotal = -1;
-        // GOG calls clear at 0x006318E0 here, but inlines it in erase(first, last).
-#pragma inline_depth(0)
-        survival.survivalSet.set.clear();
-#pragma inline_depth()
+        survival.survivalSet.Clear();
         survival.survivalFlags.low5 = 0;
         if (!survival.survivalFlags.hasTrack)
         {

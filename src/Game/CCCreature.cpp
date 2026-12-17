@@ -220,9 +220,6 @@ template __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, 
 template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
 extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
-template __declspec(noinline) void std::_Tree<
-    std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
-
 extern const float g_defaultCreatureHeight;
 
 // The node name is the caller's temporary, built before the lookup's receiver.
@@ -10086,7 +10083,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
         float normalRange = stats.Get()->perceptionRange;
         tracking.normalRangeSquared = stats.Get()->perceptionRange;
         tracking.normalRangeSquared *= normalRange;
-        tracking.party->survivalSet.set.clear();
+        tracking.party->survivalSet.Clear();
     }
     else
     {
@@ -10284,7 +10281,7 @@ void CCCreature::UpdatePerception()
 // FUNCTION: 0x006B8D20
 void CCCreature::ForScript_ClearPerceptionList()
 {
-    perceivedIds.set.clear();
+    perceivedIds.Clear();
     pendingHostilityChanged.Clear(false);
 }
 
