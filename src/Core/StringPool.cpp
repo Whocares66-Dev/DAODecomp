@@ -37,15 +37,14 @@ bool ECPrivate::StringPool::FormatArena()
             p = Pool::Allocate(smallStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
             if (p == 0)
             {
-                goto rebuildFreeLists;
+                break;
             }
             n = n - 1;
         } while (n != 0);
-        do
+        while (p != 0)
         {
             p = Pool::Allocate(largeStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
-        } while (p != 0);
-    rebuildFreeLists:
+        }
         ECMemory::SetPoolFallback(false);
         for (Block *b = GetNextBlock(0); b != 0; b = GetNextBlock(b))
         {
