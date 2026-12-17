@@ -35359,13 +35359,13 @@ GUI::GUIGeneralScoreboard::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072D640_G
 GUI::GUIInventory	0xC0	4	GUIPaperdoll*	paperdoll	3	3	src/GUI/0x007310F0_GUI_GUIInventory_GUIInventory.cpp	own
 GUI::GUIInventory	0xC0	4	?	paper	1	1	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
 GUI::GUIInventory	0xC0	4	int	unkC0	1	1	src/GUI/0x007327C0_GUI_GUIInventory_GUIInventory.cpp	own
-GUI::GUIInventory	0xC4	76	SmartData::TokenStringNotifier	n0C4	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
+GUI::GUIInventory	0xC4	76	SmartData::TokenStringNotifier	backpackNotifier	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
 GUI::GUIInventory	0xC4	76	SmartData::TokenStringNotifier	tsn0	1	0	src/GUI/0x007310F0_GUI_GUIInventory_GUIInventory.cpp	own
-GUI::GUIInventory	0x110	76	SmartData::TokenStringNotifier	n110	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
+GUI::GUIInventory	0x110	76	SmartData::TokenStringNotifier	plotItemsNotifier	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
 GUI::GUIInventory	0x110	76	SmartData::TokenStringNotifier	tsn1	1	0	src/GUI/0x007310F0_GUI_GUIInventory_GUIInventory.cpp	own
-GUI::GUIInventory	0x15C	76	SmartData::TokenStringNotifier	n15C	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
+GUI::GUIInventory	0x15C	76	SmartData::TokenStringNotifier	containerNotifier	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
 GUI::GUIInventory	0x15C	76	SmartData::TokenStringNotifier	tsn2	1	0	src/GUI/0x007310F0_GUI_GUIInventory_GUIInventory.cpp	own
-GUI::GUIInventory	0x1A8	76	SmartData::TokenStringNotifier	n1A8	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
+GUI::GUIInventory	0x1A8	76	SmartData::TokenStringNotifier	selectedCharNotifier	3	3	src/GUI/0x00731280_GUI_GUIInventory_OnShow.cpp	own
 GUI::GUIInventory	0x1A8	76	SmartData::TokenStringNotifier	tsn3	1	0	src/GUI/0x007310F0_GUI_GUIInventory_GUIInventory.cpp	own
 GUI::GUIInventory	0x1F4	4	int	field1F4	2	2	src/GUI/0x00731B10_GUI_GUIInventory_HandleMessage_SetItemListFilterMessage.cpp	own
 GUI::GUIInventory	0x1F4	4	int	unk1F4	1	1	src/GUI/0x007327C0_GUI_GUIInventory_GUIInventory.cpp	own

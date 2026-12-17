@@ -47,13 +47,13 @@ class GUIInventory : public GUI::GUIScene
     // (HandleMessage_SelectedGUICharacterChangedMessage
     // 0x00731A5E)
 
-    GUIPaperdoll *paperdoll;             // +0xC0
-    SmartData::TokenStringNotifier n0C4; // +0xC4
-    SmartData::TokenStringNotifier n110; // +0x110
-    SmartData::TokenStringNotifier n15C; // +0x15C
-    SmartData::TokenStringNotifier n1A8; // +0x1A8
-    int activeFilterKey;                 // +0x1F4
-    unsigned char heroSelected;          // +0x1F8
+    GUIPaperdoll *paperdoll;                             // +0xC0
+    SmartData::TokenStringNotifier backpackNotifier;     // +0xC4: token "Party.Backpack" (constructor 0x007329E0)
+    SmartData::TokenStringNotifier plotItemsNotifier;    // +0x110: token "Party.PlotItems"
+    SmartData::TokenStringNotifier containerNotifier;    // +0x15C: token "Container.Inventory"
+    SmartData::TokenStringNotifier selectedCharNotifier; // +0x1A8: token "GUI.SelectedChar"
+    int activeFilterKey;                                 // +0x1F4
+    unsigned char heroSelected;                          // +0x1F8
     SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>
         backpackView; // +0x1FC (copy constructor 0x007327C0; OnShow 0x00731280
                       // Get/Set)

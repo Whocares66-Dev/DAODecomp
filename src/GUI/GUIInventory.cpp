@@ -317,7 +317,7 @@ void GUI::GUIInventory::OnShow()
     {
         FilteredGroupedItemView *view = new FilteredGroupedItemView(GetBackpack(g_clientExoApp->GetParty()->inventory));
         backpackView.Set(view);
-        n0C4.Refresh();
+        backpackNotifier.Refresh();
     }
     ItemViewAttribute *plotItemsView = &plotItems;
     if (plotItemsView->Get() == 0)
@@ -325,7 +325,7 @@ void GUI::GUIInventory::OnShow()
         FilteredGroupedItemView *view =
             new FilteredGroupedItemView(GetPlotItems(g_clientExoApp->GetParty()->inventory));
         plotItemsView->Set(view);
-        n110.Refresh();
+        plotItemsNotifier.Refresh();
     }
     containerHasPlotItems.Set(false);
     if (isContainer.Get())
@@ -344,11 +344,11 @@ void GUI::GUIInventory::OnShow()
                 int totalCount = view->Get()->GetEntryCount();
                 if (plotCount == totalCount)
                     containerHasPlotItems.Set(true);
-                n15C.Refresh();
+                containerNotifier.Refresh();
             }
         }
     }
-    n1A8.Refresh();
+    selectedCharNotifier.Refresh();
     GUIScene::OnShow();
     GuiMovie *movie = g_scaleformManager->FindMovie(*filename.GetValueAddress());
     CClientExoApp *app = g_clientExoApp;
@@ -401,22 +401,22 @@ void GUI::GUIInventory::Close()
         }
     }
     GUIScene::Close();
-    n0C4.StopObservingAll();
+    backpackNotifier.StopObservingAll();
     FilteredGroupedItemView *o1 = backpackView.Get();
     if (o1 != 0)
         delete o1;
     backpackView.Set(0);
-    n110.StopObservingAll();
+    plotItemsNotifier.StopObservingAll();
     FilteredGroupedItemView *o2 = plotItems.Get();
     if (o2 != 0)
         delete o2;
     plotItems.Set(0);
-    n15C.StopObservingAll();
+    containerNotifier.StopObservingAll();
     FilteredGroupedItemView *o3 = containerView.Get();
     if (o3 != 0)
         delete o3;
     containerView.Set(0);
-    n1A8.StopObservingAll();
+    selectedCharNotifier.StopObservingAll();
 
     if (g_clientExoApp->GetParty() != 0)
     {
@@ -664,11 +664,12 @@ SmartData::SmartObject *GUI::GUIInventory::Clone()
 // FUNCTION: 0x007329E0
 GUI::GUIInventory::GUIInventory()
     : GUIScene(L"Inventory", L"inventory", 3, 8, 0), paperdoll(0),
-      n0C4(L"Party.Backpack", new PartyBackpackChangedMessage, this),
-      n110(L"Party.PlotItems", new PartyPlotItemsChangedMessage, this),
-      n15C(L"Container.Inventory", new ContainerChangedMessage, this),
-      n1A8(L"GUI.SelectedChar", new SelectedGUICharacterChangedMessage, this), activeFilterKey(0), backpackView(0),
-      plotItems(0), containerView(0), isContainer(false), containerHasPlotItems(false), canAddItemsToContainer(false)
+      backpackNotifier(L"Party.Backpack", new PartyBackpackChangedMessage, this),
+      plotItemsNotifier(L"Party.PlotItems", new PartyPlotItemsChangedMessage, this),
+      containerNotifier(L"Container.Inventory", new ContainerChangedMessage, this),
+      selectedCharNotifier(L"GUI.SelectedChar", new SelectedGUICharacterChangedMessage, this), activeFilterKey(0),
+      backpackView(0), plotItems(0), containerView(0), isContainer(false), containerHasPlotItems(false),
+      canAddItemsToContainer(false)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIInventory", this);
     AddNamedMember(L"PartyBackpackView", &backpackView);
