@@ -1,4 +1,5 @@
 #pragma once
+#include <d3d9.h>
 #include "General/Token.h"
 
 namespace Graphics
@@ -20,18 +21,6 @@ class IViewport : public General::Token
 };
 } // namespace Graphics
 
-union ViewportDepth {
-    float f;
-    int i;
-    void operator=(float v)
-    {
-        f = v;
-    }
-    void operator=(int v)
-    {
-        i = v;
-    }
-};
 namespace D3DDriver
 {
 class D3DViewport : public Graphics::IViewport
@@ -46,16 +35,11 @@ class D3DViewport : public Graphics::IViewport
     virtual int GetWidth();       // slot 5, folded getter at 0x0053CC40
     virtual int GetHeight()
     {
-        return height;
+        return viewport.Height;
     } // slot 6, folded getter at 0x0041F050
     virtual float GetY();
     virtual float GetMax(); // slot 8, matched, 0x0050F1E0
     D3DViewport();
-    int left;   // +0x04
-    int top;    // +0x08
-    int width;  // +0x0C
-    int height; // +0x10
-    ViewportDepth minDepth;
-    ViewportDepth maxDepth;
+    D3DVIEWPORT9 viewport; // +0x04
 };
 } // namespace D3DDriver

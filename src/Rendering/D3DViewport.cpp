@@ -15,29 +15,24 @@ void D3DDriver::D3DViewport::Apply()
     D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
     D3DGraphicsDriver *w = static_cast<D3DGraphicsDriver *>(drv->GetWrappedDriver());
-    w->device->SetViewport((const D3DVIEWPORT9 *)&left);
+    w->device->SetViewport(&viewport);
 }
 
 // FUNCTION: 0x0086FE50
 void D3DDriver::D3DViewport::Set(int x, int y, int width, int height, float minZ, float maxZ)
 {
-    minDepth = minZ;
-    left = x;
-    maxDepth = maxZ;
-    top = y;
-    this->width = width;
-    this->height = height;
+    viewport.MinZ = minZ;
+    viewport.X = x;
+    viewport.MaxZ = maxZ;
+    viewport.Y = y;
+    viewport.Width = width;
+    viewport.Height = height;
 }
 
 // FUNCTION: 0x0086FE80
 D3DDriver::D3DViewport::D3DViewport()
 {
-    left = 0;
-    top = 0;
-    width = 0;
-    height = 0;
-    minDepth = 0;
-    maxDepth = 0;
+    memset(&viewport, 0, sizeof(viewport));
 }
 
 Graphics::IViewport::~IViewport()
@@ -47,31 +42,31 @@ Graphics::IViewport::~IViewport()
 // folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
 int D3DDriver::D3DViewport::GetTop()
 {
-    return top;
+    return viewport.Y;
 }
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
 int D3DDriver::D3DViewport::GetLeft()
 {
-    return left;
+    return viewport.X;
 }
 
 // folded in the exe with SmartData::Attribute::Get (0x0053CC40)
 int D3DDriver::D3DViewport::GetWidth()
 {
-    return width;
+    return viewport.Width;
 }
 
 // folded in the exe with GMatrix2D::GetY (0x00977C30)
 float D3DDriver::D3DViewport::GetY()
 {
-    return minDepth.f;
+    return viewport.MinZ;
 }
 
 // folded in the exe with Graphics::MaterialArtFloat::GetMax (0x0050F1E0)
 float D3DDriver::D3DViewport::GetMax()
 {
-    return maxDepth.f;
+    return viewport.MaxZ;
 }
 
 // FUNCTION: 0x0086FEA0 General::Token::~Token
