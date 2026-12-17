@@ -187,6 +187,18 @@ Math::VectorUA4f::VectorUA4f(const Quaternion *o)
     w = o->w;
 }
 
+// Assigning an aligned vector copies its four components the same way; the linker folded it with the conversion
+// (ISceneInstance::UpdateSky 0x00538FA0 and CAppearance::LoadTint 0x00749600 call 0x004621A0 on vectors that are
+// already constructed).
+Math::VectorUA4f &Math::VectorUA4f::operator=(const Math::Vector4f &o)
+{
+    x = o.x;
+    y = o.y;
+    z = o.z;
+    w = o.w;
+    return *this;
+}
+
 // FUNCTION: 0x004621D0
 bool __cdecl Renderer::LightList::ScoreGreater(LightPointer *a, LightPointer *b)
 {

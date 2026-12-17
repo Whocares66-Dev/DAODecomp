@@ -291,3 +291,10 @@ Math::VectorUA4f::VectorUA4f(const float *components)
 {
     memcpy(this, components, sizeof(*this));
 }
+
+// Folded with 0x00933D70 in DAOrigins.exe (assignment from four floats).
+Math::VectorUA4f &Math::VectorUA4f::operator=(const float *components)
+{
+    memcpy(this, components, sizeof(*this));
+    return *this;
+}
