@@ -18886,12 +18886,6 @@ CScriptLocation	0x1C	4	?	unk1C	1	0	src/Game/0x00703A00_ScriptVarTable_CreateVari
 CScriptLocation	0x1C	4	?	unk1C	1	0	src/Scripting/CScriptLocation.cpp	own
 CScriptLocation	0x20	4	?	area	1	1	src/Scripting/CScriptLocation.cpp	own
 CScriptLocation	0x20	4	?	area	1	0	src/Game/0x00703A00_ScriptVarTable_CreateVariable.cpp	used
-CScriptLocation	0x24	4	?	unk24	1	0	src/Game/0x00703A00_ScriptVarTable_CreateVariable.cpp	used
-CScriptLocation	0x24	4	?	unk24	1	0	src/Scripting/CScriptLocation.cpp	own
-CScriptLocation	0x28	4	?	unk28	1	0	src/Game/0x00703A00_ScriptVarTable_CreateVariable.cpp	used
-CScriptLocation	0x28	4	?	unk28	1	0	src/Scripting/CScriptLocation.cpp	own
-CScriptLocation	0x2C	4	?	unk2C	1	0	src/Game/0x00703A00_ScriptVarTable_CreateVariable.cpp	used
-CScriptLocation	0x2C	4	?	unk2C	1	0	src/Scripting/CScriptLocation.cpp	own
 CShadowCasterCuller	0x290	12	?	sunDirection	1	1	src/Rendering/CShadowCasterCuller.cpp	own
 CShadowCasterCuller	0x290	12	?	sunDirection	1	0	src/Rendering/ICuller.cpp	used
 CShadowCasterCuller	0x2A0	8	?	terrainCategoryMask	1	1	src/Rendering/CShadowCasterCuller.cpp	own

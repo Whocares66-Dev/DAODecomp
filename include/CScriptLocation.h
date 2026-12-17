@@ -14,9 +14,6 @@ class CScriptLocation
     Vector3f position;
     Vector3f orientation;
     int area;
-    unsigned int unk24;
-    unsigned int unk28;
-    unsigned int unk2C;
     CScriptLocation(const CScriptLocation &src) : position(src.position), orientation(src.orientation), area(src.area)
     {
     }
