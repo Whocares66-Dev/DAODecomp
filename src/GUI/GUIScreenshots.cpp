@@ -307,13 +307,7 @@ inline void GUI::GUIScreenshots::RegisterClass()
 // FUNCTION: 0x007218C0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 // FUNCTION: 0x00721940 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Clear
 
-// FUNCTION: 0x00721A20
-GUI::GUIScreenshots::GUIScreenshots(const GUIScreenshots &other)
-    : GUIScene(other), screenshots(other.screenshots), descriptions(other.descriptions), selected(other.selected),
-      online(other.online), descriptionChanged(other.descriptionChanged)
-{
-    selectAllNext = other.selectAllNext;
-}
+// FUNCTION: 0x00721A20 GUI::GUIScreenshots::GUIScreenshots(const GUI::GUIScreenshots &)
 
 // FUNCTION: 0x00721B10
 void GUI::GUIScreenshots::ClearLists()

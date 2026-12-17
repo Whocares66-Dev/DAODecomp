@@ -30,7 +30,6 @@ class GUIScreenshots : public GUI::GUIScene
     void ClearLists();                           // 0x00721B10
     void SaveChangedDescriptions();              // 0x00720CD0
     GUIScreenshots();                            // 0x007223C0
-    GUIScreenshots(const GUIScreenshots &other); // 0x00721A20
 
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >,
                          SmartData::IndexedMemberLookup>
