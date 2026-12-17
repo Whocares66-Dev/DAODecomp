@@ -1703,7 +1703,7 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
 Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, ISimulatable *owner)
     : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(owner)
 {
-    unk2C = 0;
+    buildState = 0;
 }
 
 // FUNCTION: 0x0082B950
