@@ -328,6 +328,15 @@ Not explained:
   branch. A single assignment before the branch and a guard `if (!dirty && ...) return;` both sink the load.
 - CProjectile.cpp UpdateFlying 0x007E9170, `RemainingDistance`: written out in the `&&` expression with a local or with
   `Length(_mm_sub_ps(...))` the frame layout moves (207 bytes, 49 bytes smaller); one call site, kept as the helper.
+- MeleeRing.cpp Claim 0x007CC2B0, `volatile iteration`: written as a plain `++step` with the loop test on `step`, 559 bytes
+  against 562. PlacesCoveredBy 0x007CC730, `volatile circleCenter` alias: the plain `point` is 325 bytes against 313.
+  MarkPerceivedBody 0x007CC870, the `scaled` struct: two plain float locals change the frame (617 bytes).
+- CSSubActionHandler.cpp HandleCreaturesInTheWay 0x007A3810, `__forceinline ResolveBlockers` (one call site): its body
+  written in place gives 514 bytes against the registered size.
+- GameModeExplore.cpp GetObjectCursorName 0x0070CDA0, barrier: the in-party and `action == -1` tests merged as
+  `inParty || action != -1` / `!inParty && action == -1` give 643 bytes without the barrier.
+- TwoDimArrayCache.h `__forceinline` limit constructor: as a plain inline constructor the dynamic initializers of
+  g_projectileCache 0x00AD3370 and g_appearanceCache 0x00AD2180 are 34 bytes against 132.
 - CCAreaOfEffectObject.cpp constructor 0x007E5F10, `do` / `while` pointer loop over `unk480` / `unk44C`: 255 bytes with
   an indexed `for`, signed or unsigned index.
 - CProjectile.cpp StickInTarget 0x007E79D0, `StickAttachment` struct: the frame is inverse 0x1C, offset 0x34, 12 unused

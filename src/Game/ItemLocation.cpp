@@ -54,6 +54,7 @@ bool ItemLocation::CanRemoveChecked(CCItem *item)
 }
 
 // FUNCTION: 0x00761220
+// Forwards through the vftable (`mov eax,[ecx]; mov edx,[eax+0x40]; jmp edx`): a virtual call of slot 16 on this.
 int ItemLocation::GetItemCount()
 {
     return GetItemCount();

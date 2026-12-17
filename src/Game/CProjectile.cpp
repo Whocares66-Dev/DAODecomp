@@ -468,7 +468,7 @@ bool CProjectile::LoadModel()
     {
         anim->Unload();
     }
-    if (!anim->LoadModel(&modelName, (unsigned int)-1, -1, 0, &position, &placementRotation, 0))
+    if (!anim->LoadModel(&modelName, -1, -1, 0, &position, &placementRotation, 0))
     {
         MarkForRemoval();
         return false;
