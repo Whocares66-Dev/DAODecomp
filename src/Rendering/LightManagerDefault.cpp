@@ -1012,7 +1012,7 @@ Renderer::LightManagerDefault::LightManagerDefault(Graphics::ISceneInstance *sce
 
 static inline LightVector *ObjectLights(Graphics::IBaseObject *object)
 {
-    return static_cast<GraphicsStructures::Object *>(object)->slot45();
+    return static_cast<GraphicsStructures::Object *>(object)->GetLightNodes();
 }
 
 static inline GraphicsStructures::ObjectNodeLight *LightNode(GraphicsStructures::ILight *light)

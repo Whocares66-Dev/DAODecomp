@@ -925,27 +925,27 @@ void GraphicsStructures::TriggerSubObject::GetMemoryFootprint(int *systemBytes, 
 // FUNCTION: 0x00543DC0
 FacialAnimation::FacialAnimationBlueprint *GraphicsStructures::Object::GetFaceFXActor()
 {
-    return slot43()->Get()->faceFxActor;
+    return GetBlueprint()->Get()->faceFxActor;
 }
 
 // FUNCTION: 0x00543DE0
 const ECBase::ECString *GraphicsStructures::Object::GetHeadBaseNodeName()
 {
-    slot43();
+    GetBlueprint();
     return &g_headBaseNodeName;
 }
 
 // FUNCTION: 0x00543DF0
 const ECBase::ECString *GraphicsStructures::Object::GetMouthBaseNodeName()
 {
-    slot43();
+    GetBlueprint();
     return &g_mouthBaseNodeName;
 }
 
 // FUNCTION: 0x00543E00
 const ECBase::ECString *GraphicsStructures::Object::GetNeckNodeName()
 {
-    slot43();
+    GetBlueprint();
     return &g_neckNodeName;
 }
 
@@ -1016,7 +1016,7 @@ int GraphicsStructures::Object::GetObjectId()
 }
 
 // folded in the exe with Stub::GetAddress_0x40 (0x00571500)
-Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *GraphicsStructures::Object::slot43()
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *GraphicsStructures::Object::GetBlueprint()
 {
     return &blueprint;
 }
@@ -4992,7 +4992,7 @@ void GraphicsStructures::Object::SetObjectId(int value)
 }
 
 // folded in the exe with Stub::GetAddress_0x68 (0x00439320)
-ECBase::ECDynArray<GraphicsStructures::ILight *> *GraphicsStructures::Object::slot45()
+ECBase::ECDynArray<GraphicsStructures::ILight *> *GraphicsStructures::Object::GetLightNodes()
 {
     return &lightNodes;
 }

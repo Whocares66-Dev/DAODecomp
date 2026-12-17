@@ -358,7 +358,7 @@ GraphicsStructures::MorphNodeXMLBuilder::MorphNodeXMLBuilder(Graphics::GraphicsD
 }
 
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
-GraphicsStructures::Morph::NodeInfo *GraphicsStructures::MorphNodeXMLBuilder::vf18()
+GraphicsStructures::Morph::NodeInfo *GraphicsStructures::MorphNodeXMLBuilder::GetNodeInfo()
 {
     return &nodeInfo;
 }
@@ -762,7 +762,7 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, X
             {
                 Morph::NodeMap &nodes = morph->nodes;
                 Morph::NodeInfo &info = nodes[node->morphName];
-                info = *node->vf18();
+                info = *node->GetNodeInfo();
             }
             return true;
         }

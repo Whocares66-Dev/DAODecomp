@@ -1033,7 +1033,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
         if (presimulate)
         {
             if (presimulateTime < zero)
-                presimulateTime = owner->slot43()->Get()->presimulateTime;
+                presimulateTime = owner->GetBlueprint()->Get()->presimulateTime;
             steps = presimulateTime / g_particleSubstepDivisor;
             if (steps <= 1)
                 steps = 1;

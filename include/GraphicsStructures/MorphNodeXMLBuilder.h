@@ -18,7 +18,7 @@ class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder
 {
   public:
     MorphNodeXMLBuilder(Graphics::GraphicsDriver *owner);            // 0x005888A0
-    virtual Morph::NodeInfo *vf18();                                 // 0x00818630
+    virtual Morph::NodeInfo *GetNodeInfo();                          // 0x00818630
     virtual ~MorphNodeXMLBuilder();                                  // 0x00588410
     virtual void ReadAttributes(Online::NameValueMap *attributeMap); // 0x00589C90
     virtual XMLParser3000::XMLNodeBuilder *StartChildElement(const wchar_t *name,

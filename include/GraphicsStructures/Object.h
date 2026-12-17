@@ -183,9 +183,9 @@ class Object : public Graphics::IAnimatable,
     virtual int CountPlayingAnimationEntries();             // slot 40, 0x00546A70
     virtual Graphics::ISceneInstance *GetScene();           // slot 41, 0x0054F610
     virtual void SetScene(Graphics::ISceneInstance *scene); // slot 42, 0x0054F620
-    virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43();   // slot 43, 0x00571500 (folded get address
-                                                                           // 0x40, folded: lea eax,[ecx+0x40],
-                                                                           // &blueprint)
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> *GetBlueprint(); // slot 43, 0x00571500 (folded get
+                                                                               // address 0x40, folded: lea
+                                                                               // eax,[ecx+0x40], &blueprint)
     virtual void FindMaterialInstanceFromRoot(ECBase::ECString *argument); // slot 44, 0x00542660
     virtual ECBase::ECDynArray<Graphics::MaterialObjectInstance *> FindMaterialInstancesByName(
         ECBase::ECString *name); // slot 45, 0x0054CCA0
@@ -266,7 +266,7 @@ class Object : public Graphics::IAnimatable,
                                             Math::Vector4f *c6,
                                             Math::Vector4f *c7); // slot 44, 0x0054F930 (adjustor{4} to IRenderable
                                                                  // slot 6, 0x00543010, ret 0x20)
-    virtual ECBase::ECDynArray<ILight *> *slot45();              // slot 45, 0x00439320 (&lightNodes)
+    virtual ECBase::ECDynArray<ILight *> *GetLightNodes();       // slot 45, 0x00439320 (&lightNodes)
     virtual Graphics::IBaseObject *GetBoundsBoxInterface();      // slot 46, 0x0054F860
     virtual Graphics::IBaseObject *CreateCopy(ECBase::ECString *name); // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer,

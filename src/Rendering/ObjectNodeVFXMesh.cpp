@@ -281,7 +281,7 @@ void GraphicsStructures::ObjectNodeMesh::GetBounds(Math::Sphere *sphere, Math::A
 void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 {
     unsigned index = MeshBlueprint(blueprint)->meshIndex;
-    Graphics::RenderStream *buf = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer0;
+    Graphics::RenderStream *buf = owner->GetBlueprint()->Get()->GetMesh(index)->Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
     dev->UnlockBuffer(buf);
@@ -291,7 +291,7 @@ void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 {
     unsigned index = MeshBlueprint(blueprint)->meshIndex;
-    Graphics::RenderStream *v = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer1;
+    Graphics::RenderStream *v = owner->GetBlueprint()->Get()->GetMesh(index)->Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
     m->GetCurrentDriver()->UnlockBuffer(v);
 }
@@ -891,7 +891,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(VertexElement **decl,
         *decl = chunk->vertexElements;
     }
     unsigned int index = bp->meshIndex;
-    Multithreading::SynchSafePointer<Mesh> sp(*owner->slot43()->Get()->GetMesh(index));
+    Multithreading::SynchSafePointer<Mesh> sp(*owner->GetBlueprint()->Get()->GetMesh(index));
     if (byte_size)
     {
         *byte_size = sp.Get()->vertexByteSize;
@@ -906,7 +906,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int *a, unsig
 {
     ObjectNodeMeshBlueprint *bp = MeshBlueprint(blueprint);
     unsigned int index = bp->meshIndex;
-    Multithreading::SynchSafePointer<Mesh> mesh(*owner->slot43()->Get()->GetMesh(index));
+    Multithreading::SynchSafePointer<Mesh> mesh(*owner->GetBlueprint()->Get()->GetMesh(index));
     if (byte_size != 0)
     {
         *byte_size = mesh.Get()->indexByteSize;

@@ -57,11 +57,11 @@ class Console : public IConsole
     virtual int AddMessage(const ECBase::ECString &text, int x, int y,
                            float seconds); // 0x008434C0
     virtual int PrintAt(const ECBase::ECString &text, int row, int fromBottom,
-                        float seconds);                         // 0x008431A0
-    virtual void vfunction14(int value);                        // 0x00844120
-    virtual void SetFont(GraphicsStructures::Font *font);       // 0x00840D30
-    virtual void SetField_0x7C(Renderer::RenderContext *value); // 0x00840D20
-    virtual void RemoveMessage(int id);                         // 0x00841BF0
+                        float seconds);                            // 0x008431A0
+    virtual void vfunction14(int value);                           // 0x00844120
+    virtual void SetFont(GraphicsStructures::Font *font);          // 0x00840D30
+    virtual void SetRenderContext(Renderer::RenderContext *value); // 0x00840D20
+    virtual void RemoveMessage(int id);                            // 0x00841BF0
 
     Console();          // 0x00843F90
     virtual ~Console(); // 0x00844130

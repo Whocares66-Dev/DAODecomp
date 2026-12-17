@@ -300,7 +300,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
     {
         if (presimulateTime < 0.0f)
         {
-            ObjectBlueprint *blueprint = owner->slot43()->Get();
+            ObjectBlueprint *blueprint = owner->GetBlueprint()->Get();
             presimulateTime = blueprint->presimulateTime;
         }
         const double durationInSteps = presimulateTime / g_particleSubstepDivisor;

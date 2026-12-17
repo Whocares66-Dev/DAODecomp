@@ -220,7 +220,7 @@ void Renderer::InitUmbra(bool toolset)
         Graphics::GraphicsCapabilitiesDriver *caps = driver->GetCapabilities();
         g_umbraSkippedForMultiGpu = caps->gpuCount > 1;
     }
-    Console::Console::Get()->SetField_0x7C(&g_viewState);
+    Console::Console::Get()->SetRenderContext(&g_viewState);
 }
 
 // FUNCTION: 0x0045B610 std::_Median<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>

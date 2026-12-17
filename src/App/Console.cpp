@@ -87,7 +87,7 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
 }
 
 // FUNCTION: 0x00840D20
-void Console::Console::SetField_0x7C(Renderer::RenderContext *value)
+void Console::Console::SetRenderContext(Renderer::RenderContext *value)
 {
     renderContext = value;
 }

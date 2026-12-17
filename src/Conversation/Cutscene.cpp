@@ -551,7 +551,7 @@ ECBase::ECDynArray<GraphicsStructures::ILight *> *EC::Cutscene::Actor::GetModelC
     ECBase::ECDynArray<GraphicsStructures::ILight *> *r = 0;
     if (model)
     {
-        r = model->slot45();
+        r = model->GetLightNodes();
     }
     return r;
 }
