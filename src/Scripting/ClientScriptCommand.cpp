@@ -3251,8 +3251,8 @@ int CClientVirtualMachineCommands::FIREPROJECTILE(int commandId, int argumentCou
         CProjectile *projectile = mgr->NewProjectile();
         projectileId = projectile->CGameObject_data.Get();
         projectile->projectileRow = projectileRow;
-        projectile->sourcePosition.v = source.v;
-        projectile->destination.v = destination.v;
+        projectile->sourcePosition = source;
+        projectile->destination = destination;
         projectile->targetId = targetId;
         projectile->attachedVfxRow = vfxRow;
         projectile->wideAngle = wideAngle != 0;

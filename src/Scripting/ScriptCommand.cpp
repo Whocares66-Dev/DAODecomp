@@ -9917,8 +9917,8 @@ int CVirtualMachineCommands::FireProjectile(int cmd, int argc)
         CProjectile *p = mgr->NewProjectile();
         ret = p->CGameObject_data.Get();
         p->projectileRow = nType;
-        p->sourcePosition.v = src.v;
-        p->destination.v = tgt.v;
+        p->sourcePosition = src;
+        p->destination = tgt;
         p->targetId = obj;
         p->attachedVfxRow = crust;
         p->wideAngle = wide != 0;

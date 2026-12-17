@@ -11,6 +11,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include "World.h"
 #include <vector>
 #include <stddef.h>
@@ -111,8 +112,8 @@ class CProjectile : public CCObject
     unsigned int casterId;                            // +0x4BC 0x006B70C5
     unsigned int targetId;                            // +0x4C0 0x006B7203
     unsigned int eventTargetId;                       // +0x4C4 0x00661DE3
-    Math::Vector4f sourcePosition;                    // +0x4D0 0x00661DA8
-    Math::Vector4f destination;                       // +0x4E0 0x006B7209
+    Pathfinding::Vector4f sourcePosition;             // +0x4D0 0x00661DA8
+    Pathfinding::Vector4f destination;                // +0x4E0 0x006B7209
     float holdOffset;                                 // +0x4F0 0x006B70DD
     CScriptEvent *impactEvent;                        // +0x4F4 0x00661F15
     ECBase::ECDynArray<CScriptEvent *> onHitEvents;   // +0x4F8 0x007E84D6
