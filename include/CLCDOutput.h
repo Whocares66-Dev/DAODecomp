@@ -37,16 +37,16 @@ class CLCDOutput : public CLCDManager
     void HandleErrorFromAPI(DWORD error);
     void EnumerateDevices();
 
-    CLCDManager *m_pActiveScreen;
-    std::vector<CLCDManager *> m_LCDMgrList;
-    int m_hConnection;
-    int m_hDevice;
-    DWORD m_nPriority;
-    BOOL m_bLocked;
-    BOOL m_bDisplayLocked;
-    DWORD m_dwButtonState;
-    BOOL m_bSetAsForeground;
-    lgLcdConnectContextExW m_lcdConnectCtx;
-    int m_deviceFamily;
-    int m_reserved;
+    CLCDManager *m_pActiveScreen;            // +0x70
+    std::vector<CLCDManager *> m_LCDMgrList; // +0x74
+    int m_hConnection;                       // +0x84
+    int m_hDevice;                           // +0x88
+    DWORD m_nPriority;                       // +0x8C
+    BOOL m_bLocked;                          // +0x90
+    BOOL m_bDisplayLocked;                   // +0x94
+    DWORD m_dwButtonState;                   // +0x98
+    BOOL m_bSetAsForeground;                 // +0x9C
+    lgLcdConnectContextExW m_lcdConnectCtx;  // +0xA0 (0x28 bytes)
+    int m_deviceFamily;                      // +0xC8
+    int m_reserved;                          // +0xCC, the last DWORD the constructor writes; 0xD0 bytes
 };

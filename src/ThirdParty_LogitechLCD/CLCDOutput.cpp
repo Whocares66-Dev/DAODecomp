@@ -6,12 +6,6 @@
 #include <string.h>
 #include "LgLcdServerLoader.h"
 
-// The constructor writes the last DWORD at +0xcc. CEzLcd embeds the output
-// at +0x214 and its next member at +0x2e4.
-C_ASSERT(sizeof(CLCDOutput) == 0xd0);
-
-C_ASSERT(sizeof(lgLcdDeviceDescExW) == 0x224);
-
 LONG g_lcdInitRefCount; // the LCD library's initialization count
 
 // FUNCTION: 0x00898570

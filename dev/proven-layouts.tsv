@@ -17979,20 +17979,20 @@ CLCDManager	0xB8	4	?	unkB8	1	1	src/ThirdParty_LogitechLCD/0x00898C40_FUN_00898C4
 CLCDManager	0xBC	4	?	unkBC	1	1	src/ThirdParty_LogitechLCD/0x00898C40_FUN_00898C40.cpp	own-unnamed
 CLCDManager	0xC0	4	?	unkC0	1	1	src/ThirdParty_LogitechLCD/0x00898C40_FUN_00898C40.cpp	own-unnamed
 CLCDManager	0xC4	4	int unkA4, unkA8, unkAC, unkB0, unkB4, unkB8, unkBC, unkC0,	unkC4	1	1	src/ThirdParty_LogitechLCD/0x00898C40_FUN_00898C40.cpp	own-unnamed
-CLCDOutput	0x70	4	unsigned int	f70	1	1	src/ThirdParty_LogitechLCD/0x008986A0_FUN_008986A0.cpp	own-unnamed
+CLCDOutput	0x70	4	unsigned int	m_pActiveScreen	1	1	src/ThirdParty_LogitechLCD/0x008986A0_FUN_008986A0.cpp	own-unnamed
 CLCDOutput	0x70	4	?	m_pActiveScreen	2	1	src/ThirdParty_LogitechLCD/0x00898F10_FUN_00898F10.cpp	own-unnamed
 CLCDOutput	0x74	16	std::vector<CLCDManager*>	m_LCDMgrList	2	0	src/ThirdParty_LogitechLCD/0x00898F10_FUN_00898F10.cpp	own-unnamed
 CLCDOutput	0x84	4	int	m_hConnection	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
 CLCDOutput	0x88	4	int	m_hDevice	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
 CLCDOutput	0x8C	4	unsigned long	m_nPriority	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
-CLCDOutput	0x90	4	unsigned int	f90	1	1	src/ThirdParty_LogitechLCD/0x008986A0_FUN_008986A0.cpp	own-unnamed
+CLCDOutput	0x90	4	unsigned int	m_bLocked	1	1	src/ThirdParty_LogitechLCD/0x008986A0_FUN_008986A0.cpp	own-unnamed
 CLCDOutput	0x90	4	int	m_bLocked	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
 CLCDOutput	0x94	4	int	m_bDisplayLocked	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
 CLCDOutput	0x98	4	unsigned long	m_dwButtonState	1	0	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
 CLCDOutput	0x9C	4	int	m_bSetAsForeground	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
 CLCDOutput	0xA0	40	lgLcdConnectContextEx	m_lcdConnectCtx	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
-CLCDOutput	0xC8	4	volatile unsigned long	unkC8	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
-CLCDOutput	0xCC	4	volatile unsigned long	unkCC	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
+CLCDOutput	0xC8	4	int	m_deviceFamily	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
+CLCDOutput	0xCC	4	int	m_reserved	1	1	src/ThirdParty_LogitechLCD/0x00899310_FUN_00899310.cpp	own-unnamed
 CLCDStreamingText	0x40	4	int	field40	1	1	src/ThirdParty_LogitechLCD/0x0089A000_FUN_0089A000.cpp	own-unnamed
 CLCDStreamingText	0x50	4	int	field50	1	1	src/ThirdParty_LogitechLCD/0x0089A000_FUN_0089A000.cpp	own-unnamed
 CLCDStreamingText	0x60	28	?	a	1	1	src/ThirdParty_LogitechLCD/0x0089A530_FUN_0089A530.cpp	own-unnamed
