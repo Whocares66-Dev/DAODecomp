@@ -22041,7 +22041,7 @@ D3DDeviceCombo	0x44	16	std::vector<int>	list44	1	1	src/Rendering/0x0086D060_D3DD
 D3DDeviceCombo	0x44	16	std::vector<int>	unk44	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	used
 D3DDeviceCombo	0x54	16	std::vector<D3DDSMSConflict>	list54	1	1	src/Rendering/0x0086D060_D3DDeviceCombo_D3DDeviceCombo.cpp	own
 D3DDeviceCombo	0x54	16	std::vector<D3DDSMSConflict>	unk54	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	used
-D3DDeviceInfo	0x0	4	?	unk0	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	own
+D3DDeviceInfo	0x0	4	UINT	AdapterOrdinal	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	own
 D3DDeviceInfo	0x4	4	D3DDEVTYPE	DevType	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	own
 D3DDeviceInfo	0x8	304	D3DCAPS9	Caps	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	own
 D3DDeviceInfo	0x138	16	ECBase::ECDynArray<D3DDeviceCombo*>	combos	1	1	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	own
