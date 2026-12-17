@@ -53869,7 +53869,7 @@ Renderer::Renderer	0x41	1	unsigned char	flag41	4	3	src/Rendering/0x0045A7E0_Rend
 Renderer::Renderer	0x42	1	unsigned char	flag42	4	2	src/Rendering/0x0045A7E0_Renderer_Renderer_Renderer.cpp	own
 Renderer::Renderer	0x43	1	unsigned char	flag43	4	2	src/Rendering/0x0045A7E0_Renderer_Renderer_Renderer.cpp	own
 Renderer::Renderer	0x44	1	unsigned char	flag44	4	3	src/Rendering/0x0045A7E0_Renderer_Renderer_Renderer.cpp	own
-Renderer::Renderer	0x45	1	unsigned char	flag45	7	4	src/Rendering/0x004598F0_Renderer_Renderer_EndRender.cpp	own
+Renderer::Renderer	0x45	1	unsigned char	drawPhysicsDebug	7	4	src/Rendering/0x004598F0_Renderer_Renderer_EndRender.cpp	own
 Renderer::Renderer	0x46	1	unsigned char	flag46	4	2	src/Rendering/0x0045A7E0_Renderer_Renderer_Renderer.cpp	own
 Renderer::Renderer	0x46	2	unsigned char	flag46	1	1	src/Rendering/0x00459570_Renderer_Renderer_AttachWindow.cpp	own
 Renderer::Renderer	0x48	4	int	unk48	4	3	src/Rendering/0x0045A7E0_Renderer_Renderer_Renderer.cpp	own

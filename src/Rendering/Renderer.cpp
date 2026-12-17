@@ -483,7 +483,7 @@ void Renderer::Renderer::EndRender(Graphics::ICamera *camera)
     if (camera != 0)
     {
         g_currentFrameBufferEffects = savedFrameEffects;
-        if (flag45 != 0)
+        if (drawPhysicsDebug != 0)
         {
             Graphics::ICamera *resolved = ResolveCamera(camera);
             ApplyCamera(resolved, GetViewState());
@@ -625,8 +625,9 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *window, int 
                              unsigned char drawPhysicsDebug, unsigned char createSwapChain, unsigned char clearDepth,
                              unsigned char clearStencil, bool copyBackBuffer)
     : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
-      flag45(drawPhysicsDebug), ownSwapChain(createSwapChain), frameEffects((InitializeClearColor(clearColor), 3)),
-      savedFrameEffects(0), moviePlayer78(0), sceneRenderingEnabled(1)
+      drawPhysicsDebug(drawPhysicsDebug), ownSwapChain(createSwapChain),
+      frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0), moviePlayer78(0),
+      sceneRenderingEnabled(1)
 {
     driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
     if (driverManager != 0 && device != 0)
@@ -690,7 +691,7 @@ inline bool Renderer::Renderer::IsFullScreen()
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<Graphics::Texture> target)
     : driverManager(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0),
       physicsDebugMaterial(0), vec2C(0), consoleFont(0), valid(false), flag41(1), flag42(0), flag43(0), flag44(1),
-      flag45(0), ownSwapChain(0), clearFlags(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER), unk4C(0),
+      drawPhysicsDebug(0), ownSwapChain(0), clearFlags(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER), unk4C(0),
       frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), sceneRenderingEnabled(1)
 {
     r10 = device->CreateTextureRenderTarget(synch14.Get()->GetNativeTexture(), Graphics::RenderTargetDepthOwn,
@@ -702,7 +703,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::Sync
 // FUNCTION: 0x0045AB20
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev)
     : driverManager(0), device(dev), synch14(0), unk1C(0), synch20(0), physicsDebugMaterial(0), vec2C(0),
-      consoleFont(0), valid(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
+      consoleFont(0), valid(true), flag41(0), flag42(1), flag43(1), flag44(0), drawPhysicsDebug(0),
       frameEffects((InitializeClearColor(clearColor), 3))
 {
     moviePlayer78 = 0;

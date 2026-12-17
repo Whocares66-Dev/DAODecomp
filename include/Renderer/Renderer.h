@@ -103,7 +103,8 @@ class Renderer
     unsigned char flag42;                                        // +0x42
     unsigned char flag43;                                        // +0x43
     unsigned char flag44;                                        // +0x44
-    unsigned char flag45;                                        // +0x45
+    unsigned char drawPhysicsDebug;                              // +0x45 (EndRender 0x004598F0 tests it before
+                                                                 // DrawPhysicsDebug)
     unsigned char ownSwapChain;                                  // +0x46
     char pad_0047[0x1];                                          // +0x47
     int clearFlags;                                              // +0x48
