@@ -4236,8 +4236,8 @@ bool Fesl::NextChunkReader::ReadNextGroupDef(AchievementGroupDefinition *out)
 // FUNCTION: 0x004221B0
 Fesl::AchievementHistoryPacket::AchievementHistoryPacket()
 {
-    text10[0] = 0;
-    text30[0] = 0;
+    name[0] = 0;
+    groupName[0] = 0;
     count = 0;
 }
 
@@ -7237,17 +7237,17 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     char value[32];
     char key[64];
     sprintf(key, "histories.%d.name", index);
-    if (!owner->GetString(key, h->text10, sizeof(h->text10)))
+    if (!owner->GetString(key, h->name, sizeof(h->name)))
         return false;
     sprintf(key, "histories.%d.groupName", index);
-    owner->GetString(key, h->text30, sizeof(h->text30));
+    owner->GetString(key, h->groupName, sizeof(h->groupName));
     value[0] = 0;
     sprintf(key, "histories.%d.date", index);
     owner->GetString(key, value, sizeof(value));
-    h->date50.Parse(value);
+    h->date.Parse(value);
     sprintf(key, "histories.%d.expireDate", index);
     owner->GetString(key, value, sizeof(value));
-    h->date5C.Parse(value);
+    h->expireDate.Parse(value);
     sprintf(key, "histories.%d.sourceType", index);
     owner->GetString(key, h->source.type, sizeof(h->source.type));
     sprintf(key, "histories.%d.sourceId", index);
@@ -7269,17 +7269,17 @@ bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
     char key[64];
     char date[32];
     sprintf(key, "histories.%d.name", index);
-    if (!owner->GetString(key, out->text10, sizeof(out->text10)))
+    if (!owner->GetString(key, out->name, sizeof(out->name)))
         return false;
     sprintf(key, "histories.%d.groupName", index);
-    owner->GetString(key, out->text30, sizeof(out->text30));
+    owner->GetString(key, out->groupName, sizeof(out->groupName));
     date[0] = 0;
     sprintf(key, "histories.%d.date", index);
     owner->GetString(key, date, sizeof(date));
-    out->date50.Parse(date);
+    out->date.Parse(date);
     sprintf(key, "histories.%d.expireDate", index);
     owner->GetString(key, date, sizeof(date));
-    out->date5C.Parse(date);
+    out->expireDate.Parse(date);
     sprintf(key, "histories.%d.sourceType", index);
     owner->GetString(key, out->source.type, sizeof(out->source.type));
     sprintf(key, "histories.%d.sourceId", index);

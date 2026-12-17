@@ -16,10 +16,10 @@ struct AchievementHistoryPacket
     AchievementHistoryPacket(); // 0x004221B0
 
     AchievementService::Owner owner; // +0x00
-    char text10[32];
-    char text30[32];
-    FeslDateTime date50;
-    FeslDateTime date5C;
+    char name[32];                   // +0x10: "histories.%d.name" (0x00426520, 0x00426790)
+    char groupName[32];              // +0x30: "histories.%d.groupName"
+    FeslDateTime date;               // +0x50: "histories.%d.date"
+    FeslDateTime expireDate;         // +0x5C: "histories.%d.expireDate"
     int count;
     int reserved6C;
     AchievementSource source;
