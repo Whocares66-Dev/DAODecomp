@@ -21,9 +21,6 @@
 #include <vector>
 #include "General/SafePointerBodies.h"
 
-// LightManagerDefault emits the copy constructor and Reset. Instantiate MakeWeak below.
-extern template class General::SafePointer<Renderer::ObjectNodeLightReference>;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_defaultBlackCubemapName;
@@ -161,7 +158,6 @@ template <> int General::SafePointerList<Renderer::ObjectNodeLightReference>::Re
 }
 
 // FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
-template void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak();
 
 namespace Renderer
 {
