@@ -13,18 +13,17 @@
 #include <xmmintrin.h>
 #include <math.h>
 
-
 inline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }
 
 // FUNCTION: 0x0057B820
-GraphicsStructures::ObjectNodeCrust::ObjectNodeCrust(Object *owner, ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeCrust::ObjectNodeCrust(Object *owner, ObjectNodeCrustBlueprint *blueprint)
     : ObjectNode(owner, blueprint)
 {
     attachDependency = 0;
-    hookId = static_cast<ObjectNodeCrustBlueprint *>(blueprint)->GetHookID();
+    hookId = blueprint->GetHookID();
 }
 
 // FUNCTION: 0x0057B8B0

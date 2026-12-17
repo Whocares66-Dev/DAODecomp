@@ -45,7 +45,7 @@ void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int *size,
 
 // FUNCTION: 0x005B3020
 GraphicsStructures::ObjectNodeCrust *GraphicsStructures::ObjectNodeCrust::Create(void *memory, Object *owner,
-                                                                                 ObjectNodeBlueprint *blueprint)
+                                                                                 ObjectNodeCrustBlueprint *blueprint)
 {
     return new (memory) ObjectNodeCrust(owner, blueprint);
 }
