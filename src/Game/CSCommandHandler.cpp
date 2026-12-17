@@ -1429,10 +1429,7 @@ int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
         InitXYZ(direction, target->orientation.x, target->orientation.y, target->orientation.z);
         Math::Vector4f normalized;
         direction.v = Vector3::Normalized(&normalized, &direction)->v;
-        Math::Vector4f center;
-        center.x = target->position.x;
-        center.y = target->position.y;
-        center.z = target->position.z;
+        Pathfinding::Vector4f center(target->position);
         float distance = creature->PersonalSpace() + radius;
         __m128 targetPosition = target->position.v;
         Vector3 scaled = Scale3(direction, distance);

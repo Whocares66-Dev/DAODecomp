@@ -74,10 +74,7 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
 {
     if (object != 0)
     {
-        Math::Vector4f p;
-        p.x = object->position.x;
-        p.y = object->position.y;
-        p.z = object->position.z;
+        Pathfinding::Vector4f p(object->position);
         if (offset != 0)
         {
             __m128 a = p.v;
@@ -89,10 +86,7 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
         char ok = 0;
         Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
         {
-            Math::Vector4f q;
-            q.x = p.x;
-            q.y = p.y;
-            q.z = p.z;
+            Pathfinding::Vector4f q(p);
             q.w = 1.0f;
             camera->ProjectToScreenInt(q, &sx, &sy, &ok);
         }

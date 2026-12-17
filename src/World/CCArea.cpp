@@ -289,7 +289,8 @@ struct CompareByX
 {
     bool operator()(const IKDNode *a, const IKDNode *b) const
     {
-        return static_cast<const KDCreatureNode *>(a)->creature->position.x < static_cast<const KDCreatureNode *>(b)->creature->position.x;
+        return static_cast<const KDCreatureNode *>(a)->creature->position.x <
+               static_cast<const KDCreatureNode *>(b)->creature->position.x;
     }
 };
 
@@ -297,7 +298,8 @@ struct CompareByY
 {
     bool operator()(const IKDNode *a, const IKDNode *b) const
     {
-        return static_cast<const KDCreatureNode *>(a)->creature->position.y < static_cast<const KDCreatureNode *>(b)->creature->position.y;
+        return static_cast<const KDCreatureNode *>(a)->creature->position.y <
+               static_cast<const KDCreatureNode *>(b)->creature->position.y;
     }
 };
 
@@ -2293,10 +2295,7 @@ bool CCArea::AddWaitingObjects()
         }
         else
         {
-            Math::Vector4f position;
-            position.x = creature->position.x;
-            position.y = creature->position.y;
-            position.z = creature->position.z;
+            Pathfinding::Vector4f position(creature->position);
             creature->SetLocation(this, &position, 0);
             waitingCreatures.RemoveAt(i);
             --count;

@@ -3793,10 +3793,7 @@ void CCCreature::UpdateVegetationSound(const float *position)
 {
     if (Audio::ShouldPlayMovementSound(this))
     {
-        Math::Vector4f pos;
-        pos.x = this->position.x;
-        pos.y = this->position.y;
-        pos.z = this->position.z;
+        Pathfinding::Vector4f pos(this->position);
         if (position != 0)
         {
             pos.v = _mm_load_ps(position);

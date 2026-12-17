@@ -153,10 +153,7 @@ void GameModeCutsceneData::FreeContents()
 void GameModeCutscene::MarkFinished()
 {
     CameraRig *rig = cameraRig;
-    Math::Vector4f pos;
-    pos.x = rig->finalPosition.x;
-    pos.y = rig->finalPosition.y;
-    pos.z = rig->finalPosition.z;
+    Pathfinding::Vector4f pos(rig->finalPosition);
     Quaternion q;
     q = rig->orientation;
     float fov = rig->fieldOfViewDegrees;

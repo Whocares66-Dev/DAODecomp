@@ -272,10 +272,7 @@ void PlayerSteering::UpdateDirection(float dt)
         {
             return;
         }
-        Math::Vector4f facing;
-        facing.x = creature->orientation.x;
-        facing.y = creature->orientation.y;
-        facing.z = creature->orientation.z;
+        Pathfinding::Vector4f facing(creature->orientation);
         const float yaw = camera->GetYawDegrees();
         const float relativeYaw = Angle::Wrap(yaw - Vector3::ToAngle(facing), -180.0f, 180.0f);
         const float turnDegrees = fabsf(relativeYaw);

@@ -3493,10 +3493,7 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
     int count = data->GetInteger(4);
     if (!data->GetFlag(0))
     {
-        Math::Vector4f position;
-        position.x = creature->position.x;
-        position.y = creature->position.y;
-        position.z = creature->position.z;
+        Pathfinding::Vector4f position(creature->position);
         data->SetVector(2, &position);
         data->SetFlag(3, 1);
         data->SetFlag(4, 1);
@@ -3685,10 +3682,7 @@ int CSSubActionHandler::ApproachRanged(SubAction *subAction, CCObject *owner)
         {
             StartApproachTimer(creature, seconds);
         }
-        Math::Vector4f creaturePosition;
-        creaturePosition.x = creature->position.x;
-        creaturePosition.y = creature->position.y;
-        creaturePosition.z = creature->position.z;
+        Pathfinding::Vector4f creaturePosition(creature->position);
         data->SetVector(2, &creaturePosition);
         data->SetVector(1, &targetPosition);
         data->SetVector(3, &targetPosition);

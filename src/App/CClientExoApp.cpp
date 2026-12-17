@@ -1433,10 +1433,7 @@ bool CClientExoApp::FrameUpdate()
     if (gameModeController)
         gameModeController->Update(dt);
     CameraRig *cam = GetCamera();
-    Math::Vector4f pos;
-    pos.x = cam->finalPosition.x;
-    pos.y = cam->finalPosition.y;
-    pos.z = cam->finalPosition.z;
+    Pathfinding::Vector4f pos(cam->finalPosition);
     Quaternion orient;
     orient = cam->orientation;
     Math::Vector4f *shake = cam->GetShakeOffset();

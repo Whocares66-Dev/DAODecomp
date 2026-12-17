@@ -592,10 +592,7 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     Pathfinding::Vector4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
     if (path->HasPathSearch())
     {
-        Math::Vector4f temp;
-        temp.x = path->start.position.x;
-        temp.y = path->start.position.y;
-        temp.z = path->start.position.z;
+        Pathfinding::Vector4f temp(path->start.position);
         start = temp;
         temp.x = path->goal.position.x;
         temp.y = path->goal.position.y;
