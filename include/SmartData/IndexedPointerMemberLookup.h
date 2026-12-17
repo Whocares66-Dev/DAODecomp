@@ -70,16 +70,7 @@ template <class A> class IndexedPointerMemberLookup
     }
     static MemberIteratorImpl *CreateMemberIteratorPolicy(A *array)
     {
-        typedef PointerArrayMemberIteratorImpl<A> Impl;
-        Impl *it = static_cast<Impl *>(::operator new(sizeof(Impl)));
-        if (it != 0)
-        {
-            it->Impl::PointerArrayMemberIteratorImpl();
-            it->view = array;
-            it->index = 0;
-            return it;
-        }
-        return 0;
+        return new PointerArrayMemberIteratorImpl<A>(array);
     }
     static void *GetOwnerPolicy(A *)
     {
@@ -149,15 +140,7 @@ template <class A> class IndexedPointerMemberLookup<A *>
         A *obj = *p;
         if (obj != 0)
         {
-            typedef PointerArrayMemberIteratorImpl<A> Impl;
-            Impl *it = static_cast<Impl *>(::operator new(sizeof(Impl)));
-            if (it != 0)
-            {
-                it->Impl::PointerArrayMemberIteratorImpl();
-                it->view = obj;
-                it->index = 0;
-                return it;
-            }
+            return new PointerArrayMemberIteratorImpl<A>(obj);
         }
         return 0;
     }

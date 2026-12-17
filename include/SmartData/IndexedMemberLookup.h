@@ -15,7 +15,7 @@ extern NullAttribute g_nullAttribute;
 template <class T> class ArrayMemberIteratorImpl : public MemberIteratorImpl
 {
   public:
-    ArrayMemberIteratorImpl()
+    explicit ArrayMemberIteratorImpl(T *c) : container(c), index(0)
     {
     }
     virtual void MoveNext()
@@ -72,16 +72,7 @@ template <class A> class IndexedMemberLookup
     }
     static MemberIteratorImpl *CreateMemberIteratorPolicy(A *array)
     {
-        typedef ArrayMemberIteratorImpl<A> Impl;
-        Impl *it = static_cast<Impl *>(::operator new(sizeof(Impl)));
-        if (it != 0)
-        {
-            it->Impl::ArrayMemberIteratorImpl();
-            it->container = array;
-            it->index = 0;
-            return it;
-        }
-        return 0;
+        return new ArrayMemberIteratorImpl<A>(array);
     }
     static void *GetOwnerPolicy(A *)
     {

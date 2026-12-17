@@ -6,7 +6,7 @@ namespace SmartData
 template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl
 {
   public:
-    PointerArrayMemberIteratorImpl()
+    explicit PointerArrayMemberIteratorImpl(T *v) : view(v), index(0)
     {
     }
     virtual void MoveNext()
