@@ -80,9 +80,8 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     static void ClearFullPrecisionPositions();
     StreamDataXMLBuilder(Online::NameValueMap *);
     StreamDataXMLBuilder();
-    bool isIndexData; // +0x18 Semantic="Indices" (SetIsIndexData)
-    bool hasSemantic; // +0x19 any other Semantic (SetHasSemantic)
-    char unk1A, unk1B;
+    bool isIndexData;                         // +0x18 Semantic="Indices" (SetIsIndexData)
+    bool hasSemantic;                         // +0x19 any other Semantic (SetHasSemantic)
     DeclUsage usage;                          // +0x1C ParseUsage(Semantic); SetUsage/GetUsage
     int dataType;                             // +0x20 ParseDataType(Type); SetDataType/GetDataType
     int elementCount;                         // +0x24 ElementCount; SetElementCount/GetElementCount
@@ -97,14 +96,9 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     int textCapacity;                         // +0x48 characters allocated for text
     Graphics::GraphicsDriver *graphicsDevice; // +0x4C
     bool isLooping;                           // +0x50 Looping
-    char unk51;                               // +0x51
-    char unk52;                               // +0x52
-    char unk53;                               // +0x53
     int frequency;                            // +0x54 Frequency
     bool isInstanced;                         // +0x58 Instance
     char isEmpty;                             // +0x59 Finish: no elements and no indices
-    char unk5A;                               // +0x5A
-    char unk5B;                               // +0x5B
     int vertexCount; // +0x5C the chunk's largest vertex element count; an index stream below 0x10000 goes 16-bit
     char keepFormat; // +0x60 nonzero: ChooseCompactFormat keeps the format
 };
