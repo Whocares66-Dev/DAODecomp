@@ -452,6 +452,9 @@ Helpers the exe expands:
 - GuiFSCommand.cpp `static __forceinline TrySetModuleName` (one caller, GetCurrentModuleName 0x0051EE10): written in
   place (if / else, or an early return) the two `SetVariable` result slots share one stack slot; the exe keeps them 4
   bytes apart (frame 0x44 against 0x40, 31 bytes differ).
+- DragonAgeGUISystem.cpp `static __forceinline ShowRequestedScene(gui, sceneId)`, the whole body of its only caller
+  `ShowScene` 0x0060AEB0: written into ShowScene (calls through `this`), `sceneId` moves from ebp to ebx (47 bytes
+  differ from +0x3B on); the exe keeps the inlined parameter copy in ebp.
 
 Not explained:
 - GUIPaperdoll.cpp GUIPaperdoll::LoadHeadPresetFile 0x00809F50, a `_ReadWriteBarrier()` before each of the two
