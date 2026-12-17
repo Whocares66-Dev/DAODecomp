@@ -84,6 +84,14 @@ Not explained:
 - Pathfinder.cpp `ShouldCollapseTail` 0x00A4BA70, `IsObtuseTurn(Vector3 *...)` 0x00A4BB00, `CanCornerPass` 0x00A4C580:
   declared `bool` they set `al` only (`xor al, al`; 3 bytes shorter); the exe returns in eax, so they stay `int` and
   the callers test the low byte.
+- AIMaster.cpp `inline __declspec(noinline)` on `Container12::GetBackNode` 0x0064A600 and `IsEmpty` 0x0064A610: as
+  plain out-of-line definitions PopEvent 0x0064A8A0 uses what VC8 knows of IsEmpty's registers (`mov ecx, edx` and no
+  `push esi` / `pop esi`, 2 bytes shorter). The handle's members all return `void *` and are shared by the event
+  queue, CCArea and PlaceableStateTableCache, as an engine list template's members would be.
+- ThreatTable.cpp `ThreatEntry *__restrict entry` in ForScript_UpdateThreatTable 0x00741D80: without it the
+  `fcom qword [0x00ADE210]` moves below the `entry->id` store (10 bytes); computing the clamped threat into a local
+  before the store: 16 bytes. The constant (0.0 as a double) written as the literal `0.0` lets VC8 keep it in a
+  register (`fldz` once, `fcom st(1)`), and UpdateAndSort 0x00741AC0 changes (363 bytes).
 
 ## src/Animation
 
@@ -142,6 +150,13 @@ Not explained:
   by value (any parameter order) or by `const float &` spills the `1 / delta` argument instead (20 bytes).
   Locals `previous` / `instant` / `fps` in any order, or a helper taking the smoothed value by reference, load the static
   after the division (194 bytes, the static's load and its stack copy differ) or give 192 bytes.
+
+## src/Audio
+
+Not explained:
+- CContent_FMOD.cpp `FMOD::EventSystem *__restrict system` in CMusicThemeContent_FMOD::LoadTheme 0x005C27A0: the exe
+  reads the vtable slot (`mov eax,[ebp]; mov eax,[eax+0x2c]`) before it stores `project = 0` and pushes its address;
+  without the qualifier the store and push come first, at both `getProject` calls (34 bytes).
 
 ## src/Camera
 
