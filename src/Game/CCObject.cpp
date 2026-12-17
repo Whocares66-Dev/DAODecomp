@@ -665,7 +665,7 @@ void CCObject::SetRootMotionTargetPosition(const Math::Vector4f &pos)
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        anim->rootMotion.targetPosition.v = pos.v;
+        anim->rootMotion.targetPosition = pos;
         anim->rootMotion.hasTargetPosition = 1;
     }
 }

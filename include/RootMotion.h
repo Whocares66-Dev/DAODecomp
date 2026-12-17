@@ -30,7 +30,7 @@ class RootMotion
     float translationScale, yawScale;                              // +0x34
     int clipTimeMs;                                                // +0x3C
     AnimClip *clip;                                                // +0x40
-    Math::Vector4f targetPosition;                                 // +0x50
+    Pathfinding::Vector4f targetPosition;                          // +0x50
     float targetYaw;                                               // +0x60
     int endTimeMs;                                                 // +0x64
     unsigned char hasTargetPosition, hasTargetYaw, runWithoutClip; // +0x68
