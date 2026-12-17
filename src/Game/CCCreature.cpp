@@ -792,16 +792,16 @@ void CCItem::ApplyAllEffectsCallback(CCItem *item)
 // FUNCTION: 0x0069EC70
 TintBlock::TintBlock(const TintBlock &src) : name(src.name)
 {
-    Colour(0).Math::VectorUA4f::VectorUA4f(src.Colour(0));
-    Colour(1).Math::VectorUA4f::VectorUA4f(src.Colour(1));
-    Colour(2).Math::VectorUA4f::VectorUA4f(src.Colour(2));
-    Colour(3).Math::VectorUA4f::VectorUA4f(src.Colour(3));
-    Colour(4).Math::VectorUA4f::VectorUA4f(src.Colour(4));
-    Colour(5).Math::VectorUA4f::VectorUA4f(src.Colour(5));
-    Colour(6).Math::VectorUA4f::VectorUA4f(src.Colour(6));
-    Colour(7).Math::VectorUA4f::VectorUA4f(src.Colour(7));
-    Colour(8).Math::VectorUA4f::VectorUA4f(src.Colour(8));
-    Colour(9).Math::VectorUA4f::VectorUA4f(src.Colour(9));
+    Colour(0) = src.Colour(0);
+    Colour(1) = src.Colour(1);
+    Colour(2) = src.Colour(2);
+    Colour(3) = src.Colour(3);
+    Colour(4) = src.Colour(4);
+    Colour(5) = src.Colour(5);
+    Colour(6) = src.Colour(6);
+    Colour(7) = src.Colour(7);
+    Colour(8) = src.Colour(8);
+    Colour(9) = src.Colour(9);
 }
 
 // FUNCTION: 0x0069ED50
@@ -1146,16 +1146,16 @@ CommandParameterBlock::CommandParameterBlock()
 TintBlock &TintBlock::operator=(const TintBlock &source)
 {
     name = source.name;
-    Colour(0).Math::VectorUA4f::VectorUA4f(source.Colour(0));
-    Colour(1).Math::VectorUA4f::VectorUA4f(source.Colour(1));
-    Colour(2).Math::VectorUA4f::VectorUA4f(source.Colour(2));
-    Colour(3).Math::VectorUA4f::VectorUA4f(source.Colour(3));
-    Colour(4).Math::VectorUA4f::VectorUA4f(source.Colour(4));
-    Colour(5).Math::VectorUA4f::VectorUA4f(source.Colour(5));
-    Colour(6).Math::VectorUA4f::VectorUA4f(source.Colour(6));
-    Colour(7).Math::VectorUA4f::VectorUA4f(source.Colour(7));
-    Colour(8).Math::VectorUA4f::VectorUA4f(source.Colour(8));
-    Colour(9).Math::VectorUA4f::VectorUA4f(source.Colour(9));
+    Colour(0) = source.Colour(0);
+    Colour(1) = source.Colour(1);
+    Colour(2) = source.Colour(2);
+    Colour(3) = source.Colour(3);
+    Colour(4) = source.Colour(4);
+    Colour(5) = source.Colour(5);
+    Colour(6) = source.Colour(6);
+    Colour(7) = source.Colour(7);
+    Colour(8) = source.Colour(8);
+    Colour(9) = source.Colour(9);
     return *this;
 }
 
@@ -11569,11 +11569,11 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
     appearance->CopySkinColor(&blocks[1], &blocks[0]);
     appearance->CopySkinColor(&blocks[2], &blocks[0]);
     appearance->CopySkinColor(&blocks[3], &blocks[0]);
-    blocks[1].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(4));
-    blocks[1].Colour(8).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(8));
+    blocks[1].Colour(4) = blocks[4].Colour(4);
+    blocks[1].Colour(8) = blocks[4].Colour(8);
     blocks[1].Colour(0).y = blocks[4].Colour(0).y;
-    blocks[1].Colour(5).Math::VectorUA4f::VectorUA4f(blocks[5].Colour(5));
-    blocks[1].Colour(9).Math::VectorUA4f::VectorUA4f(blocks[5].Colour(9));
+    blocks[1].Colour(5) = blocks[5].Colour(5);
+    blocks[1].Colour(9) = blocks[5].Colour(9);
     blocks[1].Colour(0).z = blocks[5].Colour(0).z;
 
     {
@@ -11587,9 +11587,9 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
             blocks[1].Colour(0).y = (*values)[0].y;
             blocks[1].Colour(0).z = (*values)[0].z;
         }
-        blocks[6].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[7].Colour(4));
-        blocks[6].Colour(5).Math::VectorUA4f::VectorUA4f(blocks[8].Colour(5));
-        blocks[6].Colour(2).Math::VectorUA4f::VectorUA4f(blocks[9].Colour(2));
+        blocks[6].Colour(4) = blocks[7].Colour(4);
+        blocks[6].Colour(5) = blocks[8].Colour(5);
+        blocks[6].Colour(2) = blocks[9].Colour(2);
     }
 
     ECString part;
