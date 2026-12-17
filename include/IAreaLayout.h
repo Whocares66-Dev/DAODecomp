@@ -67,8 +67,8 @@ class IAreaLayout
     ECBase::ECString skydomeModel;                // +0x10 (ECString() 0x005C9C45)
     ECBase::ECString globalWindName;              // +0x2C (0x005C9C53; EC::ChunkManager::LoadWind loads
                                                   // the wind file it names)
-    Math::Vector4f minimapLowerLeft;              // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
-    Math::Vector4f minimapUpperRight;             // +0x60 (0, 0, 0)
+    Pathfinding::Vector4f minimapLowerLeft;       // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
+    Pathfinding::Vector4f minimapUpperRight;      // +0x60 (0, 0, 0)
     int areaId;                                   // +0x70 (Load stores its second argument, 0x005D12E5: CCArea
                                                   // passes its object id)
     unsigned char cutoffSystemEnabled;            // +0x74 (1, 0x005C9C71)
@@ -84,7 +84,7 @@ class IAreaLayout
                                                   // chunkDiagonal to 1.41 * the larger side
     Math::PointUA4f sunlightColor;                // +0xB4 (GetOrigin inline, 0x005C9CFF)
     Math::PointUA4f sunlightCharacterColor;       // +0xC4 (0x005C9D67)
-    Math::Vector4f sunlightDirection;             // +0xE0 (movaps in Load
+    Pathfinding::Vector4f sunlightDirection;      // +0xE0 (movaps in Load
                                                   // 0x005D14E4; (0, 0, 1) here)
     unsigned char sunlightCanBeOccluded;          // +0xF0
     Pathfinding::Vector4f fogColor;               // +0x100 (1, 1, 1)

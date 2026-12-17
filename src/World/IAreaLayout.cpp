@@ -442,7 +442,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int areaId)
         reader.ReadFloatVector3(&direction,
                                 reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaSunlightDirection),
                                 &defaultDirection.x);
-        sunlightDirection.v = direction.v;
+        sunlightDirection = direction;
     }
     if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaSunlightColorChar))
     {
@@ -548,7 +548,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int areaId)
         const Math::Vector4f defaultValue(0.0f, 0.0f, 0.0f);
         reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvMinimapLowerLeftPoint),
                                 &defaultValue.x);
-        minimapLowerLeft.v = value.v;
+        minimapLowerLeft = value;
     }
     Gff4::TemplateView view;
     {
@@ -557,7 +557,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int areaId)
         reader.ReadFloatVector3(&value,
                                 reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::EnvMinimapUpperRightPoint),
                                 &defaultValue.x);
-        minimapUpperRight.v = value.v;
+        minimapUpperRight = value;
     }
     // VC8 reproduces the original 0x158-byte frame with this final address-taken local.
     {
