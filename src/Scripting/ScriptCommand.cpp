@@ -229,6 +229,7 @@
 #include "GraphicsStructures/Array.h"
 #include "ItemLocation.h"
 #include "GameModeExplore.h"
+#include "GameModeCombat.h"
 #include <vector>
 #include "GameModeCutsceneData.h"
 #include "Math/VectorUA4f.h"
@@ -3883,7 +3884,7 @@ int CVirtualMachineCommands::GETTLKTABLESTRING(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return VMError::StackUnderflow;
-    if (flag != static_cast<int>(DAT_00AF1110) && flag != static_cast<int>(DAT_00AF1111))
+    if (flag != DAT_00AF1110 && flag != DAT_00AF1111)
         flag = DAT_00AF1110;
     SetTlkFlagAndGet(g_tlkTable, flag, id, &s1);
     s2 = s1;
@@ -10893,21 +10894,21 @@ int CVirtualMachineCommands::GETVISUALEFFECTLOCATION(int, int)
 // FUNCTION: 0x00664840
 int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
 {
-    int a0;
-    float a1;
-    float a2;
-    int a3;
-    int a5;
-    if (g_pVirtualMachine->StackPopInteger(&a0) == 0)
+    int request;
+    float size;
+    float length;
+    int arg3;
+    int arg5;
+    if (g_pVirtualMachine->StackPopInteger(&request) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopFloat(&a1) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&size) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopFloat(&a2) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&length) == 0)
         return VMError::StackUnderflow;
-    a3 = 0;
-    if (g_pVirtualMachine->StackPopInteger(&a3) == 0)
+    arg3 = 0;
+    if (g_pVirtualMachine->StackPopInteger(&arg3) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopObject(&a5) == 0)
+    if (g_pVirtualMachine->StackPopObject(&arg5) == 0)
         return VMError::StackUnderflow;
     ECBase::ECString s;
     if (argc >= 5)
@@ -10920,13 +10921,13 @@ int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
     {
         GameModeController *controller = g_clientExoApp->gameModeController;
         GameModeExplore *ex = static_cast<GameModeExplore *>(controller->modes[ScriptConst::GM_EXPLORE]);
-        ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
+        ex->BeginScriptTargeting(request, size, length, arg3, selfId, arg5, s);
     }
     else if (gm == ScriptConst::GM_COMBAT)
     {
         GameMode **modes = g_clientExoApp->gameModeController->modes;
-        GameModeExplore *ex = static_cast<GameModeExplore *>(modes[ScriptConst::GM_COMBAT]);
-        ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
+        GameModeCombat *ex = static_cast<GameModeCombat *>(modes[ScriptConst::GM_COMBAT]);
+        ex->BeginScriptTargeting(request, size, length, arg3, selfId, arg5, s);
     }
     return 0;
 }
@@ -12281,7 +12282,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
                 label = new ECString;
                 value = new ECString;
                 ECString::Format(label, L"Object %d", i);
-                CGameObject *object = g_clientExoApp->GetGameObjectById((*array)[i]);
+                CGameObject *object = g_clientExoApp->GetGameObjectById(EffectObjectId(*array, i));
                 if (object)
                     DescribeName(value, object);
                 else
