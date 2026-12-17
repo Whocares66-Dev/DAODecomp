@@ -746,7 +746,7 @@ int FloatyLayer::AddMessageFloaty(CCObject *object, const ECBase::ECString *text
     {
         id = 0xffffffff;
     }
-    return (int)id;
+    return id;
 }
 
 static inline Floaty *const &LookupFloaty(Map<unsigned int, Floaty *> &floaties, const unsigned int &id)

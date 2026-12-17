@@ -74,7 +74,7 @@ long ECBase::ECString::WideToLongSigned() const
 int ECBase::ECString::WideToLong() const
 {
     wchar_t *end = ConversionEnd(*this);
-    return static_cast<int>(wcstoul(c_str(), &end, 0));
+    return wcstoul(c_str(), &end, 0);
 }
 
 // FUNCTION: 0x004C09D0
@@ -227,7 +227,7 @@ int ECBase::ECString::Find(const wchar_t *chars, unsigned start) const
         chars = s_emptyChars;
     if (start > size())
         return -1;
-    return static_cast<int>(BaseString::find(chars, start));
+    return BaseString::find(chars, start);
 }
 
 // FUNCTION: 0x004C1000
@@ -414,7 +414,7 @@ void ECBase::ECString::AssignUtf8(const char *s)
     erase();
     if (!s || !*s)
         return;
-    int len = static_cast<int>(strlen(s));
+    int len = strlen(s);
     if (len <= 0)
         return;
     int count = MultiByteToWideChar(CP_UTF8, 0, s, len, 0, 0);
@@ -715,7 +715,7 @@ ECBase::PoolCharString ECBase::ECString::ToNarrow() const
     result.resize(n);
     const wchar_t *p = c_str();
     for (int i = 0; i < n; ++i)
-        result[i] = static_cast<char>(p[i]);
+        result[i] = p[i];
     return result;
 }
 
