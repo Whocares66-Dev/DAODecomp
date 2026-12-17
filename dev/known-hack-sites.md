@@ -36,7 +36,11 @@ weight"). Each remaining construct stands for one of two things and goes when th
 Engine list members. `ECBase/ECList.h` has the list's cursor (a class whose constructor is defined below it, 0x005389F0)
 and `push_back` / `push_front` / `GetSize` members defined below the class (0x00698C30, 0x0054B3E0, 0x004C68E0,
 0x004C93E0, 0x00A42A10; 0x0073CCD0, 0x004DFE00; the size 0x007B51E0, folded `mov eax,[ecx+8]; ret`), so the units call
-them without list instantiations.
+them without list instantiations. The engine set has its own cursor too: `DefaultSet<T>::Cursor`, constructor defined
+below the class (the same 13 bytes at 0x005389F0), used by the functions that call it (SetRunning 0x005118C0,
+MarkMixGuiMoviesDirty 0x0052BBA0, CCCreature::UpdatePerception 0x006B89B0, FetchResults 0x00822E20, the set's Find and
+Erase); the walks that build the cursor in place (FindMovie 0x00511730, DisplayMovies 0x00528640, IsPerceivingHostiles
+0x006AC230, ...) declare the plain `DefaultSet<T>::Iterator` pair.
 
 `ECDynArray<T>::Resize`. An out-of-line one-argument `resize` on an `ECDynArray` is `ECDynArray<T>::Resize`, which the
 header defines out of the class without `inline`; its body is the vector's `resize(n)` forwarding to `resize(n, T())`.
@@ -255,12 +259,6 @@ Engine list members:
   0x00A289C0 matches at k = 52-58, IAreaLayout::Load 0x005D1290 at 10-59, ReadPortraitRow 0x007F3740 at 31-58;
   BuildPrimitiveBlueprint 0x00557590 and DragonAgeGUISystem::UpdateSharedMapCreatures 0x00610D50 differ too), so the
   member waits for those units' own fixes.
-- CCCreature.cpp `noinline pair()` (multiset; the list cursors are the engine list's): GetMoveToLocationTarget, TurnToAngle, SteerDrive,
-  MoveToLocation, OnGroupChanged, UpdatePerception, FindPerceptionNewcomers, UpdateAbilityEffectStatus change by 100
-  to 400 bytes each.
-  Without the three `pair()` instantiations (sizes against the exe): GetMoveToLocationTarget 173/167, SteerDrive 351/335,
-  TurnToAngle 304/301, MoveToLocation 314/295, DefaultSet<unsigned long>::Erase 120/110, OnGroupChanged 519/503,
-  QueuePerceivedOfGroup 220/204, UpdatePerception 880/875; the call sits at weight 1/2 in GetMoveToLocationTarget.
 
 Shared header or class:
 - CCPlaceable.cpp `PositionReference` (holds `const Vector4f &`) for CheckReach / InMeleeReach 0x0074D0A0: the original
@@ -413,7 +411,7 @@ Not explained:
 ## src/GUI
 
 Engine list members:
-- ScaleformManager.cpp the set-insert pair for seven functions from `SetRunning` 0x005118C0; ScaleformRenderer.cpp `PoolCharString::assign` for `LoadShaders` 0x00A21860.
+- ScaleformRenderer.cpp `PoolCharString::assign` for `LoadShaders` 0x00A21860.
 
 Helpers the exe expands:
 - GUIPaperdollScene.cpp `static __forceinline GetPropTotal`, `WriteAbilityList`, `WriteHeroicStats`, `WriteHeroStats`:
@@ -501,10 +499,6 @@ Not explained:
 
 ## src/Physics
 
-Names:
-- PhysicsScene.cpp `noinline pair<multiset<PhysicsActor *>::const_iterator, bool>::pair` (the set cursor's constructor,
-  defined below its class in the original): FetchResults 0x00822E20 and DefaultSet::Find / Erase change without it.
-
 Shared header or class: see the `extern template` entry in src/Animation.
 
 Helpers the exe expands:
@@ -533,9 +527,6 @@ Names (the exe calls the resize; the body is the vector's `resize(n)`, expected 
   exe calls the four-byte `or eax,-1; ret` at 0x004E13D0 (Stub::ReturnMinusOne, its only caller) where
   `numeric_limits<unsigned int>::max()` is expanded; the engine function returning -1 is not identified. The stack
   test is `elementStack.IsEmpty()` (0x0051D2C0).
-- IGraphicsInternal.cpp `__pragma(inline_depth(0))` before the DefaultSet iterator pairs in Find 0x00528A30, Erase
-  0x005293D0 and MarkMixGuiMoviesDirty 0x0052BBA0: the pair's default constructor is called out of line (the cursor
-  blocker under "Engine list members").
 
 Helpers the exe expands:
 - GraphicsStructures.cpp `__forceinline SetPrimitiveVertexElements` (five call sites): plain `inline` changes

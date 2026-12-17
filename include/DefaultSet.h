@@ -9,10 +9,11 @@
 // - destructor (0x00827A30 for <GuiMovie*>, named std::list<T>::~list
 // upstream): the default deleted first, then the
 //   tree (erase(begin, end), the head freed);
-// - Begin / Next, out of line: they walk a std::pair<const_iterator, bool>
-// (GUI::ScaleformManager::SetRunning
-//   0x005118C0 builds it with the pair's constructor, then loops while the flag
-//   is set).
+// - Begin / Next, out of line: they walk a position and a valid flag, either the
+//   set's Cursor (its constructor 0x005389F0 is out of line: SetRunning 0x005118C0,
+//   CCCreature::UpdatePerception 0x006B89B0, Find, Erase) or a plain
+//   std::pair<const_iterator, bool> (constructed in place: FindMovie 0x00511730,
+//   CCCreature::IsPerceivingHostiles 0x006AC230).
 #include <set>
 
 template <class T, class Pr = std::less<T> > class DefaultSet
@@ -21,6 +22,12 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     typedef std::multiset<T, Pr> Set;
     typedef std::pair<typename Set::const_iterator, bool> Iterator;
     typedef std::pair<typename Set::iterator, bool> MutableIterator;
+    // The set's cursor: its constructor is defined below the class, so every
+    // user calls it (0x005389F0, one body with the engine list's cursor).
+    struct Cursor : public MutableIterator
+    {
+        Cursor();
+    };
     // Out of line in the exe (each owner calls them). Insert and the
     // constructor are defined below, so each user's object instantiates them
     // (CCCreature's emits 0x006B1120). The destructor is in DefaultSetOps.h. It, operator=
@@ -42,20 +49,23 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     // value to the tree's insert 0x00870710 and drops the returned pair (ret 4);
     // it takes a reference (IGraphicsInternal::AddGuiMovie 0x0052B490 passes a
     // temporary GuiMovieEntry and destroys it after the call)
-    bool Contains(const T *key);                // 0x008704D0 (<unsigned int>)
-    void Insert(const T &value);                // 0x00870780 (<unsigned int>)
-    Iterator Find(const T &key);                // 0x00823190 (<Physics::PhysicsActor*>)
-    Iterator Erase(Iterator &it);               // 0x00824B30 (<Physics::PhysicsActor*>)
-    MutableIterator Erase(MutableIterator &it); // 0x006AFF70 (<unsigned long>)
+    bool Contains(const T *key);       // 0x008704D0 (<unsigned int>)
+    void Insert(const T &value);       // 0x00870780 (<unsigned int>)
+    Cursor Find(const T &key);         // 0x00823190 (<Physics::PhysicsActor*>)
+    Cursor Erase(MutableIterator &it); // 0x00824B30 (<Physics::PhysicsActor*>), 0x006AFF70 (<unsigned long>)
     // DefaultSetOps.h also defines DeleteAll (0x00512000 for <GuiMovie *, LayerLess>) and
     // the predicate overload of Find (0x00512100). The <GuiMovieEntry> specialization
     // in IGraphicsInternal.cpp constructs its own predicate from a movie view.
     void DeleteAll();
     void Clear();
-    template <class Key> Iterator Find(Key key);
+    template <class Key> Cursor Find(Key key);
     Set set;         // +0x00
     T *defaultValue; // +0x0C
 };
+
+template <class T, class Pr> DefaultSet<T, Pr>::Cursor::Cursor()
+{
+}
 
 template <class T, class Pr> void DefaultSet<T, Pr>::Clear()
 {

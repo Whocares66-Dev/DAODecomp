@@ -155,9 +155,6 @@ static inline const Math::Vector4f &DivideCapsuleVec(const Math::Vector4f &v, fl
     return *::Vector3::DivideScalar(&out, &v, s);
 }
 
-// Out-of-line VC8 template members as the exe calls them.
-template __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::const_iterator, bool>::pair();
-
 template unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(const ECBase::ECString &key);
 
 // FUNCTION: 0x00823A00 ECBase::ECDynArray<NxGroupsMask>::Back
@@ -643,7 +640,7 @@ void Physics::PhysicsScene::FetchResults()
         if (substeps != 0)
         {
             controllerManager->updateControllers();
-            DefaultSet<PhysicsActor *>::Iterator it;
+            DefaultSet<PhysicsActor *>::Cursor it;
             for (dynamicActors.Begin(it); it.second; dynamicActors.Next(it))
             {
                 PhysicsActor *const &actor = it.second ? *it.first : *dynamicActors.defaultValue;
@@ -882,7 +879,7 @@ void Physics::PhysicsScene::PopFilterOps()
 // FUNCTION: 0x00825CA0
 void Physics::PhysicsScene::RemoveDynamicActor(PhysicsActor *actor)
 {
-    DefaultSet<PhysicsActor *>::Iterator it = dynamicActors.Find(actor);
+    DefaultSet<PhysicsActor *>::Cursor it = dynamicActors.Find(actor);
     dynamicActors.Erase(it);
 }
 

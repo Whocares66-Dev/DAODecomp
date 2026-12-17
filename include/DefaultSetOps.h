@@ -12,24 +12,22 @@ template <class T, class Pr> bool DefaultSet<T, Pr>::Contains(const T *key)
     return set.find(*key) != set.end();
 }
 
-template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Find(const T &key)
+template <class T, class Pr> typename DefaultSet<T, Pr>::Cursor DefaultSet<T, Pr>::Find(const T &key)
 {
-    Iterator result;
+    Cursor result;
     result.first = set.find(key);
     if (result.first != set.end())
         result.second = true;
     return result;
 }
 
-template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Erase(Iterator &it)
+template <class T, class Pr> typename DefaultSet<T, Pr>::Cursor DefaultSet<T, Pr>::Erase(MutableIterator &it)
 {
-    Iterator next;
+    Cursor next;
     if (it.second)
     {
         it.second = false;
-        typename Set::iterator position;
-        static_cast<typename Set::const_iterator &>(position) = it.first;
-        next.first = set.erase(position);
+        next.first = set.erase(it.first);
         if (next.first != set.end())
             next.second = true;
     }
@@ -50,9 +48,9 @@ template <class T, class Pr> void DefaultSet<T, Pr>::DeleteAll()
 
 template <class T, class Pr>
 template <class Predicate>
-typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Find(Predicate predicate)
+typename DefaultSet<T, Pr>::Cursor DefaultSet<T, Pr>::Find(Predicate predicate)
 {
-    Iterator found;
+    Cursor found;
     found.first = std::find_if(set.begin(), set.end(), predicate);
     if (found.first != set.end())
         found.second = true;

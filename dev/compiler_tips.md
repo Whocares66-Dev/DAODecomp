@@ -413,10 +413,13 @@ The set's cursor is not one class: over the same `DefaultSet` the constructor is
 (CCCreature::QueuePerceivedOfGroup 0x006B8470, OnGroupChanged 0x006B8250, UpdatePerception 0x006B89B0,
 IGraphicsInternal::MarkMixGuiMoviesDirty 0x0052BBA0, ScaleformManager::SetRunning 0x005118C0) and expanded in others
 at the same weight (IsPerceivingHostiles 0x006AC230, ForScript_GetPerceivedCreatureList 0x006B3330, DrawGuiMovies
-0x005287B0, DisplayMovies 0x00528640, ScaleformManager::FindMovie 0x00511730, MoviesUnderPoint 0x00515560). The
-functions that expand it only read the set, so it is most likely a second, const cursor class whose constructor is
-defined in the class; both kinds call the same folded `Begin`/`Next` (0x006AD480 / 0x006AD4D0). The hash map's
-cursor is expanded (CAmbientDialogManager::ResetEntryTimers 0x006FE8A0 keeps the whole cursor in registers).
+0x005287B0, DisplayMovies 0x00528640, ScaleformManager::FindMovie 0x00511730, MoviesUnderPoint 0x00515560). Both
+kinds walk the same `DefaultSet` and call the same folded `Begin`/`Next` (0x006AD480 / 0x006AD4D0), so they differ by
+the cursor's type, not by container or weight: `DefaultSet<T>::Cursor` (a class over the pair, constructor defined
+below the class) where the exe calls the constructor, also as the result of `Find` / `Erase`, and the plain
+`std::pair<const_iterator, bool>` (`DefaultSet<T>::Iterator`) where it is built in place; with that split every one of
+these functions and the units' unannotated bodies compile to the exe's bytes and no instantiation is forced. The hash
+map's cursor is expanded (CAmbientDialogManager::ResetEntryTimers 0x006FE8A0 keeps the whole cursor in registers).
 
 **2. Size class.** A candidate is expanded when the weight of its call site reaches a threshold that grows with the
 callee. Measured with the stock headers (the weight scale is in part 3; "never" means not at any weight tried):

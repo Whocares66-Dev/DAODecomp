@@ -210,8 +210,6 @@ extern const bool DAT_00AF1110; // false (0): male gender argument for CTlkTable
 
 extern CClientOptions *g_ClientOptions;
 
-template __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair();
-
 // Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
 template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
 extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
@@ -7675,9 +7673,9 @@ void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsig
 // FUNCTION: 0x006AFF00 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Remove
 
 // FUNCTION: 0x006AFF70
-template <> inline DefaultSet<unsigned long>::MutableIterator DefaultSet<unsigned long>::Erase(MutableIterator &it)
+template <> inline DefaultSet<unsigned long>::Cursor DefaultSet<unsigned long>::Erase(MutableIterator &it)
 {
-    MutableIterator next;
+    Cursor next;
     if (it.second)
     {
         it.second = false;
@@ -9965,7 +9963,7 @@ void CCCreature::OnGroupChanged(unsigned int oldGroup, unsigned int newGroup)
     bool hostile = g_clientExoApp->groupHostility->ForScript_GetGroupHostility(party->joinGroupId, myGroup) == 1;
     isHostile.Set(hostile);
 
-    DefaultSet<unsigned long>::MutableIterator iterator;
+    DefaultSet<unsigned long>::Cursor iterator;
     unsigned int id = perceivedIds.Begin(iterator);
     GroupHostility *hostility = g_clientExoApp->groupHostility;
     while (iterator.second)
@@ -10024,7 +10022,7 @@ void CCCreature::ForScript_SetGroupId(int group)
 void CCCreature::QueuePerceivedOfGroup(unsigned int group)
 {
     {
-        DefaultSet<unsigned long>::MutableIterator it;
+        DefaultSet<unsigned long>::Cursor it;
         int id = perceivedIds.Begin(it);
         while (it.second)
         {
@@ -10202,7 +10200,7 @@ void CCCreature::UpdatePerception()
     }
     pendingHostilityChanged.Clear(false);
 
-    DefaultSet<unsigned long>::MutableIterator it;
+    DefaultSet<unsigned long>::Cursor it;
     unsigned int id = perceivedIds.Begin(it);
     AIMaster *aiMaster = g_clientExoApp->aiMaster;
     int eventEnabled = IsEventEnabled(ScriptConst::EVENT_TYPE_PERCEPTION_DISAPPEAR);

@@ -824,8 +824,8 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
     }
 }
 
-static inline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
-                                                   const DefaultSet<GuiMovieEntry>::Iterator &it)
+template <class Iterator>
+static inline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies, const Iterator &it)
 {
     return it.second ? *it.first : *movies.defaultValue;
 }
@@ -928,10 +928,10 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
 }
 
 // FUNCTION: 0x00528A30
-template <> template <> DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Find(GPtr<GFxMovieView> movie)
+template <> template <> DefaultSet<GuiMovieEntry>::Cursor DefaultSet<GuiMovieEntry>::Find(GPtr<GFxMovieView> movie)
 {
-    __pragma(inline_depth(0)) Iterator found;
-    __pragma(inline_depth()) found.first = std::find_if(set.begin(), set.end(), Eclipse::SameMovie(movie));
+    Cursor found;
+    found.first = std::find_if(set.begin(), set.end(), Eclipse::SameMovie(movie));
     if (found.first != set.end())
         found.second = true;
     return found;
@@ -1084,16 +1084,13 @@ void Eclipse::IGraphicsInternal::RemoveOffscreenScene(Graphics::ISceneInstance *
 
 // Erases the element the iterator points at; the result is the next element (valid unless it is the end).
 // FUNCTION: 0x005293D0
-template <> DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
+template <> DefaultSet<GuiMovieEntry>::Cursor DefaultSet<GuiMovieEntry>::Erase(MutableIterator &it)
 {
-    __pragma(inline_depth(0)) Iterator result;
-    __pragma(inline_depth()) if (it.second)
+    Cursor result;
+    if (it.second)
     {
         it.second = false;
-        Set::iterator position;
-        Set::const_iterator &base = position;
-        base = it.first;
-        result.first = set.erase(position);
+        result.first = set.erase(it.first);
         if (result.first != set.end())
             result.second = true;
     }
@@ -1232,7 +1229,7 @@ inline void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
 {
     if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && movie.GetPtr() != 0)
     {
-        DefaultSet<GuiMovieEntry>::Iterator it = guiMovies.Find(GuiMovieRef(movie).movie);
+        DefaultSet<GuiMovieEntry>::Cursor it = guiMovies.Find(GuiMovieRef(movie).movie);
         guiMovies.Erase(it);
     }
 }
@@ -1724,7 +1721,7 @@ inline void Eclipse::IGraphicsInternal::AddGuiMovie(
         bool found;
         // Release the temporary movie reference before testing the lookup result.
         {
-            DefaultSet<GuiMovieEntry>::Iterator result = guiMovies.Find(GuiMovieRef(view).movie);
+            DefaultSet<GuiMovieEntry>::Cursor result = guiMovies.Find(GuiMovieRef(view).movie);
             found = result.second;
         }
         if (!found)
@@ -1749,8 +1746,8 @@ static inline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &mo
 // FUNCTION: 0x0052BBA0
 void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
 {
-    __pragma(inline_depth(0)) DefaultSet<GuiMovieEntry>::Iterator it;
-    __pragma(inline_depth()) ECBase::ECDynArray<GuiMovieEntry> movies(0);
+    DefaultSet<GuiMovieEntry>::Cursor it;
+    ECBase::ECDynArray<GuiMovieEntry> movies(0);
     for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
     {
         const GuiMovieEntry *entry = &CurrentGuiMovie(guiMovies, it);

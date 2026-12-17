@@ -76,9 +76,6 @@ ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
 
-// Out of line in the exe: the result pairs' constructor (0x005389F0).
-template __declspec(noinline) std::pair<DefaultSet<GuiMovie *, LayerLess>::Set::const_iterator, bool>::pair();
-
 // out of line in the exe (0x004C3F90)
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
@@ -427,7 +424,7 @@ bool GUI::ScaleformManager::MouseOverInterface()
 // FUNCTION: 0x00511730
 GuiMovie *GUI::ScaleformManager::FindMovie(const ECBase::ECString &name)
 {
-    DefaultSet<GuiMovie *, LayerLess>::MutableIterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
     movies.Begin(it);
     while (it.second)
     {
@@ -455,7 +452,7 @@ bool GUI::ScaleformManager::HasMovie(const ECBase::ECString &name)
 void GUI::ScaleformManager::SetRunning(bool on)
 {
     running = on;
-    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Cursor it;
     DefaultSet<GuiMovie *, LayerLess> *set = &movies;
     set->Begin(it);
     if (it.second)
@@ -555,7 +552,7 @@ GImageInfoBase *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo
 // FUNCTION: 0x00511CA0
 void GUI::ScaleformManager::DeliverAllTokens(bool paused)
 {
-    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Cursor it;
     DefaultSet<GuiMovie *, LayerLess> *set = &movies;
     set->Begin(it);
     if (it.second)
@@ -572,7 +569,7 @@ void GUI::ScaleformManager::DeliverAllTokens(bool paused)
 // FUNCTION: 0x00511D20
 void GUI::ScaleformManager::UpdateAllLayouts()
 {
-    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Cursor it;
     movies.Begin(it);
     if (it.second)
     {
@@ -1102,7 +1099,7 @@ void GUI::ScaleformManager::RemoveMovie(const ECBase::ECString &name, bool alsoU
 // FUNCTION: 0x005151F0
 void GUI::ScaleformManager::StopAllMovies()
 {
-    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Cursor it;
     DefaultSet<GuiMovie *, LayerLess> &movieSet = movies;
     movieSet.Begin(it);
     while (it.second)
@@ -1122,7 +1119,7 @@ void GUI::ScaleformManager::StopAllMovies()
 void GUI::ScaleformManager::CollectUnshownMovies(std::vector<GuiMovie *> *outVector)
 {
     GuiMovie *movie;
-    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Cursor it;
     DefaultSet<GuiMovie *, LayerLess> *set = &movies;
     set->Begin(it);
     if (it.second)
@@ -1154,7 +1151,7 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
     while (i < unshown.InlineSize())
     {
         (*unshown.GetOrDefault(i))->Reset();
-        DefaultSet<GuiMovie *, LayerLess>::Iterator found =
+        DefaultSet<GuiMovie *, LayerLess>::Cursor found =
             movies.Find(GUI::MovieViewEquals((*unshown.GetOrDefault(i))->GetMovieView()));
         movies.Erase(found);
         hoveredMovies.RemoveValue(*unshown.GetOrDefault(i));
@@ -1171,7 +1168,7 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
 // FUNCTION: 0x00515560
 void GUI::ScaleformManager::MoviesUnderPoint(const Input::AxisPoint *point, std::vector<GuiMovie *> &outVector)
 {
-    DefaultSet<GuiMovie *, LayerLess>::MutableIterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
     movies.Begin(it);
     while (it.second)
     {
@@ -1414,7 +1411,7 @@ void GUI::ScaleformManager::Update(float frameDelta, float worldDelta, bool paus
     {
         return;
     }
-    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess>::Cursor it;
     DefaultSet<GuiMovie *, LayerLess> *set = &self->movies;
     set->Begin(it);
     if (it.second)
