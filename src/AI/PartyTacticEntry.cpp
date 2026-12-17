@@ -780,14 +780,11 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
                     count = pv->InlineSize();
                     presetIds.ResizeList(count);
                     j = 0;
-                    if (j < count)
+                    while (j < count)
                     {
-                        do
-                        {
-                            byteValue = (*pv)[j].Get();
-                            presetIds.SetListUInt8(j, byteValue);
-                            ++j;
-                        } while (j < count);
+                        byteValue = (*pv)[j].Get();
+                        presetIds.SetListUInt8(j, byteValue);
+                        ++j;
                     }
                 }
                 Gff4::BlockRef presets;
@@ -796,12 +793,14 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
                 {
                     count = customPresets.InlineSize();
                     presets.ResizeList(count);
-                    for (j = 0; j < count; j++)
+                    j = 0;
+                    while (j < count)
                     {
                         Gff4::BlockRef preset;
                         presets.GetStructListElement(&preset, j);
                         if (preset.block)
                             WriteEntriesToSave(&preset, &customPresets[j]);
+                        ++j;
                     }
                 }
             }
@@ -1325,12 +1324,10 @@ void PartyTactics::Load(Gff4::BlockRef *root)
                     PresetIds *ids = presetIdList.GetValueAddress();
                     ids->Resize(count);
                     unsigned int i = 0;
-                    if (count > 0)
+                    while (i < count)
                     {
-                        do
-                        {
-                            (*ids)[i].Set(presetIds.GetListElementByte(i));
-                        } while (++i < count);
+                        (*ids)[i].Set(presetIds.GetListElementByte(i));
+                        ++i;
                     }
                 }
 
@@ -1349,18 +1346,15 @@ void PartyTactics::Load(Gff4::BlockRef *root)
                         cnt = presets.GetListCount();
                     }
                     unsigned int k = 0;
-                    if (cnt > 0)
+                    while (k < cnt)
                     {
-                        do
+                        Gff4::BlockRef preset;
+                        presets.GetStructListElement(&preset, k);
+                        if (preset.block != 0)
                         {
-
-                            Gff4::BlockRef preset;
-                            presets.GetStructListElement(&preset, k);
-                            if (preset.block != 0)
-                            {
-                                ReadEntriesFromSave(&preset, &customPresets[k]);
-                            }
-                        } while (++k < cnt);
+                            ReadEntriesFromSave(&preset, &customPresets[k]);
+                        }
+                        ++k;
                     }
                 }
             }

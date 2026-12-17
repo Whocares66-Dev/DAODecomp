@@ -1070,6 +1070,23 @@ Not explained:
 ## include (headers)
 
 - ECBase/ECString.h `__forceinline GetLength`: see src/Online (UnlockAchievementByIndex).
+- ECBase/ECDynArray.h `__forceinline operator[]` (non-const and const) and the `noinline` instantiations of it
+  (Equipment.cpp 0x007974D0, GameModeExplore.cpp, GroupHostility.cpp 0x0064B580, GameModePartyPicker.cpp 0x00765BF0):
+  with plain `inline` operators and the four instantiations without `noinline`, those four units and
+  CScriptEvent.cpp (with `GetOrDefault` plain `inline` too) match, and 554 of the 570 units that include the header still
+  match. The sites where the exe expands the element access and plain `inline` calls it (our weight is one step below
+  the exe's; calls at 1/8 stay out of line, at 1/4 they are expanded): PartyTactics::Save / Load 0x007ADF40 / 0x007AFBF0 (fixed
+  by writing the loops as `while`, as committed), ActionJumpToCamera::Update 0x007DF2F0 and CutscenePlayer::Update
+  0x007E3D30, ContentManager::RefreshPurchaseState 0x004AB470 and
+  AddDownloadingContentForOffer 0x004B0A40, DADM::ProcessPacket 0x004A8690, OnlineFeatures::UnlockAchievementByName
+  0x0047D7C0 and InitializeOfflineAchievements 0x00486B80, SpawnVolumeMesh::Sample 0x0053F440, TexturePool::ReleaseTexture
+  0x00848410 (the `for` over the pool entries as `while` changes the size to 485 bytes against 634), SaveGame
+  RecordStorySoFarLevelUp 0x00646740, GETCURRENTHEALTH / GETARMOUR 0x006D9C30 / 0x006D9D20 and SetCreatureManaOrStamina
+  0x0066CD00 / SetCreatureMaxManaOrStamina 0x0066CE90 (here the exe calls and ours expands), GETPRCENABLED 0x0066D6D0,
+  ScriptVariableKey::Init 0x004E8750 (`inst->entries[mode] = e` after a `while` with a returning branch; the search
+  loop as `while (e && !match)` moves the name register), CCArea::RaycastAllSegmentWalk 0x006851D0. Each needs its own
+  loop shape found; `GetOrDefault` as plain `inline` also changes CCItem::GetRequirement 0x00755270 and GameModePartyPicker
+  PickEntryUnderCursor 0x007675B0.
 - SmartData/Attribute.h `__forceinline RegisterNamedMember`: see src/Input (GroupedInputs).
 - MovementAnimController.h `__forceinline Data::Data(AnimBase *)`: see src/Animation.
 - PooledList.h `volatile int count`: see src/Core.
