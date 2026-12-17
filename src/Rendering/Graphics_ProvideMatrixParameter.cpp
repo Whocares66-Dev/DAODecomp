@@ -147,12 +147,9 @@ bool __cdecl Graphics::ProvideFloatParameter(int usageId, Renderer::RenderContex
     case 0xf:
         value = renderContext->flipbookCoord;
         break;
-    case 0x13: {
-        void *shaderParam = renderContext->GetCurrentShaderParam();
-        Renderer::FBFloat32Resource *resource = static_cast<Renderer::FBFloat32Resource *>(shaderParam);
-        value = resource->GetValue();
+    case 0x13:
+        value = static_cast<Renderer::FBFloat32Resource *>(renderContext->GetCurrentShaderParam())->GetValue();
         break;
-    }
     default:
         return false;
     }
@@ -189,9 +186,8 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool asFloat, Renderer:
     switch (usage)
     {
     case 0x12:
-        *outData = static_cast<GraphicsStructures::ObjectNodeMesh *>(renderContext->drawnObject)->bonePalette;
-        *outSize = static_cast<GraphicsStructures::ObjectNodeMesh *>(renderContext->drawnObject)->bonePaletteRowCount *
-                   sizeof(Math::Float4);
+        *outData = renderContext->drawnObject->bonePalette;
+        *outSize = renderContext->drawnObject->bonePaletteRowCount * sizeof(Math::Float4);
         return true;
     case 0x2c: {
         Eclipse::IGraphicsInternal *graphics = g_graphics;
@@ -263,8 +259,8 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool asFloat, Renderer:
         {
             lightState->SetShaderControlBooleans(material, asFloat);
         }
-        Graphics::IBaseObject *owner = renderContext->currentNode->GetOwnerObject();
-        GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(owner);
+        GraphicsStructures::Object *object =
+            static_cast<GraphicsStructures::Object *>(renderContext->currentNode->GetOwnerObject());
         material->SetBoolean(4, asFloat, object->hasAppliedRemoteMaterial);
         material->SetBoolean(5, asFloat, g_depthPassColorWrite);
         material->GetShaderControlData(outData, outSize);

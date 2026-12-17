@@ -13,7 +13,7 @@ class IRenderableNode;
 }
 namespace GraphicsStructures
 {
-class ObjectNode;
+class ObjectNodeMesh;
 class SpeedTreeInstance;
 } // namespace GraphicsStructures
 
@@ -38,7 +38,7 @@ class RenderContext
     float ambientColor[4];                                    // +0xC0
     Vector4f externalColor;                                   // +0xD0
     float flipbookCoord;                                      // +0xE0
-    GraphicsStructures::ObjectNode *drawnObject;              // +0xE4
+    GraphicsStructures::ObjectNodeMesh *drawnObject;          // +0xE4 (set by ObjectNodeMesh::Render 0x00559D80)
     Graphics::IRenderableNode *currentNode;                   // +0xE8 (SubmissionQueueNULL::Render, 0x00469530)
     GraphicsStructures::SpeedTreeInstance *speedTreeInstance; // +0xEC
     Math::Matrix4x4f viewMatrix;                              // +0xF0
