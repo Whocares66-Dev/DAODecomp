@@ -79,6 +79,6 @@ Messages::Observer::~Observer()
 }
 
 // The exe shares this with other identical functions (0x00455850).
-void Messages::Observer::OnNotifierDestroyed(void *)
+void Messages::Observer::OnNotifierDestroyed(Observable *)
 {
 }

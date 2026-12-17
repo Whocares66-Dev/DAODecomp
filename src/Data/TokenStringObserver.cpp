@@ -36,7 +36,7 @@ void SmartData::TokenStringObserver::OnNotify(void *attribute)
 }
 
 // FUNCTION: 0x005C7580
-void SmartData::TokenStringObserver::OnNotifierDestroyed(void *attribute)
+void SmartData::TokenStringObserver::OnNotifierDestroyed(Messages::Observable *observable)
 {
     StopObservingAll();
     resolved = false;
