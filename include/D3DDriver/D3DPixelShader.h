@@ -44,7 +44,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
   public:
     D3DPixelShader(const ECBase::ECString &, const ECBase::ECString &, const ECBase::ECString &, IDirect3DDevice9 *,
                    D3DGraphicsDriver *);
-    D3DPixelShader(const void *, IDirect3DDevice9 *, D3DGraphicsDriver *);
+    D3DPixelShader(const DWORD *, IDirect3DDevice9 *, D3DGraphicsDriver *);
     virtual ~D3DPixelShader();
     virtual int vf04();
     virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);

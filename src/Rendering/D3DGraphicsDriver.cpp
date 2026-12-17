@@ -445,7 +445,7 @@ Graphics::PixelShader *D3DDriver::D3DGraphicsDriver::CreatePixelShaderFromByteco
 {
     if (device != 0)
     {
-        return new D3DPixelShader(bytecode, device, this);
+        return new D3DPixelShader(static_cast<const DWORD *>(bytecode), device, this);
     }
     return 0;
 }

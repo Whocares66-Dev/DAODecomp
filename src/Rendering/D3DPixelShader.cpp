@@ -392,7 +392,7 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const EC
 }
 
 // FUNCTION: 0x00873E40
-D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
+D3DDriver::D3DPixelShader::D3DPixelShader(const DWORD *bytecode, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
     : D3DResetable(driver), stateCache(&driver->stateCache), parameters(), compiledFromSource(false), constants(0)
 {
     device = dev;
@@ -401,12 +401,11 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9
     unk1c = false;
     bytecodeCopy = 0;
 
-    const DWORD *code = static_cast<const DWORD *>(bytecode);
-    dev->CreatePixelShader(code, &d3dResource);
+    dev->CreatePixelShader(bytecode, &d3dResource);
 
     unsigned int size;
     ID3DXConstantTable *table;
-    D3DXGetShaderConstantTable(code, &table);
+    D3DXGetShaderConstantTable(bytecode, &table);
     ShaderConstantTable::ReadConstants(table, &constants);
     parameters.ReadParameters(table);
     table->Release();
