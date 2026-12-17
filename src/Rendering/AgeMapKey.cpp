@@ -426,8 +426,8 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateCont
     if (params.alignmentMode != 0 && !params.options.inheritVelocity)
     {
         ctx->inheritsMotion = 1;
-        ctx->inheritPosition.v = inheritPosition.v;
-        ctx->previousInheritPosition.v = previousInheritPosition.v;
+        ctx->inheritPosition = inheritPosition;
+        ctx->previousInheritPosition = previousInheritPosition;
         ctx->inheritRotation = inheritRotation;
         ctx->previousInheritRotationConjugate = previousInheritRotationConjugate;
         return;
