@@ -17,14 +17,9 @@ struct TriggerEventObjImp : public Physics::TriggerEventObj
     int unk08;               // +0x08
     int unk0C;               // +0x0C
     NxActor *actor;          // +0x10
-    int unk14;               // +0x14
-    int unk18;               // +0x18
-    int unk1C;               // +0x1C
     Vector3f linearVelocity; // +0x20
     unsigned actorGroup;     // +0x30
     int groupsMaskBits0;     // +0x34
-    int unk38;               // +0x38
-    int unk3C;               // +0x3C
     Vector3f globalPosition; // +0x40
     NxShape *shape;          // +0x50
 };
