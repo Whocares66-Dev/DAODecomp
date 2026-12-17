@@ -746,12 +746,12 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
     }
     if (distanceLeft > 0.0f)
     {
-        Math::Vector4f position(p->position.x, p->position.y, p->position.z);
-        Math::Vector4f direction(p->direction.x, p->direction.y, p->direction.z);
+        Pathfinding::Vector4f position(p->position);
+        Pathfinding::Vector4f direction(p->direction);
         groundNormal = p->ground;
         step = SlopeFactor(step, &direction.x);
         const bool finished = AdvanceAlongPath(p->area, step, &position, &direction);
-        p->position.v = position.v;
+        p->position = position;
         {
             Math::Vector4f normalized;
             movementDirection = *Vector3::Normalized(&normalized, &direction);

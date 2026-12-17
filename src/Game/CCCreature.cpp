@@ -10765,16 +10765,16 @@ void CCCreature::UpdateMovement(float dt)
             MoveUpdateFrame u;
             u.milliseconds = ms;
             u.area = GetArea();
-            u.position.v = position.v;
-            u.direction.v = orientation.v;
+            u.position = position;
+            u.direction = orientation;
             u.direction.z = 0.0;
             {
                 Math::Vector4f normal;
-                u.direction.v = Vector3::Normalized(&normal, &u.direction)->v;
+                u.direction = *Vector3::Normalized(&normal, &u.direction);
             }
             RefreshGroundCache();
             unsigned int targetId = mc->moveTargetId;
-            u.ground.v = groundVector.v;
+            u.ground = groundVector;
             u.target = g_clientExoApp->GetObjectById(targetId);
 
             if (mc->Update(&u))
@@ -10803,7 +10803,7 @@ void CCCreature::UpdateMovement(float dt)
                         float yaw = Vector3::ToAngle(facing);
                         float pitch = Vector3::Elevation(&facing);
                         float targetYaw = Vector3::ToAngle(u.direction);
-                        float targetPitch = Vector3::Elevation(&u.direction);
+                        float targetPitch = Vector3::Elevation<Math::Vector4f>(&u.direction);
                         Quaternion rotation = Quaternion::FromYawPitchRoll(targetYaw - yaw, targetPitch - pitch, 0.0f);
                         root->AddRotation(&rotation);
                     }
@@ -11633,10 +11633,10 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
                 MoveUpdateFrame info;
                 info.milliseconds = 0;
                 info.area = GetArea();
-                info.position.v = position.v;
-                info.direction.v = orientation.v;
+                info.position = position;
+                info.direction = orientation;
                 RefreshGroundCache();
-                info.ground.v = groundVector.v;
+                info.ground = groundVector;
                 movementController.CreateAnimController(&info, current, GetGender());
             }
             SetCombatTrees(IsInCombat());

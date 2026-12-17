@@ -1802,8 +1802,8 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, Math::V
                 MoveUpdateFrame snap;
                 snap.milliseconds = obj->objectTimer->deltaMilliseconds;
                 snap.area = obj->GetArea();
-                snap.position.v = obj->position.v;
-                snap.direction.v = obj->orientation.v;
+                snap.position = obj->position;
+                snap.direction = obj->orientation;
                 unsigned id = mc->moveTargetId;
                 snap.target = g_clientExoApp->GetObjectById(id);
                 mc->Update(&snap);
@@ -3311,8 +3311,8 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
         CCArea *frameArea = creature->GetArea();
         CClientExoApp *app = g_clientExoApp;
         frame.area = frameArea;
-        frame.position.v = creature->position.v;
-        frame.direction.v = creature->orientation.v;
+        frame.position = creature->position;
+        frame.direction = creature->orientation;
         frame.target = app->GetObjectById(GetMoveTargetId(creature->movementController));
         if (!controller.visible)
         {
