@@ -1,14 +1,24 @@
-// Proven separate from GroupedInputMappings.cpp by GOG .CRT$XCU (slots 2910..2918: 4 MapWithDescriptor
+// Proven separate from GroupedInputMappings.cpp by GOG .CRT$XCU (slots 2910..2918: 4 key text map
 // initializers + 1 COMDAT ECDynArray<InputBinding>::s_default + 4 zeros, followed by GroupedInputMappings'
-// own 4 MapWithDescriptor initializers + 4 zeros at slots 2919..2926).
+// own 4 key text map initializers + 4 zeros at slots 2919..2926).
 
 #include "PCH/CorePCH.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "Input/DeviceStates.h"
 #include "Input/StateAnswer.h"
 #include "InputModes.h"
 #include "InputWord.h"
 #include "ECBase/ECListFront.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD4230 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD4260 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD4290 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD42C0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD8ED0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD8EE0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD8EF0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD8F00 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern Input *g_input;
 
@@ -213,16 +223,3 @@ Input::AxisPoint *Input::AxisPair(AxisPoint *out, const int *key)
     out->x = 0;
     return out;
 }
-
-// FUNCTION: 0x00AD4230 `dynamic initializer for 'DAT_00c3b8e8''
-// FUNCTION: 0x00AD8ED0 `dynamic atexit destructor for 'DAT_00c3b8e8''
-MapWithDescriptor DAT_00c3b8e8((LocString()));
-// FUNCTION: 0x00AD4260 `dynamic initializer for 'DAT_00c3b920''
-// FUNCTION: 0x00AD8EE0 `dynamic atexit destructor for 'DAT_00c3b920''
-MapWithDescriptor DAT_00c3b920((LocString()));
-// FUNCTION: 0x00AD4290 `dynamic initializer for 'DAT_00c3b958''
-// FUNCTION: 0x00AD8EF0 `dynamic atexit destructor for 'DAT_00c3b958''
-MapWithDescriptor DAT_00c3b958((LocString()));
-// FUNCTION: 0x00AD42C0 `dynamic initializer for 'DAT_00c3b990''
-// FUNCTION: 0x00AD8F00 `dynamic atexit destructor for 'DAT_00c3b990''
-MapWithDescriptor DAT_00c3b990((LocString()));

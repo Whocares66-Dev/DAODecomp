@@ -15,7 +15,17 @@
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD4300 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD4330 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD4360 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD4390 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD8F20 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD8F30 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD8F40 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD8F50 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern Input *g_input;
 
@@ -674,16 +684,3 @@ Eclipse::GroupedInputMappings *Eclipse::GroupedInputMappings::Get()
     }
     return g_groupedInputMappings;
 }
-
-// FUNCTION: 0x00AD4300 `dynamic initializer for 'DAT_00c3b9dc''
-// FUNCTION: 0x00AD8F20 `dynamic atexit destructor for 'DAT_00c3b9dc''
-MapWithDescriptor DAT_00c3b9dc((LocString()));
-// FUNCTION: 0x00AD4330 `dynamic initializer for 'DAT_00c3ba14''
-// FUNCTION: 0x00AD8F30 `dynamic atexit destructor for 'DAT_00c3ba14''
-MapWithDescriptor DAT_00c3ba14((LocString()));
-// FUNCTION: 0x00AD4360 `dynamic initializer for 'DAT_00c3ba4c''
-// FUNCTION: 0x00AD8F40 `dynamic atexit destructor for 'DAT_00c3ba4c''
-MapWithDescriptor DAT_00c3ba4c((LocString()));
-// FUNCTION: 0x00AD4390 `dynamic initializer for 'DAT_00c3ba84''
-// FUNCTION: 0x00AD8F50 `dynamic atexit destructor for 'DAT_00c3ba84''
-MapWithDescriptor DAT_00c3ba84((LocString()));

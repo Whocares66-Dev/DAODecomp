@@ -11,6 +11,17 @@
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "ECBase/ECListFront.h"
+#include "KeyTexts.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD3CC0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD3CF0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD3D20 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD3D50 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD8CF0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD8D00 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD8D10 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD8D20 `dynamic atexit destructor for 'g_triggerTexts''
 
 InputMapper *g_inputMapper;
 
@@ -158,16 +169,3 @@ void InputMapper::Dispatch()
         }
     }
 }
-
-// FUNCTION: 0x00AD3CC0 `dynamic initializer for 'DAT_00c3b218''
-// FUNCTION: 0x00AD8CF0 `dynamic atexit destructor for 'DAT_00c3b218''
-Map<int, LocString> DAT_00c3b218((LocString()));
-// FUNCTION: 0x00AD3CF0 `dynamic initializer for 'DAT_00c3b250''
-// FUNCTION: 0x00AD8D00 `dynamic atexit destructor for 'DAT_00c3b250''
-Map<int, LocString> DAT_00c3b250((LocString()));
-// FUNCTION: 0x00AD3D20 `dynamic initializer for 'DAT_00c3b288''
-// FUNCTION: 0x00AD8D10 `dynamic atexit destructor for 'DAT_00c3b288''
-Map<int, LocString> DAT_00c3b288((LocString()));
-// FUNCTION: 0x00AD3D50 `dynamic initializer for 'DAT_00c3b2c0''
-// FUNCTION: 0x00AD8D20 `dynamic atexit destructor for 'DAT_00c3b2c0''
-Map<int, LocString> DAT_00c3b2c0((LocString()));

@@ -3,7 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "GameModePartyPicker.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "AnimBase.h"
 #include "CCCreature.h"
 #include "VfxManager.h"
@@ -72,6 +72,16 @@
 #include "ECBase/ECDynArray.h"
 #include "Messages/DataStream.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD2920 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD2950 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD2980 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD29B0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7D00 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7D10 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7D20 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7D30 `dynamic atexit destructor for 'g_triggerTexts''
 
 namespace GUI
 {
@@ -1441,19 +1451,6 @@ void GameModePartyPicker::Enter()
     showing = true;
     leaving = false;
 }
-
-// FUNCTION: 0x00AD2920 `dynamic initializer for 'DAT_00c374bc''
-// FUNCTION: 0x00AD7D00 `dynamic atexit destructor for 'DAT_00c374bc''
-MapWithDescriptor DAT_00c374bc((LocString()));
-// FUNCTION: 0x00AD2950 `dynamic initializer for 'DAT_00c374f4''
-// FUNCTION: 0x00AD7D10 `dynamic atexit destructor for 'DAT_00c374f4''
-MapWithDescriptor DAT_00c374f4((LocString()));
-// FUNCTION: 0x00AD2980 `dynamic initializer for 'DAT_00c3752c''
-// FUNCTION: 0x00AD7D20 `dynamic atexit destructor for 'DAT_00c3752c''
-MapWithDescriptor DAT_00c3752c((LocString()));
-// FUNCTION: 0x00AD29B0 `dynamic initializer for 'DAT_00c37564''
-// FUNCTION: 0x00AD7D30 `dynamic atexit destructor for 'DAT_00c37564''
-MapWithDescriptor DAT_00c37564((LocString()));
 
 float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
 

@@ -2,7 +2,7 @@
 
 #include "PCH/GamePCH.h"
 #include "GameMode.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "LocString.h"
 #include "GameModeData.h"
 #include "CCModule.h"
@@ -31,6 +31,16 @@
 #include "TutorialControl.h"
 #include "TickCount.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD1170 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD11A0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD11D0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1200 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6FF0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7000 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7010 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7020 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
@@ -351,16 +361,3 @@ bool GameMode::SetLoadKind(unsigned short)
 {
     return false;
 }
-
-// FUNCTION: 0x00AD1170 `dynamic initializer for 'DAT_00c35174''
-// FUNCTION: 0x00AD6FF0 `dynamic atexit destructor for 'DAT_00c35174''
-MapWithDescriptor DAT_00c35174((LocString()));
-// FUNCTION: 0x00AD11A0 `dynamic initializer for 'DAT_00c351ac''
-// FUNCTION: 0x00AD7000 `dynamic atexit destructor for 'DAT_00c351ac''
-MapWithDescriptor DAT_00c351ac((LocString()));
-// FUNCTION: 0x00AD11D0 `dynamic initializer for 'DAT_00c351e4''
-// FUNCTION: 0x00AD7010 `dynamic atexit destructor for 'DAT_00c351e4''
-MapWithDescriptor DAT_00c351e4((LocString()));
-// FUNCTION: 0x00AD1200 `dynamic initializer for 'DAT_00c3521c''
-// FUNCTION: 0x00AD7020 `dynamic atexit destructor for 'DAT_00c3521c''
-MapWithDescriptor DAT_00c3521c((LocString()));

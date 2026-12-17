@@ -1,5 +1,5 @@
 // The original translation unit of the WinMain object 0x00416AC0..0x00416D60.
-// Proven separate from PlatformWin32.cpp by GOG .CRT$XCU (PlatformWin32 has 4 MapWithDescriptor initializers +
+// Proven separate from PlatformWin32.cpp by GOG .CRT$XCU (PlatformWin32 has 4 key text map initializers +
 // 12 zero slots at [48..63]; WinMain has 2 infinity initializers + 2 zero slots at [64..67]) and by .text order
 // (PlatformWin32::`scalar deleting destructor' 0x00416AA0 ends PlatformWin32, followed by std::string::c_str
 // 0x00416AC0 + WinMain 0x00416AD0).

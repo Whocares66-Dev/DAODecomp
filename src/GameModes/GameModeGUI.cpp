@@ -2,7 +2,7 @@
 
 #include "PCH/GamePCH.h"
 #include "FindAbilityChainsMessage.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 #include "AreaTransitionMessage.h"
@@ -42,6 +42,16 @@
 #include "CameraRig.h"
 #include "IGUISystem.h"
 #include "LocString.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD1E30 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD1E60 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1E90 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1EC0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7630 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7640 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7650 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7660 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
 
@@ -478,19 +488,6 @@ GameModeGUI::GameModeGUI(GameModeController *controller, CameraRig *camera)
     RegisterMessageText<AreaTransitionMessage>(L"AreaTransitionMessage");
     AddNamedMember(L"CloseSceneCompletely", &closeSceneCompletely);
 }
-
-// FUNCTION: 0x00AD1E30 `dynamic initializer for 'DAT_00c362c8''
-// FUNCTION: 0x00AD7630 `dynamic atexit destructor for 'DAT_00c362c8''
-MapWithDescriptor DAT_00c362c8((LocString()));
-// FUNCTION: 0x00AD1E60 `dynamic initializer for 'DAT_00c36300''
-// FUNCTION: 0x00AD7640 `dynamic atexit destructor for 'DAT_00c36300''
-MapWithDescriptor DAT_00c36300((LocString()));
-// FUNCTION: 0x00AD1E90 `dynamic initializer for 'DAT_00c36338''
-// FUNCTION: 0x00AD7650 `dynamic atexit destructor for 'DAT_00c36338''
-MapWithDescriptor DAT_00c36338((LocString()));
-// FUNCTION: 0x00AD1EC0 `dynamic initializer for 'DAT_00c36370''
-// FUNCTION: 0x00AD7660 `dynamic atexit destructor for 'DAT_00c36370''
-MapWithDescriptor DAT_00c36370((LocString()));
 
 // FUNCTION: 0x00AD7610 `AreaTransitionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD7620 `FindAbilityChainsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

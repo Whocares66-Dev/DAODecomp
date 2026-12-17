@@ -159,8 +159,18 @@
 #include "Messages/Private/MessageHandler.h"
 #include "ECFileAccess/Aliases.h"
 #include "ItemTemplate.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD2230 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD2260 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD2290 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD22C0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7A40 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7A50 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7A60 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7A70 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
@@ -2691,16 +2701,3 @@ void CCPlaceable::FinishLoad(unsigned int flags)
     }
     vf64();
 }
-
-// FUNCTION: 0x00AD2230 `dynamic initializer for 'DAT_00c36eb8''
-// FUNCTION: 0x00AD7A40 `dynamic atexit destructor for 'DAT_00c36eb8''
-MapWithDescriptor DAT_00c36eb8((LocString()));
-// FUNCTION: 0x00AD2260 `dynamic initializer for 'DAT_00c36ef0''
-// FUNCTION: 0x00AD7A50 `dynamic atexit destructor for 'DAT_00c36ef0''
-MapWithDescriptor DAT_00c36ef0((LocString()));
-// FUNCTION: 0x00AD2290 `dynamic initializer for 'DAT_00c36f28''
-// FUNCTION: 0x00AD7A60 `dynamic atexit destructor for 'DAT_00c36f28''
-MapWithDescriptor DAT_00c36f28((LocString()));
-// FUNCTION: 0x00AD22C0 `dynamic initializer for 'DAT_00c36f60''
-// FUNCTION: 0x00AD7A70 `dynamic atexit destructor for 'DAT_00c36f60''
-MapWithDescriptor DAT_00c36f60((LocString()));

@@ -16,6 +16,17 @@
 #include "Graphics/ISceneInstance.h"
 #include "LocString.h"
 #include "Math/Math.h"
+#include "KeyTexts.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD08D0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0900 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0930 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD0960 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6C50 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6C60 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6C70 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6C80 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 
@@ -789,20 +800,6 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, const ECBase::ECString *icon)
             floaty->SetIcon(icon);
     }
 }
-
-Map<int, LocString> DAT_00c343c8((LocString()));
-Map<int, LocString> DAT_00c34400((LocString()));
-Map<int, LocString> DAT_00c34438((LocString()));
-Map<int, LocString> DAT_00c34470((LocString()));
-
-// FUNCTION: 0x00AD08D0 `dynamic initializer for 'DAT_00c343c8''
-// FUNCTION: 0x00AD0900 `dynamic initializer for 'DAT_00c34400''
-// FUNCTION: 0x00AD0930 `dynamic initializer for 'DAT_00c34438''
-// FUNCTION: 0x00AD0960 `dynamic initializer for 'DAT_00c34470''
-// FUNCTION: 0x00AD6C50 `dynamic atexit destructor for 'DAT_00c343c8''
-// FUNCTION: 0x00AD6C60 `dynamic atexit destructor for 'DAT_00c34400''
-// FUNCTION: 0x00AD6C70 `dynamic atexit destructor for 'DAT_00c34438''
-// FUNCTION: 0x00AD6C80 `dynamic atexit destructor for 'DAT_00c34470''
 
 // FUNCTION: 0x00AD0990 `dynamic initializer for 'FloatyLayer::s_statsFloatyPool''
 // FUNCTION: 0x00AD6BF0 `dynamic atexit destructor for 'FloatyLayer::s_statsFloatyPool''

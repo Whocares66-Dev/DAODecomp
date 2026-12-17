@@ -33,7 +33,7 @@
 #include "ItemPossessor.h"
 #include "ItemRepository.h"
 #include "ListItemLocation.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "MessageRegistry.h"
 #include "Messages/DataStream.h"
 #include "Messages/MessageFactoryRegistry.h"
@@ -49,6 +49,16 @@
 #include "Store.h"
 
 extern const unsigned char kObjectTypeStore;
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD3490 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD34C0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD34F0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD3520 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD8830 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD8840 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD8850 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD8860 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
@@ -766,16 +776,3 @@ int Store::vf1C0(int, int)
 void Store::vf1C4()
 {
 }
-
-// FUNCTION: 0x00AD3490 `dynamic initializer for 'DAT_00c38f74''
-// FUNCTION: 0x00AD34C0 `dynamic initializer for 'DAT_00c38fac''
-// FUNCTION: 0x00AD34F0 `dynamic initializer for 'DAT_00c38fe4''
-// FUNCTION: 0x00AD3520 `dynamic initializer for 'DAT_00c3901c''
-MapWithDescriptor DAT_00c38f74((LocString()));
-MapWithDescriptor DAT_00c38fac((LocString()));
-MapWithDescriptor DAT_00c38fe4((LocString()));
-MapWithDescriptor DAT_00c3901c((LocString()));
-// FUNCTION: 0x00AD8830 `dynamic atexit destructor for 'DAT_00c38f74''
-// FUNCTION: 0x00AD8840 `dynamic atexit destructor for 'DAT_00c38fac''
-// FUNCTION: 0x00AD8850 `dynamic atexit destructor for 'DAT_00c38fe4''
-// FUNCTION: 0x00AD8860 `dynamic atexit destructor for 'DAT_00c3901c''

@@ -4,11 +4,21 @@
 #include "PCH/CorePCH.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "ECInput/RawInputWin32.h"
 #include "CClientOptions.h"
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD3E90 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD3EC0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD3EF0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD3F20 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD8D70 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD8D80 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD8D90 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD8DA0 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern CClientOptions *g_ClientOptions;
 
@@ -896,16 +906,3 @@ void ECInput::RawInputWin32::Poll(ECBase::ECDynArray<Event> *events)
     ReadMouse(events);
     RefreshDeviceStates();
 }
-
-// FUNCTION: 0x00AD3E90 `dynamic initializer for 'DAT_00c3b434''
-// FUNCTION: 0x00AD8D70 `dynamic atexit destructor for 'DAT_00c3b434''
-MapWithDescriptor DAT_00c3b434((LocString()));
-// FUNCTION: 0x00AD3EC0 `dynamic initializer for 'DAT_00c3b46c''
-// FUNCTION: 0x00AD8D80 `dynamic atexit destructor for 'DAT_00c3b46c''
-MapWithDescriptor DAT_00c3b46c((LocString()));
-// FUNCTION: 0x00AD3EF0 `dynamic initializer for 'DAT_00c3b4a4''
-// FUNCTION: 0x00AD8D90 `dynamic atexit destructor for 'DAT_00c3b4a4''
-MapWithDescriptor DAT_00c3b4a4((LocString()));
-// FUNCTION: 0x00AD3F20 `dynamic initializer for 'DAT_00c3b4dc''
-// FUNCTION: 0x00AD8DA0 `dynamic atexit destructor for 'DAT_00c3b4dc''
-MapWithDescriptor DAT_00c3b4dc((LocString()));

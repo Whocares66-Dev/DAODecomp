@@ -1,10 +1,20 @@
 #include "PCH/GamePCH.h"
 #include "GameModeCombat.h"
 #include "CClientExoApp.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "InputModes.h"
 #include "SmartData/TokenManager.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD2C70 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD2CA0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD2CD0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD2D00 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7E00 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7E10 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7E20 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7E30 `dynamic atexit destructor for 'g_triggerTexts''
 class CameraRig;
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
@@ -83,16 +93,3 @@ void GameModeCombat::RegisterMessageHandlers()
 void GameModeCombat::UpdateLookAtOffset()
 {
 }
-
-// FUNCTION: 0x00AD2C70 `dynamic initializer for 'DAT_00c378c0''
-// FUNCTION: 0x00AD7E00 `dynamic atexit destructor for 'DAT_00c378c0''
-MapWithDescriptor DAT_00c378c0((LocString()));
-// FUNCTION: 0x00AD2CA0 `dynamic initializer for 'DAT_00c378f8''
-// FUNCTION: 0x00AD7E10 `dynamic atexit destructor for 'DAT_00c378f8''
-MapWithDescriptor DAT_00c378f8((LocString()));
-// FUNCTION: 0x00AD2CD0 `dynamic initializer for 'DAT_00c37930''
-// FUNCTION: 0x00AD7E20 `dynamic atexit destructor for 'DAT_00c37930''
-MapWithDescriptor DAT_00c37930((LocString()));
-// FUNCTION: 0x00AD2D00 `dynamic initializer for 'DAT_00c37968''
-// FUNCTION: 0x00AD7E30 `dynamic atexit destructor for 'DAT_00c37968''
-MapWithDescriptor DAT_00c37968((LocString()));

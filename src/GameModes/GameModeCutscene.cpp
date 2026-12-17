@@ -4,7 +4,7 @@
 #include "PCH/GamePCH.h"
 
 #include <xlocale>
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include <windows.h>
 #undef FindResource
 #include "GameModeCutscene.h"
@@ -55,6 +55,16 @@
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0FF0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD1020 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1050 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1080 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6F60 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6F70 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6F80 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6F90 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
@@ -489,16 +499,3 @@ void GameModeCutscene::UpdateCursorShape(float dt)
 {
     GameMode::UpdateIdleCursor(dt);
 }
-
-// FUNCTION: 0x00AD0FF0 `dynamic initializer for 'DAT_00c34f54''
-// FUNCTION: 0x00AD6F60 `dynamic atexit destructor for 'DAT_00c34f54''
-MapWithDescriptor DAT_00c34f54((LocString()));
-// FUNCTION: 0x00AD1020 `dynamic initializer for 'DAT_00c34f8c''
-// FUNCTION: 0x00AD6F70 `dynamic atexit destructor for 'DAT_00c34f8c''
-MapWithDescriptor DAT_00c34f8c((LocString()));
-// FUNCTION: 0x00AD1050 `dynamic initializer for 'DAT_00c34fc4''
-// FUNCTION: 0x00AD6F80 `dynamic atexit destructor for 'DAT_00c34fc4''
-MapWithDescriptor DAT_00c34fc4((LocString()));
-// FUNCTION: 0x00AD1080 `dynamic initializer for 'DAT_00c34ffc''
-// FUNCTION: 0x00AD6F90 `dynamic atexit destructor for 'DAT_00c34ffc''
-MapWithDescriptor DAT_00c34ffc((LocString()));

@@ -1,6 +1,6 @@
 #include "PCH/GamePCH.h"
 #include "PlayerSteering.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "Angle.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
@@ -9,6 +9,16 @@
 #include "Input.h"
 #include "MovementPath.h"
 #include "TickCount.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD2560 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD2590 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD25C0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD25F0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7B00 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7B10 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7B20 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7B30 `dynamic atexit destructor for 'g_triggerTexts''
 
 inline bool KeyDown(const int &key)
 {
@@ -343,17 +353,3 @@ void PlayerSteering::Update(float dt)
 PlayerSteering::~PlayerSteering()
 {
 }
-
-MapWithDescriptor DAT_00c371bc((LocString()));
-MapWithDescriptor DAT_00c371f4((LocString()));
-MapWithDescriptor DAT_00c3722c((LocString()));
-MapWithDescriptor DAT_00c37264((LocString()));
-
-// FUNCTION: 0x00AD2560 `dynamic initializer for 'DAT_00c371bc''
-// FUNCTION: 0x00AD2590 `dynamic initializer for 'DAT_00c371f4''
-// FUNCTION: 0x00AD25C0 `dynamic initializer for 'DAT_00c3722c''
-// FUNCTION: 0x00AD25F0 `dynamic initializer for 'DAT_00c37264''
-// FUNCTION: 0x00AD7B00 `dynamic atexit destructor for 'DAT_00c371bc''
-// FUNCTION: 0x00AD7B10 `dynamic atexit destructor for 'DAT_00c371f4''
-// FUNCTION: 0x00AD7B20 `dynamic atexit destructor for 'DAT_00c3722c''
-// FUNCTION: 0x00AD7B30 `dynamic atexit destructor for 'DAT_00c37264''

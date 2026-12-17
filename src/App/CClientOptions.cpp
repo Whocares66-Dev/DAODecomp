@@ -37,10 +37,20 @@
 #include "EngineServices.h"
 #include "Diagnostics.h"
 #include "Renderer/Renderer.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include <shlobj.h>
 #include "SmartData/AttributeFormatters.h"
 #include "String/String.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0230 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0260 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0290 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD02C0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6440 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6450 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6460 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6470 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
 
@@ -1220,30 +1230,14 @@ void __cdecl CClientOptions::CreateGlobals(void)
 const wchar_t *CClientOptions::s_groupNames[6] = {L"GameOptions",  L"OnlineOptions", L"ControlOptions",
                                                   L"AudioOptions", L"VideoOptions",  L"Movies"};
 
-MapWithDescriptor DAT_00c32944((LocString()));
-
-MapWithDescriptor DAT_00c3297c((LocString()));
-
-MapWithDescriptor DAT_00c329b4((LocString()));
-
-MapWithDescriptor DAT_00c329ec((LocString()));
-
 template <>
 ECBase::ECDynArray<ECBase::ECString> ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::s_default(0);
 
 template <>
 Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();
 
-// FUNCTION: 0x00AD0230 `dynamic initializer for 'DAT_00c32944''
-// FUNCTION: 0x00AD0260 `dynamic initializer for 'DAT_00c3297c''
-// FUNCTION: 0x00AD0290 `dynamic initializer for 'DAT_00c329b4''
-// FUNCTION: 0x00AD02C0 `dynamic initializer for 'DAT_00c329ec''
 // FUNCTION: 0x00AD02F0 `dynamic initializer for 'ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::s_default''
 // FUNCTION: 0x00AD0310 `dynamic initializer for 'ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default''
 // FUNCTION: 0x00AD6430 `dynamic atexit destructor for 'ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::s_default''
-// FUNCTION: 0x00AD6440 `dynamic atexit destructor for 'DAT_00c32944''
-// FUNCTION: 0x00AD6450 `dynamic atexit destructor for 'DAT_00c3297c''
-// FUNCTION: 0x00AD6460 `dynamic atexit destructor for 'DAT_00c329b4''
-// FUNCTION: 0x00AD6470 `dynamic atexit destructor for 'DAT_00c329ec''
 
 // FUNCTION: 0x0062BBC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember

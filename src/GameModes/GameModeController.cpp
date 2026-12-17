@@ -6,7 +6,7 @@
 
 #include "PCH/GamePCH.h"
 #include <windows.h>
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #undef CreateDirectory
 #include <time.h>
 #include <new>
@@ -87,21 +87,18 @@
 #include "GameModeRequest.h"
 #include "Game/ScriptConstants.h"
 
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0A50 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0A80 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0AB0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD0AE0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6CB0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6CC0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6CD0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6CE0 `dynamic atexit destructor for 'g_triggerTexts''
+
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
-
-// FUNCTION: 0x00AD0A50 `dynamic initializer for 'DAT_00c34690''
-// FUNCTION: 0x00AD6CB0 `dynamic atexit destructor for 'DAT_00c34690''
-MapWithDescriptor DAT_00c34690((LocString()));
-// FUNCTION: 0x00AD0A80 `dynamic initializer for 'DAT_00c346c8''
-// FUNCTION: 0x00AD6CC0 `dynamic atexit destructor for 'DAT_00c346c8''
-MapWithDescriptor DAT_00c346c8((LocString()));
-// FUNCTION: 0x00AD0AB0 `dynamic initializer for 'DAT_00c34700''
-// FUNCTION: 0x00AD6CD0 `dynamic atexit destructor for 'DAT_00c34700''
-MapWithDescriptor DAT_00c34700((LocString()));
-// FUNCTION: 0x00AD0AE0 `dynamic initializer for 'DAT_00c34738''
-// FUNCTION: 0x00AD6CE0 `dynamic atexit destructor for 'DAT_00c34738''
-MapWithDescriptor DAT_00c34738((LocString()));
 
 // FUNCTION: 0x00AD0B10 `dynamic initializer for 'GameModeController::s_screenshotPrefix''
 // FUNCTION: 0x00AD6C90 `dynamic atexit destructor for 'GameModeController::s_screenshotPrefix''

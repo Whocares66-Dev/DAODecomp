@@ -4,7 +4,7 @@
 
 #include "PCH/GamePCH.h"
 
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include "GameModeDialog.h"
 #include "AnimBase.h"
@@ -103,14 +103,19 @@
 #include "Diagnostics.h"
 #include "ECBase/ECListFront.h"
 
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0ED0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0F00 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0F30 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD0F60 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6F20 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6F30 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6F40 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6F50 `dynamic atexit destructor for 'g_triggerTexts''
+
 extern CRules *g_rules;
 extern LodManager g_lodManager;
 extern GUI::ScaleformManager *g_scaleformManager;
-
-MapWithDescriptor DAT_00c34e18((LocString()));
-MapWithDescriptor DAT_00c34e50((LocString()));
-MapWithDescriptor DAT_00c34e88((LocString()));
-MapWithDescriptor DAT_00c34ec0((LocString()));
 
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 
@@ -1613,17 +1618,9 @@ static ECBase::ECString s_conversationDofParameters(L"conversation_dof_parameter
 
 static ECBase::ECString s_conversationDofValues(L"conversation_dof_values");
 
-// FUNCTION: 0x00AD0ED0 `dynamic initializer for 'DAT_00c34e18''
-// FUNCTION: 0x00AD0F00 `dynamic initializer for 'DAT_00c34e50''
-// FUNCTION: 0x00AD0F30 `dynamic initializer for 'DAT_00c34e88''
-// FUNCTION: 0x00AD0F60 `dynamic initializer for 'DAT_00c34ec0''
 // FUNCTION: 0x00AD0F90 `dynamic initializer for 's_depthOfFieldEffectName''
 // FUNCTION: 0x00AD0FB0 `dynamic initializer for 's_conversationDofParameters''
 // FUNCTION: 0x00AD0FD0 `dynamic initializer for 's_conversationDofValues''
 // FUNCTION: 0x00AD6ED0 `dynamic atexit destructor for 's_depthOfFieldEffectName''
 // FUNCTION: 0x00AD6EE0 `dynamic atexit destructor for 's_conversationDofParameters''
 // FUNCTION: 0x00AD6EF0 `dynamic atexit destructor for 's_conversationDofValues''
-// FUNCTION: 0x00AD6F20 `dynamic atexit destructor for 'DAT_00c34e18''
-// FUNCTION: 0x00AD6F30 `dynamic atexit destructor for 'DAT_00c34e50''
-// FUNCTION: 0x00AD6F40 `dynamic atexit destructor for 'DAT_00c34e88''
-// FUNCTION: 0x00AD6F50 `dynamic atexit destructor for 'DAT_00c34ec0''

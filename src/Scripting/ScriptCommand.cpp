@@ -9,7 +9,7 @@
 #include "SaveLoadProxy.h"
 
 #include "AutoLevelUpMessage.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "OpenStoreMessage.h"
@@ -260,6 +260,16 @@
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
 #include "TickCount.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0CF0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0D20 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0D50 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD0D80 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6E20 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'g_triggerTexts''
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
@@ -18220,21 +18230,8 @@ void CVirtualMachineCommands::InitializeCommands()
     Register(0x359, &CVirtualMachineCommands::ISPRC, "COMMAND_ISPRC");
 }
 
-MapWithDescriptor DAT_00c349b0((LocString()));
-MapWithDescriptor DAT_00c349e8((LocString()));
-MapWithDescriptor DAT_00c34a20((LocString()));
-MapWithDescriptor DAT_00c34a58((LocString()));
-
-// FUNCTION: 0x00AD0CF0 `dynamic initializer for 'DAT_00c349b0''
-// FUNCTION: 0x00AD0D20 `dynamic initializer for 'DAT_00c349e8''
-// FUNCTION: 0x00AD0D50 `dynamic initializer for 'DAT_00c34a20''
-// FUNCTION: 0x00AD0D80 `dynamic initializer for 'DAT_00c34a58''
 // FUNCTION: 0x00AD6D90 `AutoLevelUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6DA0 `OpenStoreMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6DB0 `ShowPartyPickerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6DC0 `DisplayFloatyMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6DD0 `TakeScreenshotMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
-// FUNCTION: 0x00AD6E20 `dynamic atexit destructor for 'DAT_00c349b0''
-// FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'DAT_00c349e8''
-// FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'DAT_00c34a20''
-// FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'DAT_00c34a58''

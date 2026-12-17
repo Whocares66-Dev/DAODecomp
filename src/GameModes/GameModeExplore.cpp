@@ -4,7 +4,7 @@
 #include "Math/Vector3Normalized.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "ECBase/ECStringHashParams.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "AIMaster.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
@@ -145,6 +145,16 @@
 #include "Physics/IPhysicsScene.h"
 #include "CRoom.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD1B50 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD1B80 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1BB0 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1BE0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7590 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD75A0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD75B0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'g_triggerTexts''
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -3754,19 +3764,6 @@ GameModeExplore::GameModeExplore(GameModeController *a, CameraRig *b)
     modeNumber = ScriptConst::GM_EXPLORE;
     RegisterMessageText<SetQuickslotMessage>(L"SetQuickslotMessage");
 }
-
-// FUNCTION: 0x00AD1B50 `dynamic initializer for 'DAT_00c35e7c''
-// FUNCTION: 0x00AD7590 `dynamic atexit destructor for 'DAT_00c35e7c''
-MapWithDescriptor DAT_00c35e7c((LocString()));
-// FUNCTION: 0x00AD1B80 `dynamic initializer for 'DAT_00c35eb4''
-// FUNCTION: 0x00AD75A0 `dynamic atexit destructor for 'DAT_00c35eb4''
-MapWithDescriptor DAT_00c35eb4((LocString()));
-// FUNCTION: 0x00AD1BB0 `dynamic initializer for 'DAT_00c35eec''
-// FUNCTION: 0x00AD75B0 `dynamic atexit destructor for 'DAT_00c35eec''
-MapWithDescriptor DAT_00c35eec((LocString()));
-// FUNCTION: 0x00AD1BE0 `dynamic initializer for 'DAT_00c35f24''
-// FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'DAT_00c35f24''
-MapWithDescriptor DAT_00c35f24((LocString()));
 
 // FUNCTION: 0x00AD1C10 `dynamic initializer for 'GameModeExplore::g_abilityTargeting''
 // FUNCTION: 0x00AD7570 `dynamic atexit destructor for 'GameModeExplore::g_abilityTargeting''

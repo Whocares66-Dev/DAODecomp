@@ -4,7 +4,7 @@
 #include "PCH/CorePCH.h"
 #include "Math/MathEpsilon.h"
 #include "Input.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "InputModes.h"
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWord.h"
@@ -14,25 +14,21 @@
 #include "CodexEntry.h"
 #include "CreatureAbilities.h"
 
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD17C0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD17F0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1820 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1850 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD72C0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD72D0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD72E0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD72F0 `dynamic atexit destructor for 'g_triggerTexts''
+
 Input *g_input;
 
 extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
-
-MapWithDescriptor DAT_00c35a34((LocString()));
-MapWithDescriptor DAT_00c35a6c((LocString()));
-MapWithDescriptor DAT_00c35aa4((LocString()));
-MapWithDescriptor DAT_00c35adc((LocString()));
-
-// FUNCTION: 0x00AD17C0 `dynamic initializer for 'DAT_00c35a34''
-// FUNCTION: 0x00AD17F0 `dynamic initializer for 'DAT_00c35a6c''
-// FUNCTION: 0x00AD1820 `dynamic initializer for 'DAT_00c35aa4''
-// FUNCTION: 0x00AD1850 `dynamic initializer for 'DAT_00c35adc''
-// FUNCTION: 0x00AD72C0 `dynamic atexit destructor for 'DAT_00c35a34''
-// FUNCTION: 0x00AD72D0 `dynamic atexit destructor for 'DAT_00c35a6c''
-// FUNCTION: 0x00AD72E0 `dynamic atexit destructor for 'DAT_00c35aa4''
-// FUNCTION: 0x00AD72F0 `dynamic atexit destructor for 'DAT_00c35adc''
 
 // FUNCTION: 0x006DC880
 void Input::AllowModes(const ECBase::ECString &text, const ECBase::ECString *names, unsigned int count)

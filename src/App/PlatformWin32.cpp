@@ -1,12 +1,12 @@
 // The original translation unit of the object 0x00413870..0x00416AC0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py). WinMain (0x00416AD0) is a separate object (src/App/WinMain.cpp), proven by GOG .CRT$XCU
-// (4 MapWithDescriptor initializers + 12 zero slots here, vs 2 infinity initializers + 2 zero slots in WinMain.cpp)
+// (4 key text map initializers + 12 zero slots here, vs 2 infinity initializers + 2 zero slots in WinMain.cpp)
 // and by PlatformWin32::`scalar deleting destructor' (0x00416AA0) preceding std::string::c_str (0x00416AC0) + WinMain.
 
 #include "PCH/AppPCH.h"
 #include "Eclipse/SplashScreen.h"
 #include "Eclipse/PlatformWin32.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "CClientOptions.h"
 #include "CpuFeatures.h"
 #include "ECInput/RawInputWin32.h"
@@ -26,6 +26,16 @@
 #include "Gff4/FlatFile.h"
 #include "ECMemory/ECMemory.h"
 #include <windowsx.h>
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00ACE2C0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00ACE2F0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00ACE320 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00ACE350 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD5280 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD5290 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD52A0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD52B0 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern CClientOptions *g_ClientOptions;
 
@@ -507,22 +517,6 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
     }
     return s_version;
 }
-
-// FUNCTION: 0x00ACE2C0 `dynamic initializer for 'DAT_00c1d2b8''
-// FUNCTION: 0x00AD5280 `dynamic atexit destructor for 'DAT_00c1d2b8''
-MapWithDescriptor DAT_00c1d2b8((LocString()));
-
-// FUNCTION: 0x00ACE2F0 `dynamic initializer for 'DAT_00c1d2f0''
-// FUNCTION: 0x00AD5290 `dynamic atexit destructor for 'DAT_00c1d2f0''
-MapWithDescriptor DAT_00c1d2f0((LocString()));
-
-// FUNCTION: 0x00ACE320 `dynamic initializer for 'DAT_00c1d328''
-// FUNCTION: 0x00AD52A0 `dynamic atexit destructor for 'DAT_00c1d328''
-MapWithDescriptor DAT_00c1d328((LocString()));
-
-// FUNCTION: 0x00ACE350 `dynamic initializer for 'DAT_00c1d360''
-// FUNCTION: 0x00AD52B0 `dynamic atexit destructor for 'DAT_00c1d360''
-MapWithDescriptor DAT_00c1d360((LocString()));
 
 Eclipse::SplashScreen g_splashScreen;
 

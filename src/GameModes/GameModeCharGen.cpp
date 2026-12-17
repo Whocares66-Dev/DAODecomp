@@ -2,7 +2,7 @@
 
 #include "PCH/GamePCH.h"
 #include "GameModeCharGen.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "LocString.h"
 #include "ECBase/ECString.h"
 #include "GameMode.h"
@@ -30,23 +30,20 @@
 #include "Animation/AnimationManager.h"
 #include "Game/ScriptConstants.h"
 
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD1EF0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD1F20 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1F50 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1F80 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7680 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7690 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD76A0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD76B0 `dynamic atexit destructor for 'g_triggerTexts''
+
 extern CClientExoApp *g_clientExoApp;
 extern GUI::ScaleformManager *g_scaleformManager;
 
 Messages::ClassInfo GameModeCharGen::s_classInfo = {-1, 0};
-
-// FUNCTION: 0x00AD1EF0 `dynamic initializer for 'DAT_00c363b0''
-// FUNCTION: 0x00AD7680 `dynamic atexit destructor for 'DAT_00c363b0''
-MapWithDescriptor DAT_00c363b0((LocString()));
-// FUNCTION: 0x00AD1F20 `dynamic initializer for 'DAT_00c363e8''
-// FUNCTION: 0x00AD7690 `dynamic atexit destructor for 'DAT_00c363e8''
-MapWithDescriptor DAT_00c363e8((LocString()));
-// FUNCTION: 0x00AD1F50 `dynamic initializer for 'DAT_00c36420''
-// FUNCTION: 0x00AD76A0 `dynamic atexit destructor for 'DAT_00c36420''
-MapWithDescriptor DAT_00c36420((LocString()));
-// FUNCTION: 0x00AD1F80 `dynamic initializer for 'DAT_00c36458''
-// FUNCTION: 0x00AD76B0 `dynamic atexit destructor for 'DAT_00c36458''
-MapWithDescriptor DAT_00c36458((LocString()));
 
 // FUNCTION: 0x00719200
 GameModeCharGen::GameModeCharGen(GameModeController *a, CameraRig *b) : GameMode(a, b)

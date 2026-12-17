@@ -2,6 +2,8 @@
 #include "LocString.h"
 #include "Map.h"
 
-// InputWord uses the four key text maps. The other copies have the same
-// constructor (0x00411280) and destructor (0x00411340).
+// The type of the key text map copies (see KeyTexts.h) that these units still
+// define under their addresses: DeviceStates.cpp, EclipseGame_Main.cpp,
+// CCCreature.cpp, CCObject.cpp, CCArea.cpp, CameraControllerExplore.cpp and
+// DragonAgeGUISystem.cpp.
 typedef Map<int, LocString> MapWithDescriptor;

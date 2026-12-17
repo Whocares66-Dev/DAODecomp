@@ -12,7 +12,7 @@
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
 #include "CRules.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "CCItem.h"
 #include "CCPlaceable.h"
 #include "CCTrigger.h"
@@ -82,6 +82,16 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GameModeController.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0810 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0840 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0870 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD08A0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6BB0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6BC0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6BD0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
 Messages::ClassInfo HideAlertMessage::s_classInfo = {-1, 0};
@@ -3787,23 +3797,6 @@ CCParty::~CCParty()
 }
 
 // FUNCTION: 0x0063BF40 CCParty::`scalar deleting destructor'
-
-MapWithDescriptor DAT_00c342dc((LocString()));
-
-MapWithDescriptor DAT_00c34314((LocString()));
-
-MapWithDescriptor DAT_00c3434c((LocString()));
-
-MapWithDescriptor DAT_00c34384((LocString()));
-
-// FUNCTION: 0x00AD0810 `dynamic initializer for 'DAT_00c342dc''
-// FUNCTION: 0x00AD0840 `dynamic initializer for 'DAT_00c34314''
-// FUNCTION: 0x00AD0870 `dynamic initializer for 'DAT_00c3434c''
-// FUNCTION: 0x00AD08A0 `dynamic initializer for 'DAT_00c34384''
-// FUNCTION: 0x00AD6BB0 `dynamic atexit destructor for 'DAT_00c342dc''
-// FUNCTION: 0x00AD6BC0 `dynamic atexit destructor for 'DAT_00c34314''
-// FUNCTION: 0x00AD6BD0 `dynamic atexit destructor for 'DAT_00c3434c''
-// FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'DAT_00c34384''
 
 const float CCParty::s_replanSeconds = 0.5f;
 

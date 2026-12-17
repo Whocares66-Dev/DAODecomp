@@ -9,6 +9,7 @@
 #include "InputNames.h"
 #include "CClientOptions.h"
 #include "CRules.h"
+#include "KeyTexts.h"
 namespace InputCode
 {
 bool IsKeyboardButton(unsigned int code)
@@ -21,14 +22,6 @@ bool IsKeyboardButton(unsigned int code)
 extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
-
-Map<int, LocString> g_keyboardKeyTexts((LocString()));
-
-Map<int, LocString> g_mouseKeyTexts((LocString()));
-
-Map<int, LocString> g_axisTexts((LocString()));
-
-Map<int, LocString> g_triggerTexts((LocString()));
 
 LocString g_shiftPrefixText;
 

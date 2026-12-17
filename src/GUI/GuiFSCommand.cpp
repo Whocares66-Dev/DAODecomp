@@ -19,7 +19,7 @@
 #include "GUI/ExternalReturnValue.h"
 #include "Input/InputNameTable.h"
 #include "InputModes.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "Math/Vector3f.h"
 #include "MessageRegistry.h"
 #include "Messages/DataStream.h"
@@ -32,12 +32,18 @@
 #include "StopMovieMessage.h"
 #include "WideStringStream.h"
 
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00ACF3B0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00ACF3E0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00ACF410 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00ACF440 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD5C50 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD5C60 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD5C70 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD5C80 `dynamic atexit destructor for 'g_triggerTexts''
+
 Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
 
-MapWithDescriptor DAT_00c314a4((LocString()));
-MapWithDescriptor DAT_00c314dc((LocString()));
-MapWithDescriptor DAT_00c31514((LocString()));
-MapWithDescriptor DAT_00c3154c((LocString()));
 ECBase::ECString DAT_00c31584(L"paperdoll");
 ECBase::ECString DAT_00c315a0(L"player");
 ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
@@ -1477,10 +1483,6 @@ GuiCommands::GuiCommands()
     RegisterExternalInterface(L"AbilityExists", GuiExternal::AbilityExists);
 }
 
-// FUNCTION: 0x00ACF3B0 `dynamic initializer for 'DAT_00c314a4''
-// FUNCTION: 0x00ACF3E0 `dynamic initializer for 'DAT_00c314dc''
-// FUNCTION: 0x00ACF410 `dynamic initializer for 'DAT_00c31514''
-// FUNCTION: 0x00ACF440 `dynamic initializer for 'DAT_00c3154c''
 // FUNCTION: 0x00ACF470 `dynamic initializer for 'DAT_00c31584''
 // FUNCTION: 0x00ACF490 `dynamic initializer for 'DAT_00c315a0''
 // FUNCTION: 0x00ACF4B0 `dynamic initializer for 'g_guiContextStack''
@@ -1492,7 +1494,3 @@ GuiCommands::GuiCommands()
 // FUNCTION: 0x00AD5C20 `dynamic atexit destructor for 'DAT_00c315a0''
 // FUNCTION: 0x00AD5C30 `dynamic atexit destructor for 'DAT_00c315cc''
 // FUNCTION: 0x00AD5C40 `dynamic atexit destructor for 'g_guiContextStack''
-// FUNCTION: 0x00AD5C50 `dynamic atexit destructor for 'DAT_00c314a4''
-// FUNCTION: 0x00AD5C60 `dynamic atexit destructor for 'DAT_00c314dc''
-// FUNCTION: 0x00AD5C70 `dynamic atexit destructor for 'DAT_00c31514''
-// FUNCTION: 0x00AD5C80 `dynamic atexit destructor for 'DAT_00c3154c''

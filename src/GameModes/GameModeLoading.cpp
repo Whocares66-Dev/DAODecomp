@@ -5,7 +5,7 @@
 #include "Diagnostics.h"
 
 #include <new>
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include <vector>
 #include "GameModeLoading.h"
 #include "GameModeLoadingData.h"
@@ -104,6 +104,16 @@
 #include "CRoom.h"
 #include "GUIPaperdollScene.h"
 #include "TickCount.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD14B0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD14E0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1510 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1540 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD71C0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD71D0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD71E0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD71F0 `dynamic atexit destructor for 'g_triggerTexts''
 
 namespace
 {
@@ -2243,16 +2253,3 @@ void GameModeLoading::SetLodBandEdges()
     GameMode::SetLodBandEdges();
     g_lodManager.skipDistanceScale = true;
 }
-
-// FUNCTION: 0x00AD14B0 `dynamic initializer for 'DAT_00c356a0''
-// FUNCTION: 0x00AD71C0 `dynamic atexit destructor for 'DAT_00c356a0''
-MapWithDescriptor DAT_00c356a0((LocString()));
-// FUNCTION: 0x00AD14E0 `dynamic initializer for 'DAT_00c356d8''
-// FUNCTION: 0x00AD71D0 `dynamic atexit destructor for 'DAT_00c356d8''
-MapWithDescriptor DAT_00c356d8((LocString()));
-// FUNCTION: 0x00AD1510 `dynamic initializer for 'DAT_00c35710''
-// FUNCTION: 0x00AD71E0 `dynamic atexit destructor for 'DAT_00c35710''
-MapWithDescriptor DAT_00c35710((LocString()));
-// FUNCTION: 0x00AD1540 `dynamic initializer for 'DAT_00c35748''
-// FUNCTION: 0x00AD71F0 `dynamic atexit destructor for 'DAT_00c35748''
-MapWithDescriptor DAT_00c35748((LocString()));

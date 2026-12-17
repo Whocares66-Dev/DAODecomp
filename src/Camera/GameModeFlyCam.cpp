@@ -2,7 +2,7 @@
 #include "Rect.h"
 #include "GameModeFlyCam.h"
 #include "CClientExoApp.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "CameraRig.h"
 #include "Math/Vector3f.h"
 #include "Input.h"
@@ -11,6 +11,16 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
 #include "Game/ScriptConstants.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD2AF0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD2B20 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD2B50 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD2B80 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD7D80 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD7D90 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD7DA0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD7DB0 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern const float g_minPitchDegrees = -90.0f;
 
@@ -312,16 +322,3 @@ bool GameModeFlyCam::IsBaseMode()
 void GameModeFlyCam::RegisterMessageHandlers()
 {
 }
-
-// FUNCTION: 0x00AD2AF0 `dynamic initializer for 'DAT_00c376f4''
-// FUNCTION: 0x00AD7D80 `dynamic atexit destructor for 'DAT_00c376f4''
-MapWithDescriptor DAT_00c376f4((LocString()));
-// FUNCTION: 0x00AD2B20 `dynamic initializer for 'DAT_00c3772c''
-// FUNCTION: 0x00AD7D90 `dynamic atexit destructor for 'DAT_00c3772c''
-MapWithDescriptor DAT_00c3772c((LocString()));
-// FUNCTION: 0x00AD2B50 `dynamic initializer for 'DAT_00c37764''
-// FUNCTION: 0x00AD7DA0 `dynamic atexit destructor for 'DAT_00c37764''
-MapWithDescriptor DAT_00c37764((LocString()));
-// FUNCTION: 0x00AD2B80 `dynamic initializer for 'DAT_00c3779c''
-// FUNCTION: 0x00AD7DB0 `dynamic atexit destructor for 'DAT_00c3779c''
-MapWithDescriptor DAT_00c3779c((LocString()));

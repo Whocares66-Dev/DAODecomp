@@ -4,7 +4,7 @@
 #include "PCH/GamePCH.h"
 #include "TutorialControl.h"
 #include "Game/ScriptConstants.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
 #include "SaveLoadProxy.h"
@@ -21,6 +21,16 @@
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD10B0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD10E0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD1110 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD1140 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6FB0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6FC0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6FD0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6FE0 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
@@ -263,22 +273,6 @@ void TutorialControl::ClearPendingFlag()
 {
     pausedByTutorial = 0;
 }
-
-// FUNCTION: 0x00AD10B0 `dynamic initializer for 'DAT_00c35060''
-// FUNCTION: 0x00AD6FB0 `dynamic atexit destructor for 'DAT_00c35060''
-MapWithDescriptor DAT_00c35060((LocString()));
-
-// FUNCTION: 0x00AD10E0 `dynamic initializer for 'DAT_00c35098''
-// FUNCTION: 0x00AD6FC0 `dynamic atexit destructor for 'DAT_00c35098''
-MapWithDescriptor DAT_00c35098((LocString()));
-
-// FUNCTION: 0x00AD1110 `dynamic initializer for 'DAT_00c350d0''
-// FUNCTION: 0x00AD6FD0 `dynamic atexit destructor for 'DAT_00c350d0''
-MapWithDescriptor DAT_00c350d0((LocString()));
-
-// FUNCTION: 0x00AD1140 `dynamic initializer for 'DAT_00c35108''
-// FUNCTION: 0x00AD6FE0 `dynamic atexit destructor for 'DAT_00c35108''
-MapWithDescriptor DAT_00c35108((LocString()));
 
 // FUNCTION: 0x00693C60
 inline Messages::ClassInfo *TutorialControl::GetClassInfo()

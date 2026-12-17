@@ -20,7 +20,7 @@
 #include "IGUISystem.h"
 #include "InputModes.h"
 #include "LocString.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "MusicController.h"
@@ -31,6 +31,16 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/TokenManager.h"
 #include "SoundManager.h"
+
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD0C30 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD0C60 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0C90 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD0CC0 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD6D50 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD6D60 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD6D70 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6D80 `dynamic atexit destructor for 'g_triggerTexts''
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientOptions *g_ClientOptions;
@@ -358,16 +368,3 @@ bool GameModePregame::TakesData()
 {
     return true;
 }
-
-// FUNCTION: 0x00AD0C30 `dynamic initializer for 'DAT_00c348cc''
-MapWithDescriptor DAT_00c348cc((LocString()));
-// FUNCTION: 0x00AD0C60 `dynamic initializer for 'DAT_00c34904''
-MapWithDescriptor DAT_00c34904((LocString()));
-// FUNCTION: 0x00AD0C90 `dynamic initializer for 'DAT_00c3493c''
-MapWithDescriptor DAT_00c3493c((LocString()));
-// FUNCTION: 0x00AD0CC0 `dynamic initializer for 'DAT_00c34974''
-MapWithDescriptor DAT_00c34974((LocString()));
-// FUNCTION: 0x00AD6D50 `dynamic atexit destructor for 'DAT_00c348cc''
-// FUNCTION: 0x00AD6D60 `dynamic atexit destructor for 'DAT_00c34904''
-// FUNCTION: 0x00AD6D70 `dynamic atexit destructor for 'DAT_00c3493c''
-// FUNCTION: 0x00AD6D80 `dynamic atexit destructor for 'DAT_00c34974''
