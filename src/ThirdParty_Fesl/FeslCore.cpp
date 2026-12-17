@@ -4802,6 +4802,11 @@ void ConnectionStateNotifier::RemoveListener(ConnectionStateListener *listener)
     }
 }
 
+void *ConnectionStateNotifier::operator new(size_t size)
+{
+    return FeslAllocImpl(size);
+}
+
 void ConnectionStateNotifier::operator delete(void *memory)
 {
     FeslFreeImpl(memory);
@@ -4830,10 +4835,7 @@ ConnectionStateNotifier::ConnectionStateNotifier()
 // FUNCTION: 0x00423620
 ConnectionStateNotifier *FUN_00423620()
 {
-    void *memory = FeslAllocImpl(sizeof(ConnectionStateNotifier));
-    if (memory)
-        return new (memory) ConnectionStateNotifier;
-    return 0;
+    return new ConnectionStateNotifier;
 }
 
 // FUNCTION: 0x004236A0 Fesl::TelemetryManagerImpl::`scalar deleting destructor'

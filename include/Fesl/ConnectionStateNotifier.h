@@ -18,6 +18,7 @@ class ConnectionStateNotifier : public ConnectionStateSource
     virtual void AddListener(ConnectionStateListener *listener, TransactorImpl *connection); // 0x00423550
     virtual void RemoveListener(ConnectionStateListener *listener);                          // 0x00423580
 
+    static void *operator new(size_t size);
     static void operator delete(void *memory);
 
   private:
