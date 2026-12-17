@@ -2467,8 +2467,8 @@ static inline AccountService *GetAccountService(ConnectionStateMachine *machine)
 }
 
 // FUNCTION: 0x00435360
-void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
-                                          const char *tos)
+void Fesl::ConnectionState7::NuLogin(const char *nuid, const char *password, const char *info, char encrypted,
+                                     const char *tos)
 {
     if (!pendingRequestId)
     {
@@ -2521,7 +2521,7 @@ namespace Fesl
 {
 // Requests the text for a country code.
 // FUNCTION: 0x00435560
-void ConnectionState10::FUN_00435560(const char *code)
+void ConnectionState10::NuGetTos(const char *code)
 {
     TxnPacket request;
     if (code && !*code)
@@ -2535,7 +2535,7 @@ void ConnectionState10::FUN_00435560(const char *code)
 // FUNCTION: 0x00435610
 void Fesl::ConnectionState10::vf4C()
 {
-    FUN_00435560(record.countryCode);
+    NuGetTos(record.countryCode);
 }
 
 } // namespace Fesl
@@ -2569,7 +2569,7 @@ namespace Fesl
 {
 // Copies a record and submits a request with a callback.
 // FUNCTION: 0x00435730
-void ConnectionState12::FUN_00435730(const NameRequest *source)
+void ConnectionState12::NuAddPersona(const NameRequest *source)
 {
     char buffer[128];
     TxnPacket request(buffer, 128);
@@ -2587,7 +2587,7 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
 }
 
 // FUNCTION: 0x00435840
-void Fesl::ConnectionState12::FUN_00435840(const char *text)
+void Fesl::ConnectionState12::NuLoginPersona(const char *text)
 {
     if (!nameTransaction)
     {
@@ -2753,7 +2753,7 @@ void ConnectionState7::OnActivate(const void *value)
     {
         if (settings->names.text[0])
         {
-            FUN_00435360(0, 0, settings->names.text, 1, machine->tosVersion[0] ? machine->tosVersion : 0);
+            NuLogin(0, 0, settings->names.text, 1, machine->tosVersion[0] ? machine->tosVersion : 0);
             return;
         }
         if (settings->mode == 0 || settings->mode == 1)
@@ -2768,14 +2768,14 @@ void ConnectionState7::OnActivate(const void *value)
         return;
     }
     const LoginCredentials *login = GetActivation<LoginCredentials, 2>(value);
-    FUN_00435360(login->text04, login->text84, login->textA4, login->encrypted,
-                 machine->tosVersion[0] ? machine->tosVersion : 0);
+    NuLogin(login->text04, login->text84, login->textA4, login->encrypted,
+            machine->tosVersion[0] ? machine->tosVersion : 0);
 }
 
 // FUNCTION: 0x00435EA0
 void ConnectionState7::vf38(const char *nuid, const char *password, const char *info, char encrypted)
 {
-    FUN_00435360(nuid, password, info, encrypted, 0);
+    NuLogin(nuid, password, info, encrypted, 0);
 }
 
 } // namespace Fesl
@@ -2815,14 +2815,14 @@ void Fesl::ConnectionState10::OnActivate(const void *param)
 {
     const CountryActivation *value = GetActivation<CountryActivation, 4>(param);
     record = *value;
-    FUN_00435560(record.countryCode);
+    NuGetTos(record.countryCode);
 }
 
 namespace Fesl
 {
 // Starts a Fesl request for the supplied input.
 // FUNCTION: 0x00436020
-void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
+void ConnectionState11::NuAddAccount(const AccountInfo *account, char flag)
 {
     if (!pendingRequestId)
     {
@@ -2850,14 +2850,14 @@ void Fesl::ConnectionState12::vf44(const NameRequest *source)
 {
     if (recordTransaction == 0)
     {
-        return FUN_00435730(source);
+        return NuAddPersona(source);
     }
 }
 
 // FUNCTION: 0x00436150
 void Fesl::ConnectionState12::vf40(const char *text)
 {
-    FUN_00435840(text);
+    NuLoginPersona(text);
 }
 
 // FUNCTION: 0x00436160
@@ -2906,7 +2906,7 @@ namespace Fesl
 {
 // Initializes a request and submits it to the service with a callback.
 // FUNCTION: 0x004362D0
-void ConnectionState9::FUN_004362D0()
+void ConnectionState9::GetCountryList()
 {
     TxnPacket request;
     GetAccountService(GetConnectionStateMachine())->GetCountryList(&request);
@@ -2919,7 +2919,7 @@ void ConnectionState9::FUN_004362D0()
 // FUNCTION: 0x00436370
 void Fesl::ConnectionState9::vf4C()
 {
-    FUN_004362D0();
+    GetCountryList();
 }
 
 } // namespace Fesl
@@ -2937,7 +2937,7 @@ void Fesl::ConnectionState11::OnActivate(const void *value)
         createFlags = p->createFlags;
         if (p->send)
         {
-            FUN_00436020(account, p->unknown9);
+            NuAddAccount(account, p->unknown9);
             return;
         }
     }
@@ -2953,7 +2953,7 @@ namespace Fesl
 // FUNCTION: 0x00436400
 void Fesl::ConnectionState11::vf34(const AccountInfo *account, int flag)
 {
-    FUN_00436020(account, flag);
+    NuAddAccount(account, flag);
 }
 
 } // namespace Fesl
@@ -3024,7 +3024,7 @@ void ConnectionState9::OnActivate(const void *value)
 {
     ConnectionSession *session = GetConnectionStateMachine()->session;
     *session->account = AccountInfo();
-    FUN_004362D0();
+    GetCountryList();
 }
 
 // Starts the login the activation asks for.
@@ -3046,10 +3046,10 @@ void ConnectionState12::OnActivate(const void *value)
         break;
     }
     case 1:
-        FUN_00435730(&p->record);
+        NuAddPersona(&p->record);
         break;
     case 2:
-        FUN_00435840(p->name);
+        NuLoginPersona(p->name);
         break;
     }
 }

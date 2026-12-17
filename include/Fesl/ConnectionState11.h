@@ -29,12 +29,12 @@ class ConnectionState11 : public ConnectionStateHandler
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
     }
-    virtual void vf34(const AccountInfo *account, int flag); // 0x00436400: FUN_00436020
-    virtual void vf4C();                      // 0x00432C10
+    virtual void vf34(const AccountInfo *account, int flag); // 0x00436400: NuAddAccount
+    virtual void vf4C();                                     // 0x00432C10
     virtual void vf50(); // 0x00432B80: clears the pending text, or enters the error state, or state 7
 
     // 0x00436020: sends the account (copied into the session's account first) with callback 0x00435620.
-    void FUN_00436020(const AccountInfo *account, char flag);
+    void NuAddAccount(const AccountInfo *account, char flag);
     void FUN_00435620(TxnPacket *response, int unused); // 0x00435620
     // 0x004346A0: collects the reply's field errors; returns the status to report (0x15 when nothing was reported).
     int FUN_004346A0(TxnPacket *response);

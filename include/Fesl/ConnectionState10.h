@@ -20,7 +20,7 @@ class ConnectionState10 : public ConnectionStateHandler
     virtual void vf50();                             // 0x00432B00
 
     void FUN_00434530(TxnPacket *response, int unused); // 0x00434530
-    void FUN_00435560(const char *code);                // 0x00435560
+    void NuGetTos(const char *code);                    // 0x00435560
 
     CountryActivation record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument
 };

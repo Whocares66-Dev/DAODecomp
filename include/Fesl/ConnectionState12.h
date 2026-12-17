@@ -46,8 +46,8 @@ class ConnectionState12 : public ConnectionStateHandler
     void FUN_00434880(TxnPacket *response, int unused); // 0x00434880
     void FUN_00434950(TxnPacket *response, int unused); // 0x00434950
     void FUN_00434A70(TxnPacket *response, int unused); // 0x00434A70
-    void FUN_00435730(const NameRequest *source);       // 0x00435730
-    void FUN_00435840(const char *name);                // 0x00435840
+    void NuAddPersona(const NameRequest *source);       // 0x00435730
+    void NuLoginPersona(const char *name);              // 0x00435840
     void FUN_00436410(TxnPacket *response, int unused); // 0x00436410
 
     NameRequest *record;   // +0x10
