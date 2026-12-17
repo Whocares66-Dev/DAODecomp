@@ -499,10 +499,7 @@ void StatsFloaty::Update(float dt)
     bool changed = !(s == lastStats);
     if (changed)
     {
-        lastStats.flags = s.flags;
-        lastStats.currentHealth = s.currentHealth;
-        lastStats.totalHealth = s.totalHealth;
-        lastStats.rank = s.rank;
+        lastStats = s;
         g_floatyBatchUpdateStatsIDs.push_back(floatyId);
         g_floatyBatchUpdateStatsFlags.push_back(s.flags);
         g_floatyBatchUpdateStatsNames.push_back(name);
