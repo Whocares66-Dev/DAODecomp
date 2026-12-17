@@ -51,33 +51,33 @@ class SaveGame
     void CreateMetaFile();                                       // 0x00648050
     void WriteMetadata(ECBase::ECString *saveName);              // 0x00648110
     void Write(int slot, int kind, ECBase::ECString *saveName,
-               ECBase::ECString *copyToPath);                          // 0x00646280
-    void ExportStorySoFar(int slot, int kind);                         // 0x00643F30
-    void StampVersion();                                               // 0x006434F0
-    bool ParseData();                                                  // 0x006488A0
-    bool PrepareTemplates();                                           // 0x006486E0
-    unsigned char BuildRootTemplate(Gff4::RootedFile *file);           // 0x00648530
-    unsigned int BuildStorySoFarTemplate(Gff4::RootedFile *file);      // 0x00648460
-    unsigned int BuildAddInTemplate(Gff4::RootedFile *file);           // 0x00647ED0
-    unsigned int BuildGameStateTemplate(Gff4::RootedFile *file);       // 0x006478B0
-    unsigned char BuildMetaTemplate(Gff4::RootedFile *file);           // 0x00647710
-    unsigned int BuildStoryEventTemplate(Gff4::RootedFile *file);                  // 0x00647A60
-    unsigned int BuildStoryLevelUpTemplate(Gff4::RootedFile *file);    // 0x00647B40
-    unsigned int BuildVersionTemplate(Gff4::RootedFile *file);                     // 0x00647990
-    void ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b);          // 0x00643BF0
-    static void __fastcall ForScript_SetCheatUsedFlag(SaveGame *save); // 0x00643570
+               ECBase::ECString *copyToPath);                                // 0x00646280
+    void ExportStorySoFar(int slot, int kind);                               // 0x00643F30
+    void StampVersion();                                                     // 0x006434F0
+    bool ParseData();                                                        // 0x006488A0
+    bool PrepareTemplates();                                                 // 0x006486E0
+    unsigned char BuildRootTemplate(Gff4::RootedFile *file);                 // 0x00648530
+    unsigned int BuildStorySoFarTemplate(Gff4::RootedFile *file);            // 0x00648460
+    unsigned int BuildAddInTemplate(Gff4::RootedFile *file);                 // 0x00647ED0
+    unsigned int BuildGameStateTemplate(Gff4::RootedFile *file);             // 0x006478B0
+    unsigned char BuildMetaTemplate(Gff4::RootedFile *file);                 // 0x00647710
+    unsigned int BuildStoryEventTemplate(Gff4::RootedFile *file);            // 0x00647A60
+    unsigned int BuildStoryLevelUpTemplate(Gff4::RootedFile *file);          // 0x00647B40
+    unsigned int BuildVersionTemplate(Gff4::RootedFile *file);               // 0x00647990
+    void ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b); // 0x00643BF0
+    static void __fastcall ForScript_SetCheatUsedFlag(SaveGame *save);       // 0x00643570
     Gff4::BlockRef GetAreaStruct(const ECBase::ECString &areaName,
-                                 bool create);         // 0x006439A0
-    ECBase::ECString GetCampaignResource();            // 0x006453E0
-    void GetCampaignStruct(Gff4::BlockRef *outHandle);           // 0x00642EF0
-    void GetGameStateStruct(Gff4::BlockRef *outHandle);          // 0x00643040
-    void GetMetaRootStruct(Gff4::BlockRef *outHandle);           // 0x00643120
-    void GetPartyListStruct(Gff4::BlockRef *outHandle);          // 0x00642F60
-    void GetPlayerCharStruct(Gff4::BlockRef *outHandle);         // 0x00642FD0
-    Gff4::BlockRef GetPlayerCharCharStruct();          // 0x00643420
-    Gff4::BlockRef GetRootStruct();                    // 0x00643180
-    void GetStorySoFarStruct(Gff4::BlockRef *outHandle);         // 0x006431B0
-    Gff4::BlockRef GetVersionStruct(); // 0x006430B0
+                                 bool create);           // 0x006439A0
+    ECBase::ECString GetCampaignResource();              // 0x006453E0
+    void GetCampaignStruct(Gff4::BlockRef *outHandle);   // 0x00642EF0
+    void GetGameStateStruct(Gff4::BlockRef *outHandle);  // 0x00643040
+    void GetMetaRootStruct(Gff4::BlockRef *outHandle);   // 0x00643120
+    void GetPartyListStruct(Gff4::BlockRef *outHandle);  // 0x00642F60
+    void GetPlayerCharStruct(Gff4::BlockRef *outHandle); // 0x00642FD0
+    Gff4::BlockRef GetPlayerCharCharStruct();            // 0x00643420
+    Gff4::BlockRef GetRootStruct();                      // 0x00643180
+    void GetStorySoFarStruct(Gff4::BlockRef *outHandle); // 0x006431B0
+    Gff4::BlockRef GetVersionStruct();                   // 0x006430B0
     static void __cdecl AddAppearanceCommonFields(Gff4::Template *tmpl,
                                                   Gff4::RootedFile *writer);              // 0x00749FA0
     static unsigned int __cdecl MakeAppearanceCreatureTemplate(Gff4::RootedFile *writer); // 0x00749FF0
@@ -95,6 +95,5 @@ class SaveGame
     Gff4::RootedFile *saveFile;           // +0x10
     Gff4::RootedFile *metaFile;           // +0x14
     ECBase::ECString characterFolderName; // +0x18: wstring constructor 0x00642BB9
-    int unk34;                            // +0x34
-    static int s_areaTemplate;           // 0x00C34BD0
+    static int s_areaTemplate;            // 0x00C34BD0
 };
