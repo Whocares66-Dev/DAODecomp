@@ -8362,7 +8362,7 @@ Fesl::LegacyCommand *Fesl::TheaterService::vf04(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00428BC0
-void Fesl::TheaterService::FUN_00428BC0(TxnPacket *packet)
+void Fesl::TheaterService::RLST(TxnPacket *packet)
 {
     packet->Clear();
     packet->SetMessageType(0x524c5354);
@@ -8379,7 +8379,7 @@ void Fesl::TheaterService::FUN_00428BE0(TxnPacket *fields, int, int)
 }
 
 // FUNCTION: 0x00428C10
-void Fesl::TheaterService::FUN_00428C10(TxnPacket *fields)
+void Fesl::TheaterService::PING(TxnPacket *fields)
 {
     fields->Clear();
     fields->SetMessageType(0x50494e47);
@@ -8387,8 +8387,8 @@ void Fesl::TheaterService::FUN_00428C10(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00428C30
-void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *prod, const char *vers, const char *plat,
-                                        const char *locale, const char *sdk)
+void Fesl::TheaterService::CONN(TxnPacket *__restrict buf, const char *prod, const char *vers, const char *plat,
+                                const char *locale, const char *sdk)
 {
     buf->Clear();
     buf->SetMessageType(0x434f4e4e);
@@ -8403,8 +8403,8 @@ void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *p
 }
 
 // FUNCTION: 0x00428CE0
-void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const char *b, const char *c, const char *d,
-                                        const char *e)
+void Fesl::TheaterService::USER(TxnPacket *fields, const char *a, const char *b, const char *c, const char *d,
+                                const char *e)
 {
     fields->Clear();
     fields->SetMessageType(0x55534552);
@@ -8418,9 +8418,9 @@ void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const 
 
 // Builds a lobby list request and writes its filters and favorites.
 // FUNCTION: 0x00428D60
-void Fesl::TheaterService::FUN_00428D60(TxnPacket *out, char fav, char full, char priv, char closed, unsigned size,
-                                        TagFieldReader *attrs, const char *player, const char *game,
-                                        const char *playerUid, const char *gameUid)
+void Fesl::TheaterService::LLST(TxnPacket *out, char fav, char full, char priv, char closed, unsigned size,
+                                TagFieldReader *attrs, const char *player, const char *game, const char *playerUid,
+                                const char *gameUid)
 {
     out->Clear();
     out->SetMessageType(0x4c4c5354);
@@ -8439,7 +8439,7 @@ void Fesl::TheaterService::FUN_00428D60(TxnPacket *out, char fav, char full, cha
 }
 
 // FUNCTION: 0x00428E50
-void Fesl::TheaterService::FUN_00428E50(TxnPacket *self, int param2, int param3)
+void Fesl::TheaterService::GDAT(TxnPacket *self, int param2, int param3)
 {
     self->Clear();
     self->SetMessageType(0x47444154);
@@ -8449,7 +8449,7 @@ void Fesl::TheaterService::FUN_00428E50(TxnPacket *self, int param2, int param3)
 }
 
 // FUNCTION: 0x00428E90
-void Fesl::TheaterService::FUN_00428E90(TxnPacket *object, int status)
+void Fesl::TheaterService::WriteJoin(TxnPacket *object, int status)
 {
     switch (status)
     {
@@ -8466,15 +8466,15 @@ void Fesl::TheaterService::FUN_00428E90(TxnPacket *object, int status)
 }
 
 // FUNCTION: 0x00428EF0
-void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int status, const LobbyLimits *limits,
-                                        const ObserverCounts *counts)
+void Fesl::TheaterService::UGAMMaxPlayers(TxnPacket *target, int lid, int gid, int status, const LobbyLimits *limits,
+                                          const ObserverCounts *counts)
 {
     target->Clear();
     target->SetMessageType(0x5547414d);
     target->SetRequiredState(TxnPacket::Connected);
     target->SetNumber("LID", lid);
     target->SetNumber("GID", gid);
-    FUN_00428E90(target, status);
+    WriteJoin(target, status);
     target->SetNumber("MAX-PLAYERS", limits->maxPlayers);
     target->SetNumber("B-maxObservers", limits->maxObservers);
     target->SetNumber("B-numObservers", counts->numObservers);
@@ -8482,8 +8482,8 @@ void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int
 
 // Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN status, and optional RT.
 // FUNCTION: 0x00428F80
-void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigned gid, const char *name,
-                                        TagFieldReader *attrs, int status, const char *rt)
+void Fesl::TheaterService::UGAM(TxnPacket *fields, unsigned lid, unsigned gid, const char *name, TagFieldReader *attrs,
+                                int status, const char *rt)
 {
     fields->Clear();
     fields->SetMessageType(0x5547414d);
@@ -8493,13 +8493,13 @@ void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigne
     fields->SetString("NAME", name);
     if (attrs)
         attrs->vf58(fields, "B-U-", "");
-    FUN_00428E90(fields, status);
+    WriteJoin(fields, status);
     if (rt)
         fields->SetString("RT", rt);
 }
 
 // FUNCTION: 0x00429020
-void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid, TagFieldReader *attrs)
+void Fesl::TheaterService::UGDE(TxnPacket *fields, int lid, int gid, TagFieldReader *attrs)
 {
     fields->Clear();
     fields->SetMessageType(0x55474445);
@@ -8510,8 +8510,7 @@ void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid, Tag
 }
 
 // FUNCTION: 0x00429080
-void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int pid, TagFieldReader *attrs,
-                                        int hostMode)
+void Fesl::TheaterService::UPLA(TxnPacket *fields, int lid, int gid, int pid, TagFieldReader *attrs, int hostMode)
 {
     fields->Clear();
     fields->SetMessageType(0x55504c41);
@@ -8524,7 +8523,7 @@ void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int
 }
 
 // FUNCTION: 0x00429100
-void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int param3, char param4)
+void Fesl::TheaterService::UBRA(TxnPacket *message, int param2, int param3, char param4)
 {
     message->Clear();
     message->SetMessageType(0x55425241);
@@ -8535,17 +8534,16 @@ void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int para
 }
 
 // FUNCTION: 0x00429160
-void Fesl::TheaterService::FUN_00429160(TxnPacket *fields, int lid, int gid, unsigned port, unsigned internalPort,
-                                        TagFieldReader *attrs, __int64 *groups, unsigned count, int type,
-                                        __int64 groupId)
+void Fesl::TheaterService::EGAM(TxnPacket *fields, int lid, int gid, unsigned port, unsigned internalPort,
+                                TagFieldReader *attrs, __int64 *groups, unsigned count, int type, __int64 groupId)
 {
-    FUN_0042DB70(fields, port, internalPort, attrs, groups, count, type, groupId);
+    WriteEGAM(fields, port, internalPort, attrs, groups, count, type, groupId);
     fields->SetNumber("LID", lid);
     fields->SetNumber("GID", gid);
 }
 
 // FUNCTION: 0x004291C0
-void Fesl::TheaterService::FUN_004291C0(TxnPacket *message, int param2, int param3)
+void Fesl::TheaterService::ECNL(TxnPacket *message, int param2, int param3)
 {
     message->Clear();
     message->SetMessageType(0x45434E4C);
@@ -8555,7 +8553,7 @@ void Fesl::TheaterService::FUN_004291C0(TxnPacket *message, int param2, int para
 }
 
 // FUNCTION: 0x00429200
-void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool allowed, int pid, int reason)
+void Fesl::TheaterService::EGRS(TxnPacket *msg, int lid, int gid, bool allowed, int pid, int reason)
 {
     char buf[28];
     msg->Clear();
@@ -8571,7 +8569,7 @@ void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool a
 }
 
 // FUNCTION: 0x004292A0
-void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int pid, const FieldPair *pairs, int count)
+void Fesl::TheaterService::PENT(TxnPacket *fields, int lid, int gid, int pid, const FieldPair *pairs, int count)
 {
     fields->Clear();
     fields->SetMessageType(0x50454e54);
@@ -8588,7 +8586,7 @@ void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int
 }
 
 // FUNCTION: 0x00429350
-void Fesl::TheaterService::FUN_00429350(TxnPacket *self, int a, int b, int c)
+void Fesl::TheaterService::PLVT(TxnPacket *self, int a, int b, int c)
 {
     self->Clear();
     self->SetMessageType(0x504c5654);
@@ -8599,7 +8597,7 @@ void Fesl::TheaterService::FUN_00429350(TxnPacket *self, int a, int b, int c)
 }
 
 // FUNCTION: 0x004293B0
-void Fesl::TheaterService::FUN_004293B0(TxnPacket *object, int lid, int gid)
+void Fesl::TheaterService::RGAM(TxnPacket *object, int lid, int gid)
 {
     object->Clear();
     object->SetMessageType(0x5247414d);
@@ -8609,8 +8607,8 @@ void Fesl::TheaterService::FUN_004293B0(TxnPacket *object, int lid, int gid)
 }
 
 // FUNCTION: 0x004293F0
-void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigned gid, unsigned pid, int type,
-                                        const char *reason)
+void Fesl::TheaterService::ABUS(TxnPacket *fields, unsigned lid, unsigned gid, unsigned pid, int type,
+                                const char *reason)
 {
     fields->Clear();
     fields->SetMessageType(0x41425553);
@@ -8651,8 +8649,8 @@ void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigne
 }
 
 // FUNCTION: 0x004294D0
-void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned gid, const __int64 *values,
-                                        unsigned count, int action, unsigned timo)
+void Fesl::TheaterService::RESV(TxnPacket *obj, unsigned lid, unsigned gid, const __int64 *values, unsigned count,
+                                int action, unsigned timo)
 {
     char buffer[256];
     obj->Clear();
@@ -8679,7 +8677,7 @@ void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned g
 }
 
 // FUNCTION: 0x004295B0
-void Fesl::TheaterService::FUN_004295B0(TxnPacket *packet, int value)
+void Fesl::TheaterService::PCNT(TxnPacket *packet, int value)
 {
     packet->Clear();
     packet->SetMessageType(0x50434e54);
@@ -8688,7 +8686,7 @@ void Fesl::TheaterService::FUN_004295B0(TxnPacket *packet, int value)
 }
 
 // FUNCTION: 0x004295E0
-void Fesl::TheaterService::FUN_004295E0(TxnPacket *p, int lid, int gid, int pid, int reason)
+void Fesl::TheaterService::QKCK(TxnPacket *p, int lid, int gid, int pid, int reason)
 {
     char buffer[16];
     p->Clear();
@@ -8702,7 +8700,7 @@ void Fesl::TheaterService::FUN_004295E0(TxnPacket *p, int lid, int gid, int pid,
 }
 
 // FUNCTION: 0x00429660
-void Fesl::TheaterService::FUN_00429660(TxnPacket *self, int a, int b, int c)
+void Fesl::TheaterService::DQEG(TxnPacket *self, int a, int b, int c)
 {
     self->Clear();
     self->SetMessageType(0x44514547);
@@ -8713,7 +8711,7 @@ void Fesl::TheaterService::FUN_00429660(TxnPacket *self, int a, int b, int c)
 }
 
 // FUNCTION: 0x004296C0
-void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned gid, unsigned *ids, unsigned count)
+void Fesl::TheaterService::UQUE(TxnPacket *obj, unsigned lid, unsigned gid, unsigned *ids, unsigned count)
 {
     char temp[16];
     char queue[512];
@@ -10514,10 +10512,9 @@ static inline void SetGameType(Fesl::TxnPacket *fields, int type)
 
 // Initializes a Fesl request with game and player filters.
 // FUNCTION: 0x0042D4B0
-void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bool fav, bool full, bool priv,
-                                        bool closed, unsigned minsize, TagFieldReader *attrs, const char *player,
-                                        const char *game, int gid, unsigned count, const char *playeruid,
-                                        const char *gameuid)
+void Fesl::TheaterService::GLST(TxnPacket *p, unsigned lid, int type, bool fav, bool full, bool priv, bool closed,
+                                unsigned minsize, TagFieldReader *attrs, const char *player, const char *game, int gid,
+                                unsigned count, const char *playeruid, const char *gameuid)
 {
     p->Clear();
     p->SetMessageType(0x474c5354);
@@ -10541,7 +10538,7 @@ void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bo
 }
 
 // FUNCTION: 0x0042D600
-void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int type)
+void Fesl::TheaterService::GDATByUser(TxnPacket *object, const char *user, int type)
 {
     object->Clear();
     object->SetMessageType(0x47444154);
@@ -10551,7 +10548,7 @@ void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int
 }
 
 // FUNCTION: 0x0042D670
-void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
+void Fesl::TheaterService::GDATByUid(TxnPacket *msg, __int64 uid, int type)
 {
     char buf[32];
     msg->Clear();
@@ -10573,7 +10570,7 @@ static inline void FormatInternalAddress(char *buffer, unsigned address)
 
 // Builds game session fields in a FESL object.
 // FUNCTION: 0x0042D700
-void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, unsigned port)
+void Fesl::TheaterService::CGAM(TxnPacket *out, const GameRequest *p, unsigned port)
 {
     out->Clear();
     out->SetMessageType(0x4347414d);
@@ -10658,8 +10655,8 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
 
 // Builds a Fesl request with connection and group information.
 // FUNCTION: 0x0042DB70
-void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned intPort, TagFieldReader *attrs,
-                                        __int64 *groups, unsigned count, int type, __int64 groupId)
+void Fesl::TheaterService::WriteEGAM(TxnPacket *obj, unsigned port, unsigned intPort, TagFieldReader *attrs,
+                                     __int64 *groups, unsigned count, int type, __int64 groupId)
 {
     char buf[64];
     char key[256];
@@ -10698,11 +10695,11 @@ void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned 
 }
 
 // FUNCTION: 0x0042DD20
-void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, unsigned port, unsigned intPort, int type,
-                                        TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
-                                        __int64 groupId)
+void Fesl::TheaterService::EGAMByUser(TxnPacket *fields, const char *user, unsigned port, unsigned intPort, int type,
+                                      TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
+                                      __int64 groupId)
 {
-    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    WriteEGAM(fields, port, intPort, attrs, groups, count, playerType, groupId);
     fields->SetString("USER", user);
     fields->SetString("R-USER", user);
     SetGameType(fields, type);
@@ -10710,12 +10707,12 @@ void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, uns
 
 // Adds UID, R-UID and TYPE fields after forwarding the other arguments.
 // FUNCTION: 0x0042DDC0
-void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type,
-                                        TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
-                                        __int64 groupId)
+void Fesl::TheaterService::EGAMByUid(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type,
+                                     TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
+                                     __int64 groupId)
 {
     char buf[32];
-    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    WriteEGAM(fields, port, intPort, attrs, groups, count, playerType, groupId);
     sprintf(buf, "%I64d", userId);
     fields->SetString("UID", buf);
     sprintf(buf, "%I64d", userId);
@@ -10728,13 +10725,13 @@ void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, u
                                         TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
                                         __int64 groupId)
 {
-    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    WriteEGAM(fields, port, intPort, attrs, groups, count, playerType, groupId);
     fields->SetStatus(-112);
     SetGameType(fields, type);
 }
 
 // FUNCTION: 0x0042DF00
-void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
+void Fesl::TheaterService::RGAMByType(TxnPacket *object, int type)
 {
     object->Clear();
     object->SetMessageType(0x5247414d);
@@ -10743,7 +10740,7 @@ void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
 }
 
 // FUNCTION: 0x0042DF60
-void Fesl::TheaterService::FUN_0042DF60(TxnPacket *fields, int lobbyId, int gameId, int hostPlayerId)
+void Fesl::TheaterService::HLST(TxnPacket *fields, int lobbyId, int gameId, int hostPlayerId)
 {
     fields->Clear();
     fields->SetMessageType(0x484c5354);
@@ -10764,7 +10761,7 @@ void Fesl::TheaterService::FUN_0042DFC0(TxnPacket *fields, int lobbyId, int game
 }
 
 // FUNCTION: 0x0042E000
-void Fesl::TheaterService::FUN_0042E000(TxnPacket *object, int lid, int gid, int pid, char keep)
+void Fesl::TheaterService::HXFR(TxnPacket *object, int lid, int gid, int pid, char keep)
 {
     object->Clear();
     object->SetMessageType(0x48584652);
@@ -10776,7 +10773,7 @@ void Fesl::TheaterService::FUN_0042E000(TxnPacket *object, int lid, int gid, int
 }
 
 // FUNCTION: 0x0042E070
-void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int intPort, int port, int)
+void Fesl::TheaterService::HTRS(TxnPacket *object, int lid, int gid, int intPort, int port, int)
 {
     char buf[64];
     object->Clear();
