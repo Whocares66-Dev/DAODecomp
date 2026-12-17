@@ -21,7 +21,6 @@ bool Send(const Message *message, MessageReceiver *receiver);
 class MessageRegistry
 {
     typedef Messages::Private::MessageHandler RegistryHandler;
-    typedef std::_Vector_val<RegistryHandler *, std::allocator<RegistryHandler *> > SlotVectorBase;
 
   public:
     class Row;
@@ -46,7 +45,7 @@ class MessageRegistry
     void RemovePostedForReceiver(
         Messages::MessageReceiver *receiver); // 0x004D8970: drops the receiver's posted messages
 
-    inline SlotVectorBase &GetRow(unsigned int index); // 0x004D7F40
+    inline ECBase::ECDynArray<RegistryHandler *> &GetRow(unsigned int index); // 0x004D7F40
     bool HasHandler(Messages::ClassInfo *a, Messages::ClassInfo *b);
     RegistryHandler *Find(Messages::ClassInfo *a, Messages::ClassInfo *b);
     bool Dispatch(Messages::MessageReceiver *receiver, const Messages::Message *message);

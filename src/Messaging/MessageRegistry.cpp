@@ -20,7 +20,7 @@ void MessageRegistry::AssignClassId(int *classId)
 }
 
 // FUNCTION: 0x004D7F40
-MessageRegistry::SlotVectorBase &MessageRegistry::GetRow(unsigned int index)
+RegistrySlots &MessageRegistry::GetRow(unsigned int index)
 {
     if (index < rowVector.size())
         return rowVector.ElementAt(index);
@@ -44,9 +44,9 @@ bool MessageRegistry::HasHandler(Messages::ClassInfo *receiverType, Messages::Cl
     const unsigned int receiverIndex = receiverType->id;
     if (receiverIndex < rowVector.size())
     {
-        const RegistrySlots &row = static_cast<const RegistrySlots &>(GetRow(receiverIndex));
+        const RegistrySlots &row = GetRow(receiverIndex);
         if (Row::first(row) && static_cast<unsigned int>(messageType->id) < row.size() &&
-            *Row::GetSlot(static_cast<RegistrySlots &>(GetRow(receiverType->id)), messageType->id))
+            *Row::GetSlot(GetRow(receiverType->id), messageType->id))
             return true;
     }
     return false;
