@@ -23,7 +23,7 @@ class ConnectionState8 : public ConnectionStateHandler
     virtual void vf4C();                  // 0x00433470
     virtual void vf50();                  // 0x00431E30: enters state 7
 
-    void FUN_00434480(TxnPacket *response, int unused); // 0x00434480
+    void HandleNuEntitleGameResponse(TxnPacket *response, int unused); // 0x00434480
 
     int type;
     LoginCredentials data;

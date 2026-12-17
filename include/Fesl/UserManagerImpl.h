@@ -80,8 +80,8 @@ class UserManagerImpl : public UserManager
     UserInfoImpl *FUN_00443630(UserKey *value, __int64 id,
                                const char *name); // 0x00443630
 
-    void FUN_004438B0(TxnPacket *response, int unused);                  // 0x004438B0
-    void FUN_00443B80(TxnPacket *request, const UserCallback &callback); // 0x00443B80
+    void HandleNuLookupUserInfoResponse(TxnPacket *response, int unused); // 0x004438B0
+    void FUN_00443B80(TxnPacket *request, const UserCallback &callback);  // 0x00443B80
 
     static void *operator new(size_t size)
     {

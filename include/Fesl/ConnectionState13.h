@@ -24,7 +24,7 @@ class ConnectionState13 : public ConnectionStateHandler
     virtual void vf50();                          // 0x00431E40: enters state 12
 
     // 0x004365F0: the persona name suggestions' reply; fills the session's name list and tells the listeners.
-    void FUN_004365F0(TxnPacket *response, int unused);
+    void HandleNuSuggestPersonasResponse(TxnPacket *response, int unused);
 
     NameRequest *record; // +0x10
     int pendingRequestId;

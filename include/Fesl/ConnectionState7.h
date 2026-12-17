@@ -26,7 +26,7 @@ class ConnectionState7 : public ConnectionStateHandler
     // 0x00435360: sends the login (by info, else by nuid and password) unless one is pending, keeps the request
     // id in unk4B8 and the credentials in `data`; the reply goes to 0x004341F0.
     void NuLogin(const char *nuid, const char *password, const char *info, char encrypted, const char *tos);
-    void FUN_004341F0(TxnPacket *response, int unused); // 0x004341F0
+    void HandleNuLoginResponse(TxnPacket *response, int unused); // 0x004341F0
 
     LoginCredentials data; // +0x10
     int pendingRequestId;  // +0x4B8, cleared by 0x00435DE0

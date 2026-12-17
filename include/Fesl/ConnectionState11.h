@@ -35,7 +35,7 @@ class ConnectionState11 : public ConnectionStateHandler
 
     // 0x00436020: sends the account (copied into the session's account first) with callback 0x00435620.
     void NuAddAccount(const AccountInfo *account, char flag);
-    void FUN_00435620(TxnPacket *response, int unused); // 0x00435620
+    void HandleNuAddAccountResponse(TxnPacket *response, int unused); // 0x00435620
     // 0x004346A0: collects the reply's field errors; returns the status to report (0x15 when nothing was reported).
     int FUN_004346A0(TxnPacket *response);
 

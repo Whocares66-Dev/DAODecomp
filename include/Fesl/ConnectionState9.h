@@ -19,7 +19,7 @@ class ConnectionState9 : public ConnectionStateHandler
     virtual void vf4C();                         // 0x00436370: calls GetCountryList
     virtual void vf50();                         // 0x00431E30
 
-    void FUN_00435EC0(TxnPacket *response, int unused); // 0x00435EC0
-    void GetCountryList();                              // 0x004362D0
+    void HandleGetCountryListResponse(TxnPacket *response, int unused); // 0x00435EC0
+    void GetCountryList();                                              // 0x004362D0
 };
 } // namespace Fesl

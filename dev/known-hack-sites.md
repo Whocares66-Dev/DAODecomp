@@ -833,7 +833,7 @@ Not explained:
 - ConnectionManagerImpl.cpp ConnectionStateHandler::FUN_00433F20, `volatile settings` reference: the exe forms the
   settings address before it reads the mode (`mov eax,[ecx+0x7c]; add eax,0x10; mov eax,[eax]`). A plain inline
   `ConnectionStateMachine::GetSessionSettings()` returning `&session->settings` is folded to `mov eax,[eax+0x10]` (91
-  bytes), and its declaration flips the tie in FUN_004365F0.
+  bytes), and its declaration flips the tie in HandleNuSuggestPersonasResponse.
   `const SessionSettings *` local, `(&session->settings)->mode`, `session->settings.mode` on a `ConnectionSession *`
   local: 102 bytes against 104. FUN_00431A10 (vf31) keeps `add eax,0x10` followed by a null test of the sum, so the
   exe forms `&session->settings` as a pointer value there too.

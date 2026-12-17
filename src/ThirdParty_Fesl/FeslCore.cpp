@@ -4860,7 +4860,7 @@ ConnectionStateNotifier *FUN_00423620()
 
 // Starts telemetry with the token the server sent and picks the local mode from the country lists.
 // FUNCTION: 0x004236F0
-void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
+void Fesl::TelemetryManagerImpl::HandleGetTelemetryTokenResponse(TxnPacket *response, int)
 {
     char country[4];
     if (response->GetStatusValue())
@@ -10513,14 +10513,14 @@ void ServiceHubImpl::Idle()
     clock.Leave();
 }
 
-// Asks the account service for a telemetry token (the reply goes to FUN_004236F0).
+// Asks the account service for a telemetry token (the reply goes to HandleGetTelemetryTokenResponse).
 // FUNCTION: 0x0042D3B0
 void Fesl::TelemetryManagerImpl::vf10()
 {
     char buffer[0x100];
     TxnPacket request(buffer, 0x100);
     g_feslServiceHub->GetService0()->GetTelemetryToken(&request);
-    void (TelemetryManagerImpl::*method)(TxnPacket *, int) = &TelemetryManagerImpl::FUN_004236F0;
+    void (TelemetryManagerImpl::*method)(TxnPacket *, int) = &TelemetryManagerImpl::HandleGetTelemetryTokenResponse;
     TransactorImpl *transactor = g_feslServiceHub->GetService0()->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }

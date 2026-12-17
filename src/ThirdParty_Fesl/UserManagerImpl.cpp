@@ -427,7 +427,7 @@ bool UserManagerImpl::vf14(const UserKey *key, const UserInfo *user)
 
 // Delivers the resolved users to the callback registered for this response.
 // FUNCTION: 0x004438B0
-void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
+void UserManagerImpl::HandleNuLookupUserInfoResponse(TxnPacket *response, int)
 {
     UserInfoListReader list;
     list.Init(response);
@@ -517,7 +517,7 @@ UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, fl
 void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const UserCallback &callback)
 {
     UserCallbackEntry *out = callbacks.Add();
-    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
+    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::HandleNuLookupUserInfoResponse;
     AccountService *service = GetServiceHub()->GetService0();
     TransactorImpl *transactor = service->vf00();
     transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);

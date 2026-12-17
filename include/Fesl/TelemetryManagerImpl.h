@@ -67,7 +67,7 @@ class TelemetryManagerImpl : public ManagerBase, public IdleListener, public Con
     }
 
     // 0x004236F0: the reply to the telemetry token request vf10 sends.
-    void FUN_004236F0(TxnPacket *response, int unused);
+    void HandleGetTelemetryTokenResponse(TxnPacket *response, int unused);
     // 0x0041E6A0: reports the connection mode (modes 0 and 1) and the session locale.
     void FUN_0041E6A0();
     int SubmitIntEvent(int type, int key, int value);      // 0x0041E5B0

@@ -1988,7 +1988,7 @@ void Fesl::ConnectionState5::OnActivate(const void *unused)
 ServiceHubImpl *GetServiceHub();
 
 // FUNCTION: 0x004341F0
-void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
+void Fesl::ConnectionState7::HandleNuLoginResponse(TxnPacket *input, int unused)
 {
     pendingRequestId = 0;
     const SessionSettings &settings = GetConnectionStateMachine()->session->settings;
@@ -2060,7 +2060,7 @@ static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code, int
 }
 
 // FUNCTION: 0x00434480
-void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
+void Fesl::ConnectionState8::HandleNuEntitleGameResponse(TxnPacket *response, int unused)
 {
     if (response->HasError())
     {
@@ -2078,7 +2078,7 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
 }
 
 // FUNCTION: 0x00434530
-void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
+void Fesl::ConnectionState10::HandleNuGetTosResponse(TxnPacket *response, int unused)
 {
     if (response->GetStatus() == 0)
     {
@@ -2188,7 +2188,7 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
 }
 
 // FUNCTION: 0x00434880
-void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
+void Fesl::ConnectionState12::HandleNuAddPersonaResponse(Fesl::TxnPacket *result, int unused)
 {
     recordTransaction = 0;
     unsigned code = result->GetStatus();
@@ -2210,7 +2210,7 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
 }
 
 // FUNCTION: 0x00434950
-void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
+void Fesl::ConnectionState12::HandleNuLoginPersonaResponse(TxnPacket *response, int unused)
 {
     nameTransaction = 0;
     unsigned error = response->GetStatus();
@@ -2236,7 +2236,7 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
 }
 
 // FUNCTION: 0x00434A70
-void Fesl::ConnectionState12::FUN_00434A70(Fesl::TxnPacket *s, int)
+void Fesl::ConnectionState12::HandleNuDisablePersonaResponse(Fesl::TxnPacket *s, int)
 {
     valueTransaction = 0;
     unsigned int code = s->GetStatus();
@@ -2484,7 +2484,7 @@ void Fesl::ConnectionState7::NuLogin(const char *nuid, const char *password, con
             GetAccountService(GetConnectionStateMachine())->NuLogin(&request, 0, 0, encrypted, info, tos);
         else
             GetAccountService(GetConnectionStateMachine())->NuLogin(&request, nuid, password, encrypted, 0, tos);
-        void (ConnectionState7::*method)(TxnPacket *, int) = &ConnectionState7::FUN_004341F0;
+        void (ConnectionState7::*method)(TxnPacket *, int) = &ConnectionState7::HandleNuLoginResponse;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 20000);
         pendingRequestId = request.GetTransactionId();
@@ -2508,7 +2508,7 @@ void Fesl::ConnectionState8::vf3C(const char *value)
         else
             GetAccountService(GetConnectionStateMachine())
                 ->NuEntitleGame(&request, data.nuid, data.password, 0, value, 0);
-        void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::FUN_00434480;
+        void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::HandleNuEntitleGameResponse;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
     }
@@ -2528,7 +2528,7 @@ void ConnectionState10::NuGetTos(const char *code)
     if (code && !*code)
         code = 0;
     GetAccountService(GetConnectionStateMachine())->NuGetTos(&request, code);
-    void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
+    void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::HandleNuGetTosResponse;
     TransactorImpl *transactor = GetAccountService(GetConnectionStateMachine())->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 30000);
 }
@@ -2542,7 +2542,7 @@ void Fesl::ConnectionState10::vf4C()
 } // namespace Fesl
 
 // FUNCTION: 0x00435620
-void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
+void Fesl::ConnectionState11::HandleNuAddAccountResponse(TxnPacket *response, int unused)
 {
     ConnectionStateMachine *owner = GetConnectionStateMachine();
     pendingRequestId = 0;
@@ -2580,7 +2580,7 @@ void ConnectionState12::NuAddPersona(const NameRequest *source)
         new (allocated) NameRequest;
     record->CopyFrom(source);
     GetAccountService(GetConnectionStateMachine())->NuAddPersona(&request, source->name);
-    void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434880;
+    void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::HandleNuAddPersonaResponse;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
@@ -2600,7 +2600,7 @@ void Fesl::ConnectionState12::NuLoginPersona(const char *text)
         char buffer[256];
         TxnPacket request(buffer, 256);
         GetAccountService(GetConnectionStateMachine())->NuLoginPersona(&request, text);
-        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434950;
+        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::HandleNuLoginPersonaResponse;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
         nameTransaction = request.GetTransactionId();
@@ -2616,7 +2616,7 @@ void ConnectionState12::vf48(char *value)
         char buffer[0x100];
         TxnPacket request(buffer, 0x100);
         GetAccountService(GetConnectionStateMachine())->NuDisablePersona(&request, value);
-        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434A70;
+        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::HandleNuDisablePersonaResponse;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
         valueTransaction = request.GetTransactionId();
@@ -2782,7 +2782,7 @@ void ConnectionState7::vf38(const char *nuid, const char *password, const char *
 } // namespace Fesl
 
 // FUNCTION: 0x00435EC0
-void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
+void Fesl::ConnectionState9::HandleGetCountryListResponse(TxnPacket *field, int unused)
 {
     if (!field->GetStatus())
     {
@@ -2837,7 +2837,7 @@ void ConnectionState11::NuAddAccount(const AccountInfo *account, char flag)
                               account->thirdPartyOptin, account->parentalEmail, &dob, 0, 0, 1, 0, 0, 0, 0,
                               account->zipCode, account->country, account->language,
                               GetConnectionStateMachine()->tosVersion[0] ? GetConnectionStateMachine()->tosVersion : 0);
-        void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
+        void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::HandleNuAddAccountResponse;
         AccountService *accountService = GetAccountService(GetConnectionStateMachine());
         accountService->vf00()->SendRequest(&request, this, method, 0, 20000);
         pendingRequestId = request.GetTransactionId();
@@ -2911,7 +2911,7 @@ void ConnectionState9::GetCountryList()
 {
     TxnPacket request;
     GetAccountService(GetConnectionStateMachine())->GetCountryList(&request);
-    void (ConnectionState9::*method)(TxnPacket *, int) = &ConnectionState9::FUN_00435EC0;
+    void (ConnectionState9::*method)(TxnPacket *, int) = &ConnectionState9::HandleGetCountryListResponse;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
@@ -2960,7 +2960,7 @@ void Fesl::ConnectionState11::vf34(const AccountInfo *account, int flag)
 } // namespace Fesl
 
 // FUNCTION: 0x00436410
-void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
+void Fesl::ConnectionState12::HandleNuGetPersonasResponse(Fesl::TxnPacket *input, int unused)
 {
     PersonaListReader tags;
     tags.Init(input);
@@ -2990,7 +2990,7 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
 
 // Processes a response and dispatches the resulting list or error.
 // FUNCTION: 0x004365F0
-void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
+void ConnectionState13::HandleNuSuggestPersonasResponse(TxnPacket *input, int unused)
 {
     pendingRequestId = 0;
     if (!input->GetStatus())
@@ -3041,7 +3041,7 @@ void ConnectionState12::OnActivate(const void *value)
         char buffer[128];
         TxnPacket fields(buffer, 128);
         GetAccountService(GetConnectionStateMachine())->vf64(&fields);
-        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00436410;
+        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::HandleNuGetPersonasResponse;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&fields, this, method, 0, 10000);
         break;
@@ -3067,7 +3067,7 @@ void ConnectionState13::OnActivate(const void *value)
     TxnPacket request(buffer, sizeof(buffer));
     GetAccountService(GetConnectionStateMachine())
         ->NuSuggestPersonas(&request, source->name, source->strings, source->stringCount, 4);
-    void (ConnectionState13::*method)(TxnPacket *, int) = &ConnectionState13::FUN_004365F0;
+    void (ConnectionState13::*method)(TxnPacket *, int) = &ConnectionState13::HandleNuSuggestPersonasResponse;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);

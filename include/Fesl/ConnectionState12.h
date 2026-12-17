@@ -43,12 +43,12 @@ class ConnectionState12 : public ConnectionStateHandler
     virtual void vf4C();                          // 0x00432C50
     virtual void vf50();                          // 0x00431E30
 
-    void FUN_00434880(TxnPacket *response, int unused); // 0x00434880
-    void FUN_00434950(TxnPacket *response, int unused); // 0x00434950
-    void FUN_00434A70(TxnPacket *response, int unused); // 0x00434A70
-    void NuAddPersona(const NameRequest *source);       // 0x00435730
-    void NuLoginPersona(const char *name);              // 0x00435840
-    void FUN_00436410(TxnPacket *response, int unused); // 0x00436410
+    void HandleNuAddPersonaResponse(TxnPacket *response, int unused);     // 0x00434880
+    void HandleNuLoginPersonaResponse(TxnPacket *response, int unused);   // 0x00434950
+    void HandleNuDisablePersonaResponse(TxnPacket *response, int unused); // 0x00434A70
+    void NuAddPersona(const NameRequest *source);                         // 0x00435730
+    void NuLoginPersona(const char *name);                                // 0x00435840
+    void HandleNuGetPersonasResponse(TxnPacket *response, int unused);    // 0x00436410
 
     NameRequest *record;   // +0x10
     int nameTransaction;   // +0x14, set by 0x00435840
