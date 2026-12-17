@@ -16,7 +16,6 @@
 #include "TexManager.h"
 #include "TexManager/DDS.h"
 #include "TexManager/DDSResourceHelper.h"
-#include "TexManager/FillTGADataOp.h"
 #include "TexManager/PendingLoads.h"
 #include "TexManager/TexturePool.h"
 #include "ChunkPool.h"
