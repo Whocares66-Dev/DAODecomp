@@ -40,14 +40,13 @@ class ShaderParameter
     }
     ShaderParameter &operator=(const ShaderParameter &other)
     {
-        int ShaderParameter::*const deviceFormatField = &ShaderParameter::unk3C;
         name = other.name;
         CopyCrop(crop, other.crop);
         imageFormat = other.imageFormat;
         captureMode = other.captureMode;
         imageInfo = other.imageInfo;
         saveAsynchronously = other.saveAsynchronously;
-        this->*deviceFormatField = other.*deviceFormatField;
+        unk3C = other.unk3C;
         return *this;
     }
 
