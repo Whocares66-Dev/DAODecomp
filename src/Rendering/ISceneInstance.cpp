@@ -357,58 +357,7 @@ AtmosphereSky::AtmosphereSky(Graphics::ISceneInstance *owner)
     SetDefaults(2);
 }
 
-// FUNCTION: 0x00538490
-AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
-{
-    fogColor.r = source.fogColor.r;
-    fogColor.g = source.fogColor.g;
-    fogColor.b = source.fogColor.b;
-    fogIntensity = source.fogIntensity;
-    fogCap = source.fogCap;
-    fogZenith = source.fogZenith;
-    m18 = source.m18;
-    fogWaterIntensity = source.fogWaterIntensity;
-    fogWaterCap = source.fogWaterCap;
-    fogTacticalMultiplier = source.fogTacticalMultiplier;
-    sunColor.r = source.sunColor.r;
-    sunColor.g = source.sunColor.g;
-    sunColor.b = source.sunColor.b;
-    sunIntensity = source.sunIntensity;
-    turbidity = source.turbidity;
-    earthReflectance = source.earthReflectance;
-    mieMultiplier = source.mieMultiplier;
-    rayleighMultiplier = source.rayleighMultiplier;
-    distanceMultiplier = source.distanceMultiplier;
-    atmosphereAlpha = source.atmosphereAlpha;
-    phaseEccentricity = source.phaseEccentricity;
-    cloudDensity = source.cloudDensity;
-    cloudSharpness = source.cloudSharpness;
-    cloudDepth = source.cloudDepth;
-    cloudRangeMultiplier1 = source.cloudRangeMultiplier1;
-    cloudRangeMultiplier2 = source.cloudRangeMultiplier2;
-    cloudColor.r = source.cloudColor.r;
-    cloudColor.g = source.cloudColor.g;
-    cloudColor.b = source.cloudColor.b;
-    moonScale = source.moonScale;
-    moonAlpha = source.moonAlpha;
-    moonRotation = source.moonRotation;
-    moonCloudAlpha = source.moonCloudAlpha;
-    dirty = source.dirty;
-    lastFogBlend = source.lastFogBlend;
-    phaseParameters = source.phaseParameters;
-    extinction = source.extinction;
-    mieAngular = source.mieAngular;
-    rayleighAngular = source.rayleighAngular;
-    cloudShape = source.cloudShape;
-    cloudColorRange = source.cloudColorRange;
-    fogColorDensity = source.fogColorDensity;
-    v100 = source.v100;
-    v110 = source.v110;
-    skyMatrix = source.skyMatrix;
-    v160 = source.v160;
-    owner = source.owner;
-    return *this;
-}
+// FUNCTION: 0x00538490 AtmosphereSky::operator=
 
 // FUNCTION: 0x00538750
 void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
