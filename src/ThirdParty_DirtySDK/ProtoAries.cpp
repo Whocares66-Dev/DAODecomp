@@ -436,17 +436,17 @@ int ProtoAriesPeek(ProtoAriesRef *ref, unsigned int *type, unsigned int *subtype
 }
 
 // FUNCTION: 0x004468E0
-int __cdecl ProtoAriesRecv(ProtoAriesRef *self, unsigned int *a2, unsigned int *a3, void *out, int size)
+int __cdecl ProtoAriesRecv(ProtoAriesRef *ref, unsigned int *type, unsigned int *subtype, void *out, int size)
 {
-    int result = ProtoAriesPeek(self, a2, a3, 0);
+    int result = ProtoAriesPeek(ref, type, subtype, 0);
     if (result >= 0)
     {
         if (size > result)
             size = result;
         if (out)
-            memcpy(out, self->recvBuf + 0xc, size);
-        self->recvLen = 0;
-        self->received = 0;
+            memcpy(out, ref->recvBuf + 0xc, size);
+        ref->recvLen = 0;
+        ref->received = 0;
     }
     return result;
 }

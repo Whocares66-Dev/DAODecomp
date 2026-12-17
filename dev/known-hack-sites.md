@@ -685,6 +685,13 @@ Names:
 - ErfSource.cpp `noinline vector<Resource>::empty()`: ErfSource::LoadDirectory 0x004D16B0 compiles byte-identically with
   `resources.IsEmpty()`, but the target 0x00648C30 is named `std::vector<Math::CollisionOutputParameter>::empty`.
 
+Engine list members (each removal measured): FileAccess.cpp `list<DirectoryEntry>::push_back` (FindFiles 0x004C97C0),
+GdaStore.cpp the `ECString` cursor `pair()` (LoadEnvironmentTables 0x004E0EA0), the `Entry *` cursor `pair()` (the
+unannotated `ECList<Entry *>::front` 0x00697BF0, 21 bytes), `list<Entry *>::push_back` and `size` (GetEntry
+0x004E1140, ReleaseReference 0x004E1210), M2DA.cpp the cursor `pair()` (AddMatchingParts 0x004ECC90), ResMan.cpp the
+cursor `pair()` (ListNames, ResolveFilePath, LoadRimTextures, FindResource) and `list<ResourceSource *>::push_back`
+(IndexSourceByType 0x004C7C50).
+
 Shared header or class:
 - File.cpp `template <> inline __declspec(noinline) Map<unsigned int, Gff4::Block *>::Begin` 0x004D9840: out of line in the exe
   while Map.h defines it in the class.
@@ -748,7 +755,10 @@ Shared header or class:
 - CVirtualMachine.cpp `__forceinline GrowArrayForElement` under `#pragma inline_depth(0)` for the six typed writes in
   `CVirtualMachineStack::WriteArrayElement` 0x00A2EC20: all six call `size()` at 0x0067D390 and use the
   single-argument `resize` when growing. Without the inline-depth limit VC8 calls the two-argument overload. The
-  switch itself matches directly in WriteArrayElement.
+  switch itself matches directly in WriteArrayElement. With the engine members (`if (element >= array.GetSize())
+  array.Resize(element + 1);`, no pragma) the body has 0 differing bytes, but 0x0067D390 is named
+  `std::vector<unsigned int>::size` and the float array's target 0x00534B10 `std::vector<float>::resize`; as plain
+  `inline` that helper is called.
 
 Helpers the exe expands:
 - ScriptCommand.cpp `static __forceinline DescribeName`, `EffectObjectId`, `DescribeNumericFields`,
@@ -790,6 +800,10 @@ Not explained:
   changes nothing; vidPnSourceId without its initializer changes the whole body (515).
 
 ## src/ThirdParty_DirtySDK
+
+Helpers the exe expands:
+- ProtoAries.cpp `static __forceinline WriteHeader12` (three packet headers in ProtoAriesUpdate 0x00446280): as plain
+  `inline` it is called (1135 bytes against 1163).
 
 Not explained:
 - TagField.cpp TagFieldReserve 0x00443FC0, `volatile nameArg` and the `field` struct: the exe loads `name` into ebp in
@@ -990,6 +1004,19 @@ Not explained:
   out of line (711 bytes differ).
 - CCObject.h `__forceinline DeliverNamedEvent` (ECString by value; six call sites in four units, all expanded in the
   exe): kept as a helper.
+- ResRef.h `__forceinline ResRef(const char *, unsigned char)` (CResGFF::ReadFieldCResRef 0x00A37130, its one caller):
+  as plain `inline` the constructor is called and the body has 0 differing bytes, but the call target 0x00A29E70 is
+  named `ResRef::Set` (the constructor's body folds with Set's).
+- ECFileAccess/Aliases.h `__forceinline Entry()` and `noinline AliasNode()`: the node as two strings (name, path) with
+  `AliasNode()` defined out of line in Aliases.cpp matches Aliases.cpp, and the constructor body equals the exe's
+  0x005B6E30 (`std::pair<ECString, ECString>::pair`, with which it folds), but the header's declaration count drops
+  and FloatyLayer::Update 0x0063E5B0, ForScript_PreloadCharGen 0x007C0480 and BuildPrimitiveBlueprint 0x00557590 flip
+  (4 bytes each). Keeping `Entry` with a plain constructor and the node constructor out of line: PreloadCharGen still
+  flips, and the node constructor calls `Entry()` (8 bytes differ at 0x005B6E30). `std::pair` as the entry: the node
+  constructor calls the pair constructor instead of being it.
+- CBWCXor.h `__forceinline XorInPlace`, `XorBuffer`: as plain `inline` both are called (Encrypt 0x004EEF80 is 5 bytes
+  against 95, EncryptInPlace 0x004EEFE0 5 against 81). Each has two callers (Encrypt / Decrypt and the two in-place
+  members, folded to one address each).
 
 ## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)
 

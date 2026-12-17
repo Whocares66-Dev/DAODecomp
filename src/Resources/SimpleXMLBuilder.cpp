@@ -95,7 +95,7 @@ void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
 // FUNCTION: 0x008522C0 XMLParser2::SimpleXMLBuilder::`scalar deleting destructor'
 
 // FUNCTION: 0x008522E0
-XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(const ECBase::ECString &name, bool fromResources, void *arg3)
+XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(const ECBase::ECString &name, bool fromResources, void *)
     : SimpleXMLBuilderHelper(name, fromResources), XMLBuilderBase(xmlParser), text(name), stack(0)
 {
 }

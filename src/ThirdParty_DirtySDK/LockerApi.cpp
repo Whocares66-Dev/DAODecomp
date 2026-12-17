@@ -878,9 +878,9 @@ unsigned LockerApiGetError(LockerApiRef *locker)
 }
 
 // FUNCTION: 0x00A1DF70
-int FUN_00A1DF70(LockerApiRef *param_1)
+int FUN_00A1DF70(LockerApiRef *locker)
 {
-    if (param_1->state != 0)
+    if (locker->state != 0)
         return 0;
     return -1;
 }
