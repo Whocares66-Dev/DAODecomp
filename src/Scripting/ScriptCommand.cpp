@@ -2999,7 +2999,7 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie,
 // FUNCTION: 0x00652600
 void MapLocation::SetLocName(LocString *update)
 {
-    update->CopyTo(name.GetValueAddress());
+    static_cast<LocString &>(*name.GetValueAddress()) = *update;
     name.NotifyObservers();
 }
 
@@ -3039,7 +3039,7 @@ void AutoLevelUpMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x00652730
 void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
 {
-    hint->CopyTo(loadingText.GetValueAddress());
+    static_cast<LocString &>(*loadingText.GetValueAddress()) = *hint;
     loadingText.NotifyObservers();
 }
 

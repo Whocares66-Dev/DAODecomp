@@ -786,7 +786,7 @@ CCItem *CCPlaceable::FindItemByTag(ECBase::ECString *tag)
 void CCPlaceable::ForScript_SetLocName(const LocString &locName)
 {
     nameAttribute.Set(locName);
-    locName.CopyTo(placeableName.GetValueAddress());
+    static_cast<LocString &>(*placeableName.GetValueAddress()) = locName;
     placeableName.NotifyObservers();
 }
 

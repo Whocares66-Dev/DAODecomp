@@ -33,19 +33,6 @@ class LocString
     unsigned char tlkFlag;          // +0x24
     mutable unsigned char hasText;  // +0x25
     unsigned char isLiteral;        // +0x26
-
-    // The implicit assignment's member-wise copy, for destinations held as a TlkString
-    // (an attribute's value), which the implicit assignment does not accept.
-    LocString *CopyTo(LocString *d) const
-    {
-        d->resolved = resolved;
-        d->stringId = stringId;
-        d->text = text;
-        d->tlkFlag = tlkFlag;
-        d->hasText = hasText;
-        d->isLiteral = isLiteral;
-        return d;
-    }
 };
 
 // Copies a localised string member by member (the stored text, not a resolve).

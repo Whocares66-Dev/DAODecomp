@@ -1309,7 +1309,7 @@ void CodexEntry::SetDescription(unsigned int index, const LocString &text, bool 
     {
         array->Resize(index + 1);
     }
-    text.CopyTo((*array)[index].GetValueAddress());
+    static_cast<LocString &>(*(*array)[index].GetValueAddress()) = text;
     *locked.GetValueAddress() = false;
     if (markUpdated)
     {
@@ -2372,7 +2372,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
     GUI::GUILoading *loading = GUI::GUILoading::FromSystem(*g_clientExoApp->guiSystem);
     if (loading != 0)
     {
-        storyText.CopyTo(loading->loadingText.GetValueAddress());
+        static_cast<LocString &>(*loading->loadingText.GetValueAddress()) = storyText;
         loading->loadingText.NotifyObservers();
     }
 }

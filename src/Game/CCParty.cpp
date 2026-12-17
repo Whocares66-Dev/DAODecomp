@@ -1061,7 +1061,7 @@ void CCParty::ForScript_SetFollowerApprovalDescription(unsigned int id, const Lo
     {
         if ((*arr)[i] && (*arr)[i]->objectId.Get() == id)
         {
-            src.CopyTo((*arr)[i]->desc.GetValueAddress());
+            static_cast<LocString &>(*(*arr)[i]->desc.GetValueAddress()) = src;
             break;
         }
     }
