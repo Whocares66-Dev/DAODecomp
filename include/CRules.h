@@ -25,7 +25,6 @@ class CRules
 {
   public:
     virtual ~CRules(); // slot 0, 0x00A2CE50
-    static bool __stdcall GetStringByRowId(int tableId, int rowId, int columnId, void *outString);
     void PurgeUnused();
     void Load();
     void Reload(); // 0x00A2CE70
