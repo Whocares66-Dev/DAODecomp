@@ -148,6 +148,9 @@ float s_lodFactorSquared = 1.0f;    // 0x00BF73F8
 } // namespace SpeedTree
 
 float g_cutoffFade = 1.0f; // 0x00BF73FC
+// SpeedTreeLibrary::UpdateWinds runs only while it is set (0x00BF7400): in the unit's plain .data block between
+// g_cutoffFade and g_treeColorLevelTint, so it is file-scope, not a static local to UpdateWinds.
+static bool g_windsEnabled = true;
 
 Renderer::ICameraInternal *g_speedTreeCamera;
 
@@ -1575,8 +1578,7 @@ void __cdecl SpeedTree::GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInsta
 // FUNCTION: 0x0052ED90
 void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
 {
-    static bool s_windsEnabled = true;
-    if (!s_windsEnabled)
+    if (!g_windsEnabled)
         return;
     windTime += dt;
     for (unsigned i = 0; i < 5; i++)
