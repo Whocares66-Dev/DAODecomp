@@ -1258,7 +1258,7 @@ bool LockerManager::Connect()
     }
     if (!(lockerUrl.size() != 0 && lockerUrl.size() <= 0x100 && FUN_0041E250() != 0 &&
           FUN_0041E250()->GetManager5() != 0 && FUN_0041E250()->GetManager5()->GetCurrentUser() != 0 &&
-          FUN_0041E250()->vf54() != 0))
+          FUN_0041E250()->GetDomainPartition() != 0))
     {
         if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
         {
@@ -1273,7 +1273,7 @@ bool LockerManager::Connect()
         return false;
     }
     const char *name = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk04();
-    FUN_0041E250()->vf54()->Format(buf);
+    FUN_0041E250()->GetDomainPartition()->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.userName, name, 0x40);
     ATL::CW2AEX<128> conv(lockerUrl.c_str());

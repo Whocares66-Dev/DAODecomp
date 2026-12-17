@@ -94,7 +94,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
     virtual Fesl::UserManager *GetManager5();                // slot 18, 0x0042FA00
     virtual void *GetManager8();                             // slot 19, 0x0042FA10
     virtual void *GetManager2();                             // slot 20, 0x0086E0F0
-    virtual Fesl::DomainPartition *vf54();                   // slot 21, 0x0041E2B0
+    virtual Fesl::DomainPartition *GetDomainPartition();     // slot 21, 0x0041E2B0
     virtual Fesl::TitleParametersImpl *GetTitleParameters(); // slot 22, 0x0042F920
     virtual void RemoveRegistrations(int value);             // slot 23, 0x00430B70
     virtual Fesl::AchievementService *GetService1();         // slot 24 (folded getter of +0x70)

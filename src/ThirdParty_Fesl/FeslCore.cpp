@@ -1706,7 +1706,7 @@ Fesl::TransactionTransport::~TransactionTransport()
 }
 
 // FUNCTION: 0x0041E2B0
-Fesl::DomainPartition *ServiceHubImpl::vf54()
+Fesl::DomainPartition *ServiceHubImpl::GetDomainPartition()
 {
     if (hostResolver != 0)
         return hostResolver->GetDomainPartition();

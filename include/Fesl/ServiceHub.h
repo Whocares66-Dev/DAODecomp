@@ -45,7 +45,7 @@ class ServiceHub
     virtual UserManager *GetManager5() = 0;
     virtual void *GetManager8() = 0;
     virtual void *GetManager2() = 0;
-    virtual DomainPartition *vf54() = 0;
+    virtual DomainPartition *GetDomainPartition() = 0;
     virtual TitleParametersImpl *GetTitleParameters() = 0;
     virtual void RemoveRegistrations(int value) = 0; // slot 23 (::ServiceHubImpl: 0x00430B70)
 };
