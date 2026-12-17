@@ -45,11 +45,11 @@ class PhysicsManager : public IPhysicsManager
     virtual bool Lock(bool wait);                // slot 2, 0x00818680 (ret 4): the mutex at +4
                                                  // with timeout -1 (wait) or 0
     virtual bool Unlock();                       // slot 3, 0x008186B0: the mutex's Unlock
-    virtual bool Initialize(bool buildSphere,
-                            bool lockAfter); // slot 4, 0x00819420 (ret 8); parameter meanings
-                                             // INFERRED from their uses (arg1 -> slot 17
-                                             // ConnectRemoteDebugger is tested at 0x008194F8,
-                                             // arg2 -> GetGeodesicSphere at 0x00819528)
+    virtual bool Initialize(bool connectRemoteDebugger,
+                            bool buildGeodesicSphere); // slot 4, 0x00819420 (ret 8): the first is
+                                                       // tested before slot 17 ConnectRemoteDebugger
+                                                       // (0x008194F8), the second before
+                                                       // GetGeodesicSphere (0x00819528)
     virtual bool Shutdown();                 // slot 5, 0x00818CC0
     virtual PhysicsWorld *CreateWorld();     // slot 6, 0x00818CF0: new 0x24-byte PhysicsWorld(sdk)
     virtual EC::ITimer *GetTimer();          // slot 7, 0x004431A0 (shared stub: mov eax,[ecx+0x30]; ret),

@@ -399,7 +399,7 @@ Physics::PhysicsManager::PhysicsManager()
 }
 
 // FUNCTION: 0x00819420
-bool Physics::PhysicsManager::Initialize(bool buildSphere, bool lockAfter)
+bool Physics::PhysicsManager::Initialize(bool connectRemoteDebugger, bool buildGeodesicSphere)
 {
     if (initialized == true)
         return true;
@@ -413,13 +413,13 @@ bool Physics::PhysicsManager::Initialize(bool buildSphere, bool lockAfter)
         sdk->setParameter(NX_VISUALIZE_COLLISION_SHAPES, 1.0f);
         sdk->setParameter(NX_VISUALIZE_CLOTH_SLEEP, 1.0f);
         foundationSdk = NxGetFoundationSDK();
-        if (buildSphere)
+        if (connectRemoteDebugger)
             ConnectRemoteDebugger();
         if (foundationSdk != 0)
         {
             if (NxInitCooking(PhysicsAllocator::Get(), &outputStream) == true)
             {
-                if (lockAfter)
+                if (buildGeodesicSphere)
                     GetGeodesicSphere();
                 initialized = true;
                 return true;
