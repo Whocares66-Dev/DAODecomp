@@ -18,12 +18,12 @@
 extern CRules *g_rules;
 
 // MovementController tuning constants in .rdata (0x00B5969C..0x00B596B8; 0x00B59698 is EPSILON from
-// Vector3f.h and 0x00B596AC is kMovementTurnDoneDegrees in GameConstants.cpp). External linkage keeps the
-// non-COMDAT .rdata block intact as in DAOrigins.exe.
+// Vector3f.h). External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kMovementMinTolerance = 0.01f;       // 0x00B5969C
 extern const float kMovementWaypointAdvanceDist = 0.5f; // 0x00B596A0
 extern const float kMovementMinTurnSeconds = 0.12f;     // 0x00B596A4
 extern const float kMovementMaxTurnSeconds = 0.4f;      // 0x00B596A8
+extern const float kMovementTurnDoneDegrees = 1.0f;     // 0x00B596AC (CSSubActionHandler::TurnToward)
 extern const float kMovementSpeedAccelRate = 8.0f;      // 0x00B596B0
 extern const float kMovementSlopePenalty = 0.65f;       // 0x00B596B4
 extern const float kMovementFacingEpsilon = 1e-6f;      // 0x00B596B8
