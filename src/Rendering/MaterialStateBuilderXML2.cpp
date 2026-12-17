@@ -12,10 +12,8 @@
 #include <limits>
 #include <wchar.h>
 
-// ECString.cpp provides the out-of-line PoolString assignment and constructor.
+// ECString.cpp provides the out-of-line PoolString assignment (0x004C1F20).
 extern template ECBase::PoolString &ECBase::PoolString::assign(const wchar_t *, ECBase::PoolString::size_type);
-extern template std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                  ECMemory::StringAllocator<wchar_t> >::basic_string(const wchar_t *);
 
 namespace Graphics
 {
