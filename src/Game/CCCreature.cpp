@@ -346,7 +346,34 @@ static inline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &params)
 // FUNCTION: 0x005066E0 ECBase::ECHashMap<ECBase::ECString,Resources>::Contains
 template bool SoundSetMap::Contains(const ECBase::ECString &key);
 
-extern int g_timeBeforeDecay;
+// CCCreature's plain .data, in the exe's order (0x00C021B8..0x00C02223): file-scope variables, not statics local to
+// their readers, since they lie in the unit's plain data block in an order unlike their readers' (a function's local
+// static is a COMDAT of its own, emitted in function order after the plain data); g_timeBeforeDecay is also read by
+// CCModule and the script commands, g_glowColorFriendly by GameModePartyPicker's tint.
+static const char *g_bodyBagTemplateResRef = "gen_ip_bodybag"; // 0x00C021B8 (ForScript_SpawnBodyBag)
+int CCCreature::s_stealthCrustVfxId = 90284;                   // 0x00C021BC
+static unsigned char g_throttleUpdates = 1;                    // 0x00C021C0 (ThrottleUpdate)
+int g_timeBeforeDecay = 60000;                                 // 0x00C021C4
+int CCCreature::s_corpseFadeMs = 2000;                         // 0x00C021C8
+int CCCreature::s_corpseDecayStepMs = 1500;                    // 0x00C021CC
+static float g_twitchCountdownSpreadFraction = 0.5f;           // 0x00C021D0 (ResetTwitchCountdown)
+static int g_syncAlignAttachPointEnabled = 1;                  // 0x00C021D4 (OnAttachPointEvent)
+static float g_terrainTiltMinLimitDegrees = 60.0f;             // 0x00C021D8 (UpdateTerrainTilt)
+static float g_terrainTiltMaxRate = 720.0f;                    // 0x00C021DC
+static float g_terrainTiltMinRate = 180.0f;                    // 0x00C021E0
+static float g_bodyTiltRateScaleMode2 = 0.2f;                  // 0x00C021E4 (UpdateBodyTilt)
+static float g_bodyTiltRateScaleMode1 = 0.8f;                  // 0x00C021E8
+static float g_bodyTiltRateScaleRootMotion = 0.1f;             // 0x00C021EC
+static int g_weaponDrawDelayMinMs = 0;                         // 0x00C353B8 (.bss; EnterCombat)
+static int g_weaponDrawDelayMaxMs = 100;                       // 0x00C021F0
+static int g_weaponSheatheDelayMinMs = 1000;                   // 0x00C021F4 (LeaveCombat)
+static int g_weaponSheatheDelayMaxMs = 3000;                   // 0x00C021F8
+static float g_combatApproachSlack = 1.5f;                     // 0x00C021FC (IsWithinCombatApproachRange)
+static volatile float g_combatApproachRangeExtra = 0.25f;      // 0x00C02200
+static float g_meleeRingOffsetLimit = 0.5f;                    // 0x00C02204 (CreateMeleeRings)
+static float g_deathblowSyncMaxDistance = 1.5f;                // 0x00C02208 (FindDeathblowSyncPlacement)
+static float g_glowColorHostile[3] = {130.0f / 255.0f, 40.0f / 255.0f, 40.0f / 255.0f}; // 0x00C0220C (SetGlow)
+float g_glowColorFriendly[3] = {120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f};      // 0x00C02218
 
 namespace Physics
 {
@@ -568,8 +595,7 @@ void CCCreature::StopAllSounds()
 // FUNCTION: 0x0069E5B0
 bool CCCreature::OnAttachPointEvent(AnimEvent *event)
 {
-    static int s_syncAlignAttachPointEnabled = 1;
-    if (syncAlign.partnerId != -1 && s_syncAlignAttachPointEnabled != 0)
+    if (syncAlign.partnerId != -1 && g_syncAlignAttachPointEnabled != 0)
     {
         bool flag = event->type == 0x25;
         const wchar_t *str = event->value;
@@ -2186,8 +2212,6 @@ float CCCreature::GetHeight(bool a)
 // FUNCTION: 0x006A1B80
 void CCCreature::SetGlow(int mode)
 {
-    static float s_glowColorHostile[3] = {130.0f / 255.0f, 40.0f / 255.0f, 40.0f / 255.0f};
-    static float s_glowColorFriendly[3] = {120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f};
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
@@ -2198,9 +2222,9 @@ void CCCreature::SetGlow(int mode)
             return;
         case 1:
             if (isHostile.Get())
-                anim->SetTintColor((const Vector3 *)s_glowColorHostile, false);
+                anim->SetTintColor((const Vector3 *)g_glowColorHostile, false);
             else
-                anim->SetTintColor((const Vector3 *)s_glowColorFriendly, false);
+                anim->SetTintColor((const Vector3 *)g_glowColorFriendly, false);
             return;
         }
     }
@@ -3047,7 +3071,6 @@ int CCCreature::IsImmortal()
 // FUNCTION: 0x006A3780
 int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
 {
-    static float s_deathblowSyncMaxDistance = 1.5f;
     int chosen = 0;
     int row = 0;
     if (target->appearance != 0)
@@ -3070,7 +3093,7 @@ int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
         Math::Vector4f off;
         off.v = _mm_sub_ps(_mm_add_ps(target->position.v, scaled.v), position.v);
         float d = off.x * off.x + off.y * off.y + off.z * off.z;
-        float maxDistanceSquared = s_deathblowSyncMaxDistance * s_deathblowSyncMaxDistance;
+        float maxDistanceSquared = g_deathblowSyncMaxDistance * g_deathblowSyncMaxDistance;
         if (d < maxDistanceSquared && best > d)
         {
             best = d;
@@ -3646,7 +3669,6 @@ bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
 // FUNCTION: 0x006A5200
 bool CCCreature::ThrottleUpdate(float *dt)
 {
-    static unsigned char s_throttleUpdates = 1;
     UpdateModelOnScreen();
     if (timeSinceFullUpdate < 0.0f)
     {
@@ -3657,7 +3679,7 @@ bool CCCreature::ThrottleUpdate(float *dt)
         timeSinceFullUpdate = *dt + timeSinceFullUpdate;
         if (!modelOnScreen)
         {
-            if (!isInParty.Get() && s_throttleUpdates)
+            if (!isInParty.Get() && g_throttleUpdates)
             {
                 float threshold = 0.5f;
                 int lod = GetModelLodLevel();
@@ -3881,7 +3903,6 @@ void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
 // FUNCTION: 0x006A59D0
 void CCCreature::ResetTwitchCountdown(int initial)
 {
-    static float s_twitchCountdownSpreadFraction = 0.5f;
     int base;
     if (g_clientExoApp->GetGameMode() != ScriptConst::GM_GUI)
     {
@@ -3903,7 +3924,7 @@ void CCCreature::ResetTwitchCountdown(int initial)
         base = CRules::GetGlobalFloat(0xf, 0x3fc13de1, 0.0f);
     }
     if (base > 0)
-        idleTwitchCountdown = rand() % static_cast<int>(base * s_twitchCountdownSpreadFraction) + base;
+        idleTwitchCountdown = rand() % static_cast<int>(base * g_twitchCountdownSpreadFraction) + base;
     else
         idleTwitchCountdown = 0;
     idleTwitchCountdown += initial;
@@ -4597,9 +4618,6 @@ template <class T> static inline T TiltLerp(const T &from, const T &to, float t)
 // FUNCTION: 0x006A7520
 void CCCreature::UpdateTerrainTilt()
 {
-    static float s_terrainTiltMinLimitDegrees = 60.0f;
-    static float s_terrainTiltMaxRate = 720.0f;
-    static float s_terrainTiltMinRate = 180.0f;
     int gameMode = g_clientExoApp->GetGameMode();
     if (gameMode == ScriptConst::GM_CUTSCENE || gameMode == ScriptConst::GM_DIALOG || !placementDirty)
         return;
@@ -4608,10 +4626,10 @@ void CCCreature::UpdateTerrainTilt()
     TerrainTilt tilt = cachedTilt;
     if (GdaTables::GetAnimState(GetPlayingAnimation()) == 1)
     {
-        if (!(tilt.pitchLimit > s_terrainTiltMinLimitDegrees))
-            tilt.pitchLimit = s_terrainTiltMinLimitDegrees;
-        if (!(tilt.rollLimit > s_terrainTiltMinLimitDegrees))
-            tilt.rollLimit = s_terrainTiltMinLimitDegrees;
+        if (!(tilt.pitchLimit > g_terrainTiltMinLimitDegrees))
+            tilt.pitchLimit = g_terrainTiltMinLimitDegrees;
+        if (!(tilt.rollLimit > g_terrainTiltMinLimitDegrees))
+            tilt.rollLimit = g_terrainTiltMinLimitDegrees;
         tilt.mode = 1;
     }
     CCArea *area = GetArea();
@@ -4693,10 +4711,10 @@ void CCCreature::UpdateTerrainTilt()
         float curRoll = Quaternion::Roll(q);
         float t = fabsf(pitch - curPitch);
         t = t / 180.0f < 1.0f ? t / 180.0f : 1.0f;
-        bodyTiltRateA = TiltLerp(s_terrainTiltMinRate, s_terrainTiltMaxRate, t);
+        bodyTiltRateA = TiltLerp(g_terrainTiltMinRate, g_terrainTiltMaxRate, t);
         t = fabsf(roll - curRoll);
         t = t / 180.0f < 1.0f ? t / 180.0f : 1.0f;
-        bodyTiltRateB = TiltLerp(s_terrainTiltMinRate, s_terrainTiltMaxRate, t);
+        bodyTiltRateB = TiltLerp(g_terrainTiltMinRate, g_terrainTiltMaxRate, t);
     }
     placementDirty = false;
 }
@@ -4704,17 +4722,14 @@ void CCCreature::UpdateTerrainTilt()
 // FUNCTION: 0x006A7AE0
 void CCCreature::UpdateBodyTilt(float dt)
 {
-    static float s_bodyTiltRateScaleMode2 = 0.2f;
-    static float s_bodyTiltRateScaleMode1 = 0.8f;
-    static float s_bodyTiltRateScaleRootMotion = 0.1f;
     UpdateTerrainTilt();
     float rate = 1.0f;
     if (movementController.state == 2)
-        rate = s_bodyTiltRateScaleMode2;
+        rate = g_bodyTiltRateScaleMode2;
     else if (movementController.state == 1)
-        rate = s_bodyTiltRateScaleMode1;
+        rate = g_bodyTiltRateScaleMode1;
     else if (movementController.state == 0 && IsRootMotionClipHeld())
-        rate = s_bodyTiltRateScaleRootMotion;
+        rate = g_bodyTiltRateScaleRootMotion;
     float pitch, roll, yaw;
     Quaternion q;
     animBase->GetOrientation(&q);
@@ -4900,8 +4915,6 @@ void CCCreature::SetCombatTrees(int on)
 // FUNCTION: 0x006A8380
 bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Vector4f *tpos, bool checkFacing)
 {
-    static float s_combatApproachSlack = 1.5f;
-    static volatile float s_combatApproachRangeExtra = 0.25f;
     bool result = false;
     if (IsInCombat())
     {
@@ -4933,9 +4946,9 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                 }
                 if (!HasRangedWeapon())
                 {
-                    extra = s_combatApproachSlack;
+                    extra = g_combatApproachSlack;
                     if (movementController.hasMoveTarget != 0)
-                        extra = s_combatApproachRangeExtra + extra;
+                        extra = g_combatApproachRangeExtra + extra;
                     radius = extra + radius + PersonalSpace();
                     radius = radius * radius;
                     float d = Math::Vector4f::DistanceSquared(&tp, &this->position);
@@ -5420,7 +5433,6 @@ int Pathfinding::Path::GetPointCount()
 // FUNCTION: 0x006A91E0
 void CCCreature::ForScript_SpawnBodyBag(bool flag)
 {
-    static const char *s_bodyBagTemplateResRef = "gen_ip_bodybag";
     unsigned int none = 0xffffffff;
     if (GetDecayBehaviour() == 3)
     {
@@ -5444,7 +5456,7 @@ void CCCreature::ForScript_SpawnBodyBag(bool flag)
     CCArea *area = GetArea();
     if (area != 0)
     {
-        ResRef resref(static_cast<const ECBase::ECString &>(s_bodyBagTemplateResRef));
+        ResRef resref(static_cast<const ECBase::ECString &>(g_bodyBagTemplateResRef));
         CCPlaceable *obj;
         if (bodyBagId == none)
         {
@@ -6278,17 +6290,15 @@ void CCCreature::ResetPooledCreature()
 // FUNCTION: 0x006ABA40
 void CCCreature::EnterCombat()
 {
-    static int s_weaponDrawDelayMinMs = 0;
-    static int s_weaponDrawDelayMaxMs = 100;
     if (ForScript_IsHumanoid())
     {
         if (!combatData->WeaponsDrawn())
         {
             if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID)
             {
-                int minMs = s_weaponDrawDelayMinMs;
+                int minMs = g_weaponDrawDelayMinMs;
                 int delay = (minMs <= 0 ? 0 : -1) & minMs;
-                int span = s_weaponDrawDelayMaxMs - minMs;
+                int span = g_weaponDrawDelayMaxMs - minMs;
                 if (span > 0)
                     delay += rand() % span;
                 CDataArrays *arr = new CDataArrays();
@@ -6323,8 +6333,6 @@ void CCCreature::EnterCombat()
 // FUNCTION: 0x006ABBF0
 void CCCreature::LeaveCombat()
 {
-    static int s_weaponSheatheDelayMinMs = 1000;
-    static int s_weaponSheatheDelayMaxMs = 3000;
 
     combatData->attackTargetId = -1;
     bool humanoid = ForScript_IsHumanoid();
@@ -6351,9 +6359,9 @@ void CCCreature::LeaveCombat()
             }
             else
             {
-                int minMs = s_weaponSheatheDelayMinMs;
+                int minMs = g_weaponSheatheDelayMinMs;
                 int delay = ((minMs <= 0) - 1) & minMs;
-                int range = s_weaponSheatheDelayMaxMs - minMs;
+                int range = g_weaponSheatheDelayMaxMs - minMs;
                 if (range > 0)
                     delay += rand() % range;
                 CDataArrays *arr = new CDataArrays();
@@ -6491,7 +6499,6 @@ bool CCCreature::IsPerceivingHostiles()
 void CCCreature::CreateMeleeRings()
 {
     static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
-    static float s_meleeRingOffsetLimit = 0.5f;
     meleeRings.Destroy();
     unsigned int appearanceType = appearance->appearanceType;
     float radius = PersonalSpace();
@@ -6505,7 +6512,7 @@ void CCCreature::CreateMeleeRings()
     g_rules->GetBool(2, appearanceType, 0x7acd13ee, &updateAlways);
 
     // 0.6f is the .rdata constant at 0x00B0F500 (CCCreature::s_bodyRadiusScale)
-    ringOffset = __min(__max(ringOffset, -s_meleeRingOffsetLimit), s_meleeRingOffsetLimit) * 0.6f;
+    ringOffset = __min(__max(ringOffset, -g_meleeRingOffsetLimit), g_meleeRingOffsetLimit) * 0.6f;
 
     MeleeRing *ring = meleeRings.At(0);
     ring->radius = radius + 1.2f;
@@ -13113,12 +13120,6 @@ unsigned int CCCreature::GetOwnerId()
 {
     return CGameObject_data.Get();
 }
-
-// CCCreature's plain .data, in the exe's order (0x00C021B8..0x00C021CC).
-int CCCreature::s_stealthCrustVfxId = 90284;
-int g_timeBeforeDecay = 60000;
-int CCCreature::s_corpseFadeMs = 2000;
-int CCCreature::s_corpseDecayStepMs = 1500;
 
 // FUNCTION: 0x00AD1450 `dynamic initializer for 'CCCreature::s_tintMaskColoursParamName''
 // FUNCTION: 0x00AD70A0 `dynamic atexit destructor for 'CCCreature::s_tintMaskColoursParamName''

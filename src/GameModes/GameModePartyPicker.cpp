@@ -1449,12 +1449,11 @@ void GameModePartyPicker::Enter()
 
 float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
 
-// The friendly glow colour (120, 100, 50) / 255: the exe keeps it as static data (0x00C02218) and copies it into the
-// tint at start-up.
-Vector3 DAT_00c02218(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
+// The creature's friendly glow colour (CCCreature.cpp, 0x00C02218), copied into the tint at start-up.
+extern float g_glowColorFriendly[3];
 
 // FUNCTION: 0x00AD29E0 `dynamic initializer for 'GameModePartyPicker::s_mouseOverTint''
-Vector3 GameModePartyPicker::s_mouseOverTint(DAT_00c02218);
+Vector3 GameModePartyPicker::s_mouseOverTint(g_glowColorFriendly[0], g_glowColorFriendly[1], g_glowColorFriendly[2]);
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool GameModePartyPicker::RunsWorld()

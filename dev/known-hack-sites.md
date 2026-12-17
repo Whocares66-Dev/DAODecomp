@@ -272,8 +272,9 @@ Not explained:
   `cmp esi,4` branch). Early `return false`, nested return, one combined condition, a `bool any`: 17 to 148.
 - CCCreature.cpp IsWithinCombatApproachRange 0x006A8380, `_ReadBarrier` before the facing subtraction (4 bytes, xmm0 /
   xmm1 swapped; a direct `_mm_sub_ps(tp.v, position.v)` and the other load order do not help) and
-  `volatile s_combatApproachRangeExtra` (11 bytes): the exe stores the slack to `extra` and on the move-target path
-  loads the static first (`fld [rangeExtra]; fadd [extra]; fstp [extra]`). With a plain static VC8 keeps the slack on
+  `volatile g_combatApproachRangeExtra` (11 bytes; the same as a function-local or a file-scope static): the exe stores
+  the slack to `extra` and on the move-target path loads the static first (`fld [rangeExtra]; fadd [extra]; fstp
+  [extra]`). With a plain static VC8 keeps the slack on
   the x87 stack across the branch (`fst [extra]; je; fadd [rangeExtra]`): the local-first operand order of
   dev/compiler_tips.md, "x87 operand order". The target position built by `Math::Vector4f tp(x, y, z)` gives the same
   bytes as the three member stores; `tp = Math::Vector4f(...)` for the ring centre calls `operator=` (325).
