@@ -57,7 +57,7 @@ bool CRoom::SeesRoom(CRoom *otherRoom)
 }
 
 // FUNCTION: 0x00A28600
-bool __cdecl ECMemory::AllocateSubPools(int a, int b, int *idA, int *idB, void *extra)
+bool __cdecl ECMemory::AllocateSubPools(int a, int b, int *idA, int *idB, const ECBase::ECString *name)
 {
     *idA = -1;
     *idB = -1;
