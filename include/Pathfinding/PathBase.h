@@ -33,7 +33,6 @@ class PathBase
 
     bool hasValidSearch;                     // +0x0
     bool routeSearchDone;                    // +0x1
-    char pad_0002[0x2];                      // +0x2 unproven
     std::vector<unsigned int> abstractRoute; // +0x4: packed (block << 16 | entrance) nodes
     std::vector<unsigned int> superRoute;    // +0x14
     int stepCount;                           // +0x24
