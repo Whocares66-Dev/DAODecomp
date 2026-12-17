@@ -61,21 +61,7 @@ SmartData::IAttribute *SmartData::TokenManager::FindRoot(unsigned int key)
 
 // FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
 
-// FUNCTION: 0x005C6030
-SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
-{
-    text = other.text;
-    for (int i = 0; i < 9; ++i)
-    {
-        segs[i] = other.segs[i];
-    }
-    for (int i = 0; i < 9; ++i)
-    {
-        hashes[i] = other.hashes[i];
-    }
-    count = other.count;
-    return *this;
-}
+// FUNCTION: 0x005C6030 SmartData::TokenPath::operator=
 
 // FUNCTION: 0x005C6230
 SmartData::SmartObject *SmartData::TokenManager::GetObject(unsigned int key)
