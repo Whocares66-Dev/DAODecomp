@@ -29,8 +29,11 @@ class CursorTarget
     int scriptRequest;              // +0x54 (BeginScriptTargeting 0x0070BB70, GetAimTargetType
                                     // 0x0070ABE0)
     int unk58;                      // +0x58
-    int scriptArg3;                 // +0x5C (BeginScriptTargeting 0x0070BB70)
-    int scriptArg4;                 // +0x60 (BeginScriptTargeting 0x0070BB70)
-    int scriptArg5;                 // +0x64 (BeginScriptTargeting 0x0070BB70)
+    int scriptEventType;            // +0x5C (BeginScriptTargeting 0x0070BB70; DeliverTargetEvent 0x0070D8D0
+                                    // sets the event's type from it)
+    int scriptCallerId;             // +0x60 (BeginScriptTargeting 0x0070BB70; DeliverTargetEvent's
+                                    // DeliverNow caller)
+    int scriptTargetId;             // +0x64 (BeginScriptTargeting 0x0070BB70; DeliverTargetEvent's
+                                    // DeliverNow target)
     ECBase::ECString scriptName;    // +0x68
 };

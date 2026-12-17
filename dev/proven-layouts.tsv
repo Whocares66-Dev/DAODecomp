@@ -11185,9 +11185,9 @@ AbilityTargeting	0x50	4	int	caster	3	3	src/GameModes/0x0070BA30_GameModeExplore_
 AbilityTargeting	0x54	4	int	scriptRequest	2	2	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
 AbilityTargeting	0x54	4	?	scriptRequest	1	1	src/GameModes/0x00710F80_GameModeExplore_UpdateAim.cpp	used
 AbilityTargeting	0x58	4	int	unk58	1	0	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
-AbilityTargeting	0x5C	4	int	scriptArg3	1	1	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
-AbilityTargeting	0x60	4	int	scriptArg4	1	1	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
-AbilityTargeting	0x64	4	int	scriptArg5	1	1	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
+AbilityTargeting	0x5C	4	int	scriptEventType	1	1	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
+AbilityTargeting	0x60	4	int	scriptCallerId	1	1	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
+AbilityTargeting	0x64	4	int	scriptTargetId	1	1	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
 AbilityTargeting	0x68	28	std::wstring	scriptString	1	1	src/GameModes/0x0070BB70_GameModeExplore_BeginScriptTargeting.cpp	used
 AbilityTreeNode	0x0	16	?	children	1	1	src/Core/0x0062CDF0_AbilityTreeNode_FreeChildren.cpp	own
 AbilityTreeNode	0x0	12	?	children	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used

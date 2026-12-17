@@ -337,9 +337,9 @@ void CursorTarget::ResetAbilityTargeting()
     _mm_store_ps(&center.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
     _mm_store_ps(&direction.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
     scriptRequest = 0;
-    scriptArg3 = 0;
-    scriptArg4 = -1;
-    scriptArg5 = -1;
+    scriptEventType = 0;
+    scriptCallerId = -1;
+    scriptTargetId = -1;
     scriptName.Assign(L"");
 }
 
@@ -799,9 +799,9 @@ void GameModeExplore::BeginScriptTargeting(int request, float size, float, int e
     CursorTarget *t = &g_abilityTargeting;
     t->attr.Set(1);
     g_abilityTargeting.scriptRequest = request;
-    g_abilityTargeting.scriptArg3 = eventType;
-    g_abilityTargeting.scriptArg4 = callerId;
-    g_abilityTargeting.scriptArg5 = targetId;
+    g_abilityTargeting.scriptEventType = eventType;
+    g_abilityTargeting.scriptCallerId = callerId;
+    g_abilityTargeting.scriptTargetId = targetId;
     g_abilityTargeting.scriptName = name;
     g_abilityTargeting.size = size;
     g_abilityTargeting.length = 0.0f;
@@ -1761,14 +1761,14 @@ void CursorTarget::DeliverTargetEvent(int targetId, Math::Vector4f *point)
     CScriptEvent *evt = new CScriptEvent();
     unsigned int attr = creature->CGameObject_data.Get();
     evt->creator = attr;
-    evt->type = scriptArg3;
+    evt->type = scriptEventType;
     evt->SetObject(0, targetId);
     evt->SetVector(0, point);
     if (scriptName.size() != 0)
     {
         evt->ownScript = scriptName;
     }
-    g_clientExoApp->aiMaster->DeliverNow(scriptArg4, scriptArg5, 10, evt);
+    g_clientExoApp->aiMaster->DeliverNow(scriptCallerId, scriptTargetId, 10, evt);
 }
 
 bool GameModeExplore::HandleMessage(const ToggleTacticalCameraMessage &message)
