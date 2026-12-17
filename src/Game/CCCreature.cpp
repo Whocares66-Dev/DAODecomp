@@ -6400,15 +6400,15 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *structHandle, Gff4::
         InventoryFlagsGuard guard(2);
         // GOG 0x006ABE74 passes a single zero word. A missing field makes
         // GetStringById read beyond that word when it copies the default.
-        templateRes.CopyLowered(CResRef(
-            saveStruct->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>())));
+        templateRes = CResRef(
+            saveStruct->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>()));
         result = 1;
         if (LoadTemplate(&templateRes, true, 0) == 0 || LoadFromStruct(saveStruct) == 0)
             result = 0;
     }
     else if (templateReader != 0)
     {
-        templateRes.CopyLowered(templateReader->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
+        templateRes = templateReader->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef(""));
         if (success == 1 && templateRes.IsNotEqualNoCase("") != 0)
         {
             result = LoadTemplate(&templateRes, false, 0);
@@ -6422,7 +6422,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *structHandle, Gff4::
     ResRef dialog = templateReader->ReadFieldCResRef(structHandle, "DialogResRef", &success, ResRef(""));
     if (success != 0)
     {
-        resRef.CopyLowered(dialog);
+        resRef = dialog;
         dialogNotEmpty = dialog.IsNotEmpty() != 0;
     }
     modelBuildAllowed = savedAllowed;
@@ -12519,7 +12519,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     ResRef dlgRes = gff->ReadFieldCResRef(structHandle, "DialogResRef", &dialogSuccess, resRef);
     if (dialogSuccess != 0)
     {
-        resRef.CopyLowered(dlgRes);
+        resRef = dlgRes;
         dialogNotEmpty = resRef.IsNotEmpty() != 0;
     }
     if (flags == 2)

@@ -18,6 +18,8 @@ class ResRef : public CResRef
     {
     }
     ResRef(const char *name, unsigned char length);
+    // a CResRef assigns into a ResRef through CResRef::operator= 0x00A2A090
+    using CResRef::operator=;
     // 0x00A29E70: copies up to `length` characters of name, clearing the rest
     ResRef *Set(const char *name, unsigned char length);
     // 0x00A29EE0: assigns the NUL-terminated name to the string

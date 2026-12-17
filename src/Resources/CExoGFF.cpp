@@ -19,7 +19,7 @@ CExoGFF::~CExoGFF()
 CExoGFF::CExoGFF(const ResRef *filename, unsigned short type)
     : CResGFF(type, ECFileAccess::Aliases::Get()->GetExtensionForType(type).ToUpperAscii().c_str(), filename)
 {
-    ref68.CopyLowered(*filename);
+    ref68 = *filename;
     unkD0 = 0;
 }
 

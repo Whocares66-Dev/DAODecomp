@@ -602,7 +602,7 @@ int CCTrigger::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
     this->vf68();
     if (mode->block != 0)
     {
-        templateRef.CopyLowered(CResRef(mode->GetStringById(Gff4::FieldId::TemplateResRef, L"")));
+        templateRef = CResRef(mode->GetStringById(Gff4::FieldId::TemplateResRef, L""));
         if (templateRef.IsNotEmpty())
         {
             result = this->LoadTemplate(&templateRef, true, 0);
@@ -612,7 +612,7 @@ int CCTrigger::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
     else if (gff != 0)
     {
         int success;
-        templateRef.CopyLowered(gff->ReadFieldCResRef(gffStruct, "TemplateResRef", &success, ResRef("")));
+        templateRef = gff->ReadFieldCResRef(gffStruct, "TemplateResRef", &success, ResRef(""));
         if (success != 0)
         {
             result = this->LoadTemplate(&templateRef, false, 0);

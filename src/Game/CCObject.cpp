@@ -3084,7 +3084,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     SEffectsHolder *holder = this;
     holder->ReadFromSave(gff, handle, &effect);
     scriptVariables.ReadFromGff3(gff, handle, 1, (flags & 1) != 1);
-    resRef.CopyLowered(gff->ReadFieldCResRef(handle, "Conversation", &success, resRef));
+    resRef = gff->ReadFieldCResRef(handle, "Conversation", &success, resRef);
     return result;
 }
 

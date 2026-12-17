@@ -53,7 +53,7 @@ int CResRef::Equals(const CResRef *other)
 }
 
 // FUNCTION: 0x00A2A090
-CResRef CResRef::CopyLowered(const CResRef &src)
+CResRef CResRef::operator=(const CResRef &src)
 {
     for (unsigned i = 0; i < sizeof(name); ++i)
     {

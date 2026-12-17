@@ -2323,7 +2323,7 @@ void CCCreatureStats::SetQuickslot(int slot, int ability, ECBase::ECString tag, 
             }
             entry->abilityId = ability;
             entry->name = tag;
-            entry->resRef.CopyLowered(templ);
+            entry->resRef = templ;
             creatureAbilities->quickslotsDirty = true;
             if (oldAbility && GetAbilityType(oldAbility, 0) == 4 && !HasAbilitySource(oldAbility, &oldTag, -1))
             {

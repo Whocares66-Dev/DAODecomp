@@ -1175,7 +1175,7 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
     char *tag = fileTypeTag;
     memset(tag, ' ', sizeof(fileTypeTag));
     strncpy(tag, fileType.ToNarrow().c_str(), 3);
-    ref68.CopyLowered(*name);
+    ref68 = *name;
     ECBase::ECString base(name->ToCString());
     if (!ECFileAccess::Aliases::Get()->HasExtensionOfThree(&base))
     {

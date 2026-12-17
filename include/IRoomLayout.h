@@ -80,11 +80,11 @@ class IRoomLayout
   public:
     IRoomLayout(); // 0x00A29400
     // The name setter, inline: its by-value parameter is a CResRef of the
-    // caller, made from the room name and passed to CopyLowered
+    // caller, made from the room name and assigned to it
     // (EC::ChunkManager::LoadInteriorRooms 0x005C8F90, at esp+0x18).
     void SetName(CResRef value)
     {
-        name.CopyLowered(value);
+        name = value;
     }
     virtual ~IRoomLayout();                  // slot 0, 0x00A29290 (body 0x00A290xx)
     virtual bool IsLoaded() = 0;             // slot 1 (CRoom: folded return true 0x004137C0)
@@ -169,7 +169,7 @@ class IRoomLayout
                                        // LoadRml 0x005D3972 stores it
     ResRef name;                       // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
                                        // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
-                                       // lowers the room's name into it through CResRef::CopyLowered
+                                       // lowers the room's name into it through CResRef::operator=
     // +0xAE..+0xAF: alignment before visibilityList.
     ECBase::ECDynArray<unsigned int> visibilityList;   // +0xB0: the ids of the rooms this one sees (read from
                                                        // the room file's field 0xBE7, 0x005D3B59; its

@@ -3,7 +3,7 @@
 #include "ECBase/ECString.h"
 
 // Resource reference: 0x41 bytes (CResRef::CResRef 0x00A29E50 stores the last
-// dword at +0x3D; CResRef::CopyLowered 0x00A2A090 copies 0x10 dwords and one
+// dword at +0x3D; CResRef::operator= 0x00A2A090 copies 0x10 dwords and one
 // byte). The name is a NUL-terminated string of up to 0x20 characters at +0x21
 // (CResRef::name, CResRef::Set 0x00A29E70). 1-aligned: IRoomLayout holds one at
 // +0x6D (0x00A29488 lea ecx,[esi+0x6d]).
@@ -18,7 +18,7 @@ class CResRef
     // temporary one stays below them and brings no cookie of its own
     // (EC::ChunkManager::LoadInteriorRooms 0x005C8F90: three temporaries at
     // esp+0x18, 0x5E and 0x9F under the string at 0xE0; GUI::Recipe::Recipe
-    // 0x00726BE0 has one and no cookie). CopyLowered 0x00A2A090 copies it as
+    // 0x00726BE0 has one and no cookie). operator= 0x00A2A090 copies it as
     // 0x10 dwords and one byte.
     // +0x0..+0x20: the C-string view ToCString fills in from the name (and
     // terminates), so it is written through a const object
@@ -51,15 +51,12 @@ class CResRef
     int IsNotEmpty() const;           // 0x00A29F60
     unsigned char GetLength() const;  // 0x00A29F70
     int IsNotEqualNoCase(char *name); // 0x00A29F90
-    int Equals(const CResRef *other);          // 0x00A29FE0
+    int Equals(const CResRef *other); // 0x00A29FE0
     // 0x00A2A090: ecx this, stack: the result then src, ret 8; lowers src's 0x20
     // name bytes into this (+0x21) and copies the 0x41 bytes of this to the
-    // result, which it returns in eax: a CResRef returned by value.
-    CResRef CopyLowered(const CResRef &src);
-    // the same 0x00A2A090 with the hidden result as an explicit argument:
-    // LoadInteriorRooms 0x005C8F90 passes the address of a field of its stack
-    // struct, which a returned CResRef cannot target
-    void CopyLowered(CResRef *result, const CResRef *src);
+    // result, which it returns in eax: the assignment, returning a CResRef by
+    // value like the C-string and wide-string ones below.
+    CResRef operator=(const CResRef &src);
     // 0x00A2A0D0: the same shape (result first, ret 8; ghidra_fixes), lowers up
     // to 0x20 characters of the C string into this (+0x21) and returns a copy of
     // this by value.
@@ -69,7 +66,7 @@ class CResRef
     // this, returns a copy of this by value.
     CResRef SetFromWideCString(const wchar_t *name);
     CResRef *FromCString(const char *name);        // 0x00A2A1C0
-    CResRef *FromWideCString(const wchar_t *name);  // 0x00A2A1E0
+    CResRef *FromWideCString(const wchar_t *name); // 0x00A2A1E0
     // returns int: CCPlaceable::LoadFromAreaInstance 0x0074EFE0 tests eax after
     // the call (+0x102)
     int IsNotEqual(const CResRef *other); // 0x00A2A200

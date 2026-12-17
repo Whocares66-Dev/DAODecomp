@@ -1371,7 +1371,7 @@ int CClientVirtualMachineCommands::GETAREANAME(int commandId, int argumentCount)
         if (area != 0)
         {
             ResRef ref;
-            ref.CopyLowered(CResRef(area->ref68));
+            ref = CResRef(area->ref68);
             char *text = ref.ToCString();
             result = text;
         }

@@ -1579,7 +1579,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     unsigned int result = 0;
     if (gff)
     {
-        templateRef.CopyLowered(gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
+        templateRef = gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef(""));
         if (success)
             result = LoadTemplate(&templateRef, false, tag);
         if (CResRef(gff->ref68).IsNotEqual(&templateRef))
@@ -1592,8 +1592,8 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         InventoryFlagsGuard guard(2);
         // GOG 0x0074F139 passes a single zero word. A missing field makes
         // GetStringById read beyond that word when it copies the default.
-        templateRef.CopyLowered(
-            CResRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>())));
+        templateRef =
+            CResRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>()));
         result = LoadTemplate(&templateRef, true, tag);
         result |= LoadFromStruct(blockRef);
     }
@@ -2077,7 +2077,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *handle, unsigned int fla
     isStatic = staticValue;
     if (staticValue == 1)
         ForScript_SetPlot(true);
-    artMode.CopyLowered(gff->ReadFieldCResRef(handle, "ArtMode", &ok, ResRef(artMode)));
+    artMode = gff->ReadFieldCResRef(handle, "ArtMode", &ok, ResRef(artMode));
     const unsigned short previousAppearance = appearance;
     appearance = gff->ReadFieldDWORD(handle, "Appearance", &ok, previousAppearance);
     defaultValue = pickLock;

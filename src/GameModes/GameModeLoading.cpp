@@ -333,7 +333,7 @@ void GameModeLoading::ReleaseGraphicsCaches()
 // FUNCTION: 0x006C52B0
 ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
 {
-    areaResRef.CopyLowered(src.areaResRef);
+    areaResRef = src.areaResRef;
     areaTag = src.areaTag;
     waypointTag = src.waypointTag;
     flags7C = src.flags7C;

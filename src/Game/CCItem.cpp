@@ -439,7 +439,7 @@ int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
     ResRef templateRef = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, ResRef(""));
     if (success == 0)
     {
-        templateRef.CopyLowered(gff->ReadFieldCResRef(entry, "InventoryRes", &success, ResRef("")));
+        templateRef = gff->ReadFieldCResRef(entry, "InventoryRes", &success, ResRef(""));
     }
     if (success != 0 && templateRef.GetLength() > 0)
     {

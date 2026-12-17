@@ -879,10 +879,10 @@ int CCModule::LoadModuleIFO()
         return 34;
     }
 
-    startMovie.CopyLowered(ReadFieldCResRef(&root, "Mod_StartMovie", &success, ResRef("")));
+    startMovie = ReadFieldCResRef(&root, "Mod_StartMovie", &success, ResRef(""));
     ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
     tag = modTag.ToIdentifier();
-    arrival.areaResRef.CopyLowered(ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, ResRef("")));
+    arrival.areaResRef = ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, ResRef(""));
     ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, ResRef(""));
     entryArea.ToString(&arrival.areaTag);
 

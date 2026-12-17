@@ -32,7 +32,7 @@ class CSAreaList : public CResLST
         Entry &operator=(const Entry &rhs)
         {
             id = rhs.id;
-            ref.CopyLowered(rhs.ref);
+            ref = rhs.ref;
             return *this;
         }
     };
