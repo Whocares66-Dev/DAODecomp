@@ -11,6 +11,7 @@
 #include "CClientExoApp.h"
 #include "CRules.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DViewport.h"
 #include "ECFileAccess/Aliases.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "Renderer/ClearColor.h"

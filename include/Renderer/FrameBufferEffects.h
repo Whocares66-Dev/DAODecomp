@@ -3,7 +3,6 @@
 #include "Renderer/ClearColor.h"
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"
-#include "D3DDriver/D3DViewport.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <xutility>
 #include "dao_vc8_intrin.h"
