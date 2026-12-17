@@ -2204,35 +2204,7 @@ RIMTreeManager::RIMTreeManager() : Messages::Observable(), rootTree(0), unloadTi
 {
 }
 
-// FUNCTION: 0x005DAF60
-CClientExoApp::CClientExoApp(const CClientExoApp &o)
-    : SmartObject(o), moduleInfos(o.moduleInfos), attr74(o.attr74), reserved9C(o.reserved9C), reservedA0(o.reservedA0),
-      str_a4(o.str_a4), moduleResourceManager(o.moduleResourceManager), clientAIMaster(o.clientAIMaster),
-      netLayer(o.netLayer), objectArray(o.objectArray), player(o.player), worldTimer(o.worldTimer),
-      pausedFlag(o.pausedFlag), secondPausedFlag(o.secondPausedFlag), pausedSince(o.pausedSince),
-      pausedTotal(o.pausedTotal), worldClocksStopped(o.worldClocksStopped), projectileManager(o.projectileManager),
-      moduleSubsystem(o.moduleSubsystem), world(o.world), graphicsDriver(o.graphicsDriver),
-      gameModeController(o.gameModeController), pathfindingWorld(o.pathfindingWorld), keyboard(o.keyboard),
-      saveGame(o.saveGame), saveLoadProxy(o.saveLoadProxy), screenFade(o.screenFade), guiSystem(o.guiSystem),
-      reserved15C(o.reserved15C), reserved160(o.reserved160), reservedVec170(o.reservedVec170),
-      reservedVec180(o.reservedVec180), reserved190(o.reserved190), reserved194(o.reserved194),
-      reserved198(o.reserved198), reserved19C(o.reserved19C), reserved1A0(o.reserved1A0), reserved1A4(o.reserved1A4),
-      reserved1A8(o.reserved1A8), aiMaster(o.aiMaster), groupHostility(o.groupHostility), reserved1B4(o.reserved1B4),
-      reserved1B8(o.reserved1B8), reserved1BC(o.reserved1BC), reserved1C0(o.reserved1C0), reserved1C4(o.reserved1C4),
-      reserved1C8(o.reserved1C8), reserved1CC(o.reserved1CC), reserved1D0(o.reserved1D0), reserved1D4(o.reserved1D4),
-      reserved1D8(o.reserved1D8), clientVirtualMachineCommands(o.clientVirtualMachineCommands),
-      nameRegistry(o.nameRegistry), scriptCommands(o.scriptCommands), netHostState(o.netHostState), v1ec(o.v1ec),
-      reserved1FC(o.reserved1FC), reserved200(o.reserved200), playStartupMovies(o.playStartupMovies),
-      reserved208(o.reserved208), reserved20C(o.reserved20C), conversationParameter(o.conversationParameter),
-      conversationAmbient(o.conversationAmbient), pendingLoadPath(o.pendingLoadPath),
-      pendingLoadCharacter(o.pendingLoadCharacter), pendingLoadSlot(o.pendingLoadSlot),
-      pendingLoadSlotKind(o.pendingLoadSlotKind), disabledAddInNames(o.disabledAddInNames),
-      disabledAddInUids(o.disabledAddInUids), missingAddInNames(o.missingAddInNames),
-      unauthorizedAddInNames(o.unauthorizedAddInNames), addInWarningAccepted(o.addInWarningAccepted),
-      skipUnauthorizedAddInCheck(o.skipUnauthorizedAddInCheck), moduleName(o.moduleName), moduleId(o.moduleId),
-      timeScale(o.timeScale), timeScaleHolds(o.timeScaleHolds)
-{
-}
+// FUNCTION: 0x005DAF60 CClientExoApp::CClientExoApp(const CClientExoApp &)
 
 // FUNCTION: 0x005DB4C0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 

@@ -17,7 +17,7 @@
 #include "ECBase/ECDynArray.h"
 #include "CKeyboardLCD.h"
 #include "Math/SineFade.h"
-#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "ModuleInfo.h"
 #include "NoWinClassMacros.h"
 class GameModeLoadingState;
@@ -94,8 +94,7 @@ class LoadModuleSkipUnauthorizedMessage;
 class CClientExoApp : public SmartData::SmartObject
 {
   public:
-    CClientExoApp();                       // 0x005DC510
-    CClientExoApp(const CClientExoApp &o); // 0x005DAF60
+    CClientExoApp(); // 0x005DC510
     virtual Messages::ClassInfo *GetClassInfo();
     virtual SmartData::SmartObject *Clone();
     virtual void RegisterClass();
@@ -237,15 +236,9 @@ class CClientExoApp : public SmartData::SmartObject
     IGUISystem *guiSystem;                         // +0x158: 0x005D4F25 mov [ecx+0x158],esi in SetGUISystem
     int reserved15C;                               // +0x15C: set to 1 0x005DC675
     int reserved160;                               // +0x160: zeroed 0x005DC67F
-    int reserved164;
-    int reserved168;
-    int reserved16C;
-    Vector3 reservedVec170; // +0x170: 0x005DC685 fst x3 (a 16-byte slot: the fourth word
-                            // is the next member)
-    float reserved17C;      // +0x17C
-    Vector3 reservedVec180; // +0x180: 0x005DC69D
-    int reserved18C;        // +0x18C
-    int reserved190;        // +0x190: zeroed 0x005DC6B5
+    Vector3f reservedVec170; // +0x170: 0x005DC685 fst x3; the copy constructor copies x, y, z (0x005DB1B3)
+    Vector3f reservedVec180; // +0x180: 0x005DC69D
+    int reserved190;         // +0x190: zeroed 0x005DC6B5
     int reserved194;
     int reserved198;
     int reserved19C;
@@ -292,7 +285,6 @@ class CClientExoApp : public SmartData::SmartObject
     unsigned int moduleId;           // +0x2B8: 0x005D4FD4 in GetModule
     Math::SineFade timeScale;        // +0x2BC: 0x005D77AA in FrameUpdate
     ECBase::ECDynArray<unsigned int> timeScaleHolds; // +0x2DC: 0x005DC80F
-    int reserved2EC;                                 // +0x2EC
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
