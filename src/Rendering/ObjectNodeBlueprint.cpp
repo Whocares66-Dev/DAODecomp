@@ -29,12 +29,6 @@
 #include <new>
 #include <vector>
 
-// The two-argument overloads are emitted by Object.cpp and ObjectBlueprint.cpp.
-extern template void std::vector<GraphicsStructures::Object::ExportCopy>::resize(
-    unsigned int, GraphicsStructures::Object::ExportCopy);
-extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
-                                                                          GraphicsStructures::ModelExport);
-
 // FUNCTION: 0x00571500
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetBindMatrix()
 {

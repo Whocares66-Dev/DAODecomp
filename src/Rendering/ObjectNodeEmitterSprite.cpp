@@ -44,9 +44,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ParticleColor.h"
 
-// FrameBufferEffects.cpp instantiates the stream-list append (0x0087EBD0).
-extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
-
 namespace D3DDriver
 {
 unsigned int VertexElementSizeOf(int type); // 0x00869F20

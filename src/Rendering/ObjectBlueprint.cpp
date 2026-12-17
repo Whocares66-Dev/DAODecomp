@@ -20,9 +20,6 @@ typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 
 // GOG calls the list's push_back out of line (0x0054B3E0).
 
-// Object.cpp instantiates erase (0x0057A680) and resize (0x0054C920).
-extern template std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator, iterator);
-
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
 ECBase::ECString g_mouthBaseNodeName(L"mouthBase"); // 0x00C31C5C

@@ -50,11 +50,6 @@
 
 using namespace GraphicsStructures;
 
-// The two-argument overloads are owned by AgeMapKey.cpp and ObjectBlueprint.cpp.
-extern template void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int, GraphicsStructures::AgeMapKey);
-extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
-                                                                          GraphicsStructures::ModelExport);
-
 extern const unsigned int kReadPriorityHigh;
 
 static inline unsigned int ReadEntryDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback = 0)

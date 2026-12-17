@@ -30,9 +30,6 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/ParticleColor.h"
 
-// FrameBufferEffects.cpp instantiates the stream-list append (0x0087EBD0).
-extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
-
 namespace GraphicsStructures
 {
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
