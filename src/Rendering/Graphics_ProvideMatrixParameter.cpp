@@ -357,8 +357,8 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
         v = *static_cast<Math::Vector4f *>(renderContext->GetCurrentShaderParam());
         break;
     case 0x30:
-        v.x = (float)(unsigned)Renderer::FrameBufferEffects::s_mainWidth;
-        v.y = (float)(unsigned)Renderer::FrameBufferEffects::s_mainHeight;
+        v.x = (float)Renderer::FrameBufferEffects::s_mainWidth;
+        v.y = (float)Renderer::FrameBufferEffects::s_mainHeight;
         v.z = Renderer::FrameBufferEffects::s_viewportScaleX;
         v.w = Renderer::FrameBufferEffects::s_viewportScaleY;
         break;

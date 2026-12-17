@@ -65,8 +65,8 @@ float Renderer::FrameBufferEffects::s_viewportScaleY = 1.0f;
 
 // Non-COMDAT .bss globals (VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1E8A0..0x00C1E8CC)
 ECBase::ECDynArray<Renderer::FBEffectRequest *> *Renderer::s_pendingFBEffectRequests;
-int Renderer::FrameBufferEffects::s_mainHeight;
-int Renderer::FrameBufferEffects::s_mainWidth;
+unsigned int Renderer::FrameBufferEffects::s_mainHeight;
+unsigned int Renderer::FrameBufferEffects::s_mainWidth;
 Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedResources;
 Graphics::RenderStream *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
 float Renderer::g_effectDeltaTime;

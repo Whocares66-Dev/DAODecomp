@@ -54,7 +54,7 @@ class FrameBufferEffects
     static void Startup(Graphics::GraphicsDriver *device, ECBase::ECString *initialEffects);
     static Graphics::Batch *s_fullScreenQuad;
     static Graphics::RenderStream *s_fullScreenQuadVertexBuffer;
-    static int s_mainWidth, s_mainHeight;
+    static unsigned int s_mainWidth, s_mainHeight;
     static float s_viewportScaleX, s_viewportScaleY;
     static unsigned char s_started;
     static Graphics::GraphicsDriver *s_driver;
