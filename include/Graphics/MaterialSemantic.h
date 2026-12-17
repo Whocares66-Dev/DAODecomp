@@ -37,7 +37,6 @@ class MaterialSemantic : public IMemoryFootprint
     MaterialLogicBlock *techniqueTree;
     MaterialTechnique *selectedTechnique;
     int instanceId;
-    int unk2C;
     union {
         unsigned long long categories;
         struct
@@ -50,7 +49,6 @@ class MaterialSemantic : public IMemoryFootprint
         };
     };
     bool isValid;
-    unsigned char pad39[3];
     int id;
 };
 } // namespace Graphics
