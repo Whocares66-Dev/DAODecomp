@@ -51,9 +51,8 @@ class InventoryClosedMessage;
 class CCPlaceable : public CCObject, public ItemPossessor
 {
   public:
-    CCPlaceable(int id);                    // 0x00750CE0
-    CCPlaceable(const CCPlaceable &source); // 0x00752110
-    virtual ~CCPlaceable();                 // 0x00751160 (scalar deleting 0x007515B0)
+    CCPlaceable(int id);    // 0x00750CE0
+    virtual ~CCPlaceable(); // 0x00751160 (scalar deleting 0x007515B0)
 
     // overrides of CCObject's slots (CCPlaceable's table 0x00B1C084)
     virtual void SaveToStruct(Gff4::BlockRef *saveStruct); // slot 21, 0x0074D600

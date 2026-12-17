@@ -2566,34 +2566,7 @@ void CCPlaceable::OnModelReadyCallback(unsigned int objectId, int failed)
     }
 }
 
-// FUNCTION: 0x00752110
-CCPlaceable::CCPlaceable(const CCPlaceable &source)
-    : CCObject(source), ItemPossessor(source), isPlaceable(source.isPlaceable), placeableName(source.placeableName),
-      primaryAction(source.primaryAction), secondaryAction(source.secondaryAction), appearance(source.appearance),
-      artMode(source.artMode), reservedResRef533(source.reservedResRef533), keyName(source.keyName),
-      locString590(source.locString590), locPopupText(source.locPopupText), pickLock(source.pickLock),
-      keyRequired(source.keyRequired), autoRemoveKey(source.autoRemoveKey), trapDetected(source.trapDetected),
-      reserved5F0(source.reserved5F0), reserved5F4(source.reserved5F4), trapDisarmable(source.trapDisarmable),
-      groundPile(source.groundPile), isBodyBag(source.isBodyBag), reserved604(source.reserved604),
-      reserved608(source.reserved608), reserved60C(source.reserved60C), usesOwnRoom(source.usesOwnRoom),
-      dieWhenEmpty(source.dieWhenEmpty), cannotAddItems(source.cannotAddItems), reserved61C(source.reserved61C),
-      isStatic(source.isStatic), noObjectId(source.noObjectId), trapFlag(source.trapFlag),
-      trapDetectable(source.trapDetectable), trapOneShot(source.trapOneShot), reserved634(source.reserved634),
-      baseType(source.baseType), turnRate(source.turnRate), reserved640(source.reserved640),
-      trapDetection(source.trapDetection), trapDisarm(source.trapDisarm), trapType(source.trapType),
-      reserved650(source.reserved650), stateTable(source.stateTable), state(source.state),
-      roomDarkness(source.roomDarkness), trapCreator(source.trapCreator), lootableObjectId(source.lootableObjectId),
-      bodyBagAppearanceType(source.bodyBagAppearanceType), health(source.health), maxHealth(source.maxHealth),
-      occlusionFactor(source.occlusionFactor), inventory(source.inventory), reserved688(source.reserved688),
-      action(source.action), walkPatches(source.walkPatches), positionList(source.positionList),
-      roomId1(source.roomId1), roomId2(source.roomId2), doorMoving(source.doorMoving), reserved6B4(source.reserved6B4),
-      resources(source.resources), treasureRank(source.treasureRank), treasureCategory(source.treasureCategory),
-      interactionMarker(source.interactionMarker), height(source.height),
-      stateAnimationPlaying(source.stateAnimationPlaying), collisionEventRaised(source.collisionEventRaised),
-      spawnHandled(source.spawnHandled), loadFinished(source.loadFinished), collisionMask(source.collisionMask),
-      targetFacing(source.targetFacing), turning(source.turning), roomSeenState(source.roomSeenState)
-{
-}
+// FUNCTION: 0x00752110 CCPlaceable::CCPlaceable(const CCPlaceable &)
 
 // FUNCTION: 0x00752600
 int CCPlaceable::LoadModel(const ECBase::ECString &modelName, int flags)
