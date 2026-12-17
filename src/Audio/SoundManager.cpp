@@ -321,9 +321,9 @@ bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math:
         Math::Vector4f offset(delta.x * balance, delta.y * balance, delta.z * balance);
         pos.v = _mm_add_ps(player->v, offset.v);
     }
-    if (Vector3::NotEquals(&pos, &listenerPosition))
+    if (Vector3::NotEquals<Math::Vector4f>(&pos, &listenerPosition))
     {
-        listenerPosition.v = pos.v;
+        listenerPosition = pos;
         result = true;
     }
     return result;
@@ -337,7 +337,7 @@ bool SoundManager::FlushListenerPosition()
     {
         Math::Vector4f position(currentRenderer->listenerPosition.x, currentRenderer->listenerPosition.y,
                                 currentRenderer->listenerPosition.z);
-        if (Vector3::NotEquals(&listenerPosition, &position))
+        if (Vector3::NotEquals<Math::Vector4f>(&listenerPosition, &position))
         {
             renderer->SetListenerPosition(&listenerPosition);
             return true;
@@ -1431,7 +1431,7 @@ SoundManager::SoundManager()
     occlusionEnabled = true;
     allowMusicProjectLoad = false;
     ambientVoicesPlaying = 0;
-    listenerPosition.v = position.v;
+    listenerPosition = position;
 }
 
 // FUNCTION: 0x005B8F70

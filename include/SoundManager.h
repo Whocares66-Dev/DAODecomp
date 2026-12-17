@@ -4,6 +4,7 @@
 #include "SoundProjectMap.h"
 #include "SoundOcclusionCache.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include "SoundSettings.h"
 
 #include <utility>
@@ -140,7 +141,7 @@ class SoundManager
     bool Initialize(bool loadMusicProject, bool forceStereo, void *outputData); // 0x005BD660
     void Update(int mode, float dt);                                            // 0x005BD880
 
-    Math::Vector4f listenerPosition; // +0x00
+    Pathfinding::Vector4f listenerPosition; // +0x00
     struct DuckingSettings
     {
         int musicDuckCount, sfxDuckCount, musicDuckScale;
