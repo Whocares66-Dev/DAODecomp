@@ -8161,25 +8161,9 @@ void CCCreature::SyncPositionFromController()
     }
 }
 
-// FUNCTION: 0x006B2320
-ItemMove &ItemMove::operator=(const ItemMove &other)
-{
-    success = other.success;
-    key = other.key;
-    item = other.item;
-    displaced = other.displaced;
-    itemChanged = other.itemChanged;
-    count = other.count;
-    message = other.message;
-    return *this;
-}
+// FUNCTION: 0x006B2320 ItemMove::operator=
 
-// FUNCTION: 0x006B23B0
-ItemMove::ItemMove(const ItemMove &other)
-    : success(other.success), key(other.key), item(other.item), displaced(other.displaced),
-      itemChanged(other.itemChanged), count(other.count), message(other.message)
-{
-}
+// FUNCTION: 0x006B23B0 ItemMove::ItemMove(const ItemMove &)
 
 static inline void WriteByte(Gff4::BlockRef &block, unsigned field, unsigned char value)
 {
