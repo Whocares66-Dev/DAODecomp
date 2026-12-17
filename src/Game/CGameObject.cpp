@@ -135,8 +135,8 @@ bool CGameObjectArray::GetGameObject(unsigned int id, CGameObject **out)
         }
         WorldDatabase::Get()->ReleaseObjectPtr(&obj);
     }
-    bool ok = (*out == 0);
-    return ok;
+    bool notFound = (*out == 0);
+    return notFound;
 }
 
 // FUNCTION: 0x00A581F0
