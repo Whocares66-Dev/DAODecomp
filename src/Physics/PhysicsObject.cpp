@@ -368,7 +368,7 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
         {
             if (g_clientExoApp != 0)
             {
-                unsigned int id = owner->vf20();
+                unsigned int id = owner->GetActorObjectId();
                 if (g_clientExoApp->GetCreatureById(id) != 0)
                     type = 3;
                 else if (g_clientExoApp->GetPlaceableById(id) != 0)

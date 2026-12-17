@@ -2137,7 +2137,7 @@ void CCCreature::CreateCoarseSelectionActor()
                             delete rb;
                             if (actor != 0)
                             {
-                                unsigned int id = simulatable->vf20();
+                                unsigned int id = simulatable->GetActorObjectId();
                                 Physics::SetActorObjectId(actor->GetNxActor(0), id);
                                 actor->SetGroupsMask(0x20000);
                                 Physics::IPhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));

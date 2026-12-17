@@ -1032,7 +1032,7 @@ Graphics::IAnimatable *GraphicsStructures::SpeedTreeInstance::GetAnimatable()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-unsigned int GraphicsStructures::SpeedTreeInstance::GetColumnCount()
+unsigned int GraphicsStructures::SpeedTreeInstance::GetGroupsMask()
 {
     return 0;
 }
@@ -1044,7 +1044,7 @@ void *GraphicsStructures::SpeedTreeInstance::GetSimulatableUserData()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-unsigned int GraphicsStructures::SpeedTreeInstance::vf20()
+unsigned int GraphicsStructures::SpeedTreeInstance::GetActorObjectId()
 {
     return 0;
 }
@@ -1065,7 +1065,7 @@ void GraphicsStructures::SpeedTreeInstance::SetSimulatableUserData(void *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
+void GraphicsStructures::SpeedTreeInstance::SetActorObjectId(unsigned int)
 {
 }
 

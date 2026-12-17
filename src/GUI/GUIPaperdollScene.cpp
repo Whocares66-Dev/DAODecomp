@@ -1612,7 +1612,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
     if (src && prev && creature)
     {
         ECBase::ECDynArray<CCVisualEffect *> effects(0);
-        VfxManager::Get()->CollectEffectsOfObject(src->slot15(), &effects);
+        VfxManager::Get()->CollectEffectsOfObject(src->GetObjectId(), &effects);
         if (effects.size() > 0)
         {
             C2DASource *table = g_rules->gdaStore->FindTable(8);
@@ -1640,7 +1640,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                     int obj = creature->CGameObject_data.Get();
                     VfxManager::Get()->DuplicateAttachedEffects(src, prev, obj, &ids);
                     effects.Resize(0);
-                    VfxManager::Get()->CollectEffectsOfObject(prev->slot15(), &effects);
+                    VfxManager::Get()->CollectEffectsOfObject(prev->GetObjectId(), &effects);
                     for (unsigned i = 0; i < effects.size(); ++i)
                     {
                         if (effects[i]->CCObject::GetCurrentModel())

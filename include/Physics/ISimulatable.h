@@ -34,10 +34,10 @@ class ISimulatable
     virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene) = 0;
     virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene) = 0;
     virtual ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name) = 0;
-    virtual void vf1C(unsigned int value) = 0;
-    virtual unsigned int vf20() = 0;
+    virtual void SetActorObjectId(unsigned int value) = 0;
+    virtual unsigned int GetActorObjectId() = 0;
     virtual void AddGroupsMaskBits(unsigned int bits) = 0;
-    virtual unsigned int GetColumnCount() = 0;
+    virtual unsigned int GetGroupsMask() = 0;
     virtual void SetGroupsMask(unsigned int mask) = 0;
     virtual unsigned int GetPhysicsDescriptionNames(ECBase::ECDynArray<ECBase::ECString> *outNames) = 0;
 };

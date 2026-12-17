@@ -166,7 +166,7 @@ bool VfxManager::AttachToOwnerModel(CCVisualEffect *effect, unsigned int ownerId
 
                 VisualEffectCache::VisualEffectEntry *entry = EffectEntry(effect->row);
                 unsigned char crustEffect = entry->crustEffect;
-                bool ready = effectModel->slot32();
+                bool ready = effectModel->IsCrustEffect();
                 if (crustEffect != 0 && ready)
                 {
                     bool result = model->AttachEffectObject(effectModel);
@@ -500,7 +500,7 @@ void VfxManager::MoveAttachedEffects(GraphicsStructures::Object *fromObject, Gra
 {
     unsigned i = 0;
     ECBase::ECDynArray<CCVisualEffect *> list(0);
-    CollectEffectsOfObject(fromObject->slot15(), &list);
+    CollectEffectsOfObject(fromObject->GetObjectId(), &list);
     for (; i < list.InlineSize(); ++i)
     {
         if (list[i]->crustBound == 1)
@@ -580,7 +580,7 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
         effect.owner = ownerId;
     }
     if (target)
-        effect.crustTarget = target->slot15();
+        effect.crustTarget = target->GetObjectId();
     const bool hasTarget = target != 0;
     const bool inModeNine = g_clientExoApp->GetGameMode() == 9;
     bool allowQueue = !(hasTarget || inModeNine);
@@ -778,7 +778,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
                                           int ownerId, ECBase::ECDynArray<int> *idFilter)
 {
     ECBase::ECDynArray<CCVisualEffect *> effects(0);
-    CollectEffectsOfObject(fromObject->slot15(), &effects);
+    CollectEffectsOfObject(fromObject->GetObjectId(), &effects);
     int newOwner = ownerId;
     unsigned int index = 0;
     for (;;)

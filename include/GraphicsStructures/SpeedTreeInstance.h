@@ -41,12 +41,12 @@ class SpeedTreeInstance : public Physics::ISimulatable
     virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene); // override slot 5, matched, 0x0052E350
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(
         const ECBase::ECString *name);                 // override slot 6, matched, 0x0052E150
-    virtual void vf1C(unsigned int value);             /* override slot 7, not yet matched */
-    virtual unsigned int vf20();                       /* override slot 8, not yet matched */
+    virtual void SetActorObjectId(unsigned int value); /* override slot 7, not yet matched */
+    virtual unsigned int GetActorObjectId();           /* override slot 8, not yet matched */
     virtual void AddGroupsMaskBits(unsigned int bits); /* override slot 9, not yet matched, named after
                                                           GraphicsStructures::Object::AddGroupsMaskBits */
-    virtual unsigned int GetColumnCount();             /* override slot 10, not yet matched,
-                                                          named after G2DA::GetColumnCount */
+    virtual unsigned int GetGroupsMask();              /* override slot 10, not yet matched,
+                                                           named after GraphicsStructures::Object::GetGroupsMask */
     virtual void SetGroupsMask(unsigned int mask);     /* override slot 11, not yet matched, named after
                                                           GraphicsStructures::Object::SetGroupsMask */
     virtual unsigned int GetPhysicsDescriptionNames(

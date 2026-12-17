@@ -236,7 +236,7 @@ void AnimModelLods::ReleaseModelLod(int level)
         mapB.entries.erase(found.it);
         ILodRecycler *recycler = ILodRecycler::s_instance;
         if (recycler && currentModel)
-            recycler->ReleaseObject(level, currentModel->slot15());
+            recycler->ReleaseObject(level, currentModel->GetObjectId());
     }
 }
 
@@ -277,7 +277,7 @@ void AnimModelLods::ReleaseCurrentModel(bool recycle)
             if (!retained)
             {
                 ILodRecycler *recycler = ILodRecycler::s_instance;
-                bool canRecycle = recycler && recycler->AcquireObject(ownerLodLevel, currentModel->slot15());
+                bool canRecycle = recycler && recycler->AcquireObject(ownerLodLevel, currentModel->GetObjectId());
                 if (!canRecycle)
                 {
                     QueueModel(*this, currentModel);
@@ -480,13 +480,13 @@ void AnimModelLods::ReloadModel(bool band)
     if (pendingModel || !currentModel)
         return;
     GraphicsStructures::Object &model = *Animation::ModelObject(currentModel);
-    if (model.slot32())
+    if (model.IsCrustEffect())
         return;
 
-    int id = currentModel->slot15();
-    int kind = -1;
+    int id = currentModel->GetObjectId();
+    int actorObjectId = -1;
     if (currentModel->AsSimulatable())
-        kind = currentModel->AsSimulatable()->vf20();
+        actorObjectId = currentModel->AsSimulatable()->GetActorObjectId();
 
     int level = GetOwnerLodLevel();
     ReleaseCurrentLod();
@@ -514,12 +514,12 @@ void AnimModelLods::ReloadModel(bool band)
         else
         {
             ECBase::ECString *role = currentModel->slot02();
-            int columns = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetColumnCount() : 0;
+            int groupsMask = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetGroupsMask() : 0;
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
             if (names->size() > 1)
             {
                 if (lodHashes[level] != lodHashes[ownerLodLevel])
-                    pendingModel = g_graphics->CreateModelNodeFromNames(names, role, id, kind, columns);
+                    pendingModel = g_graphics->CreateModelNodeFromNames(names, role, id, actorObjectId, groupsMask);
                 else
                 {
                     ownerLodLevel = level;
@@ -531,7 +531,7 @@ void AnimModelLods::ReloadModel(bool band)
                 if (lodHashes[level] != lodHashes[ownerLodLevel])
                 {
                     Eclipse::IGraphicsInternal *graphics = g_graphics;
-                    pendingModel = graphics->CreateModelNode(*names->At(0), *role, id, kind, columns);
+                    pendingModel = graphics->CreateModelNode(*names->At(0), *role, id, actorObjectId, groupsMask);
                 }
                 else
                 {
@@ -603,10 +603,10 @@ void AnimModelLods::RequestModelLod(int level, bool keep, bool async)
         return;
     if (mapA.Contains(level))
         return;
-    int id = currentModel->slot15();
-    int kind = -1;
+    int id = currentModel->GetObjectId();
+    int actorObjectId = -1;
     if (currentModel->AsSimulatable())
-        kind = currentModel->AsSimulatable()->vf20();
+        actorObjectId = currentModel->AsSimulatable()->GetActorObjectId();
     Graphics::IBaseObject *model;
     if (level == owner->ownerLodLevel)
     {
@@ -630,16 +630,16 @@ void AnimModelLods::RequestModelLod(int level, bool keep, bool async)
         else
         {
             ECBase::ECString *name = currentModel->slot02();
-            int columns = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetColumnCount() : 0;
+            int groupsMask = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetGroupsMask() : 0;
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
             if (names->size() > 1)
             {
-                model = g_graphics->CreateModelNodeFromNames(names, name, id, kind, columns);
+                model = g_graphics->CreateModelNodeFromNames(names, name, id, actorObjectId, groupsMask);
             }
             else if (names->size() > 0)
             {
                 Eclipse::IGraphicsInternal *gfx = g_graphics;
-                model = gfx->CreateModelNode(*names->At(0), *name, id, kind, columns);
+                model = gfx->CreateModelNode(*names->At(0), *name, id, actorObjectId, groupsMask);
             }
             else
             {
@@ -658,12 +658,12 @@ void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
         return;
 
     ECBase::ECString *name = currentModel->slot02();
-    int columns = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetColumnCount() : 0;
-    int id = currentModel->slot15();
-    int kind = -1;
+    int groupsMask = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetGroupsMask() : 0;
+    int id = currentModel->GetObjectId();
+    int actorObjectId = -1;
     if (currentModel->AsSimulatable())
-        kind = currentModel->AsSimulatable()->vf20();
-    RequestLodModel(lod, reason, name, id, kind, columns);
+        actorObjectId = currentModel->AsSimulatable()->GetActorObjectId();
+    RequestLodModel(lod, reason, name, id, actorObjectId, groupsMask);
 }
 
 // FUNCTION: 0x00A68430

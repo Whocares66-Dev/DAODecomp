@@ -204,7 +204,7 @@ bool ModelAnimationTree::Seek(const wchar_t *name, float seconds, bool fireEvent
             e->SetTime(&seconds);
             if (fireEvents && e->alive && e->tween.currentWeight > 0.0f)
             {
-                e->FireEvents(model->slot15(), treeDefinition.Get()->GetNodeName(idx), records[idx].playbackFlags,
+                e->FireEvents(model->GetObjectId(), treeDefinition.Get()->GetNodeName(idx), records[idx].playbackFlags,
                               0.1f);
                 e->SetPreviousTime(&seconds);
             }
@@ -419,7 +419,7 @@ void ModelAnimationTree::Advance(double dt, bool fireEvents)
     const AnimationTree::Node *node = treeDefinition.Get()->nodes;
     AnimationTree *tree = treeDefinition.Get();
     GraphicsStructures::Object *obj = model;
-    unsigned int owner = obj->slot15();
+    unsigned int owner = obj->GetObjectId();
     Entry *p;
     Entry *end;
     entries.GetRange(&p, &end);

@@ -2355,7 +2355,7 @@ void Actor::ActionLinkToActor::Unlink()
         {
             if (name.empty())
             {
-                r = other->AsAnimatable()->slot26();
+                r = other->AsAnimatable()->GetRootNode();
             }
             else
             {
@@ -3290,7 +3290,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
     {
         targetModel = static_cast<GraphicsStructures::Object *>(targetHandle->AsAnimatable());
         if (name.empty())
-            targetNode = targetModel->slot26();
+            targetNode = targetModel->GetRootNode();
         else
             targetNode = targetModel->FindNodeByName(&name);
     }

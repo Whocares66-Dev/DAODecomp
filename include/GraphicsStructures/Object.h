@@ -160,7 +160,7 @@ class Object : public Graphics::IAnimatable,
                                                     const ECBase::ECString *nodeName); // slot 23, 0x00549D80
     virtual void RemoveAllAnimationTrees();                                            // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t, unsigned int phase);                            // slot 25, 0x00546B90
-    virtual GraphicsStructures::ObjectNode *slot26();                                  // slot 26, 0x0052AE60 (rootNode)
+    virtual GraphicsStructures::ObjectNode *GetRootNode();                             // slot 26, 0x0052AE60 (rootNode)
     virtual float GetClipLength(const ECBase::ECString *name,
                                 const ECBase::ECString *param); // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const ECBase::ECString *clipName,
@@ -227,20 +227,20 @@ class Object : public Graphics::IAnimatable,
                                         const wchar_t *meshName);                       // slot 10, 0x00545A90
     virtual void ApplyLightmapRecords(ECBase::ECDynArray<MeshLightmapRecord> *records); // slot 11, 0x00548860
     virtual void vfunction12(int value);                                                // slot 12, 0x00545C20
-    virtual Math::Vector4f GetPlace();   // slot 13, 0x0054F8C0 (adjustor{4};
-                                         // IRenderable slot 3 0x0054F6F0, by value)
-    virtual Quaternion GetOrientation(); // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4
-                                         // 0x0054F720, by value)
-    virtual int slot15();                // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
-    virtual void slot16(int);            // slot 16, 0x0054F750 (signature not settled)
-    virtual bool IsInScene(Graphics::ISceneInstance *scene);      // slot 17, 0x0054F630
-    virtual Graphics::IAnimatable *AsAnimatable();                // slot 19, 0x0054F790 (const/non-const pair: see
-                                                                  // IBaseObject.h)
-    virtual const Graphics::IAnimatable *AsAnimatable() const;    // slot 18, 0x0054F790
-    virtual Physics::ISimulatable *AsSimulatable();               // slot 21, 0x0054F770
-    virtual const Physics::ISimulatable *AsSimulatable() const;   // slot 20, 0x0054F770
-    virtual Graphics::IRenderable *AsRenderable();                // slot 23, 0x0054F780
-    virtual const Graphics::IRenderable *AsRenderable() const;    // slot 22, 0x0054F780
+    virtual Math::Vector4f GetPlace();                          // slot 13, 0x0054F8C0 (adjustor{4};
+                                                                // IRenderable slot 3 0x0054F6F0, by value)
+    virtual Quaternion GetOrientation();                        // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4
+                                                                // 0x0054F720, by value)
+    virtual int GetObjectId();                                  // slot 15, 0x0055CBD0 (objectId: mov eax,[ecx+0x28])
+    virtual void SetObjectId(int);                              // slot 16, 0x0054F750 (objectId: mov [ecx+0x28])
+    virtual bool IsInScene(Graphics::ISceneInstance *scene);    // slot 17, 0x0054F630
+    virtual Graphics::IAnimatable *AsAnimatable();              // slot 19, 0x0054F790 (const/non-const pair: see
+                                                                // IBaseObject.h)
+    virtual const Graphics::IAnimatable *AsAnimatable() const;  // slot 18, 0x0054F790
+    virtual Physics::ISimulatable *AsSimulatable();             // slot 21, 0x0054F770
+    virtual const Physics::ISimulatable *AsSimulatable() const; // slot 20, 0x0054F770
+    virtual Graphics::IRenderable *AsRenderable();              // slot 23, 0x0054F780
+    virtual const Graphics::IRenderable *AsRenderable() const;  // slot 22, 0x0054F780
     virtual FacialAnimation::IFaceAnimatable *AsFaceAnimatable(); // slot 24, 0x0054F7A0
     virtual IObjectNodeMesh *GetSingleMeshInterface();            // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(
@@ -252,13 +252,13 @@ class Object : public Graphics::IAnimatable,
     virtual ObjectNodeCrust *FindCrustHookNodeByName(int hookId,
                                                      const ECBase::ECString &name); // slot 30, 0x00547D60
     virtual Graphics::IAnimatableNode *FindCrustHookNode(int hookId);               // slot 31, 0x00547D20
-    virtual bool slot32();                                      // slot 32, 0x0054F810 (mov al,[ecx+0x270])
-    virtual unsigned char slot33();                             // slot 33, 0x0054F820 (Object +0x279)
-    virtual bool HasTriggerSubObject();                         // slot 34, 0x00542950
-    virtual void SetKinematic();                                // slot 35, 0x005428B0
-    virtual void SetDynamic();                                  // slot 36, 0x005428D0
-    virtual void SetRoom(IRoomLayout *newRoom);                 // slot 37, 0x00548D50
-    virtual void SetRoomId(int roomId);                         // slot 38, 0x00548DD0
+    virtual bool IsCrustEffect();                      // slot 32, 0x0054F810 (isCrustEffect: mov al,[ecx+0x270])
+    virtual unsigned char HasInstantiatedCrustHooks(); // slot 33, 0x0054F820 (hasInstantiatedCrustHooks +0x279)
+    virtual bool HasTriggerSubObject();                // slot 34, 0x00542950
+    virtual void SetKinematic();                       // slot 35, 0x005428B0
+    virtual void SetDynamic();                         // slot 36, 0x005428D0
+    virtual void SetRoom(IRoomLayout *newRoom);        // slot 37, 0x00548D50
+    virtual void SetRoomId(int roomId);                // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const Math::Vector4f *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);                  // slot 43, 0x00545330
     virtual void GetWorldBoundingBoxCorners(Math::Vector4f *c0, Math::Vector4f *c1, Math::Vector4f *c2,
@@ -364,11 +364,11 @@ class Object : public Graphics::IAnimatable,
     virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene);   // slot 4, 0x0054E880
     virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene); // slot 5, 0x00547780
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name); // slot 6, 0x005426C0
-    virtual void vf1C(unsigned int value);             // slot 7, 0x0054F750 (folded set dword 0x28, folded)
-    virtual unsigned int vf20();                       // slot 8, 0x0055CBD0 (folded get dword 0x28, folded)
+    virtual void SetActorObjectId(unsigned int value); // slot 7, 0x0054F750 (actorObjectId: mov [ecx+0x28])
+    virtual unsigned int GetActorObjectId();           // slot 8, 0x0055CBD0 (actorObjectId: mov eax,[ecx+0x28])
     virtual void AddGroupsMaskBits(unsigned int bits); // slot 9, 0x005428F0
-    virtual unsigned int GetColumnCount();             // slot 10, 0x004ECF70 (folded with G2DA::GetColumnCount)
-    virtual void SetGroupsMask(unsigned int mask);     // slot 11, 0x00542920
+    virtual unsigned int GetGroupsMask();          // slot 10, 0x004ECF70 (groupsMask; folded with G2DA::GetColumnCount)
+    virtual void SetGroupsMask(unsigned int mask); // slot 11, 0x00542920
     virtual unsigned int GetPhysicsDescriptionNames(
         ECBase::ECDynArray<ECBase::ECString> *outNames); // slot 12, 0x0054DB60
 
@@ -468,7 +468,7 @@ class Object : public Graphics::IAnimatable,
                                 // AnimModelLods::ReleaseModelLod 0x00A67CF0 recycles under it;
                                 // CreateCopy 0x0054FE63 passes it to ObjectBlueprint::Instantiate)
     unsigned int actorObjectId; // +0x34 (Object::Object 0x0054FA2A stores its third argument; read
-                                // through vf20 for the physics actors' object id, PhysicsActor
+                                // through GetActorObjectId for the physics actors' object id, PhysicsActor
                                 // 0x00820470 SetActorObjectId, PhysicsObject 0x00839DA0)
     unsigned int groupsMask;    // +0x38
     bool groupsMaskPending;     // +0x3C

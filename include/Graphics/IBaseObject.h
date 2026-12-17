@@ -80,8 +80,8 @@ class IBaseObject : public IMemoryFootprint
                                              // 0x0054F6F0; by value)
     virtual Quaternion GetOrientation() = 0; // slot 14, 0x0054F8D0 (adjustor{4} to IRenderable slot 4,
                                              // Object 0x0054F720; by value)
-    virtual int slot15() = 0;                // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
-    virtual void slot16(int) = 0;            // slot 16, 0x0054F750 (signature not settled)
+    virtual int GetObjectId() = 0;           // slot 15, 0x0055CBD0 (Object::objectId, +0x30: mov eax,[ecx+0x28])
+    virtual void SetObjectId(int) = 0;       // slot 16, 0x0054F750 (Object::objectId, +0x30: mov [ecx+0x28])
     virtual bool IsInScene(Graphics::ISceneInstance *scene) = 0; // slot 17, 0x0054F630
     // Slots 18-23: three const/non-const overload pairs, one folded body a pair
     // (the address library names both slots of a pair alike). The bodies return
@@ -110,18 +110,19 @@ class IBaseObject : public IMemoryFootprint
         int hookId,
         const ECBase::ECString &name) = 0;                                // slot 30, 0x00547D60
     virtual Graphics::IAnimatableNode *FindCrustHookNode(int hookId) = 0; // slot 31, 0x00547D20
-    virtual bool slot32() = 0;                                            // slot 32, 0x0054F810 (mov al,[ecx+0x270])
-    virtual unsigned char slot33() = 0;                                   // slot 33, 0x0054F820 (Object +0x279)
-    virtual bool HasTriggerSubObject() = 0;                               // slot 34, 0x00542950
-    virtual void SetKinematic() = 0;                                      // slot 35, 0x005428B0
-    virtual void SetDynamic() = 0;                                        // slot 36, 0x005428D0
-    virtual void SetRoom(IRoomLayout *newRoom) = 0;                       // slot 37, 0x00548D50
-    virtual void SetRoomId(int roomId) = 0;                               // slot 38, 0x00548DD0
-    virtual void SetFlagBits(unsigned int bits) = 0;                      // slot 39, 0x00549640
-    virtual void ClearFlagBits(unsigned int bits) = 0;                    // slot 40, 0x00549660
-    virtual unsigned int GetFlags() = 0;                                  // slot 41, 0x0054F850
-    virtual void SetRootNodeScale(const Math::Vector4f *scale) = 0;       // slot 42, 0x00542FE0
-    virtual void SetUniformScale(float scale) = 0;                        // slot 43, 0x00545330
+    virtual bool IsCrustEffect() = 0; // slot 32, 0x0054F810 (Object::isCrustEffect, +0x278: mov al,[ecx+0x270])
+    virtual unsigned char HasInstantiatedCrustHooks() = 0; // slot 33, 0x0054F820 (Object::hasInstantiatedCrustHooks,
+                                                           // +0x279)
+    virtual bool HasTriggerSubObject() = 0;                // slot 34, 0x00542950
+    virtual void SetKinematic() = 0;                       // slot 35, 0x005428B0
+    virtual void SetDynamic() = 0;                         // slot 36, 0x005428D0
+    virtual void SetRoom(IRoomLayout *newRoom) = 0;        // slot 37, 0x00548D50
+    virtual void SetRoomId(int roomId) = 0;                // slot 38, 0x00548DD0
+    virtual void SetFlagBits(unsigned int bits) = 0;       // slot 39, 0x00549640
+    virtual void ClearFlagBits(unsigned int bits) = 0;     // slot 40, 0x00549660
+    virtual unsigned int GetFlags() = 0;                   // slot 41, 0x0054F850
+    virtual void SetRootNodeScale(const Math::Vector4f *scale) = 0; // slot 42, 0x00542FE0
+    virtual void SetUniformScale(float scale) = 0;                  // slot 43, 0x00545330
     // slot 44, 0x0054F930 (adjustor{4} to the IRenderable slot 0x00543010, ret
     // 0x20; CCPlaceable::OnAnimationEvent 0x0074C360 passes eight corners)
     virtual void GetWorldBoundingBoxCorners(Math::Vector4f *c0, Math::Vector4f *c1, Math::Vector4f *c2,

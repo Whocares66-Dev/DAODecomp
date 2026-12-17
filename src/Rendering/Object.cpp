@@ -1010,7 +1010,7 @@ ECBase::ECString *GraphicsStructures::Object::slot02()
 }
 
 // folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
-int GraphicsStructures::Object::slot15()
+int GraphicsStructures::Object::GetObjectId()
 {
     return objectId;
 }
@@ -1027,7 +1027,7 @@ void GraphicsStructures::Object::slot70(float *)
 }
 
 // folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
-unsigned int GraphicsStructures::Object::vf20()
+unsigned int GraphicsStructures::Object::GetActorObjectId()
 {
     return actorObjectId;
 }
@@ -4811,7 +4811,7 @@ inline const Graphics::IAnimatable *GraphicsStructures::Object::AsAnimatable() c
     return this;
 }
 
-inline bool GraphicsStructures::Object::slot32()
+inline bool GraphicsStructures::Object::IsCrustEffect()
 {
     return isCrustEffect;
 }
@@ -4854,7 +4854,7 @@ inline GraphicsStructures::CrustHookMap *GraphicsStructures::Object::GetCrustMap
 }
 
 // FUNCTION: 0x0054F820
-inline unsigned char GraphicsStructures::Object::slot33()
+inline unsigned char GraphicsStructures::Object::HasInstantiatedCrustHooks()
 {
     return hasInstantiatedCrustHooks;
 }
@@ -4974,7 +4974,7 @@ Graphics::IBaseObject *GraphicsStructures::Object::CreateCopy(ECBase::ECString *
 }
 
 // folded in the exe with Eclipse::IGraphicsInternal::GetCurrentScene (0x0052AE60)
-GraphicsStructures::ObjectNode *GraphicsStructures::Object::slot26()
+GraphicsStructures::ObjectNode *GraphicsStructures::Object::GetRootNode()
 {
     return rootNode;
 }
@@ -4986,7 +4986,7 @@ unsigned int GraphicsStructures::Object::slot31()
 }
 
 // folded in the exe with Stub::SetDword_0x28 (0x0054F750)
-void GraphicsStructures::Object::slot16(int value)
+void GraphicsStructures::Object::SetObjectId(int value)
 {
     objectId = value;
 }
@@ -4998,13 +4998,13 @@ ECBase::ECDynArray<GraphicsStructures::ILight *> *GraphicsStructures::Object::sl
 }
 
 // folded in the exe with Stub::SetDword_0x28 (0x0054F750)
-void GraphicsStructures::Object::vf1C(unsigned int value)
+void GraphicsStructures::Object::SetActorObjectId(unsigned int value)
 {
     actorObjectId = value;
 }
 
 // folded in the exe with G2DA::GetColumnCount (0x004ECF70)
-unsigned int GraphicsStructures::Object::GetColumnCount()
+unsigned int GraphicsStructures::Object::GetGroupsMask()
 {
     return groupsMask;
 }

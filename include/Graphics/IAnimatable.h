@@ -47,8 +47,8 @@ class IAnimatable
                                                // 0x0054D230 builds a temporary ECString and passes
                                                // its address with lea)
     virtual bool AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree>
-                                      animationTree) = 0;   // slot  6, 0x0054D230 (by value, ret 8: tests its
-                                                            // target, Get, CreateInstance)
+                                      animationTree) = 0; // slot  6, 0x0054D230 (by value, ret 8: tests its
+                                                          // target, Get, CreateInstance)
     virtual bool RemoveAnimationTree(const ECBase::ECString *treeName) = 0; // slot  7, 0x0054D320
     virtual bool PlayAnimationNode(ECBase::ECString *treeName, ECBase::ECString *nodeName, float speed,
                                    float startTime) = 0; // slot  8, 0x005486C0
@@ -68,9 +68,11 @@ class IAnimatable
                                     float startTime) = 0; // slot 16, 0x00548730 (ret 0x10)
     virtual bool StopAnimationNodes(const ECBase::ECString *treeName,
                                     const ECBase::ECDynArray<ECBase::ECString> *nodeNames) = 0; // slot 17, 0x00546FD0
-    virtual bool SetAnimationNodeWeight(const ECBase::ECString *treeName, const ECBase::ECString &nodeName, float weight,
+    virtual bool SetAnimationNodeWeight(const ECBase::ECString *treeName, const ECBase::ECString &nodeName,
+                                        float weight,
                                         float second) = 0; // slot 18, 0x00547090
-    virtual bool SetAnimationNodeWeightEased(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float weight,
+    virtual bool SetAnimationNodeWeightEased(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
+                                             float weight,
                                              float second) = 0; // slot 19, 0x005470E0
     virtual bool SetAnimationNodeWeightCurve(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                              float *a,
@@ -81,10 +83,10 @@ class IAnimatable
                                             float time) = 0; // slot 22, 0x00547170
     virtual const wchar_t *GetAnimationNodeClipName(const ECBase::ECString *treeName,
                                                     const ECBase::ECString *nodeName) = 0; // slot 23, 0x00549D80
-    virtual void RemoveAllAnimationTrees() = 0;                 // slot 24, 0x0054D4A0
+    virtual void RemoveAllAnimationTrees() = 0;                                            // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t,
-                             unsigned int phase) = 0; // slot 25, 0x00546B90
-    virtual GraphicsStructures::ObjectNode *slot26() = 0;                       // slot 26, 0x0052AE60 (rootNode)
+                             unsigned int phase) = 0;          // slot 25, 0x00546B90
+    virtual GraphicsStructures::ObjectNode *GetRootNode() = 0; // slot 26, 0x0052AE60 (rootNode)
     virtual float GetClipLength(const ECBase::ECString *name,
                                 const ECBase::ECString *param) = 0; // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const ECBase::ECString *clipName,
@@ -93,10 +95,10 @@ class IAnimatable
                                          const ECBase::ECString *treeName) = 0; // slot 29, 0x005473C0
     virtual unsigned char IsAnimationNodeLooping(
         const ECBase::ECString *clipName,
-        const ECBase::ECString *treeName) = 0;     // slot 30, 0x005474A0 (not bool:
-                                       // AnimBase::IsAnimationLooping 0x00A5E99C
-                                       // tests al and setne; it returns a byte local)
-    virtual unsigned int slot31() = 0; // slot 31, 0x004431A0 (unk30)
+        const ECBase::ECString *treeName) = 0; // slot 30, 0x005474A0 (not bool:
+                                               // AnimBase::IsAnimationLooping 0x00A5E99C
+                                               // tests al and setne; it returns a byte local)
+    virtual unsigned int slot31() = 0;         // slot 31, 0x004431A0 (unk30)
     virtual bool HasAnimationNode(const ECBase::ECString &treeName,
                                   const ECBase::ECString &nodeName) = 0; // slot 32, 0x00546C50
     virtual void AddDependent(

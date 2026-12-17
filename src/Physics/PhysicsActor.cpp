@@ -1201,7 +1201,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *
             ISimulatable *sim = node->GetOwnerSimulatable();
             if (sim)
             {
-                id = sim->vf20();
+                id = sim->GetActorObjectId();
             }
         }
         SetActorObjectId(actor, id);
