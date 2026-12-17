@@ -26,10 +26,9 @@ void Multithreading::Sleep(unsigned int ms)
 }
 
 // FUNCTION: 0x004E6180
-unsigned int __stdcall Multithreading::Thread::ThreadProc(Multithreading::Thread *thread)
+DWORD WINAPI Multithreading::Thread::ThreadProc(LPVOID param)
 {
-    Multithreading::Thread *t = thread;
-    return t->Run();
+    return static_cast<Multithreading::Thread *>(param)->Run();
 }
 
 // FUNCTION: 0x004E6190
@@ -44,8 +43,7 @@ Multithreading::Thread::Thread(unsigned int index, const ECBase::ECString &n, bo
     waitingForFinalTask = false;
     self = this;
     threadId = 0;
-    threadHandle =
-        CreateThread(0, 0, (LPTHREAD_START_ROUTINE)ThreadProc, this, suspended == 1 ? CREATE_SUSPENDED : 0, &threadId);
+    threadHandle = CreateThread(0, 0, ThreadProc, this, suspended == 1 ? CREATE_SUSPENDED : 0, &threadId);
 }
 
 // FUNCTION: 0x004E6240
