@@ -52,7 +52,7 @@ void Messages::GFxValueDataStream::ReadUInt8(unsigned char *out)
     if (i < this->count)
     {
         double v = this->values[i].GetNumber();
-        *out = static_cast<unsigned char>(static_cast<int>(v));
+        *out = static_cast<unsigned char>(v);
         this->index = this->index + 1;
     }
 }
@@ -72,7 +72,7 @@ void Messages::GFxValueDataStream::ReadUInt16(unsigned short *out)
 {
     if (this->index < this->count)
     {
-        *out = static_cast<unsigned short>(static_cast<int>(this->values[this->index].GetNumber()));
+        *out = static_cast<unsigned short>(this->values[this->index].GetNumber());
         this->index = this->index + 1;
     }
 }

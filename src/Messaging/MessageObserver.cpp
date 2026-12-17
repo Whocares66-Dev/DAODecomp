@@ -16,7 +16,7 @@ Messages::MessageObserver::~MessageObserver()
 // FUNCTION: 0x004C5150
 void Messages::MessageObserver::OnNotify(void *message)
 {
-    Send(static_cast<Message *>(message), static_cast<MessageReceiver *>(this));
+    Send(static_cast<Message *>(message), this);
 }
 
 // FUNCTION: 0x004C5170

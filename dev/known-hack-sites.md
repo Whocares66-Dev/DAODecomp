@@ -386,16 +386,6 @@ Helpers the exe expands:
 - GroupedInputMappings.cpp `static __forceinline BindVariants` (the 16 blocks of the two binders; the exe expands each
   at every site).
 
-## src/Messaging
-
-Names:
-- MessageRegistry.cpp `std::vector<RegistryHandler *>::resize` specialization (`inline __declspec(noinline)`): without
-  it Register 0x004D9190 is 292 bytes against 290.
-
-Shared header or class:
-- include/MessageRegistry.h `inline __declspec(noinline) GetRow` 0x004D7F40: as a plain out-of-line member the callers
-  defined after it in the unit get custom register conventions (HasHandler 0x004D8230 is 118 bytes against 111).
-
 ## src/Network
 
 Engine list members: CNetLayerWindow.cpp `noinline` cursor `pair()` and `list<unsigned short>::push_back`.
@@ -754,7 +744,6 @@ Not explained:
 - ECBase/ECString.h `__forceinline GetLength`: see src/Online (UnlockAchievementByIndex).
 - SmartData/Attribute.h `__forceinline RegisterNamedMember`: see src/Input (GroupedInputs).
 - MovementAnimController.h `__forceinline Data::Data(AnimBase *)`: see src/Animation.
-- MessageRegistry.h `inline __declspec(noinline) GetRow`: see src/Messaging.
 - PooledList.h `volatile int count`: see src/Core.
 
 ## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)

@@ -7,8 +7,6 @@
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
 
-template <> void std::vector<RegistryHandler *>::resize(size_type);
-
 MessageRegistry *g_messageRegistry;
 
 // FUNCTION: 0x004D7F20
@@ -138,7 +136,7 @@ void MessageRegistry::Register(Messages::ClassInfo *receiverClass, Messages::Cla
     AssignClassId(&messageClass->id);
     RegistrySlots &row = rowOrDefault(receiverClass->id);
     if (Row::first(row) == 0 || static_cast<unsigned int>(messageClass->id) >= row.size())
-        row.resize(messageClass->id + 1u);
+        row.Resize(messageClass->id + 1u);
 
     if (Row::slotOrDefault(row, messageClass->id) == 0)
         Row::slotOrDefault(row, messageClass->id) = handler;
@@ -149,8 +147,3 @@ RegistryHandler *MessageRegistry::s_defaultSlot;
 // FUNCTION: 0x00ACED30 `dynamic initializer for 'MessageRegistry::s_defaultRow''
 // FUNCTION: 0x00AD5850 `dynamic atexit destructor for 'MessageRegistry::s_defaultRow''
 MessageRegistry::Row MessageRegistry::s_defaultRow;
-
-template <> inline __declspec(noinline) void std::vector<RegistryHandler *>::resize(size_type _Newsize)
-{
-    resize(_Newsize, value_type());
-}
