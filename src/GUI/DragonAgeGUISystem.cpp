@@ -724,17 +724,12 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const UpdateFloatyLayerStageSizeMess
     return true;
 }
 
-static inline GUI::GUIJournal *JournalScene(GUI::GUISystem &gui)
-{
-    return static_cast<GUI::GUIJournal *>(gui.Scene(ScriptConst::GUI_JOURNAL));
-}
-
 // From
 // src/GUI/0x00606860_GUI_DragonAgeGUISystem_HandleMessage_GoToQuestMessage.cpp
 // FUNCTION: 0x00606860
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &message)
 {
-    GUIJournal *journal = JournalScene(*this);
+    GUIJournal *journal = static_cast<GUI::GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
     if (journal != 0)
     {
         journal->GoToQuest(message.text, message.flag);
@@ -748,7 +743,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &messa
 // FUNCTION: 0x00606910
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &message)
 {
-    GUIJournal *journal = JournalScene(*this);
+    GUIJournal *journal = static_cast<GUI::GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
     if (journal != 0)
     {
         journal->GoToCodex(message.text);
@@ -762,7 +757,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &messa
 // FUNCTION: 0x006069C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessage &message)
 {
-    GUIJournal *journal = JournalScene(*this);
+    GUIJournal *journal = static_cast<GUI::GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
     if (journal != 0)
     {
         journal->GoToJournalPRCTab(message.name);
@@ -1977,11 +1972,6 @@ bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
     return initialized;
 }
 
-static inline bool IsContainerInventory(GUI::GUIScene *scene)
-{
-    return static_cast<GUI::GUIInventory *>(scene)->isContainer.Get();
-}
-
 static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int sceneId)
 {
     if (sceneId != InvalidSceneId)
@@ -2010,7 +2000,7 @@ static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int s
                     CScriptEvent *event = new CScriptEvent;
                     event->type = ScriptConst::EVENT_TYPE_GUI_OPENED;
                     event->creator = moduleId;
-                    if (sceneId == ScriptConst::GUI_INVENTORY && IsContainerInventory(scene))
+                    if (sceneId == ScriptConst::GUI_INVENTORY && static_cast<GUI::GUIInventory *>(scene)->isContainer.Get())
                         event->SetInteger(0, ScriptConst::GUI_CONTAINER_INVENTORY);
                     else
                         event->SetInteger(0, sceneId);
@@ -2022,7 +2012,7 @@ static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int s
 
                 if (sceneId == ScriptConst::GUI_INVENTORY)
                 {
-                    if (!IsContainerInventory(scene) && g_clientExoApp->GetModule() &&
+                    if (!static_cast<GUI::GUIInventory *>(scene)->isContainer.Get() && g_clientExoApp->GetModule() &&
                         g_clientExoApp->GetModule()->tutorialControl)
                     {
                         CCModule *module = g_clientExoApp->GetModule();
