@@ -13,7 +13,7 @@
  "bound temporary": 0,
  "forced barrier": 38,
  "forced volatile": 49,
- "forced noinline": 144,
+ "forced noinline": 142,
  "forced inline": 205,
  "slot placement": 28,
  "explicit constructor call": 33,
