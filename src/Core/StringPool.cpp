@@ -130,11 +130,6 @@ void ECPrivate::StringPool::Free(void *ptr)
     }
 }
 
-static inline wchar_t *BlockContents(ECPrivate::Block *block)
-{
-    return static_cast<wchar_t *>(block->AlignedPayload(block->shift));
-}
-
 static inline bool ShowBlock(ECPrivate::Block *block, unsigned int command, int &freeCount)
 {
     if (block->flags)
@@ -175,7 +170,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int size,
                 {
                     if (command != 4)
                     {
-                        wchar_t *contents = BlockContents(block);
+                        wchar_t *contents = static_cast<wchar_t *>(block->AlignedPayload(block->shift));
                         _snwprintf(buffer, _countof(buffer) - 1, L"%p (S) : %ls, %ls\n", contents, contents, 0);
                         LogPrintf(buffer);
                     }
@@ -196,7 +191,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int size,
                 {
                     if (command != 4)
                     {
-                        wchar_t *contents = BlockContents(block);
+                        wchar_t *contents = static_cast<wchar_t *>(block->AlignedPayload(block->shift));
                         _snwprintf(buffer, _countof(buffer) - 1, L"%p (L) : %ls, %ls\n", contents, contents, 0);
                         LogPrintf(buffer);
                     }
@@ -227,7 +222,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int size,
             {
                 block->Mark();
                 int count = 1;
-                wchar_t *contents = BlockContents(block);
+                wchar_t *contents = static_cast<wchar_t *>(block->AlignedPayload(block->shift));
                 unsigned int stringLength = wcslen(contents);
                 ++total;
                 length += stringLength;
@@ -235,7 +230,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int size,
                 {
                     if (other->flags && !(other->flags & ECPrivate::Block::Marked))
                     {
-                        wchar_t *otherContents = BlockContents(other);
+                        wchar_t *otherContents = static_cast<wchar_t *>(other->AlignedPayload(other->shift));
                         if (otherContents && wcscmp(contents, otherContents) == 0)
                         {
                             ++count;
