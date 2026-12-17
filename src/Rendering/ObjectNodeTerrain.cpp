@@ -163,7 +163,7 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(Math::Sphere *sphere)
 {
     Math::Sphere &worldBounds = bounds;
     worldBounds = *sphere;
-    flag240 = true;
+    transformSet = true;
     Renderer::UmbraBinding *block = umbraBlock;
     if (block != 0)
     {
@@ -459,7 +459,7 @@ GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain(Object *owner, ObjectNo
 {
     maskWidth = 0;
     maskHeight = 0;
-    flag240 = 0;
+    transformSet = 0;
 }
 
 // FUNCTION: 0x005B2860
