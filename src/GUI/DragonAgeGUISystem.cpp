@@ -225,7 +225,8 @@ Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-// Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
+// Called out of line (folded at 0x00403C70). With the body in view, UpdateSharedMapCreatures (0x00610D50)
+// swaps the operands of one lea; no number of declarations in front of it brings the exe's order back.
 extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
 Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
