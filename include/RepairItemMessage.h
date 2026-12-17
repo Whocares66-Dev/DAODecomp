@@ -1,15 +1,15 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include <new>
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class RepairItemMessage : public Messages::GameMessage
 {
   public:
     RepairItemMessage()
-    {
-    }
-    RepairItemMessage(const RepairItemMessage &other) : Messages::GameMessage(other)
     {
     }
     virtual ECBase::ECString *GetName();

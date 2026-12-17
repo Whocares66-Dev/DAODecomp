@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class LoadSeededCharactersMessage : public Messages::Message
 {
   public:
     LoadSeededCharactersMessage()
-    {
-    }
-    LoadSeededCharactersMessage(const LoadSeededCharactersMessage &other) : Messages::Message(other)
     {
     }
     virtual ECBase::ECString *GetName();

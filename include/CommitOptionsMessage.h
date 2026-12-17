@@ -1,13 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class CommitOptionsMessage : public Messages::GameMessage
 {
   public:
     CommitOptionsMessage()
-    {
-    }
-    CommitOptionsMessage(const CommitOptionsMessage &other) : Messages::GameMessage(other)
     {
     }
     virtual Messages::ClassInfo *GetType() const;

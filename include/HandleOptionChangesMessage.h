@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class HandleOptionChangesMessage : public Messages::Message
 {
   public:
     HandleOptionChangesMessage()
-    {
-    }
-    HandleOptionChangesMessage(const HandleOptionChangesMessage &other) : Messages::Message(other)
     {
     }
     virtual void Read(Messages::DataStream *stream)

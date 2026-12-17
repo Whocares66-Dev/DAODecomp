@@ -11,9 +11,6 @@ class ConfirmPurchaseMessage : public Messages::Message
     ConfirmPurchaseMessage()
     {
     }
-    ConfirmPurchaseMessage(const ConfirmPurchaseMessage &other) : Messages::Message(other)
-    {
-    }
     virtual void Read(Messages::DataStream *stream)
     {
     }

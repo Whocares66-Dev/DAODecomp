@@ -1,15 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class CharGenAssignAttributeMessage : public Messages::GameMessage
 {
   public:
     CharGenAssignAttributeMessage() : creatureId(0), attributeId(0), attributeDelta(0)
-    {
-    }
-    CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage &other)
-        : Messages::GameMessage(other), creatureId(other.creatureId), attributeId(other.attributeId),
-          attributeDelta(other.attributeDelta)
     {
     }
     virtual ECBase::ECString *GetName();

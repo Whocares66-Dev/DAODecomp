@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class DoCreateAccountMessage : public Messages::Message
 {
   public:
     DoCreateAccountMessage()
-    {
-    }
-    DoCreateAccountMessage(const DoCreateAccountMessage &other) : Messages::Message(other)
     {
     }
     virtual void Read(Messages::DataStream *stream)

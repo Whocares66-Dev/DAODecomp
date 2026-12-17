@@ -1,15 +1,15 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 namespace GUI
 {
 class DialogBoxClosedMessage : public Messages::Message
 {
   public:
-    DialogBoxClosedMessage(const DialogBoxClosedMessage &other) : Messages::Message(other)
-    {
-    }
     DialogBoxClosedMessage() : Messages::Message()
     {
     }

@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class DoLogoutMessage : public Messages::Message
 {
   public:
     DoLogoutMessage()
-    {
-    }
-    DoLogoutMessage(const DoLogoutMessage &other) : Messages::Message(other)
     {
     }
     static Messages::Message *Create();

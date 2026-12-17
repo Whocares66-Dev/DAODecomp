@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class CountIngredientsMessage : public Messages::Message
 {
   public:
     CountIngredientsMessage()
-    {
-    }
-    CountIngredientsMessage(const CountIngredientsMessage &other) : Messages::Message(other)
     {
     }
     virtual void Read(Messages::DataStream *stream)

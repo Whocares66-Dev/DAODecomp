@@ -1,7 +1,10 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 namespace GUI
 {
@@ -30,8 +33,5 @@ class GoToStoreMessage : public Messages::Message
     }
     static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
-    GoToStoreMessage(const GoToStoreMessage &other) : Messages::Message(other)
-    {
-    }
 };
 } // namespace GUI

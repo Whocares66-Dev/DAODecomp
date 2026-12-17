@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class DeleteSelectedScreenshotsMessage : public Messages::Message
 {
   public:
     DeleteSelectedScreenshotsMessage()
-    {
-    }
-    DeleteSelectedScreenshotsMessage(const DeleteSelectedScreenshotsMessage &other) : Messages::Message(other)
     {
     }
     virtual ECBase::ECString *GetName();

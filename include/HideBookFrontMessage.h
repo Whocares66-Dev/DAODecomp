@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class HideBookFrontMessage : public Messages::Message
 {
   public:
     HideBookFrontMessage()
-    {
-    }
-    HideBookFrontMessage(const HideBookFrontMessage &other) : Messages::Message(other)
     {
     }
     virtual ECBase::ECString *GetName();

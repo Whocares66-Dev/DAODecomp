@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class PanCameraRightMessage : public Messages::Message
 {
   public:
     PanCameraRightMessage()
-    {
-    }
-    PanCameraRightMessage(const PanCameraRightMessage &other) : Messages::Message(other)
     {
     }
     virtual ECBase::ECString *GetName();

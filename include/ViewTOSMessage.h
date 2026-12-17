@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class ViewTOSMessage : public Messages::Message
 {
   public:
     ViewTOSMessage() : Messages::Message()
-    {
-    }
-    ViewTOSMessage(const ViewTOSMessage &other) : Messages::Message(other)
     {
     }
     static Messages::Message *__cdecl Create();

@@ -16,9 +16,6 @@ class __declspec(novtable) GUIMessage : public Messages::Message
     GUIMessage()
     {
     }
-    GUIMessage(const GUIMessage &other) : Messages::Message(other)
-    {
-    }
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo()) // s_classInfo 0x00BF6EA8
 };
 

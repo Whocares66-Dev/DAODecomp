@@ -1,6 +1,9 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class CancelTOSMessage : public Messages::Message
 {
@@ -10,9 +13,6 @@ class CancelTOSMessage : public Messages::Message
     virtual void InitType();
     virtual ECBase::ECString *GetName();
     CancelTOSMessage()
-    {
-    }
-    CancelTOSMessage(const CancelTOSMessage &other) : Messages::Message(other)
     {
     }
     static Messages::Message *Create();

@@ -1,15 +1,15 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class DoLoginMessage : public Messages::Message
 {
   public:
     static Messages::Message *__cdecl Create();
     DoLoginMessage() : Messages::Message()
-    {
-    }
-    DoLoginMessage(const DoLoginMessage &other) : Messages::Message(other)
     {
     }
     virtual ECBase::ECString *GetName();

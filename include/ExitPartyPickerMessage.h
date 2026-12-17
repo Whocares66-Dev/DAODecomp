@@ -1,13 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class ExitPartyPickerMessage : public Messages::GameMessage
 {
   public:
     ExitPartyPickerMessage()
-    {
-    }
-    ExitPartyPickerMessage(const ExitPartyPickerMessage &other) : Messages::GameMessage(other)
     {
     }
     virtual ECBase::ECString *GetName();

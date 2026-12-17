@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class HideUberAlertMessage : public Messages::Message
 {
   public:
     HideUberAlertMessage()
-    {
-    }
-    HideUberAlertMessage(const HideUberAlertMessage &other) : Messages::Message(other)
     {
     }
     virtual ECBase::ECString *GetName();

@@ -1,14 +1,14 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class WorldMapPreTransitionMessage : public Messages::GameMessage
 {
   public:
     WorldMapPreTransitionMessage()
-    {
-    }
-    WorldMapPreTransitionMessage(const WorldMapPreTransitionMessage &other) : Messages::GameMessage(other)
     {
     }
     virtual ECBase::ECString *GetName();
