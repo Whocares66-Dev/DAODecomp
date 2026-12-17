@@ -90,13 +90,13 @@ void Physics::ShapePrototype::SetPose(const Math::Vector4f &position, const Quat
 {
     posePosition = position;
     poseRotation = rotation;
-    b70 = true;
+    localPoseDirty = true;
 }
 
 // FUNCTION: 0x0081B420
 Math::Matrix4x4f Physics::ShapePrototype::GetLocalPose()
 {
-    if (b70)
+    if (localPoseDirty)
     {
         float d;
         Math::Vector4f e0;
@@ -217,7 +217,7 @@ void Physics::ShapePrototype::CopyCommonFieldsTo(ShapePrototype *dest)
     dest->poseRotation.y = poseRotation.y;
     dest->poseRotation.z = poseRotation.z;
     dest->poseRotation.w = poseRotation.w;
-    dest->b70 = b70;
+    dest->localPoseDirty = localPoseDirty;
     dest->hasMaterialName = hasMaterialName;
     dest->materialName = materialName;
     dest->localPose = localPose;

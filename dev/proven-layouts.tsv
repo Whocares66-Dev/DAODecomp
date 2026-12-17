@@ -51657,7 +51657,7 @@ Physics::ShapePrototype	0x30	16	Math::Vector4f	v30	1	1	src/Physics/PhysicsRigidB
 Physics::ShapePrototype	0x40	16	Quaternion	v40	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
 Physics::ShapePrototype	0x50	16	Math::Vector4f	v50	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
 Physics::ShapePrototype	0x60	16	Quaternion	v60	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
-Physics::ShapePrototype	0x70	1	bool	b70	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x70	1	bool	localPoseDirty	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
 Physics::ShapePrototype	0x71	1	bool	b71	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
 Physics::ShapePrototype	0x74	28	ECBase::ECString	name74	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
 Physics::ShapePrototype	0x90	64	Math::Matrix4x4f	m90	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
@@ -56324,9 +56324,9 @@ ShapePrototype	0x50	16	?	v50	1	0	src/Physics/SphereShapePrototype.cpp	base-of-ma
 ShapePrototype	0x60	16	?	v60	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x60	16	?	v60	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x70	1	?	flag	23	3	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0x70	0	?	b70	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
+ShapePrototype	0x70	0	?	localPoseDirty	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x70	1	?	flag70	3	0	src/Physics/PHYToBlueprintBuilder.cpp	used
-ShapePrototype	0x70	0	?	b70	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
+ShapePrototype	0x70	0	?	localPoseDirty	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x70	1	?	flag	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x71	3	?	b71	23	2	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x71	1	?	flag71	3	0	src/Physics/PHYToBlueprintBuilder.cpp	used

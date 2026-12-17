@@ -31,7 +31,9 @@ class ShapePrototype : public Graphics::IMemoryFootprint
     Quaternion rotation;         // +0x40
     Math::Vector4f posePosition; // +0x50
     Quaternion poseRotation;     // +0x60
-    bool b70;
+    // +0x70: set by the constructor and SetPose 0x0081B3D0; GetLocalPose 0x0081B420
+    // recomputes localPose only while it is set
+    bool localPoseDirty;
     bool hasMaterialName;
     ECBase::ECString materialName; // the physics material name; hasMaterialName is set with it
     Math::Matrix4x4f localPose;    // +0x90
