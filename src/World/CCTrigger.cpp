@@ -159,7 +159,7 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
             }
         } while (++i < outlineCount);
     }
-    _mm_store_ps(&cachedNearest.x, best.v);
+    cachedNearest = best;
     out->v = best.v;
     return true;
 }

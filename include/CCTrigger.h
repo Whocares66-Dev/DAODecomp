@@ -9,10 +9,14 @@
 #include "CCObject.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include "Math/Vector3f.h"
 
 class ResRef;
-namespace Gff4 { class RootedFile; }
+namespace Gff4
+{
+class RootedFile;
+}
 
 class CCArea;
 class CCTriggerTrap;
@@ -29,7 +33,7 @@ class CCTrigger : public CCObject
     // CCObject's slots CCTrigger overrides
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00799E10
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
-                           unsigned int flags);   // slot 23, 0x007993C0
+                           unsigned int flags);             // slot 23, 0x007993C0
     virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x0079A7E0
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag); // slot 62, 0x0079B6B0
@@ -60,12 +64,12 @@ class CCTrigger : public CCObject
 
     int GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vector4f *out); // 0x00798DE0
     void GetBoundingBox(float *minX, float *minY, float *maxX,
-                        float *maxY);      // 0x00799010
+                        float *maxY);           // 0x00799010
     static CCTrigger *__cdecl Create(int type); // 0x0067A690
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          Gff4::RootedFile *registry);   // 0x0079B840
     static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BA40
-    static int s_saveTemplate;                              // 0x00C3899C
+    static int s_saveTemplate;                                          // 0x00C3899C
 
     ECBase::ECString linkedTo;   // +0x440
     unsigned char linkedToFlags; // +0x45C
@@ -94,8 +98,8 @@ class CCTrigger : public CCObject
     int pad4D4[3];
     // Exe quirk: GetNearestPointOnOutline (0x00798DE0) compares the query point against cachedQuery
     // without ever updating it (only cachedNearest at +0x4F0 is written, with movaps).
-    Math::Vector4f cachedQuery;   // +0x4E0
-    Math::Vector4f cachedNearest; // +0x4F0
-    int spawnHandled; // +0x500
+    Math::Vector4f cachedQuery;          // +0x4E0
+    Pathfinding::Vector4f cachedNearest; // +0x4F0
+    int spawnHandled;                    // +0x500
     int pad504[3];
 };
