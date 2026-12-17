@@ -209,11 +209,11 @@ class IRoomLayout
     ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                               // (sceneObjects)
     // +0x2B8..+0x2BF: the compiler aligns boundsCenter to 16 bytes.
-    Math::Vector4f boundsCenter; // +0x2C0: 0.0f x3 in the constructor
-                                 // (0x00A29637..0x00A29645); SetBounds writes the
-                                 // middle (movaps 0x00A28738)
-    float boundsRadius;          // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
-                                 // diagonal (0x00A28788)
-    unsigned char unk2D4;        // +0x2D4: 0 in the constructor (0x00A29651)
+    Pathfinding::Vector4f boundsCenter; // +0x2C0: 0.0f x3 in the constructor
+                                        // (0x00A29637..0x00A29645); SetBounds writes the
+                                        // middle (movaps 0x00A28738)
+    float boundsRadius;                 // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
+                                        // diagonal (0x00A28788)
+    unsigned char unk2D4;               // +0x2D4: 0 in the constructor (0x00A29651)
     // +0x2D5..+0x2DF: tail padding up to CRoom's first member at +0x2E0.
 };

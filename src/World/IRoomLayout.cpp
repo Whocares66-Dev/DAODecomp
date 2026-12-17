@@ -94,7 +94,7 @@ void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *s
     Math::Vector4f sum;
     _mm_store_ps(&sum.x, _mm_add_ps(vlo, vhi));
     Math::Vector4f c;
-    boundsCenter.v = Vector3::DivideScalar(&c, &sum, 2.0f)->v;
+    boundsCenter = *Vector3::DivideScalar(&c, &sum, 2.0f);
     Math::Vector4f extent;
     extent.v = _mm_sub_ps(vhi, vlo);
     float lenSq = extent.x * extent.x + extent.y * extent.y + extent.z * extent.z;
