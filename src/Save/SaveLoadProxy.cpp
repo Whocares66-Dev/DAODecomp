@@ -561,11 +561,11 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     hero->screenshot.Set(ScreenshotPath(name, slot, kind, true));
     *hero->timePlayed.GetValueAddress() = "";
     *hero->name.GetValueAddress() = "";
-    AssignLocString(hero->className.GetRef(), LocString());
+    static_cast<LocString &>(hero->className.GetRef()) = LocString();
     *hero->classID.GetValueAddress() = -1;
-    AssignLocString(hero->gender.GetRef(), LocString());
-    AssignLocString(hero->race.GetRef(), LocString());
-    AssignLocString(hero->background.GetRef(), LocString());
+    static_cast<LocString &>(hero->gender.GetRef()) = LocString();
+    static_cast<LocString &>(hero->race.GetRef()) = LocString();
+    static_cast<LocString &>(hero->background.GetRef()) = LocString();
     hero->lastLocation.GetValueAddress()->Assign(L"");
     *hero->level.GetValueAddress() = -1;
     if (reader.dataPtr)

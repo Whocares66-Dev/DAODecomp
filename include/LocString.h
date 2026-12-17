@@ -35,15 +35,4 @@ class LocString
     unsigned char isLiteral;        // +0x26
 };
 
-// Copies a localised string member by member (the stored text, not a resolve).
-inline void AssignLocString(LocString &dst, const LocString &src)
-{
-    dst.resolved = src.resolved;
-    dst.stringId = src.stringId;
-    dst.text = src.text;
-    dst.tlkFlag = src.tlkFlag;
-    dst.hasText = src.hasText;
-    dst.isLiteral = src.isLiteral;
-}
-
 #endif

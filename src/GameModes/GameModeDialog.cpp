@@ -1310,7 +1310,7 @@ void GameModeDialog::AddResponse(int reply_index)
 {
     LocString text;
     if (reply_index != -1)
-        AssignLocString(text, conversation->GetLineLocString(reply_index));
+        text = conversation->GetLineLocString(reply_index);
     if (text.GetText()->size() != 0)
     {
         WideStringStream ss;

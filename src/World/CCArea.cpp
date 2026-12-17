@@ -2851,7 +2851,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     ReadFieldCResRef(are_gff, "ScriptResRefID", &success, ResRef("")).ToString(&script);
 
     eventScriptName = script;
-    AssignLocString(areaName, ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
+    areaName = ReadFieldCExoLocString(are_gff, "Name", &success, LocString());
     nameAttribute.Set(*areaName.GetText());
 
     ECBase::ECString rawTag = ReadFieldCExoString(are_gff, "Tag", &success, L"");

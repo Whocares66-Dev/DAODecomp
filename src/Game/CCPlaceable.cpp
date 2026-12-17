@@ -2045,7 +2045,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *handle, unsigned int fla
     SetCurrentHealth(gff->ReadFieldSHORT(handle, "Health", &ok, GetHealth()), 1);
     SetMaxHealth(gff->ReadFieldSHORT(handle, "MaxHealth", &ok, GetMaxHealth()));
     keyName = gff->ReadFieldCExoString(handle, "KeyName", &ok, keyName);
-    AssignLocString(locPopupText, gff->ReadFieldCExoLocString(handle, "LocPopupText", &ok, locPopupText));
+    locPopupText = gff->ReadFieldCExoLocString(handle, "LocPopupText", &ok, locPopupText);
     defaultValue = trapDisarmable;
     trapDisarmable = gff->ReadFieldBYTE(handle, "TrapDisarmable", &ok, defaultValue);
     defaultValue = trapDetectable;
@@ -2675,7 +2675,7 @@ void CCPlaceable::FinishLoad(unsigned int flags)
     }
     LocString *src = nameAttribute.GetValueAddress();
     LocString *dst = placeableName.GetValueAddress();
-    AssignLocString(*dst, *src);
+    *dst = *src;
     placeableName.NotifyObservers();
     RefreshActionLabels(true);
     int objectId = CGameObject_data.Get();

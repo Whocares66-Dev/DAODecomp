@@ -378,14 +378,14 @@ void __cdecl ItemTemplate::ReadDisplay(const ResRef &resourceName, ECString *nam
         *icon = iconText;
 
         LocString ls;
-        AssignLocString(ls, self->ReadFieldCExoLocString(&root, "LocalizedName", &success, ls));
+        ls = self->ReadFieldCExoLocString(&root, "LocalizedName", &success, ls);
         if (success != 0)
         {
             *name = *ls.GetText();
         }
 
         LocString ld;
-        AssignLocString(ld, self->ReadFieldCExoLocString(&root, "Description", &success, ld));
+        ld = self->ReadFieldCExoLocString(&root, "Description", &success, ld);
         if (success != 0)
         {
             *description = *ld.GetText();
