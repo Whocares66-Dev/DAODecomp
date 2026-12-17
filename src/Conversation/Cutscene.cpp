@@ -4199,7 +4199,7 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
         if (player->cameraActor == this && player->conversation)
         {
             Math::Vector4f offset(0.0f, 0.0f, 0.0f);
-            player->conversation->cameraTurnOffset.v = offset.v;
+            player->conversation->cameraTurnOffset = offset;
             if (time <= 3.0f)
             {
                 ScaleConversationTurn(1.0 - time / 3.0, player->conversationTurnOffset, offset);
