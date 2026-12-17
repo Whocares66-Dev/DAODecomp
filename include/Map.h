@@ -91,9 +91,9 @@ template <class K, class V> class Map
         }
         entries.clear();
     }
-    void ClearMapOfOwnedVectors();                     // 0x005BDF30
-    void MapEraseDeleteVector(const K &key);           // 0x00680DE0
-    __declspec(noalias) V &GetOrDefault(const K &key); // 0x007B49D0
+    void ClearMapOfOwnedVectors();           // 0x005BDF30
+    void MapEraseDeleteVector(const K &key); // 0x00680DE0
+    V &GetOrDefault(const K &key);           // 0x007B49D0
     struct ConstIterator
     {
         typename Tree::const_iterator it;
@@ -242,7 +242,7 @@ template <class K, class V> bool Map<K, V>::Insert(const K &key, const V &value)
     return entries.insert(std::pair<const K, V>(key, value)).second;
 }
 
-template <class K, class V> __declspec(noalias) V &Map<K, V>::GetOrDefault(const K &key)
+template <class K, class V> V &Map<K, V>::GetOrDefault(const K &key)
 {
     typename Tree::iterator found;
     found = entries.find(key);
