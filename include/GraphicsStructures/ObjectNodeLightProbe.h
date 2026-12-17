@@ -57,7 +57,6 @@ class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
     void LoadEnvMap(const ECBase::ECString &name);                              // 0x0055FED0
     ECBase::ECString envMapName;                                                // +0x130
     Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle;           // +0x14C
-    int unk154[3];                                                              // +0x154
     Math::Matrix4x4f irradianceRed;                                             // +0x160
     Math::Matrix4x4f irradianceGreen;                                           // +0x1A0
     Math::Matrix4x4f irradianceBlue;                                            // +0x1E0
