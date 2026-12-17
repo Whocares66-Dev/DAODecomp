@@ -249,7 +249,7 @@ void Renderer::ClearEffectPassFlag(void)
 namespace Renderer
 {
 // FUNCTION: 0x00455B20
-void __cdecl SetFlag_0xC1E8B7(unsigned char value)
+void __cdecl SetReadCinematicsElements(unsigned char value)
 {
     g_readCinematicsElements = value;
 }

@@ -33,7 +33,7 @@ void Graphics::GraphicsDriver::BindSwapSurface(SwapChain *swapChain)
 void Graphics::GraphicsDriver::PresentSurface(SwapChain *swapChain)
 {
     bool presented = swapChain->Present();
-    g_graphics->SetFlag_0xCB(presented);
+    g_graphics->SetDeviceReady(presented);
 }
 
 // FUNCTION: 0x0053A7E0
@@ -41,7 +41,7 @@ void Graphics::GraphicsDriver::PresentSurfaceRect(SwapChain *swapChain, int left
                                                   HWND__ *window)
 {
     bool presented = swapChain->PresentSurfaceRect(left, right, top, bottom, window);
-    g_graphics->SetFlag_0xCB(presented);
+    g_graphics->SetDeviceReady(presented);
 }
 
 // FUNCTION: 0x0053A820

@@ -167,7 +167,7 @@ extern float s_lodFarDistanceSq;
 
 namespace Renderer
 {
-void __cdecl SetFlag_0xC1E8B7(unsigned char value);
+void __cdecl SetReadCinematicsElements(unsigned char value);
 
 }
 
@@ -1111,7 +1111,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
         ECBase::ECString path;
         path = (ECFileAccess::Aliases::Get()->Find(L"LOGS") + *value) + "\\";
         ECFileAccess::CreateDirectory(path, true);
-        Renderer::SetFlag_0xC1E8B7(1);
+        Renderer::SetReadCinematicsElements(1);
         g_graphics->SetScreenshotSequence(path);
         hideGui = 1;
         Console::Console::Get()->SetDisabled(true);
@@ -1638,9 +1638,9 @@ bool EclipseGame::InitializeGraphics()
         bool defaultPoolTextures = opts->debugOptions.enableDefaultPoolTextures.Get();
         g_graphics->SetIgnoreVoicePosition(defaultPoolTextures);
         bool characterLightRig = opts->debugOptions.enableCharacterLightRig.Get();
-        g_graphics->SetFlag_0xC7(characterLightRig);
+        g_graphics->SetCharacterLightRig(characterLightRig);
         ECBase::ECString submissionQueue(*opts->debugOptions.defaultSubmissionQueue.GetValueAddress());
-        g_graphics->SetString_0xD0(submissionQueue);
+        g_graphics->SetDefaultSubmissionQueue(submissionQueue);
         Eclipse::IGraphicsInternal *gfx = g_graphics;
         HWND window = platform->GetMainWindow();
         bool started = gfx->StartRenderer(window, width, height, fullscreen, useHAL, 0);

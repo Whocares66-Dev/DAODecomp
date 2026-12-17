@@ -28,7 +28,7 @@ Vector3f IRoomLayout::GetLayoutBoundsCenter()
 }
 
 // FUNCTION: 0x00423E70
-Math::Vector4f *IRoomLayout::GetName()
+Math::Vector4f *IRoomLayout::GetFogColor()
 {
     return &fogColor;
 }

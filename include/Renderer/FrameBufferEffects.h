@@ -92,7 +92,7 @@ extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 // Free functions defined in FrameBufferEffects.cpp, declared here once for all users.
 namespace Renderer
 {
-void SetFlag_0xC1E8B7(unsigned char);
+void SetReadCinematicsElements(unsigned char);
 } // namespace Renderer
 
 namespace Renderer

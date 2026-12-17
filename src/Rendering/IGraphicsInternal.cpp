@@ -318,13 +318,13 @@ void Eclipse::IGraphicsInternal::SetFlag_0xC6(bool value)
 }
 
 // FUNCTION: 0x00527780
-void Eclipse::IGraphicsInternal::SetFlag_0xC7(bool value)
+void Eclipse::IGraphicsInternal::SetCharacterLightRig(bool value)
 {
     characterLightRig = value;
 }
 
 // FUNCTION: 0x00527790
-ECBase::ECString &Eclipse::IGraphicsInternal::SetString_0xD0(const ECBase::ECString &value)
+ECBase::ECString &Eclipse::IGraphicsInternal::SetDefaultSubmissionQueue(const ECBase::ECString &value)
 {
     return defaultSubmissionQueue = value;
 }
@@ -1608,13 +1608,13 @@ inline Renderer::ScaleformRenderer *Eclipse::IGraphicsInternal::GetScaleformRend
 }
 
 // FUNCTION: 0x0052AE30
-inline bool Eclipse::IGraphicsInternal::GetFlag_0xCB()
+inline bool Eclipse::IGraphicsInternal::IsDeviceReady()
 {
     return deviceReady;
 }
 
 // FUNCTION: 0x0052AE40
-inline void Eclipse::IGraphicsInternal::SetFlag_0xCB(bool value)
+inline void Eclipse::IGraphicsInternal::SetDeviceReady(bool value)
 {
     deviceReady = value;
 }

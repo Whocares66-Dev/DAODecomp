@@ -125,9 +125,9 @@ class IGraphicsInternal : public IGraphics
     virtual void SetSimplePixelShaders(bool value);
     virtual void SetFrameEffectsEnabled(bool enabled);
     virtual void SetFlag_0xC6(bool value);
-    virtual void SetFlag_0xC7(bool value);
+    virtual void SetCharacterLightRig(bool value);
     virtual void SetIgnoreVoicePosition(unsigned char flag);
-    virtual ECBase::ECString &SetString_0xD0(const ECBase::ECString &value);
+    virtual ECBase::ECString &SetDefaultSubmissionQueue(const ECBase::ECString &value);
     virtual IExternalDeviceCaps *GetDisplayEnumerator();
     virtual Graphics::IMoviePlayer *GetMoviePlayer();
     virtual void ForwardToRenderers(Graphics::MemoryFootprintTally *x);
@@ -136,8 +136,8 @@ class IGraphicsInternal : public IGraphics
                              const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget); // 0x0052B490
     virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie);                                             // 0x00529B10
     virtual void MarkMixGuiMoviesDirty();                                                              // 0x0052BBA0
-    virtual bool GetFlag_0xCB();
-    virtual void SetFlag_0xCB(bool value);
+    virtual bool IsDeviceReady();
+    virtual void SetDeviceReady(bool value);
     virtual void ResetDevice();
     virtual void SetClearColor(const Renderer::ClearColor *rgba);
     virtual void AddEndFrameTask(IGameRenderOperation *task);

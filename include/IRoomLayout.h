@@ -100,7 +100,7 @@ class IRoomLayout
     virtual EC::ModelPlacementArray *GetModelPlacements() = 0;    // slot 10 (CRoom 0x005D33F0)
     virtual int GetModelPlacementCount() = 0;                     // slot 11 (CRoom 0x005D3400)
     Vector3f GetLayoutBoundsCenter();                             // 0x006C5280 (copies +0xF0, folded getter)
-    virtual Math::Vector4f *GetName();                            // slot 12, 0x00423E70: &fogColor
+    virtual Math::Vector4f *GetFogColor();                        // slot 12, 0x00423E70: &fogColor
     virtual float GetFogMaxDistance();                            // slot 13, 0x005CE2F0
     virtual float GetFogMinDistance();                            // slot 14, 0x005CE300
     virtual float GetFogMaxIntensity();                           // slot 15, 0x005CE310

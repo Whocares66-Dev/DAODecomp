@@ -343,7 +343,7 @@ void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, HWND__ *
     {
         device->PresentSurfaceRect(surface0C, a, b, c, d, e);
     }
-    if (!g_graphics->GetFlag_0xCB())
+    if (!g_graphics->IsDeviceReady())
     {
         TexManager::TextureManager::Get()->ReloadTextures(true);
         Graphics::MaterialManager::Get()->ReloadShaders();
