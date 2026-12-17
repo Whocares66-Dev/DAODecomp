@@ -15,7 +15,6 @@
 #include "gfx/GASMovieClipCtorFunction.h"
 #include "gfx/GASRectangleCtorFunction.h"
 #include "gfx/GASSoundCtorFunction.h"
-#include "gfx/GASTextFieldCtorFunction.h"
 #include "gfx/GASTransformCtorFunction.h"
 #include "gfx/GFunctions.h"
 #include "gfx/GFxAction.h"
@@ -53,6 +52,7 @@
 #include "gfx/GFxTimers.h"
 #include "gfx/GFxValue.h"
 #include "gfx/GRefCount.h"
+#include "gfx/GASTextFieldCtorFunction.h"
 #include "GFxFSCommandHandler.h"
 
 #include <float.h>

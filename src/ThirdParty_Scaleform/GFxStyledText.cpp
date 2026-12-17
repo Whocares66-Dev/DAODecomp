@@ -3212,7 +3212,11 @@ UPInt GFxStyledText::InsertStyledText(const GFxStyledText &textArg, UPInt osArg,
 
 // FUNCTION: 0x0098D380 GFxStyledText::AppendString
 
-// FUNCTION: 0x0098D3A0 GFxStyledText::~GFxStyledText
+// FUNCTION: 0x0098D3A0
+GFxStyledText::~GFxStyledText()
+{
+    Clear();
+}
 
 // FUNCTION: 0x0098D410
 GFxStyledText::GFxStyledText(GFxTextAllocator *allocatorArg) : pTextAllocator(allocatorArg), Paragraphs(), RTFlags(0)

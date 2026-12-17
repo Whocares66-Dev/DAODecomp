@@ -500,10 +500,7 @@ class GFxStyledText : public GRefCountBase<GFxStyledText>
   public:
     GFxStyledText();
     GFxStyledText(GFxTextAllocator *pallocator);
-    ~GFxStyledText()
-    {
-        Clear();
-    }
+    ~GFxStyledText();
 
     void Clear();
 

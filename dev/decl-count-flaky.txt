@@ -353,3 +353,7 @@
 # explicit specialization in SmartData/ObjectIDArrayMemberLookup.h (one declaration more) flipped 0x007ED830
 # Store::Store again; brought back by including Store.h right after GamePCH.h (window before: k = 11-12 15-16 25 28-30
 # 54-59 at top; Store.h in front of BuyItemMessage.h, CClientExoApp.h or CCModule.h, or after the last include, match).
+# 2026-12-17. GFxStyledText's destructor defined in GFxStyledText.cpp instead of inline in its class moved
+# 0x0093BF20 GASGlobalContext::GASGlobalContext (GFxAction.cpp, 46 bytes: two immediates swap with edi); brought back by
+# including gfx/GASTextFieldCtorFunction.h (the header that brings in GFxStyledText.h) after gfx/GRefCount.h, at the end
+# of the unit's gfx block (it also matches at the top of the block, in front of GASGlobalObject.h or earlier).
