@@ -66,7 +66,7 @@ extern template void ChunkPool<SubAction>::Release(SubAction **);
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 extern CRules *g_rules;
-extern const float DAT_00B21168;
+extern const float kSubActionEpsilon;
 extern const float DAT_00B596AC;
 
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
@@ -1747,7 +1747,7 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
     const float sum = d.x * d.x + d.y * d.y + d.z * d.z;
     const float dist = sqrt(sum);
     const float diff = dist - controller->StopClipTravelLeft();
-    if (DAT_00B21168 < diff)
+    if (kSubActionEpsilon < diff)
     {
         float tol = 0.0f;
         if (s_approachRepathNearRange < diff)
