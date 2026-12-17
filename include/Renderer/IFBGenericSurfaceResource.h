@@ -2,7 +2,6 @@
 #include "Renderer/FrameBufferResource.h"
 #include "Graphics/DisplaySettings.h"
 #include <wchar.h>
-#pragma intrinsic(wcslen)
 namespace Renderer
 {
 class IFBGenericSurfaceResource : public FrameBufferResource

@@ -2,7 +2,6 @@
 #include <stddef.h>
 #include <xmmintrin.h>
 #include <wchar.h>
-#pragma intrinsic(wcscmp)
 struct Vector3f;
 class Quaternion;
 namespace Math
