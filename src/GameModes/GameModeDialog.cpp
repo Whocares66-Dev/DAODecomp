@@ -1452,7 +1452,7 @@ void GameModeDialog::Leave(int arg)
         ReactivateHostiles();
         DeactivateInputMode(0, L"GameModeDialog");
         cameraRig->ClearBehaviours();
-        cameraRig->SetPosition(&savedCameraPosition, 0.0f, 0);
+        cameraRig->SetPosition(&savedCameraPosition.xyzw, 0.0f, 0);
         cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
         cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
         g_clientExoApp->gameModeController->ShowRoofsForScene(true);
@@ -1518,7 +1518,7 @@ bool GameModeDialog::BeginConversation()
     conversationData.SetTextAndHasVO(L"", 1);
     conversationData.ClearResponses();
 
-    _mm_store_ps(&savedCameraPosition.x, _mm_load_ps(&cameraRig->GetFinalPosition().x));
+    savedCameraPosition = Vector3f(cameraRig->GetFinalPosition().v);
     savedCameraOrientation = cameraRig->GetOrientation();
     savedCameraFov = cameraRig->GetFOV();
 
@@ -1593,33 +1593,7 @@ bool GameModeDialog::BeginConversation()
     return true;
 }
 
-static inline const Quaternion &CopyCameraTransform(Math::Vector4f &position, const GameModeDialog &source)
-{
-    position.x = source.savedCameraPosition.x;
-    position.y = source.savedCameraPosition.y;
-    position.z = source.savedCameraPosition.z;
-    return source.savedCameraOrientation;
-}
-
-// FUNCTION: 0x006918F0
-GameModeDialog::GameModeDialog(const GameModeDialog &other)
-    : GameMode(other), conversationData(other.conversationData), speakerId(other.speakerId), ownerId(other.ownerId),
-      shownLine(other.shownLine), savedCameraOrientation(CopyCameraTransform(savedCameraPosition, other)),
-      savedCameraFov(other.savedCameraFov), offeredReplies(other.offeredReplies),
-      continueWaitsForClick(other.continueWaitsForClick), deactivatedHostiles(other.deactivatedHostiles),
-      conversation(other.conversation), pendingConversation(other.pendingConversation),
-      conversationName(other.conversationName), soundProjectName(other.soundProjectName),
-      lineCutscene(other.lineCutscene), lineHasCut(other.lineHasCut), forced(other.forced),
-      cameraPosition210(other.cameraPosition210), cameraOrientation220(other.cameraOrientation220), f230(other.f230),
-      f234(other.f234), wasPaused(other.wasPaused), areaResRef(other.areaResRef), queuedReply(other.queuedReply),
-      inputLockout(other.inputLockout), idMap25C(other.idMap25C), idMap28C(other.idMap28C), finished(other.finished),
-      guiShown(other.guiShown), began(other.began), npcLine(other.npcLine), lineTimer(other.lineTimer),
-      revertAnim(other.revertAnim), cancelFade(other.cancelFade), depthOfFieldEffect(other.depthOfFieldEffect),
-      boundsMin(other.boundsMin), boundsMax(other.boundsMax), keptCreatures(other.keptCreatures),
-      syncPtr(other.syncPtr), leaving(other.leaving), lineSkippedOnce(other.lineSkippedOnce),
-      skippedCount(other.skippedCount), watchedCount(other.watchedCount)
-{
-}
+// FUNCTION: 0x006918F0 GameModeDialog::GameModeDialog(const GameModeDialog &)
 
 // FUNCTION: 0x00691C80
 SmartData::SmartObject *GameModeDialog::Clone()

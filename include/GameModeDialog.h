@@ -69,7 +69,6 @@ class GameModeDialog : public GameMode
     void DeactivateHostiles();                                         // 0x0068F6B0
     void EndConversation(Conversation *conversation);                  // 0x0068F640
     GameModeDialog(GameModeController *controller, CameraRig *camera); // 0x00690E70
-    GameModeDialog(const GameModeDialog &other);                       // 0x006918F0
     CCCreature *GetCameraPartner();                                    // 0x0068D270
     CCCreature *GetHeroCreature();                                     // 0x0068CFA0
     ECBase::ECString GetReplyIconLabel(int icon);                      // 0x0068CD80
@@ -92,7 +91,7 @@ class GameModeDialog : public GameMode
     ObjectId speakerId;                                   // +0x16C
     ObjectId ownerId;                                     // +0x170
     int shownLine;                                        // +0x174
-    Math::Vector4f savedCameraPosition;                   // +0x180
+    Vector3f savedCameraPosition;                         // +0x180
     Quaternion savedCameraOrientation;                    // +0x190
     float savedCameraFov;                                 // +0x1A0
     ECBase::ECDynArray<unsigned int> offeredReplies;      // +0x1A4
