@@ -120,17 +120,21 @@ void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
     {
         return;
     }
-    float a1 = Vector3::ToAngle(*v);
-    float a2 = Vector3::ToAngle(*direction);
-    float w = Angle::Wrap(a2 - a1, -180.0f, 180.0f);
+    float currentAngle = Vector3::ToAngle(*v);
+    float wantedAngle = Vector3::ToAngle(*direction);
+    float delta = Angle::Wrap(wantedAngle - currentAngle, -180.0f, 180.0f);
     float angle;
-    if (w > 0.0f)
+    if (delta > 0.0f)
     {
-        angle = ((s_maxTurnDegreesPerSecond * dt + a1) < (w + a1)) ? (s_maxTurnDegreesPerSecond * dt + a1) : (w + a1);
+        angle = ((s_maxTurnDegreesPerSecond * dt + currentAngle) < (delta + currentAngle))
+                    ? (s_maxTurnDegreesPerSecond * dt + currentAngle)
+                    : (delta + currentAngle);
     }
     else
     {
-        angle = ((a1 - s_maxTurnDegreesPerSecond * dt) > (a1 + w)) ? (a1 - s_maxTurnDegreesPerSecond * dt) : (a1 + w);
+        angle = ((currentAngle - s_maxTurnDegreesPerSecond * dt) > (currentAngle + delta))
+                    ? (currentAngle - s_maxTurnDegreesPerSecond * dt)
+                    : (currentAngle + delta);
     }
     Math::Vector4f tmp;
     direction->v = Vector3::FromAngle(&tmp, angle)->v;

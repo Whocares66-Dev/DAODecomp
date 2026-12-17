@@ -645,29 +645,29 @@ template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArr
 // FUNCTION: 0x004AC4F0
 void ContentManager::ClearDirtyFlags()
 {
-    ECBase::ECDynArray<PRCOffer *> v1(*offersList.GetValueAddress());
-    int count = v1.size();
+    ECBase::ECDynArray<PRCOffer *> offers(*offersList.GetValueAddress());
+    int count = offers.size();
     for (int i = 0; i < count; ++i)
     {
-        PRCContent *o = v1[i];
+        PRCContent *o = offers[i];
         o->dirtyFlags.Set(0);
     }
     offersList.NotifyObservers();
 
-    ECBase::ECDynArray<PRCDownloadingContent *> v2(*downloadingContentList.GetValueAddress());
-    count = v2.size();
+    ECBase::ECDynArray<PRCDownloadingContent *> downloading(*downloadingContentList.GetValueAddress());
+    count = downloading.size();
     for (int i = 0; i < count; ++i)
     {
-        PRCContent *o = v2[i];
+        PRCContent *o = downloading[i];
         o->dirtyFlags.Set(0);
     }
     downloadingContentList.NotifyObservers();
 
-    ECBase::ECDynArray<PRCInstalledContent *> v3(*installedContentList.GetValueAddress());
-    count = v3.size();
+    ECBase::ECDynArray<PRCInstalledContent *> installed(*installedContentList.GetValueAddress());
+    count = installed.size();
     for (int i = 0; i < count; ++i)
     {
-        PRCContent *o = v3[i];
+        PRCContent *o = installed[i];
         o->dirtyFlags.Set(0);
     }
     installedContentList.NotifyObservers();

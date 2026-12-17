@@ -432,8 +432,8 @@ Joint *FixedJointPrototype::CreateJoint(PhysicsActor *p1, PhysicsActor *p2)
     NxFixedJointDesc desc;
     PhysicsActor *actorObjA = p1;
     PhysicsActor *actorObjB = p2;
-    NxActor *a0 = actorObjA->GetNxActor(0);
-    NxActor *raw1 = actorObjB->GetNxActor(0);
+    NxActor *nxActorA = actorObjA->GetNxActor(0);
+    NxActor *nxActorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
     NxScene *scene = physicsScene->nxScene;
     desc.localNormal[0] = ToNxVec3(&localNormalA.x);
@@ -444,8 +444,8 @@ Joint *FixedJointPrototype::CreateJoint(PhysicsActor *p1, PhysicsActor *p2)
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
     desc.maxTorque = maxTorque;
-    desc.actor[0] = a0;
-    desc.actor[1] = raw1;
+    desc.actor[0] = nxActorA;
+    desc.actor[1] = nxActorB;
     desc.jointFlags |= (collisionEnabled == 1);
     if (!desc.isValid())
         return 0;

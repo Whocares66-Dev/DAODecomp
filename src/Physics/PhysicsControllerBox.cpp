@@ -72,7 +72,7 @@ void Physics::PhysicsControllerCapsule::SetCollision(bool enabled)
 }
 
 // FUNCTION: 0x00837D20
-bool Physics::PhysicsControllerCapsule::GetCollision(int a0)
+bool Physics::PhysicsControllerCapsule::GetCollision(int)
 {
     return collisionEnabled;
 }
@@ -513,7 +513,7 @@ void Physics::PhysicsControllerBox::SetCollision(bool enabled)
     shape->setCollision(enabled);
 }
 
-bool Physics::PhysicsControllerBox::GetCollision(int a0)
+bool Physics::PhysicsControllerBox::GetCollision(int)
 {
     return collisionEnabled;
 }

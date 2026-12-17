@@ -438,7 +438,8 @@ Helpers the exe expands:
 Engine list members: CNetLayerWindow.cpp `noinline` cursor `pair()` and `list<unsigned short>::push_back`.
 
 Not explained:
-- CNetLayerWindow.cpp `__assume(index > count)` in DeliverNextMessage 0x00A42570: without it ebx / ebp swap.
+- CNetLayerWindow.cpp `__assume(index > count)` in DeliverNextMessage 0x00A42570: without it ebx / ebp swap (886 bytes
+  against 889; `channel` lives in ebp instead of ebx). The fragment index declared in the `for` statement: the same.
 - CNetLayerWindow.cpp `int &out = result` in IsInWrappedRange 0x00A418C0: a plain body matches itself, but its callers
   get its register usage (ReceiveFrame is 858 bytes against 855). `GetBufferPool` (`static inline`) in
   ReceiveFrame.
@@ -477,9 +478,14 @@ Shared header or class: see the `extern template` entry in src/Animation.
 
 Helpers the exe expands:
 - PHYLoader.cpp `static __forceinline ReadPhyCookedData`: ReadPHYShape 0x00589DB0 (the helper stays out of line).
+  The mesh case falling through into one convex case that reads the cooked data: 1924 bytes against 1382.
 - PHYToBlueprintBuilder.cpp `static __forceinline SetNodeRigidBodyName`: EndCollisionObject 0x005B00D0 is 255 bytes
   against 254 written in place (`data.Get()` is evaluated after the pushes).
+  A block with a named `separator` local and a `rootName` reference taken before the call: 281 bytes.
 - PhysicsActor.cpp `__forceinline AddDescShape`: Create 0x00820470 changes, also with `desc.shapes.pushBack` in place.
+  As plain `inline` the helper is called (2314 bytes against 2468). `desc.shapes.pushBack(shape)` or the SDK's
+  `push_back` in place: 2468 bytes, the expanded `reserve` stores `memEnd` through `lea edx, [esi + edi]` where the
+  exe has `add edi, esi` (one register choice); `pushBack(shapeDescs.Back())`: 2484.
 - PhysicsActor.cpp `static __forceinline Normal` / `NegatedNormal`: GetRandomPointAndNormalInShape 0x0081D190 is 2336
   bytes against 2292 in place.
 

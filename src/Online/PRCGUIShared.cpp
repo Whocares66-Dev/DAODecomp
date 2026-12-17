@@ -225,10 +225,8 @@ void UpdateGameMessage::InitType()
 }
 
 // FUNCTION: 0x004B2890
-inline Messages::ClassInfo *PRCGUIShared::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
+inline Messages::ClassInfo *PRCGUIShared::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x004B28F0
 PRCGUIShared::~PRCGUIShared()
