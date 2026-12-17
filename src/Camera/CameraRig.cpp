@@ -403,7 +403,7 @@ bool CameraRig::SetPositionTarget(const Math::Vector4f *position)
     CameraRigBehaviour *b = FindBehaviour(BehaviourPositionBlend, 0);
     if (b != 0)
     {
-        b->targetOrOffset.v = position->v;
+        b->targetOrOffset = *position;
         return true;
     }
     return false;
@@ -570,13 +570,13 @@ bool CameraRig::SetOrbit(const Math::Vector4f &offset, float closeRadius, float 
     CameraRigBehaviour *beh = FindBehaviour(BehaviourOrbit, 0);
     if (beh != 0)
     {
-        _mm_store_ps(&beh->targetOrOffset.x, offset.v);
+        beh->targetOrOffset = offset;
         beh->farSpherical.x = farRadius;
         beh->closeSpherical.x = closeRadius;
         beh->closeSpherical.z = closePitch;
         if (focus)
         {
-            beh->focus.v = focus->v;
+            beh->focus = *focus;
         }
         ok = true;
     }
@@ -591,10 +591,10 @@ bool CameraRig::SetLookAt(const Math::Vector4f &position, const Math::Vector4f *
     CameraRigBehaviour *b = FindBehaviour(BehaviourLookAt, 1);
     if (b != 0)
     {
-        b->targetOrOffset.v = position.v;
+        b->targetOrOffset = position;
         if (target != 0)
         {
-            b->startOrFocus.v = target->v;
+            b->startOrFocus = *target;
         }
         ok = true;
     }
@@ -1029,8 +1029,8 @@ void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind
     unsigned i = AddBehaviour(BehaviourPositionBlend, 0);
     behaviours[i]->blendProgress = 0.0f;
     behaviours[i]->blendDuration = seconds;
-    behaviours[i]->targetOrOffset.v = p->v;
-    behaviours[i]->startOrFocus.v = finalPosition.v;
+    behaviours[i]->targetOrOffset = *p;
+    behaviours[i]->startOrFocus = finalPosition;
     behaviours[i]->easeKind = easeKind;
 }
 
@@ -1047,18 +1047,18 @@ void CameraRig::StartOrbit(unsigned id, const Math::Vector4f &offset, float clos
     unsigned idx = AddBehaviour(BehaviourOrbit, 0);
     behaviours[idx]->objectId = id;
     Math::Vector4f farOffset(farRadius, measuredYaw, measuredPitch);
-    behaviours[idx]->targetOrOffset.v = offset.v;
-    behaviours[idx]->startOrFocus.v = Math::Vector4f(0.0f, 0.0f, 0.0f).v;
-    behaviours[idx]->farSpherical.v = farOffset.v;
+    behaviours[idx]->targetOrOffset = offset;
+    behaviours[idx]->startOrFocus = Math::Vector4f(0.0f, 0.0f, 0.0f);
+    behaviours[idx]->farSpherical = farOffset;
     behaviours[idx]->yawVelocity = 0.0f;
     behaviours[idx]->pitchVelocity = 0.0f;
     behaviours[idx]->zoomTarget = zoom;
     behaviours[idx]->zoomSpeed = 0.0f;
     Math::Vector4f closeOffset(closeRadius, 0.0f, closePitch);
-    behaviours[idx]->closeSpherical.v = closeOffset.v;
+    behaviours[idx]->closeSpherical = closeOffset;
     if (focus != 0)
     {
-        behaviours[idx]->focus.v = focus->v;
+        behaviours[idx]->focus = *focus;
     }
     orbitFarRadius = farRadius;
     pitchKept = measuredPitch;
@@ -1075,10 +1075,10 @@ void CameraRig::StartLookAt(unsigned int objectId, const Math::Vector4f &offset,
     }
     unsigned int idx = AddBehaviour(BehaviourLookAt, 1);
     behaviours[idx]->objectId = objectId;
-    behaviours[idx]->targetOrOffset.v = offset.v;
+    behaviours[idx]->targetOrOffset = offset;
     if (focus != 0)
     {
-        behaviours[idx]->startOrFocus.v = focus->v;
+        behaviours[idx]->startOrFocus = *focus;
     }
 }
 
