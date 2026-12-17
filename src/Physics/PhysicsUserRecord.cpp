@@ -39,21 +39,6 @@ namespace
 {
 const NxActorGroup ControllerGroup = 4;
 
-inline Physics::ActorUserRecord *ActorRecord(const NxActor *actor)
-{
-    return static_cast<Physics::ActorUserRecord *>(actor->userData);
-}
-
-inline Physics::ShapeUserRecord *ShapeRecord(const NxShape *shape)
-{
-    return static_cast<Physics::ShapeUserRecord *>(shape->userData);
-}
-
-inline CCObject *ControllerObject(const NxActor *actor)
-{
-    return static_cast<CCObject *>(actor->userData);
-}
-
 inline GraphicsStructures::Object *AnimatableObject(Physics::ISimulatable *simulatable)
 {
     if (!simulatable)
@@ -77,7 +62,7 @@ Physics::ActorUserRecord::ActorUserRecord()
 CCObject *__cdecl Physics::GetControllerUser(NxActor *actor)
 {
     if (actor && actor->userData && actor->getGroup() == ControllerGroup)
-        return ControllerObject(actor);
+        return static_cast<CCObject *>(actor->userData);
     return 0;
 }
 
@@ -87,7 +72,7 @@ CCObject *__cdecl Physics::GetControllerUser(NxActor *actor)
 Physics::IPhysicsActor *__cdecl Physics::GetActorOwner(NxActor *actor)
 {
     if (actor && actor->userData && actor->getGroup() != ControllerGroup)
-        return ActorRecord(actor)->owner;
+        return static_cast<Physics::ActorUserRecord *>(actor->userData)->owner;
     return 0;
 }
 
@@ -98,7 +83,7 @@ int __cdecl Physics::GetActorSoundMaterial(NxActor *actor)
 {
     if (actor && actor->userData && actor->getGroup() != ControllerGroup)
     {
-        ActorUserRecord *record = ActorRecord(actor);
+        ActorUserRecord *record = static_cast<Physics::ActorUserRecord *>(actor->userData);
         if (record->owner)
         {
             int result = 0;
@@ -119,7 +104,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
 {
     if (actor && actor->userData && actor->getGroup() != ControllerGroup)
     {
-        ActorUserRecord *record = ActorRecord(actor);
+        ActorUserRecord *record = static_cast<Physics::ActorUserRecord *>(actor->userData);
         if (record->owner)
         {
             int result = -1;
@@ -140,7 +125,7 @@ void __cdecl Physics::SetActorObjectId(NxActor *actor, int objectId)
 {
     if (actor && actor->getGroup() != ControllerGroup && objectId != -1)
     {
-        ActorUserRecord *record = ActorRecord(actor);
+        ActorUserRecord *record = static_cast<Physics::ActorUserRecord *>(actor->userData);
         if (record == 0)
         {
             record = new ActorUserRecord;
@@ -157,7 +142,7 @@ void __cdecl Physics::SetActorOwner(NxActor *actor, IPhysicsActor *owner)
 {
     if (actor != 0 && actor->getGroup() != ControllerGroup)
     {
-        ActorUserRecord *record = ActorRecord(actor);
+        ActorUserRecord *record = static_cast<Physics::ActorUserRecord *>(actor->userData);
         if (record == 0)
         {
             if (owner != 0)
@@ -179,7 +164,7 @@ void __cdecl Physics::SetActorSoundMaterial(NxActor *actor, int soundMaterial)
 {
     if (actor && actor->getGroup() != ControllerGroup)
     {
-        ActorUserRecord *record = ActorRecord(actor);
+        ActorUserRecord *record = static_cast<Physics::ActorUserRecord *>(actor->userData);
         if (record == 0)
         {
             if (soundMaterial != 0)
@@ -201,7 +186,7 @@ void __cdecl Physics::SetActorRoomId(NxActor *actor, int roomId)
 {
     if (actor && actor->getGroup() != ControllerGroup)
     {
-        ActorUserRecord *record = ActorRecord(actor);
+        ActorUserRecord *record = static_cast<Physics::ActorUserRecord *>(actor->userData);
         if (record == 0)
         {
             if (roomId != 0)
@@ -242,7 +227,7 @@ float __cdecl Physics::GetShapeVolume(NxShape *shape)
 {
     if (shape && shape->userData)
     {
-        return ShapeRecord(shape)->volume;
+        return static_cast<Physics::ShapeUserRecord *>(shape->userData)->volume;
     }
     return 10.0f;
 }
@@ -251,7 +236,7 @@ float __cdecl Physics::GetShapeVolume(NxShape *shape)
 unsigned char __cdecl Physics::GetShapeAllowEmitterSpawn(NxShape *shape)
 {
     if (shape != 0 && shape->userData != 0)
-        return ShapeRecord(shape)->allowEmitterSpawn;
+        return static_cast<Physics::ShapeUserRecord *>(shape->userData)->allowEmitterSpawn;
     return 1;
 }
 
@@ -260,7 +245,7 @@ Physics::IPhysicsActor *__cdecl Physics::GetShapeOwner(NxShape *shape)
 {
     if (shape != 0)
     {
-        ShapeUserRecord *record = ShapeRecord(shape);
+        ShapeUserRecord *record = static_cast<Physics::ShapeUserRecord *>(shape->userData);
         if (record != 0)
         {
             return record->owner;
@@ -285,7 +270,7 @@ void __cdecl Physics::SetShapeVolume(NxShape *shape, float volume)
         }
         else
         {
-            ShapeRecord(shape)->volume = volume;
+            static_cast<Physics::ShapeUserRecord *>(shape->userData)->volume = volume;
         }
     }
 }
@@ -295,7 +280,7 @@ void __cdecl Physics::SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char al
 {
     if (shape)
     {
-        ShapeUserRecord *record = ShapeRecord(shape);
+        ShapeUserRecord *record = static_cast<Physics::ShapeUserRecord *>(shape->userData);
         if (record == 0)
         {
             if (allow != 1)
@@ -319,7 +304,7 @@ void __cdecl Physics::SetShapeOwner(NxShape *shape, IPhysicsActor *owner)
     {
         return;
     }
-    ShapeUserRecord *record = ShapeRecord(shape);
+    ShapeUserRecord *record = static_cast<Physics::ShapeUserRecord *>(shape->userData);
     if (record == 0)
     {
         if (owner == 0)
@@ -353,7 +338,7 @@ void __cdecl Physics::DestroyActorUserRecord(NxActor *actor)
         return;
     if (actor->userData == 0)
         return;
-    ActorUserRecord *record = ActorRecord(actor);
+    ActorUserRecord *record = static_cast<Physics::ActorUserRecord *>(actor->userData);
     if (actor->getGroup() == ControllerGroup || actor->getGroup() == 3)
     {
         if (record != 0)
@@ -370,7 +355,7 @@ void __cdecl Physics::DestroyActorUserRecord(NxActor *actor)
 // FUNCTION: 0x0081C940
 void __cdecl Physics::DestroyShapeUserRecord(NxShape *shape)
 {
-    if (shape != 0 && shape->userData != 0 && ShapeRecord(shape)->owner != 0)
+    if (shape != 0 && shape->userData != 0 && static_cast<Physics::ShapeUserRecord *>(shape->userData)->owner != 0)
     {
         ::operator delete(shape->userData);
         shape->userData = 0;
@@ -384,9 +369,9 @@ unsigned int __cdecl Physics::GetActorObjectId(NxActor *actor)
     {
         if (actor->getGroup() == ControllerGroup)
         {
-            return ControllerObject(actor)->CGameObject_data.Get();
+            return static_cast<CCObject *>(actor->userData)->CGameObject_data.Get();
         }
-        return ActorRecord(actor)->objectId;
+        return static_cast<Physics::ActorUserRecord *>(actor->userData)->objectId;
     }
     return 0xffffffff;
 }
