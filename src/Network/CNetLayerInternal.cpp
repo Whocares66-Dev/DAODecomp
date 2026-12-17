@@ -21,7 +21,7 @@
 
 extern const unsigned short kNetInvalidBufferId;
 
-extern int g_udpNetworkHandle;
+extern int g_udpProtocolKind;
 
 // FUNCTION: 0x00A40740
 CNetLayerInternal::CNetLayerInternal(CClientExoApp *owner) : endpointMutex(true, 0), resolveMutex(true, 0)
@@ -414,7 +414,7 @@ int ReceiveUDPTask::Execute(float timeBudget)
             if (ready > 0)
             {
                 EngineServices::GetRandomGenerator()->AddTimingEntropy();
-                net->ReceiveDatagram(g_udpNetworkHandle, udpSocket, 0, 1);
+                net->ReceiveDatagram(g_udpProtocolKind, udpSocket, 0, 1);
             }
             tv.tv_usec -= DAO_FloatToInt((float)(receiveTimer->SinceUpdate() * 1000000.0));
         } while (ready > 0 && tv.tv_usec > 0);
@@ -538,7 +538,7 @@ extern const unsigned int kNetInvalidEndpointId = 0xFFFFFFFDU;
 
 extern const int DAT_00B58DF8 = -1;
 
-extern const unsigned int DAT_00B58DFC = 0x400U;
+extern const unsigned int kNetMaxRefCount = 0x400U;
 
 extern const int kNetProtocolUdp = 1;
 
@@ -546,7 +546,7 @@ extern const int DAT_00B58E04 = 8;
 
 extern const unsigned int kNetMaxFrameSize = 0x3C0U;
 
-extern const unsigned int DAT_00B58E0C = 512;
+extern const unsigned int kNetFrameFlushSize = 512;
 
 extern const unsigned int kNetFrameHeaderSize = 0xCU;
 

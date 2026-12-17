@@ -126,7 +126,7 @@ extern const unsigned int kFileAccessRead;
 extern const unsigned int kFileOpenExisting;
 
 extern CClientOptions *g_ClientOptions;
-extern int g_udpNetworkHandle;
+extern int g_udpProtocolKind;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CTlkTable *g_tlkTable;
 extern CRules *g_rules;
@@ -1344,7 +1344,7 @@ void CClientExoApp::ShutdownGame()
     if (netLayer != 0)
     {
         netLayer->EndSession();
-        netLayer->CloseUdpSockets(g_udpNetworkHandle);
+        netLayer->CloseUdpSockets(g_udpProtocolKind);
         netLayer->Shutdown();
         if (netLayer != 0)
         {

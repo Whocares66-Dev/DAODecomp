@@ -138,7 +138,7 @@ extern const int kNetNoWindowIndex = -1;
 
 extern const int DAT_00B58908 = 30;
 
-extern const unsigned int DAT_00B58E0C;
+extern const unsigned int kNetFrameFlushSize;
 
 // FUNCTION: 0x00A32B50
 CNetLayerSessionInfo::CNetLayerSessionInfo()
@@ -519,7 +519,7 @@ int CNetLayer::QueueOutgoingMessage(int target, const void *data, unsigned int s
                 remaining -= chunk;
             }
 
-            if (flag2 != 0 || len >= DAT_00B58E0C)
+            if (flag2 != 0 || len >= kNetFrameFlushSize)
             {
                 QueueFrame(i, channel, frame, len, 1);
                 len = 0;
@@ -1918,7 +1918,7 @@ extern const int DAT_00B58E30;
 
 extern const int DAT_00B58E34;
 
-int g_udpNetworkHandle = kNetProtocolUdp;
+int g_udpProtocolKind = kNetProtocolUdp;
 
 int DAT_00c4be8c = DAT_00B58E04;
 
@@ -1928,7 +1928,7 @@ int DAT_00c4be94 = DAT_00B58E34;
 
 // FUNCTION: 0x00AD47B0 `dynamic initializer for 's_netLayerEmptyString''
 
-// FUNCTION: 0x00AD47D0 `dynamic initializer for 'g_udpNetworkHandle''
+// FUNCTION: 0x00AD47D0 `dynamic initializer for 'g_udpProtocolKind''
 
 // FUNCTION: 0x00AD47E0 `dynamic initializer for 'DAT_00c4be8c''
 

@@ -6,7 +6,7 @@
 #include <string.h>
 
 extern const unsigned int kNetInvalidEndpointId;
-extern const unsigned int DAT_00B58DFC; // Maximum reference count
+extern const unsigned int kNetMaxRefCount;
 extern const unsigned int kNetMaxFrameSize;
 
 static const int kSlotsPerPage = 64;
@@ -108,8 +108,8 @@ unsigned int CNetLayerBufferPage::ChangeRefCount(unsigned char slot, int delta)
         else
         {
             count += delta;
-            if (static_cast<int>(count) > static_cast<int>(DAT_00B58DFC))
-                count = DAT_00B58DFC;
+            if (static_cast<int>(count) > static_cast<int>(kNetMaxRefCount))
+                count = kNetMaxRefCount;
         }
         refCounts[slot] = count;
         if (previous != 0)
