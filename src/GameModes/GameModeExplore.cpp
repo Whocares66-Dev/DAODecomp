@@ -156,11 +156,12 @@
 // FUNCTION: 0x00AD75B0 `dynamic atexit destructor for 'g_axisTexts''
 // FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'g_triggerTexts''
 
-// GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kExploreColorFadeHoldSeconds = 2.0f;      // 0x00B1614C
-extern const float kExploreColorFadeDurationSeconds = 2.0f;  // 0x00B16150
-extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Enter, Update)
+// GameModeExplore tuning constants in .rdata (0x00B16148..0x00B16157), the first of the unit's .rdata, so none is a
+// function-local static. External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kExploreCursorUpdateSeconds = 0.06666667f; // 0x00B16148 (Update)
+extern const float kExploreColorFadeHoldSeconds = 2.0f;       // 0x00B1614C
+extern const float kExploreColorFadeDurationSeconds = 2.0f;   // 0x00B16150
+extern const float kExplorePostCutsceneFilterSeconds = 2.0f;  // 0x00B16154 (Enter, Update)
 
 Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
@@ -3452,8 +3453,7 @@ void GameModeExplore::Update(float dt)
     pickTimer = pickTimer - dt;
     if (pickTimer < zero || g_abilityTargeting.attr.Get() != 0)
     {
-        static const float s_cursorUpdateSeconds = 0.06666667f;
-        pickTimer = s_cursorUpdateSeconds;
+        pickTimer = kExploreCursorUpdateSeconds;
         UpdateCursor();
         UpdateHighlightedObject();
     }
