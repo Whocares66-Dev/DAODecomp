@@ -211,6 +211,9 @@ Not explained:
 - Cutscene.cpp `_WriteBarrier()` in CutscenePlayer::ApplyHenchmanActions 0x007DF120: without it the entry offset is
   loaded before the image pair (15 bytes). GenericRef filled member by member in four orders, an aggregate
   initializer and an entry reference: 23 to 244 bytes.
+- Cutscene.cpp `ParameterValue *__restrict parameter` in ActionFrameBufferEffect::ActionFrameBufferEffect 0x007DBB60:
+  the exe stores `v[channel]` after the `push eax` of the curve read's argument; without the qualifier the store comes
+  first (5 bytes). A `ParameterValue &` gives the same 5 bytes; `zero = 0` before the value store: 18.
 
 ## src/Core
 
@@ -340,12 +343,18 @@ Not explained:
   the creature is in ebx and both parameters are reloaded from their slots (240). The same body as a
   `static __forceinline` helper taking the handler and both parameters by value: 240; as a plain `static inline`
   helper it is called.
+  The `CCObject *__restrict owner` parameter belongs to the same site: without it 8 bytes differ.
 - CCObject.cpp GetOffscreenIndicatorPosition 0x006960C0, `ICamera *__restrict camera`: 15 bytes differ without it.
+  The exe loads the camera's vtable slot (`mov edx,[edi]; mov edx,[edx+0x48]`) before it stores `world.z` (whose
+  address goes to ProjectToScreenInt); without the qualifier the store comes first.
 - CCObject.cpp OnAnimEventAnimationDone 0x00696C50, `goto fade` from the two animation-state tests: the exe places the
   fade return right after the second test (the first test jumps to it, the second falls into it). One `||` condition
   with the return in its block, and the inverted condition with the main path in the block and the return after it,
   both put the fade return at the end (119 bytes differ).
 - CCParty.cpp MoveGroupTo 0x006389F0, `CCCreature *__restrict orient`: 11 bytes differ without it.
+  The exe loads `orientation.y` before it stores the normalized `direction` (address-taken by Normalized); without
+  the qualifier the store comes first. The same kind as the camera above, ThreatTable and CContent_FMOD: a load
+  through an object pointer scheduled ahead of a store to an address-taken local.
 - EffectsManager.cpp EffectsManager::AddEffect 0x007A1920, `goto add`: `if (invalid == 0) { if (ApplyEffect(..) == 1)
   SetInvalidWord(1); } else if (invalid == 1) SetInvalidWord(1);` swaps ebx / esi / edi and loads the list before
   the effect (23 bytes); the condition as one `?:` expression: 270 bytes against 256.
@@ -622,6 +631,20 @@ Not explained:
   slot, `invertFresnel` in `usageId`'s slot and `fresnelFalloff` in a new one; the six declaration orders of the three
   plain floats (frame 0x28 against 0x24) all give one parameter slot used (score 41 to 46), and a `{}` block around
   them gives the same.
+- AgeMapKey.cpp ObjectNodeEmitter::ObjectNodeEmitter 0x00541E00, `Math::Vector4f *__restrict lower = &boundsMin`: the
+  exe loads `s_infinity` once (`fld; fld st(0); fchs`) and keeps +infinity on the x87 stack across the `boundsMin`
+  store, then sets `boundsComputed` after the `boundsMax` store. Without the qualifier `s_infinity` is reloaded after
+  the store (751 bytes against 747, 163 differ). `static const float s_infinity`, a local copy of `s_infinity`,
+  direct member stores and one-expression stores: 165 to 169 bytes. Both bounds built first (`const Vector3f` or
+  `const __m128` locals) and stored after: 747 bytes, 96 / 130 differ (the second temporary gets its own slot and
+  the `boundsComputed` store moves above the bounds stores).
+- AgeMapKey.cpp / Math/Vector3.h `Vector3::RotateAboutAxis(Math::Vector4f *__restrict out, ...)` 0x0053DFA0: 20 bytes
+  differ without it. Its callers (MeshParticle, SpriteParticle, CSSubActionHandler) pass a named local as `out` and
+  read `->v` from the result, the pattern that rules out a by-value return for GetStrikePoint (include section).
+- GDynamicVertexStream.cpp PrepareIndexedPrimitive 0x00A26A70, `const int *__restrict count = &vertexCount`: the exe
+  multiplies `mov edx,[esi+0x18]; imul edx,[esi+0x14]` (count, then stride); `vertexCount * vertexStride` and
+  `vertexStride * vertexCount` both load the stride first (2 bytes); with the `stride` / `totalVertices` locals in
+  either order: 252 to 271 bytes.
 
 ## src/Resources
 
@@ -795,6 +818,8 @@ Helpers with a threshold the sites do not reach:
   `ConstructInline` / `PushBackHashEntry` chain (include/OC3Ent/Face/FxHashBucket.h) of the bucket and array appends,
   and go with it. The FaceFX array-base copy constructor is defined below its class without `inline`
   (FxArrayBaseCopy.h), so it is never expanded.
+- OC3Ent/Face/FxString.h `__declspec(noalias)` on `FxString::Serialize` 0x00A08E60 (FxName.cpp): without it
+  `operator<<(FxArchive &, FxFaceGraphNode *&)` 0x00A11620 (FxLinkFn.cpp) is 704 bytes against 698 (425 differ).
 
 ## src/ThirdParty_Fesl
 
@@ -922,6 +947,26 @@ Not explained:
 ## include (headers)
 
 - ECBase/ECString.h `__forceinline GetLength`: see src/Online (UnlockAchievementByIndex).
+- CCObject.h `__restrict` on GetStrikePoint's `out` (0x0069A090, the virtual slot 29 base): without it the first `fld`
+  is scheduled before `mov eax,[esp+4]` (10 bytes); a local copy of `out`, a reference to `*out`, a reference to
+  `position`, `SetXYZ(*out, ...)` and `*out = Vector4f(...)` do not help. Returned by value as `return
+  Math::Vector4f(position.x, position.y, position.z);` the body matches, and so do CCCreature's and CCPlaceable's
+  overrides with a named result (NRVO), InStrikingReach and two CSSubActionHandler callers; but DirectionToTarget
+  0x00A63770 passes its existing `target` as the result slot (a temporary gets its own: frame 0x28 against 0x18;
+  `target = GetStrikePoint(...)` 162 bytes against 132), and TurnToObject 0x007A69E0 (`point.v = ...->v`), Swing
+  0x007A87C0 and Combat::LineOfSight 0x0067C750 differ too, so the out-pointer signature is the original's.
+- CVirtualMachineCmdImplementer.h `__declspec(noalias)` on ReleaseCommand 0x0066E3A0 (ScriptCommand.cpp): without it
+  CClientVirtualMachineCommands::COMMANDMOVETOOBJECT 0x006DA300 keeps `command` only in its stack slot; the exe keeps
+  it in edi as well (`mov edi,eax; mov [esp+0x18],edi`) and passes the slot's address only to ReleaseCommand (406
+  bytes against 400). A `Command *&` parameter: the same.
+- Gff4/BlockRef.h `__declspec(noalias)` on SetInt32 0x004783B0, SetUInt32 0x00478420 and SetStringById 0x004799E0
+  (defined `inline` in OnlineFeatures.cpp): without them CAIEvent::WriteBaseToSave 0x0079BE40 (12 bytes),
+  CCCreature::SaveToStruct 0x006B2470 (20), CCParty::WriteToSave 0x006343A0 (6: the value temporary's slot),
+  Journal::WriteToSave 0x006ED770 (14), PlotManager::WriteToSave 0x0075CE00 (26), AddInsManager::WriteToSave
+  0x005F03D0 (11) and SaveGame::ForScript_LogStoryEvent / RecordStorySoFarLevelUp differ. The three bodies moved into
+  Gff4/BlockRefScalarSetters.h as plain `inline` (included by those units): CAIEvent, PlotManager, AddInsManager and
+  SaveGame match, but CCCreature::SaveToStruct (3177 bytes against 2801), CCParty::WriteToSave (3535 / 2565),
+  Journal::WriteToSave (3906 / 2958) and CreatureAbilities::SaveQuickbars (1054 / 836) expand them.
 - ECBase/ECDynArray.h `__forceinline operator[]` (non-const and const) and the `noinline` instantiations of it
   (Equipment.cpp 0x007974D0, GameModeExplore.cpp, GroupHostility.cpp 0x0064B580, GameModePartyPicker.cpp 0x00765BF0):
   with plain `inline` operators and the four instantiations without `noinline`, those four units and
@@ -998,8 +1043,6 @@ Not explained:
   SaveLoadProxy::FindNewestSaveOfKind 0x006CDE50 is 1077 bytes against 972.
 - Gff4/RootedFile.h `void *volatile image`: the qualifier is part of the mangled name (`RAX`), so the declaration
   keeps it as long as RootedFile::Load's definition (File.cpp) does.
-- WorldMap.cpp `extern template __declspec(noalias) pair<list<ECString>::iterator, bool>::pair()` (the list cursor,
-  0x005389F0): without `noalias` LoadMapResources 0x00701990 is 629 bytes against 631, without the line 632.
 - RoomMask.h `Bits4` (four `unsigned int`s, `operator[]` viewing them as two `unsigned __int64`): the exe uses both
   widths. FromIndex 0x0067A440 stores a 64-bit `_allshl` result at `[esi+eax*8]` and Intersects 0x0067A3C0 /
   IntersectsRoomMask 0x0067A400 loop twice over 64-bit words, but SetOwn 0x0067B890, KDCreatureBranch::Set 0x0067F960
