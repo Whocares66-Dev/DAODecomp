@@ -30,7 +30,7 @@ class IPlatform
     virtual bool GetCursorEdge(int *out);
     virtual void SetCursorClientPosition(tagPOINT point);
     virtual void ApplyPendingDisplayMode();
-    virtual Rect *GetClientRect(Rect *out) = 0;
+    virtual Rect GetClientRect() = 0;
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual bool InitializePhysics() = 0;

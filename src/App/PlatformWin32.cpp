@@ -296,16 +296,17 @@ void Eclipse::PlatformWin32::ShowMainWindow()
 }
 
 // FUNCTION: 0x00413DD0
-Rect *Eclipse::PlatformWin32::GetClientRect(Rect *out)
+Rect Eclipse::PlatformWin32::GetClientRect()
 {
     RECT rc;
     ::GetClientRect(mainWindow, &rc);
-    out->x = rc.left;
+    Rect client;
+    client.x = rc.left;
     int w = rc.right - rc.left;
-    out->y = rc.top;
-    out->w = w;
-    out->h = rc.bottom - rc.top;
-    return out;
+    client.y = rc.top;
+    client.w = w;
+    client.h = rc.bottom - rc.top;
+    return client;
 }
 
 // FUNCTION: 0x00413E10

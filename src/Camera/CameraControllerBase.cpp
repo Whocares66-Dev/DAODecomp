@@ -286,11 +286,10 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         if (g_ClientOptions->screenEdgePanning.Get() && edgeWidth > 0 && !pan)
         {
             // ReadInput passes a 16-byte-aligned client rectangle to the platform.
-            __declspec(align(16)) Rect clientRect;
             Input::AxisPoint cursor;
             InputAxisPair(&cursor, CursorPosition);
             EclipseGame *game = EclipseGame::Get();
-            game->platform->GetClientRect(&clientRect);
+            __declspec(align(16)) Rect clientRect = game->platform->GetClientRect();
             if (cursor.x != -1 && cursor.y != -1)
             {
                 bool top = cursor.y < clientRect.y + edgeWidth;

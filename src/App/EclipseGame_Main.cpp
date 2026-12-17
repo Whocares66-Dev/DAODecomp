@@ -93,6 +93,7 @@
 #include <stddef.h>
 #include "Graphics/ISceneInstance.h"
 #include "Eclipse/IPlatform.h"
+#include "Rect.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Messages/MessageObserver.h"
 #include "SmartData/SmartObject.h"
@@ -779,10 +780,9 @@ const wchar_t *Eclipse::ShutdownTask::GetName()
 }
 
 // FUNCTION: 0x004027C0
-Rect *EclipseGame::GetClientRect(Rect *out)
+Rect EclipseGame::GetClientRect()
 {
-    platform->GetClientRect(out);
-    return out;
+    return platform->GetClientRect();
 }
 
 // FUNCTION: 0x004027E0

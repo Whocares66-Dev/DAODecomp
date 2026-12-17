@@ -75,8 +75,7 @@ int GameModeFlyCam::UpdateMouseLook()
     float pitch = -mouseY * 0.5f;
     if (InputIsDown(0x26))
     {
-        Rect clientRect;
-        EclipseGame::Get()->GetClientRect(&clientRect);
+        EclipseGame::Get()->GetClientRect();
         Quaternion &yawOrientation = cameraRig->orientation;
         yaw = Quaternion::Yaw(&yawOrientation) + yaw;
         Quaternion &pitchOrientation = cameraRig->orientation;
