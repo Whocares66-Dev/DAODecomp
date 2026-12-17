@@ -3188,9 +3188,9 @@ void CCObject::SetShownInRoom(bool on)
 }
 
 // FUNCTION: 0x0069B660
-void __cdecl CCObject::SaveSchema_IdTagPosition(Gff4::Template *builder, Gff4::RootedFile *arg2)
+void __cdecl CCObject::SaveSchema_IdTagPosition(Gff4::Template *builder, Gff4::RootedFile *registry)
 {
-    CGameObject::DefineObjectIdField(builder, arg2);
+    CGameObject::DefineObjectIdField(builder, registry);
     builder->AddField(Gff4::FieldId::SavegameObjectTag, Gff4::FieldType(Gff4::kFieldTypeString));
     builder->AddField(Gff4::FieldId::Position, Gff4::FieldType(Gff4::kFieldTypeVector3f));
 }

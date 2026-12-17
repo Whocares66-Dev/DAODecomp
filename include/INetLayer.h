@@ -30,7 +30,7 @@ class INetLayer
     virtual int HasUsedConnection() = 0;
     virtual CNetLayerPlayerInfo *GetPlayerInfo(unsigned int index) = 0;
     virtual ECBase::ECString *GetConnectionAddressString(int connectionId) = 0;
-    virtual int RemovePlayer(int playerId, int a2, int a3, int a4) = 0;
+    virtual int RemovePlayer(int playerId, int, int, int) = 0;
     virtual unsigned int GetStartMenuReturnArgument() = 0;
     virtual void SetStartMenuReturnArgument(unsigned int value) = 0;
     virtual int AllocateHostConnection() = 0;
@@ -45,8 +45,8 @@ class INetLayer
     virtual int HasSessionListEntries() = 0;
     virtual int StopSessionListing() = 0;
     virtual void ClearSessionList() = 0;
-    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString *password, int seconds, int a7,
-                            int a8) = 0;
+    virtual int JoinSession(unsigned int index, int, int, int, ECBase::ECString *password, int seconds, int argument,
+                            int) = 0;
     virtual int UpdateSessionEntryPing(unsigned int index) = 0;
     virtual int RecordSessionEntryPing(unsigned int index) = 0;
     virtual int GetLocalAddressCount(int kind) = 0;

@@ -48,7 +48,7 @@ class CAppearance
                            unsigned char part); // 0x00748120 (a member: FindEquipmentPartNode passes ecx at 0x006A10F1)
     C2DASource *EquipmentVariationTable(unsigned char slot); // 0x00748550
     float ForScript_GetCreatureGoreLevel();                  // 0x00748520
-    wchar_t GenderLetter(unsigned char param_1);             // 0x00749020 (callers pass this in ecx)
+    wchar_t GenderLetter(unsigned char genderId);            // 0x00749020 (callers pass this in ecx)
     ECBase::ECString GetBodyTintMaskFile();                  // 0x00748790
     Multithreading::SynchSafePointer<GraphicsStructures::Morph> *GetHeadMorph(bool loadNow); // 0x0074A7C0
     float GetHeadPartGore(unsigned char part);                                               // 0x00747ED0

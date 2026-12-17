@@ -1298,13 +1298,13 @@ CCItem::CCItem(const CCItem &other)
 }
 
 // FUNCTION: 0x007570F0
-void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
+void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *registry)
 {
-    CCObject::SaveSchema_IdTagPosition(schema, arg2);
-    CCObject::SaveSchema_TemplateResRef(schema, arg2);
-    CCObject::SaveSchema_Plot(schema, arg2);
-    CCObject::SaveSchema_ScriptVarTable(schema, arg2);
-    CCObject::SaveSchema_EffectList(schema, arg2);
+    CCObject::SaveSchema_IdTagPosition(schema, registry);
+    CCObject::SaveSchema_TemplateResRef(schema, registry);
+    CCObject::SaveSchema_Plot(schema, registry);
+    CCObject::SaveSchema_ScriptVarTable(schema, registry);
+    CCObject::SaveSchema_EffectList(schema, registry);
     AddField(*schema, Gff4::FieldId::SavegameItemDroppable, Gff4::kFieldTypeUint8);
     AddField(*schema, Gff4::FieldId::SavegameItemStealable, Gff4::kFieldTypeUint8);
     AddField(*schema, Gff4::FieldId::ItemStackSize, Gff4::kFieldTypeSint32);

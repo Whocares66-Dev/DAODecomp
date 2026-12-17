@@ -238,7 +238,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     static void __cdecl SaveSchema_ScriptVarTable(Gff4::Template *builder,
                                                   Gff4::RootedFile *unused); // 0x00695280
     static void __cdecl SaveSchema_IdTagPosition(Gff4::Template *builder,
-                                                 Gff4::RootedFile *arg2); // 0x0069B660
+                                                 Gff4::RootedFile *registry); // 0x0069B660
     static void __cdecl SaveSchema_TemplateResRef(Gff4::Template *builder,
                                                   Gff4::RootedFile *unused); // 0x0069B6A0
     static void __cdecl SaveSchema_Orientation(Gff4::Template *builder,
@@ -303,13 +303,13 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void PlayOverlayAnimation(int animId, unsigned char force,
                               float blend);       // 0x00696B50
     void QueueExecuteEffect(CGameEffect *effect); // 0x00695F20
-    int QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int a4,
-                            int a5);                                                               // 0x0073D080
+    int QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int where,
+                            int isStatic);                                                            // 0x0073D080
     void QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag); // 0x0069A6E0
-    int QueueNewCommand(int type, CDataArrays *a2, int a3, int a4, int a5, int a6,
-                        unsigned char a7);                                                      // 0x0073D000
+    int QueueNewCommand(int type, CDataArrays *data, int where, int isStatic, int playerIssued, int mode,
+                        unsigned char signalComplete);                                                // 0x0073D000
     void QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag); // 0x0069A740
-    int QueuePlayAnimation(CommandParameterBlock *block, int a2, int a3, int a4);               // 0x0073D150
+    int QueuePlayAnimation(CommandParameterBlock *block, int where, int isStatic, int mode);            // 0x0073D150
     void RemoveAttachedObject(unsigned int objectId);                                           // 0x006983D0
     void RemoveInteractiveEffect();                                                             // 0x0069B830
     void ResetFade();                                                                           // 0x006951D0
@@ -559,7 +559,7 @@ inline void CCObject::EndManualPlacement()
     this->manualPlacement = 0;
 }
 
-inline float CCObject::GetHeight(bool a0)
+inline float CCObject::GetHeight(bool)
 {
     return 0.0f;
 }

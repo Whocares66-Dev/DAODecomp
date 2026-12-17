@@ -407,7 +407,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                      bool checkFacing);                                            // 0x006A8380
     void JoinPartyInventory(Inventory *partyInventory);                                            // 0x006A8C10
     void LeaveCombat();                                                                            // 0x006ABBF0
-    int Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, bool async); // 0x006ABDC0
+    int Load(CResGFF *templateReader, unsigned int *structHandle, Gff4::BlockRef *saveStruct, bool async); // 0x006ABDC0
     int LoadAppearance(CAppearance *a, bool async, bool flag, bool force);                         // 0x006C1E00
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
                            bool replaceInventory); // 0x006BCC30

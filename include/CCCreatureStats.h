@@ -96,7 +96,7 @@ class CCCreatureStats : public SmartData::SmartObject
     void NotifyPropertyChanged(int property, float oldValue,
                                bool playEffects);                      // 0x00719A00
     void PublishQuickslotReasons();                                    // 0x0071D2B0
-    void QueueAbilityAcquiredEvent(int ability, int a2, int objectId); // 0x0071A450
+    void QueueAbilityAcquiredEvent(int ability, int delta, int objectId); // 0x0071A450
     void ReapplyAnimationTrees();                                      // 0x0071C990
     void ReapplyPassivesForCondition();                                // 0x0071B970
     void RebuildQuickbar();                                            // 0x00719AB0

@@ -14,9 +14,9 @@ class SEffectsHolder : public EffectsHolder
 {
   public:
     virtual void UpdateEffects();                            // new slot 4, matched, 0x007A1800
-    virtual void ApplyAllEffects(unsigned char param_1);     // new slot 5, matched, 0x007A17D0
+    virtual void ApplyAllEffects(unsigned char sendNotifications);// new slot 5, matched, 0x007A17D0
     virtual void RemoveAllEffects();                         // new slot 6, matched, 0x007A1710
-    virtual void QueueEffectAnimation(CGameEffect *param_2); /* new slot 7, not yet matched, named after
+    virtual void QueueEffectAnimation(CGameEffect *effect); /* new slot 7, not yet matched, named after
                                                                 CCObject::QueueEffectAnimation */
     virtual unsigned int Get() = 0;
     virtual unsigned int GetObjectType() = 0;
@@ -29,8 +29,8 @@ class SEffectsHolder : public EffectsHolder
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // new slot 14
     virtual int CreateVisualForEffect(CGameEffect *effect); /* new slot 15, not yet matched, named
                                                         after CCArea::CreateVisualForEffect */
-    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3,
-                             const Math::Vector4f *a4);    // new slot 16, matched, 0x00689AA0
+    virtual int CreateVisual(VisualEffectParams *params, int id, int mode, const Math::Vector4f *position,
+                             const Math::Vector4f *direction); // new slot 16, matched, 0x00689AA0
     virtual void RemoveVfx(int handle, bool immediate);    /* new slot 17, not yet matched, named
                                                               after CCObject::RemoveVfx */
     virtual void ApplyCameraShake(CGameEffect *effect);    /* new slot 18, not yet matched, named after

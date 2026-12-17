@@ -518,7 +518,7 @@ int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
 }
 
 // FUNCTION: 0x0071A450
-void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int objectId)
+void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int delta, int objectId)
 {
     if (GetAbilityType(ability, 0) == 4)
     {
@@ -528,7 +528,7 @@ void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int objectI
         ev->creator = obj;
         ev->SetObject(0, obj);
         creature->SetItemObjectForAbility(ev, ability, objectId, 1);
-        ev->SetInteger(0, a2);
+        ev->SetInteger(0, delta);
         ev->SetInteger(1, ability);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, obj, obj, 10, ev);
     }

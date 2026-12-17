@@ -188,8 +188,8 @@ class CClientExoApp : public SmartData::SmartObject
     void DeleteSaveGame();                                                                          // 0x005D4810
     void AutosaveAndWaitForLoading();                                                               // 0x005D5EC0
     bool BeginSave(int slot, int kind, const ECBase::ECString &path, const ECBase::ECString &name); // 0x005D7FC0
-    bool LoadGameFromSlot(ECBase::ECString *path, unsigned int a2,
-                          unsigned int a3);                                                 // 0x005DA500
+    bool LoadGameFromSlot(ECBase::ECString *character, unsigned int slot,
+                          unsigned int kind);                                               // 0x005DA500
     bool LoadGameFromFile(const ECBase::ECString &path);                                    // 0x005DA7B0
     int LoadModule(ECBase::ECString name, bool fromSave);                                   // 0x005D95C0
     void ReturnToStartMenu(int showCredits);                                                // 0x005DD310

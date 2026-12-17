@@ -145,7 +145,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void AddToStaticObjectList(unsigned int id);       // 0x006823F0
     bool AddWaitingObjects();                          // 0x0067F420
     IKDNode *AllocCreatureTreeNode(int type);          // 0x00685A60
-    void ApplyAreaDataGrade(Resources *param_1);       // 0x0067AFD0
+    void ApplyAreaDataGrade(Resources *effectsFile);    // 0x0067AFD0
     int ApplyEffectsAfterLoad();                       // 0x0067AA80
     void ApplyReverbPreset(float fadeTime);            // 0x0067A080
     static IKDNode *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
@@ -224,7 +224,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
     unsigned int GetObjectType(); // 0x006898D0
     int CreateVisualForEffect(CGameEffect *effect);
-    int CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3, const Math::Vector4f *a4);
+    int CreateVisual(VisualEffectParams *params, int id, int mode, const Math::Vector4f *position,
+                     const Math::Vector4f *direction);
     virtual void RemoveVfx(int handle, bool immediate); // 0x00695360
     TeamMap *GetTeamMapForType(int object_type);        // 0x006863C0
     void HandleEvent(int type, int caller, AIEventPayload payload, int dueDay,
@@ -308,7 +309,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // 0x00687EC0: its first argument is a room (it calls slot 21,
     // IRoomLayout::CanSeeRoom, on it; RoomsSeen passes GetRoomById's result)
     bool RoomsConnectedForSight(IRoomLayout *room, unsigned int roomId);
-    void RoomsSeen(ECBase::ECDynArray<int> *param_1);                   // 0x006886F0
+    void RoomsSeen(ECBase::ECDynArray<int> *roomIds);                   // 0x006886F0
     void RunAreaEventScript(CScriptEvent *event);                       // 0x0067D6D0
     void RunEventScript(CScriptEvent *event, ECBase::ECString *script); // 0x0067BFB0
     void SelectFrameBufferEffects(IRoomLayout *source);                 // 0x0067E350

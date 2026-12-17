@@ -1218,13 +1218,14 @@ EventListener *CCArea::FindEventListener(unsigned int eventId)
 }
 
 // FUNCTION: 0x0067C070
-int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, const Math::Vector4f *c, const Math::Vector4f *d)
+int CCArea::CreateVisual(VisualEffectParams *params, int id, int mode, const Math::Vector4f *position,
+                         const Math::Vector4f *direction)
 {
     if (!g_clientExoApp->GetModule())
         return -1;
 
-    request->owner = CGameObject_data.Get();
-    return VfxManager::Get()->Place(request, a, b, c, d, 0);
+    params->owner = CGameObject_data.Get();
+    return VfxManager::Get()->Place(params, id, mode, position, direction, 0);
 }
 
 // FUNCTION: 0x0067C0D0

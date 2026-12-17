@@ -35,7 +35,7 @@ class CNetLayer : public INetLayer
     virtual int HasUsedConnection();                                           // 0x00A345A0
     virtual CNetLayerPlayerInfo *GetPlayerInfo(unsigned int index);            // 0x00A35640
     virtual ECBase::ECString *GetConnectionAddressString(int connectionId);    // 0x00A34200
-    virtual int RemovePlayer(int playerId, int a2, int a3, int a4);            // 0x00A34250
+    virtual int RemovePlayer(int playerId, int, int, int);            // 0x00A34250
     virtual unsigned int GetStartMenuReturnArgument();                         // 0x00A356A0
     virtual void SetStartMenuReturnArgument(unsigned int value);               // 0x00A356B0
     virtual int AllocateHostConnection();                                      // 0x00A347F0
@@ -51,8 +51,8 @@ class CNetLayer : public INetLayer
     virtual int HasSessionListEntries();                      // 0x00A35660
     virtual int StopSessionListing();                         // 0x00A34F00
     virtual void ClearSessionList();                          // 0x00A34F70
-    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString *password, int seconds, int a7,
-                            int a8);                        // 0x00A33F30
+    virtual int JoinSession(unsigned int index, int, int, int, ECBase::ECString *password, int seconds, int argument,
+                            int);                        // 0x00A33F30
     virtual int UpdateSessionEntryPing(unsigned int index); // 0x00A33B50
     virtual int RecordSessionEntryPing(unsigned int index); // 0x00A33C30
     virtual int GetLocalAddressCount(int kind);             // 0x00A338D0

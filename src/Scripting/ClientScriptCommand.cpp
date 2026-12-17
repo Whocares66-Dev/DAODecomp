@@ -361,10 +361,10 @@ ECBase::ECString CClientVirtualMachineCommands::GetGameDefinedStructureName(int 
 // From
 // src/Scripting/0x006D2820_CClientVirtualMachineCommands_DescribeGameDefinedStructure.cpp
 // FUNCTION: 0x006D2820
-void CClientVirtualMachineCommands::DescribeGameDefinedStructure(int, void *, int *out, ECBase::ECString **,
+void CClientVirtualMachineCommands::DescribeGameDefinedStructure(int, void *, int *status, ECBase::ECString **,
                                                                  ECBase::ECString **)
 {
-    *out = 0;
+    *status = 0;
 }
 
 // FUNCTION: 0x006D2830
