@@ -170,7 +170,8 @@ void CKeyboardLCD::UpdateCharacterInfo(CCParty *party, float dt, unsigned char f
     else if (lcd->ButtonIsPressed(3))
         index = 3;
     else
-        goto updateCharacter;
+        index = -1;
+    if (index != -1)
     {
         int cnt = partyIds.size();
         if (index < cnt)
@@ -178,7 +179,6 @@ void CKeyboardLCD::UpdateCharacterInfo(CCParty *party, float dt, unsigned char f
             id = *partyIds.At(index);
         }
     }
-updateCharacter:
     CCCreature *c = g_clientExoApp->GetCreatureById(id);
     if (c != 0)
     {
