@@ -1417,7 +1417,7 @@ bool CClientExoApp::FrameUpdate()
     if (!pausedFlag.Get())
         worldTimer->Advance();
     EclipseGame *game = EclipseGame::Get();
-    float dt = game->timerB4->GetDeltaSeconds();
+    float dt = game->frameTimer->GetDeltaSeconds();
     UpdateSoundListener();
     if (gameModeController)
         gameModeController->Update(dt);

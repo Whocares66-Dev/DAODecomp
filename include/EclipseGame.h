@@ -57,7 +57,7 @@ class EclipseGame
     bool UpdateRenderTimer();                     // 0x00402690
     void RequestExit(int exitCode)                // 0x00401BD0
     {
-        Multithreading::ScopedLock lock(&mutex90, false);
+        Multithreading::ScopedLock lock(&exitMutex, false);
         lock.Lock(-1);
         exitCodeField = exitCode;
         exitRequested = 1;
@@ -119,9 +119,11 @@ class EclipseGame
     static int s_exitCode;   // 0x00C1D094
     static float s_infinity; // 0x00C1D190: the frame timers' reset value (constructor 0x0040DCB0)
 
-    int level;                                          // +0x0: -1 0x0040DCDC
-    ECBase::ECString str4;                              // +0x4: 0x0040DCE2 (SetTextureQuality 0x00402F6E reaches it)
-    ECBase::ECString str20;                             // +0x20: 0x0040DCF0
+    int level;                           // +0x0: -1 0x0040DCDC
+    ECBase::ECString textureQualityName; // +0x4: 0x0040DCE2; SetTextureQuality 0x00402E30 assigns "high" or
+                                         // "medium", the packages\core\textures\<name> folder
+    ECBase::ECString installDirectory;   // +0x20: 0x0040DCF0; ".\" or the directory holding modules\,
+                                         // the root of the PACKAGES and BUILD_ADDINS aliases
     Core::ListQueue<Graphics::ISceneInstance *> scenes; // +0x3C: CreateScene calls push_back at 0x0040AFB9
     Graphics::ISceneInstance *mainScene; // +0x4C: CreateScenes stores the CreateScene result at 0x0040AFF3
     Graphics::ISceneInstance *guiScene;  // +0x50: the main camera's GetScene result at 0x0040B013
@@ -137,33 +139,33 @@ class EclipseGame
     float unk84;                         // +0x84: 0x0040DD3D (1.0)
     float unk88;                         // +0x88: 0x0040DD49 (1.0)
     float unk8C;                         // +0x8C: 0x0040DD31 (1.0)
-    Multithreading::Mutex mutex90;       // +0x90: 0x0040DD49 Mutex(true, 1)
+    Multithreading::Mutex exitMutex;     // +0x90: 0x0040DD49 Mutex(true, 1); RequestExit 0x00401BD0 locks it
     float unkB0;                         // +0xB0: 0x0040DD58 from [0xadef18]
-    EC::ITimer *timerB4;                 // +0xB4: 0x0040DD7B zeroed
-    EC::ITimer *timerB8;                 // +0xB8: 0x0040DD81 zeroed
-    float frameDeltaSeconds;             // +0xBC: 0x0040DD6A from s_infinity
-    float renderDeltaSeconds;            // +0xC0: 0x0040DD75 from s_infinity
-    int exitCodeField;                   // +0xC4: 0x00401C1F in RequestExit
-    Eclipse::IPlatform *platform;        // +0xC8: 0x007EDFF3 (the explore camera's input read)
-    unsigned char unkCC;                 // +0xCC
-    unsigned char exitRequested;         // +0xCD: 0x0040DD97 cleared; RequestExit sets it
-    unsigned char applyGammaPending;     // +0xCE: 0x0040DD9D set to 1
-    unsigned char unkCF;                 // +0xCF
-    unsigned int tickCount;              // +0xD0: 0x0040DF48 GetTickCount
-    ECBase::ECString writeDirectory;     // +0xD4: 0x0040DDA4; the writedir option
-    ECBase::ECString autoLoginModule;    // +0xF0, command-line autologin value
-    ECBase::ECString str10C;             // +0x10C: 0x0040DDC4
-    ECBase::ECString startupScript;      // +0x128: 0x0040DDD4
-    ECBase::ECString startupCutscene;    // +0x144: 0x0040DDE4; the runcutscene option
-    ECBase::ECString cutsceneStage;      // +0x160: 0x0040DDF4; the cutscenestage option
-    ECBase::ECString startAreaTag;       // +0x17C: 0x0040DE04; GameModeLoading's arrival area
-    unsigned char blueScreen;            // +0x198: 0x0040DE14
-    unsigned char greenScreen;           // +0x199: 0x00404E64 in ProcessCommandLineOption
-    int pendingStartupAction;            // +0x19C: 0x0040DE20
-    ECBase::ECString str1A0;             // +0x1A0: 0x0040DE26
-    unsigned int restartRequested;       // +0x1BC: 0x0040DE36
-    int hasPendingUpdate;                // +0x1C0
-    ECBase::ECString updateArguments;    // +0x1C4: 0x0040DE3C; WinMain restarts with them
+    EC::ITimer *frameTimer;            // +0xB4: 0x0040DD7B zeroed; FrameStep 0x004025C0 sets frameDeltaSeconds from it
+    EC::ITimer *renderTimer;           // +0xB8: 0x0040DD81 zeroed; UpdateRenderTimer 0x00402690 sets renderDeltaSeconds
+    float frameDeltaSeconds;           // +0xBC: 0x0040DD6A from s_infinity
+    float renderDeltaSeconds;          // +0xC0: 0x0040DD75 from s_infinity
+    int exitCodeField;                 // +0xC4: 0x00401C1F in RequestExit
+    Eclipse::IPlatform *platform;      // +0xC8: 0x007EDFF3 (the explore camera's input read)
+    unsigned char unkCC;               // +0xCC
+    unsigned char exitRequested;       // +0xCD: 0x0040DD97 cleared; RequestExit sets it
+    unsigned char applyGammaPending;   // +0xCE: 0x0040DD9D set to 1
+    unsigned char unkCF;               // +0xCF
+    unsigned int tickCount;            // +0xD0: 0x0040DF48 GetTickCount
+    ECBase::ECString writeDirectory;   // +0xD4: 0x0040DDA4; the writedir option
+    ECBase::ECString autoLoginModule;  // +0xF0, command-line autologin value
+    ECBase::ECString str10C;           // +0x10C: 0x0040DDC4
+    ECBase::ECString startupScript;    // +0x128: 0x0040DDD4
+    ECBase::ECString startupCutscene;  // +0x144: 0x0040DDE4; the runcutscene option
+    ECBase::ECString cutsceneStage;    // +0x160: 0x0040DDF4; the cutscenestage option
+    ECBase::ECString startAreaTag;     // +0x17C: 0x0040DE04; GameModeLoading's arrival area
+    unsigned char blueScreen;          // +0x198: 0x0040DE14
+    unsigned char greenScreen;         // +0x199: 0x00404E64 in ProcessCommandLineOption
+    int pendingStartupAction;          // +0x19C: 0x0040DE20
+    ECBase::ECString externalSaveName; // +0x1A0: 0x0040DE26; Update passes it to SendLoadExternalSave
+    unsigned int restartRequested;     // +0x1BC: 0x0040DE36
+    int hasPendingUpdate;              // +0x1C0
+    ECBase::ECString updateArguments;  // +0x1C4: 0x0040DE3C; WinMain restarts with them
     unsigned char autosavingForRestart;  // +0x1E0: 0x0040DE4D
     int unk1E4;                          // +0x1E4: 0x0040DE53
     int startMenuEnabled;                // +0x1E8: 0x00404BED in ProcessCommandLineOption (1 in the
@@ -177,28 +179,28 @@ class EclipseGame
     unsigned char unk1F2;                // +0x1F2
     unsigned char unk1F3;                // +0x1F3
     bool singleCore;                     // +0x1F4: 0x00410E18 in Run
-    ECBase::ECDynArray<Graphics::IBaseObject *> vec1F8; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00
-                                                        // deletes its elements)
-    unsigned char disableCutscenes;                     // +0x208: 0x00404462 in InitializeGame
-    unsigned char disableIntroMovies;                   // +0x209: 0x0040447B in InitializeGame
-    unsigned char stfu;                                 // +0x20A: 0x0040445B in InitializeGame
-    bool pausedForPendingChunks;                        // +0x20B: set while paused for pending chunks
-    unsigned char unk20C;                               // +0x20C
-    unsigned char unk20D;                               // +0x20D
-    unsigned char unk20E;                               // +0x20E
-    unsigned char unk20F;                               // +0x20F
-    int screenWidth;                                    // +0x210
-    int screenHeight;                                   // +0x214
-    ECBase::ECString voLanguage;                        // +0x218: 0x0040DECC
-    ECBase::ECString locale;                            // +0x234: 0x0040DEE1
-    unsigned char hideGui;                              // +0x250: 0x00404DE9 in ProcessCommandLineOption (capturemovie)
-    unsigned char startupCutsceneRequested;             // +0x251: 0x00404ED3 in ProcessCommandLineOption (runcutscene)
-    float captureFrameRate;                             // +0x254: 0x0040DEEE
-    unsigned char forceFullDetail;                      // +0x258: 0x00404E25 in ProcessCommandLineOption (capturemovie)
-    unsigned char capturingMovie;                       // +0x259: 0x00404CEA in ProcessCommandLineOption (capturemovie)
-    unsigned char unk25A;                               // +0x25A
-    unsigned char shutdownStarted;                      // +0x25B: 0x0040DF18
-    int frameCount;                                     // +0x25C: 0x0040DF1E
+    ECBase::ECDynArray<Graphics::IBaseObject *> queuedSceneObjects; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects
+                                                                    // 0x00410F00 deletes its elements)
+    unsigned char disableCutscenes;         // +0x208: 0x00404462 in InitializeGame
+    unsigned char disableIntroMovies;       // +0x209: 0x0040447B in InitializeGame
+    unsigned char stfu;                     // +0x20A: 0x0040445B in InitializeGame
+    bool pausedForPendingChunks;            // +0x20B: set while paused for pending chunks
+    unsigned char unk20C;                   // +0x20C
+    unsigned char unk20D;                   // +0x20D
+    unsigned char unk20E;                   // +0x20E
+    unsigned char unk20F;                   // +0x20F
+    int screenWidth;                        // +0x210
+    int screenHeight;                       // +0x214
+    ECBase::ECString voLanguage;            // +0x218: 0x0040DECC
+    ECBase::ECString locale;                // +0x234: 0x0040DEE1
+    unsigned char hideGui;                  // +0x250: 0x00404DE9 in ProcessCommandLineOption (capturemovie)
+    unsigned char startupCutsceneRequested; // +0x251: 0x00404ED3 in ProcessCommandLineOption (runcutscene)
+    float captureFrameRate;                 // +0x254: 0x0040DEEE
+    unsigned char forceFullDetail;          // +0x258: 0x00404E25 in ProcessCommandLineOption (capturemovie)
+    unsigned char capturingMovie;           // +0x259: 0x00404CEA in ProcessCommandLineOption (capturemovie)
+    unsigned char unk25A;                   // +0x25A
+    unsigned char shutdownStarted;          // +0x25B: 0x0040DF18
+    int frameCount;                         // +0x25C: 0x0040DF1E
     Destroyer pending;            // +0x260: 0x0040DF24 constructs its queue, 0x0062CFEA adds an ability instance.
     bool developerConsoleEnabled; // +0x270: 0x00404F56 in ProcessCommandLineOption
     int unk274;                   // +0x274

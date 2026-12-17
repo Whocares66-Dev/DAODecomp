@@ -5175,7 +5175,7 @@ int CCArea::Update(float dt)
         }
     }
     EclipseGame *game = EclipseGame::Get();
-    EC::ITimer *timer = game->timerB4;
+    EC::ITimer *timer = game->frameTimer;
     float seconds = timer->GetDeltaSeconds();
     if (chunkManager != 0 && chunkManager->layoutType == 2)
     {

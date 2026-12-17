@@ -759,7 +759,7 @@ bool s_treeUpdateEnabled = true;
 
 static inline EC::ITimer *GetGameTimer(EclipseGame *game)
 {
-    return game->timerB4;
+    return game->frameTimer;
 }
 
 template <> inline EC::ChunkViewer **ECBase::ECDynArray<EC::ChunkViewer *>::Begin()

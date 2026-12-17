@@ -45,7 +45,7 @@ typedef ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> EntryMap;
 
 static inline double CurrentTime(EclipseGame *game)
 {
-    return game->timerB4->GetTotalSeconds();
+    return game->frameTimer->GetTotalSeconds();
 }
 
 static inline void UnloadBank(const ECBase::ECString &bank)

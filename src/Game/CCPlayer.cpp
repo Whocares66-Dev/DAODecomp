@@ -43,7 +43,7 @@ void CCPlayer::ResetPlayTime()
 {
     secondsPlayed = 0;
     EclipseGame *game = GetEclipseGame();
-    playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
+    playTime = static_cast<int>(game->frameTimer->GetTotalSeconds());
 }
 
 // FUNCTION: 0x0069D2E0
@@ -74,7 +74,7 @@ unsigned int CCPlayer::GetControlledCreatureAreaId()
 int CCPlayer::ForScript_GetPlayTime()
 {
     EclipseGame *game = GetEclipseGame();
-    EC::ITimer *timer = game->timerB4;
+    EC::ITimer *timer = game->frameTimer;
     int now = static_cast<int>(timer->GetTotalSeconds());
     int delta = now - playTime;
     playTime = now;
@@ -289,7 +289,7 @@ int CCPlayer::LoadFromSavegame(bool async)
             else
                 secondsPlayed = 0;
             EclipseGame *game = GetEclipseGame();
-            playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
+            playTime = static_cast<int>(game->frameTimer->GetTotalSeconds());
         }
     }
     CCCreature *hero = CreateHero(heroId, &creatureRecord, async);

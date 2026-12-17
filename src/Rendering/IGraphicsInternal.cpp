@@ -1471,13 +1471,13 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
 
         float delta;
         EclipseGame *game = EclipseGame::Get();
-        float elapsed = game->timerB8->GetDeltaSeconds();
+        float elapsed = game->renderTimer->GetDeltaSeconds();
         if (elapsed > 0.1f)
             delta = 0.1f;
         else
         {
             game = EclipseGame::Get();
-            delta = game->timerB8->GetDeltaSeconds();
+            delta = game->renderTimer->GetDeltaSeconds();
         }
 
         CClientExoApp *app = g_clientExoApp;

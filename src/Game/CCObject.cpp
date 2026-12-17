@@ -827,7 +827,7 @@ void CCObject::UpdateFade()
         return;
     float alpha = GetAppliedFade();
     EclipseGame *game = EclipseGame::Get();
-    EC::ITimer *t = game->timerB8;
+    EC::ITimer *t = game->renderTimer;
     unsigned int dt = t->GetDeltaMilliseconds();
     if (visibilityTarget == 1)
     {

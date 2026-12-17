@@ -383,7 +383,7 @@ void GameModePartyPicker::SelectEntry(StageEntry *entry)
         }
         entry->clone->Play(entry->addAnimation, 1.0f, -2.0f, true);
         EclipseGame *game = GetEclipseGame();
-        double now = game->timerB4->GetTotalSeconds();
+        double now = game->frameTimer->GetTotalSeconds();
         if (now - lastSoundTime > s_selectSoundCooldownSeconds)
         {
             lastSoundTime = now;
@@ -414,7 +414,7 @@ void GameModePartyPicker::DeselectEntry(StageEntry *entry)
         entry->state = 2;
         entry->clone->Play(entry->removeAnimation, 1.0f, -2.0f, true);
         EclipseGame *game = GetEclipseGame();
-        double t = game->timerB4->GetTotalSeconds();
+        double t = game->frameTimer->GetTotalSeconds();
         if (t - lastSoundTime > s_selectSoundCooldownSeconds)
         {
             lastSoundTime = t;

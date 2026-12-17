@@ -434,7 +434,7 @@ void EclipseGame::SetTextureQuality(int level)
     int old = this->level;
     if (old != level)
     {
-        if (!str4.empty())
+        if (!textureQualityName.empty())
         {
             ReleaseSourceByName(L"PATCH_TEXTURES:");
             ReleaseSourceByName(L"TEXTURES:");
@@ -445,15 +445,16 @@ void EclipseGame::SetTextureQuality(int level)
         switch (level)
         {
         case 2:
-            str4.Assign(L"high");
+            textureQualityName.Assign(L"high");
             break;
         default:
-            str4.Assign(L"medium");
+            textureQualityName.Assign(L"medium");
             break;
         }
-        ECFileAccess::Aliases::Get()->Add(L"PATCH_TEXTURES",
-                                          str20 + L"packages\\core\\textures\\patch_" + str4 + L"\\");
-        ECFileAccess::Aliases::Get()->Add(L"TEXTURES", str20 + L"packages\\core\\textures\\" + str4 + L"\\");
+        ECFileAccess::Aliases::Get()->Add(L"PATCH_TEXTURES", installDirectory + L"packages\\core\\textures\\patch_" +
+                                                                 textureQualityName + L"\\");
+        ECFileAccess::Aliases::Get()->Add(L"TEXTURES", installDirectory + L"packages\\core\\textures\\" +
+                                                           textureQualityName + L"\\");
         AddTextureSource(L"TEXTURES:", 0x186a3, 0);
         AddTextureSource(L"PATCH_TEXTURES:", 0xc351, 1);
         CClientExoApp *app = g_clientExoApp;
@@ -612,16 +613,16 @@ bool EclipseGame::ShutdownGame()
         net->DisconnectIfConnected();
     }
     g_clientExoApp->ShutdownGame();
-    if (timerB4 != 0)
+    if (frameTimer != 0)
     {
-        delete timerB4;
+        delete frameTimer;
     }
-    timerB4 = 0;
-    if (timerB8 != 0)
+    frameTimer = 0;
+    if (renderTimer != 0)
     {
-        delete timerB8;
+        delete renderTimer;
     }
-    timerB8 = 0;
+    renderTimer = 0;
     return true;
 }
 
@@ -715,9 +716,9 @@ void EclipseGame::DispatchInput()
 void EclipseGame::FrameStep()
 {
     static volatile float s_smoothedFps;
-    timerB4->Update(captureFrameRate);
-    frameDeltaSeconds = timerB4->GetDeltaSeconds();
-    Animation::AnimationManager::Get()->Update(timerB4->GetTotalSeconds());
+    frameTimer->Update(captureFrameRate);
+    frameDeltaSeconds = frameTimer->GetDeltaSeconds();
+    Animation::AnimationManager::Get()->Update(frameTimer->GetTotalSeconds());
     if (!(frameDeltaSeconds > 0.0f))
         return;
     float fps = s_smoothedFps;
@@ -733,12 +734,12 @@ void EclipseGame::FrameStep()
 // FUNCTION: 0x00402690
 bool EclipseGame::UpdateRenderTimer()
 {
-    timerB8->Update(captureFrameRate);
-    float deltaSeconds = timerB8->GetDeltaSeconds();
+    renderTimer->Update(captureFrameRate);
+    float deltaSeconds = renderTimer->GetDeltaSeconds();
     renderDeltaSeconds = deltaSeconds;
     g_graphics->AdvanceApplicationTime(deltaSeconds);
     Eclipse::IGraphicsInternal *gfx = g_graphics;
-    gfx->SetSceneTime(timerB8->GetTotalSeconds());
+    gfx->SetSceneTime(renderTimer->GetTotalSeconds());
     if (renderDeltaSeconds != 0.0f)
     {
         float fps = g_framesPerSecond;
@@ -931,10 +932,10 @@ bool EclipseGame::InitializeSound()
 // FUNCTION: 0x00404350
 bool EclipseGame::InitializeGame()
 {
-    timerB4 = new EC::ITimer();
-    timerB4->Update(0.0f);
-    timerB8 = new EC::ITimer();
-    timerB8->Update(0.0f);
+    frameTimer = new EC::ITimer();
+    frameTimer->Update(0.0f);
+    renderTimer = new EC::ITimer();
+    renderTimer->Update(0.0f);
     if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
@@ -1309,8 +1310,8 @@ static inline int ResetTimers(EclipseGame &game, double gameTime, double renderT
 {
     game.frameDeltaSeconds = static_cast<float>(gameTime);
     game.renderDeltaSeconds = static_cast<float>(renderTime);
-    game.timerB4 = 0;
-    game.timerB8 = 0;
+    game.frameTimer = 0;
+    game.renderTimer = 0;
     return -1;
 }
 
@@ -1319,13 +1320,13 @@ static inline int ResetTimers(EclipseGame &game, double gameTime, double renderT
 // allowing ~EclipseGame (0x00406E10) and Destroy (0x00407E00) to emit in GOG order.
 // FUNCTION: 0x0040DCB0
 EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
-    : level(-1), str4(), str20(), scenes(0), vec54(true), unk70(0.0f), unk74(4.0f), unk78(1.0f), unk7C(1.0f),
-      unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), mutex90(true, 0), unkB0(60.0f),
+    : level(-1), textureQualityName(), installDirectory(), scenes(0), vec54(true), unk70(0.0f), unk74(4.0f),
+      unk78(1.0f), unk7C(1.0f), unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), exitMutex(true, 0), unkB0(60.0f),
       exitCodeField(ResetTimers(*this, s_infinity, s_infinity)), platform(platform), exitRequested(0),
       applyGammaPending(1), writeDirectory(), autoLoginModule(), str10C(), startupScript(), startupCutscene(),
-      cutsceneStage(), startAreaTag(), blueScreen(0), greenScreen(0), pendingStartupAction(0), str1A0(),
+      cutsceneStage(), startAreaTag(), blueScreen(0), greenScreen(0), pendingStartupAction(0), externalSaveName(),
       restartRequested(0), updateArguments(), autosavingForRestart(0), unk1E4(0), startMenuEnabled(1), unk1EC(0),
-      rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0), vec1F8(0),
+      rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0), queuedSceneObjects(0),
       disableCutscenes(0), stfu(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0),
       screenHeight(0), voLanguage(L""), locale(L""), hideGui(0), startupCutsceneRequested(0), captureFrameRate(0.0f),
       forceFullDetail(0), capturingMovie(0), unk25A(0), shutdownStarted(0), frameCount(0), developerConsoleEnabled(0)
@@ -1845,7 +1846,7 @@ void EclipseGame::SetUpFileAliases()
         }
     }
 
-    str20.Assign(L".\\");
+    installDirectory.Assign(L".\\");
     wchar_t cwdBuf[MAX_PATH];
     if (_wgetcwd(cwdBuf, MAX_PATH) != 0)
     {
@@ -1861,7 +1862,7 @@ void EclipseGame::SetUpFileAliases()
                 modPath = cwdStr + L"modules";
                 if (ECFileAccess::FindAllFiles(&modPath, &files, false))
                 {
-                    str20 = cwdStr;
+                    installDirectory = cwdStr;
                 }
             }
         }
@@ -1880,7 +1881,7 @@ void EclipseGame::SetUpFileAliases()
 
     if (voLanguage == "")
     {
-        ECBase::ECString voDir = str20 + L"packages\\core\\audio\\vo";
+        ECBase::ECString voDir = installDirectory + L"packages\\core\\audio\\vo";
         ECBase::ECString wantedVo(*g_ClientOptions->voLanguage.GetValueAddress());
         ECBase::ECDynArray<ECBase::ECString> voFallbacks(0);
         if (localeName.size() != 0)
@@ -1910,7 +1911,7 @@ void EclipseGame::SetUpFileAliases()
     }
 
     ECBase::ECString foundTlk;
-    ECBase::ECString tlkDir = str20 + L"packages\\core\\data\\talktables";
+    ECBase::ECString tlkDir = installDirectory + L"packages\\core\\data\\talktables";
     ECBase::ECString wantedTlk = (L"core_" + *g_ClientOptions->locale.GetValueAddress()) + L".tlk";
     ECBase::ECDynArray<ECBase::ECString> tlkFallbacks(0);
     if (localeName.size() != 0)
@@ -1957,26 +1958,27 @@ void EclipseGame::SetUpFileAliases()
     ECFileAccess::Aliases::Get()->Add(L"SCREENSHOTS_ACHIEVEMENT", userDir + L"Screenshots\\Achievements\\");
     ECFileAccess::Aliases::Get()->Add(L"SCREENSHOTS_STORY", userDir + L"Screenshots\\Story\\");
     ECFileAccess::Aliases::Get()->Add(L"SEEDEDCHARACTERS", userDir + L"Pre-release Characters\\");
-    ECFileAccess::Aliases::Get()->Add(L"BUILD_ADDINS", str20 + L"AddIns\\");
+    ECFileAccess::Aliases::Get()->Add(L"BUILD_ADDINS", installDirectory + L"AddIns\\");
     ECFileAccess::Aliases::Get()->Add(L"ADDINS", userDir + L"AddIns\\");
-    ECFileAccess::Aliases::Get()->Add(L"BUILD_OFFERS", str20 + L"Offers\\");
+    ECFileAccess::Aliases::Get()->Add(L"BUILD_OFFERS", installDirectory + L"Offers\\");
     ECFileAccess::Aliases::Get()->Add(L"OFFERS", userDir + L"Offers\\");
     ECFileAccess::Aliases::Get()->Add(L"WRITE_OVERRIDE", userDir + L"packages\\core\\override\\");
     ECFileAccess::Aliases::Get()->Add(L"WRITE_PATCH", userDir + L"packages\\core\\patch\\");
     ECFileAccess::Aliases::Get()->Add(L"WRITE_LOCALE", userDir + L"packages\\core\\locale\\");
     ECFileAccess::Aliases::Get()->Add(L"WRITE_DATA", userDir + L"packages\\core\\data\\");
     ECFileAccess::Aliases::Get()->Add(L"WRITE_MODULES", userDir + L"modules\\");
-    ECFileAccess::Aliases::Get()->Add(L"PACKAGES", str20 + L"packages\\");
-    ECFileAccess::Aliases::Get()->Add(L"OVERRIDE", str20 + L"packages\\core\\override\\");
-    ECFileAccess::Aliases::Get()->Add(L"PATCH", str20 + L"packages\\core\\patch\\");
-    ECFileAccess::Aliases::Get()->Add(L"LOCALE", str20 + L"packages\\core\\locale\\");
-    ECFileAccess::Aliases::Get()->Add(L"DATA", str20 + L"packages\\core\\data\\");
-    ECFileAccess::Aliases::Get()->Add(L"TOOLSET", str20 + L"packages\\core\\toolset\\");
-    ECFileAccess::Aliases::Get()->Add(L"MODULES", str20 + L"modules\\");
-    ECFileAccess::Aliases::Get()->Add(L"CURSORS", str20 + L"packages\\core\\data\\cursors\\");
-    ECFileAccess::Aliases::Get()->Add(L"ENV", str20 + L"packages\\core\\env\\");
-    ECFileAccess::Aliases::Get()->Add(L"AUDIO_SOUND", str20 + L"packages\\core\\audio\\sound\\");
-    ECFileAccess::Aliases::Get()->Add(L"AUDIO_VO", ((str20 + L"packages\\core\\audio\\vo\\") + voLang) + L"\\");
+    ECFileAccess::Aliases::Get()->Add(L"PACKAGES", installDirectory + L"packages\\");
+    ECFileAccess::Aliases::Get()->Add(L"OVERRIDE", installDirectory + L"packages\\core\\override\\");
+    ECFileAccess::Aliases::Get()->Add(L"PATCH", installDirectory + L"packages\\core\\patch\\");
+    ECFileAccess::Aliases::Get()->Add(L"LOCALE", installDirectory + L"packages\\core\\locale\\");
+    ECFileAccess::Aliases::Get()->Add(L"DATA", installDirectory + L"packages\\core\\data\\");
+    ECFileAccess::Aliases::Get()->Add(L"TOOLSET", installDirectory + L"packages\\core\\toolset\\");
+    ECFileAccess::Aliases::Get()->Add(L"MODULES", installDirectory + L"modules\\");
+    ECFileAccess::Aliases::Get()->Add(L"CURSORS", installDirectory + L"packages\\core\\data\\cursors\\");
+    ECFileAccess::Aliases::Get()->Add(L"ENV", installDirectory + L"packages\\core\\env\\");
+    ECFileAccess::Aliases::Get()->Add(L"AUDIO_SOUND", installDirectory + L"packages\\core\\audio\\sound\\");
+    ECFileAccess::Aliases::Get()->Add(L"AUDIO_VO",
+                                      ((installDirectory + L"packages\\core\\audio\\vo\\") + voLang) + L"\\");
     ECFileAccess::Aliases::Get()->Add(L"CAMP_OVERRIDE", L"\\override\\");
     ECFileAccess::Aliases::Get()->Add(L"CAMP_TOOLSET", L"\\toolset\\");
     ECFileAccess::Aliases::Get()->Add(L"CAMP_DATA", L"\\data\\");
@@ -2052,16 +2054,16 @@ int EclipseGame::Run(const ECBase::ECString &commandLine)
 // FUNCTION: 0x00410F00
 void EclipseGame::RemoveQueuedSceneObjects()
 {
-    int count = vec1F8.size();
+    int count = queuedSceneObjects.size();
     for (int i = 0; i < count; ++i)
     {
-        Graphics::IBaseObject *&slot = vec1F8[i];
+        Graphics::IBaseObject *&slot = queuedSceneObjects[i];
         Eclipse::IGraphicsInternal *graphics = g_graphics;
         Graphics::IBaseObject *object = slot;
         graphics->GetCurrentScene()->RemoveObject(object, false);
         delete object;
     }
-    vec1F8.Clear(false);
+    queuedSceneObjects.Clear(false);
 }
 
 // FUNCTION: 0x00411280 Map<int, LocString>::Map
@@ -2132,7 +2134,7 @@ bool EclipseGame::Update()
     else if (pendingStartupAction == 2)
     {
         pendingStartupAction = 0;
-        g_clientExoApp->SendLoadExternalSave(&str1A0);
+        g_clientExoApp->SendLoadExternalSave(&externalSaveName);
         startMenuEnabled = 1;
     }
     else if (pendingStartupAction == 3)

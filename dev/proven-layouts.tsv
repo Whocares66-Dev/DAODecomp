@@ -24303,9 +24303,9 @@ Eclipse::PlatformWin32	0x9C	4	bool	cursorInside	3	1	src/App/0x00415490_Eclipse_P
 EclipseGame	0x0	4	?	level	1	1	src/App/0x00402E30_EclipseGame_SetTextureQuality.cpp	own
 EclipseGame	0x0	4	int	level	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x0	180	char[0x90-4]	p0	1	0	src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp	used
-EclipseGame	0x4	28	std::wstring	str4	2	1	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
+EclipseGame	0x4	28	std::wstring	textureQualityName	2	1	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x18	4	int	unk18	1	1	src/App/0x00402E30_EclipseGame_SetTextureQuality.cpp	own
-EclipseGame	0x20	28	std::wstring	str20	3	2	src/App/0x00402E30_EclipseGame_SetTextureQuality.cpp	own
+EclipseGame	0x20	28	std::wstring	installDirectory	3	2	src/App/0x00402E30_EclipseGame_SetTextureQuality.cpp	own
 EclipseGame	0x24	4	Eclipse::PlatformWin32*	platform	1	1	src/ThirdParty_Scaleform/0x0091FBE0_FUN_0091FBE0.cpp	own-unnamed
 EclipseGame	0x3C	16	Core::ListQueue<Graphics::ISceneInstance*>	scenes	1	1	src/App/EclipseGame_Main.cpp	own
 EclipseGame	0x4C	4	Graphics::ISceneInstance*	mainScene	1	1	src/App/EclipseGame_Main.cpp	own
@@ -24320,11 +24320,11 @@ EclipseGame	0x84	4	float	unk84	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cp
 EclipseGame	0x88	4	float	unk88	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x8C	4	float	unk8C	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x90	52	char[0x34]	lockMutex	1	1	src/App/0x00401BD0_EclipseGame_RequestExit.cpp	own
-EclipseGame	0x90	32	Multithreading::Mutex	mutex90	2	1	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
+EclipseGame	0x90	32	Multithreading::Mutex	exitMutex	2	1	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0xB0	4	float	unkB0	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0xB4	4	Disposable*	unkB4	2	2	src/App/0x00402090_EclipseGame_ShutdownGame.cpp	own
 EclipseGame	0xB4	4	PlayTimeSource*	playTimeSource	2	2	src/Game/0x0069D2B0_CCPlayer_ResetPlayTime.cpp	used
-EclipseGame	0xB4	4	EC::ITimer*	timerB4	2	1	src/App/0x00404350_EclipseGame_InitializeGame.cpp	own
+EclipseGame	0xB4	4	EC::ITimer*	frameTimer	2	1	src/App/0x00404350_EclipseGame_InitializeGame.cpp	own
 EclipseGame	0xB4	4	EclipseClock*	timer	1	1	src/GameModes/0x00766040_GameModePartyPicker_SelectEntry.cpp	used
 EclipseGame	0xB4	4	EclipseClock*	unkB4	1	1	src/GameModes/0x007661B0_GameModePartyPicker_DeselectEntry.cpp	used
 EclipseGame	0xB4	4	?	frameTimer	1	0	src/App/0x005D7560_CClientExoApp_FrameUpdate.cpp	used
@@ -24332,7 +24332,7 @@ EclipseGame	0xB4	4	TimeSource*	timeSource	1	0	src/Conversation/0x006FF9E0_CAmbie
 EclipseGame	0xB4	4	?	clock	1	0	src/GameModes/0x006C76F0_GameModeLoading_UpdateGameLoad.cpp	used
 EclipseGame	0xB4	4	GameClock*	clock	1	0	src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp	used
 EclipseGame	0xB8	4	Disposable*	unkB8	2	2	src/App/0x00402090_EclipseGame_ShutdownGame.cpp	own
-EclipseGame	0xB8	4	EC::ITimer*	timerB8	2	1	src/App/0x00404350_EclipseGame_InitializeGame.cpp	own
+EclipseGame	0xB8	4	EC::ITimer*	renderTimer	2	1	src/App/0x00404350_EclipseGame_InitializeGame.cpp	own
 EclipseGame	0xB8	4	EclipseTimer*	timer	1	1	src/Game/0x00695A90_CCObject_UpdateFade.cpp	used
 EclipseGame	0xB8	4	TimeSource*	timeSource	1	1	src/Rendering/0x0052A470_Eclipse_IGraphicsInternal_UpdateFrame.cpp	used
 EclipseGame	0xB8	420	char[0x25c-0xb8]	p1	1	0	src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp	used
@@ -24374,7 +24374,7 @@ EclipseGame	0x198	1	unsigned char	f198	1	1	src/App/0x0040E4F0_EclipseGame_Initia
 EclipseGame	0x199	1	unsigned char	f199	2	2	src/App/0x00404B10_EclipseGame_ProcessCommandLineOption.cpp	own
 EclipseGame	0x199	3	unsigned char	f199	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x19C	4	int	unk19C	3	3	src/App/0x00404B10_EclipseGame_ProcessCommandLineOption.cpp	own
-EclipseGame	0x1A0	28	std::wstring	str1A0	2	1	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
+EclipseGame	0x1A0	28	std::wstring	externalSaveName	2	1	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x1A0	36	int[(0x1c4 - 0x1a0) / 4]	unk1A0	1	1	src/App/0x00412EB0_EclipseGame_Update.cpp	own
 EclipseGame	0x1BC	4	unsigned int	unk1BC	3	2	src/App/0x00403E30_EclipseGame_Restart.cpp	own
 EclipseGame	0x1BC	4	?	unk1bc	1	1	src/Online/0x004A7620_DADM_ApplyInstalledContent.cpp	used
@@ -24400,9 +24400,9 @@ EclipseGame	0x1F0	1	unsigned char	unk1F0	1	1	src/App/0x0040DCB0_EclipseGame_Ecli
 EclipseGame	0x1F0	4	unsigned char	unk1F0	1	1	src/App/InitializeTask.cpp	used
 EclipseGame	0x1F1	1	unsigned char	unk1F1	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x1F4	1	unsigned char	field1F4	3	3	src/App/0x00404B10_EclipseGame_ProcessCommandLineOption.cpp	own
-EclipseGame	0x1F8	16	std::vector<unsigned int>	vec1F8	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
-EclipseGame	0x1F8	16	ECBase::ECDynArray<GraphicsStructures::Object*>	vec1F8	1	1	src/App/0x00410F00_EclipseGame_RemoveQueuedSceneObjects.cpp	own
-EclipseGame	0x1F8	16	std::vector<void*>	vec1F8	1	0	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
+EclipseGame	0x1F8	16	std::vector<unsigned int>	queuedSceneObjects	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
+EclipseGame	0x1F8	16	ECBase::ECDynArray<GraphicsStructures::Object*>	queuedSceneObjects	1	1	src/App/0x00410F00_EclipseGame_RemoveQueuedSceneObjects.cpp	own
+EclipseGame	0x1F8	16	std::vector<void*>	queuedSceneObjects	1	0	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x208	1	unsigned char	f208	2	2	src/App/0x00404350_EclipseGame_InitializeGame.cpp	own
 EclipseGame	0x209	1	unsigned char	f209	3	2	src/App/0x00404350_EclipseGame_InitializeGame.cpp	own
 EclipseGame	0x209	1	char	f209	1	1	src/GameModes/0x006DC730_GameModeMovie_PlayStartupMovies.cpp	used

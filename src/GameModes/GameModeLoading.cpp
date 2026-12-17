@@ -1296,7 +1296,7 @@ inline CSAreaList *GetModuleAreaList(CCModule *m)
 
 inline EC::ITimer *GetGameClock(EclipseGame *g)
 {
-    return g->timerB4;
+    return g->frameTimer;
 }
 
 inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
