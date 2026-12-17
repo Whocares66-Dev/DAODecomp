@@ -9,7 +9,7 @@
 #include "GraphicsStructures/Dependency.h"
 
 // BindEmittersToFollowedActorShapes calls this element access out of line (0x00548AC1 -> 0x0053F290, its only
-// caller); the body is At's (&s_default when out of range).
+// caller). The body is also At's, but the copy sits in AgeMapKey's object, which uses operator[] and never At.
 extern template GraphicsStructures::Dependency *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](
     unsigned int);
 
