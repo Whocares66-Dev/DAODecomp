@@ -77,7 +77,7 @@ class SaveGame
     Gff4::BlockRef GetPlayerCharCharStruct();          // 0x00643420
     Gff4::BlockRef GetRootStruct();                    // 0x00643180
     void GetStorySoFarStruct(Gff4::BlockRef *outHandle);         // 0x006431B0
-    Gff4::BlockRef *GetVersionStruct(Gff4::BlockRef *outHandle); // 0x006430B0
+    Gff4::BlockRef GetVersionStruct(); // 0x006430B0
     static void __cdecl AddAppearanceCommonFields(Gff4::Template *tmpl,
                                                   Gff4::RootedFile *writer);              // 0x00749FA0
     static unsigned int __cdecl MakeAppearanceCreatureTemplate(Gff4::RootedFile *writer); // 0x00749FF0

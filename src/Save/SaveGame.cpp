@@ -307,8 +307,9 @@ void SaveGame::GetGameStateStruct(Gff4::BlockRef *outHandle)
 }
 
 // FUNCTION: 0x006430B0
-Gff4::BlockRef *SaveGame::GetVersionStruct(Gff4::BlockRef *outHandle)
+Gff4::BlockRef SaveGame::GetVersionStruct()
 {
+    Gff4::BlockRef outHandle;
     if (saveFile != 0)
     {
         Gff4::BlockRef root = saveFile->GetRootRef();
@@ -317,14 +318,14 @@ Gff4::BlockRef *SaveGame::GetVersionStruct(Gff4::BlockRef *outHandle)
             Gff4::BlockRef v = root.GetStructField(Gff4::FieldId::SavegameVersion);
             if (v.block != 0)
             {
-                *outHandle = v;
+                outHandle = v;
                 return outHandle;
             }
         }
     }
-    outHandle->block = 0;
-    outHandle->blockOffset = 0;
-    outHandle->offset = 0;
+    outHandle.block = 0;
+    outHandle.blockOffset = 0;
+    outHandle.offset = 0;
     return outHandle;
 }
 
@@ -486,11 +487,10 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
 // FUNCTION: 0x006434F0
 void SaveGame::StampVersion()
 {
-    Gff4::BlockRef version;
     int number;
     unsigned char cheatUsed;
 
-    GetVersionStruct(&version);
+    Gff4::BlockRef version = GetVersionStruct();
     if (version.block != 0)
     {
         number = EngineServices::GetBuildVersion()->GetBuildNumber();
@@ -509,8 +509,7 @@ void SaveGame::StampVersion()
 void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
 {
     unsigned char flag;
-    Gff4::BlockRef ref;
-    save->GetVersionStruct(&ref);
+    Gff4::BlockRef ref = save->GetVersionStruct();
     if (ref.block != 0)
     {
         EngineServices::GetBuildVersion()->GetBuildNumber();
@@ -1841,9 +1840,8 @@ bool SaveGame::PrepareTemplates()
     bool ok = true;
     if (saveFile != 0)
     {
-        Gff4::BlockRef version;
         unsigned int defaultVersion = 0;
-        int n = GetVersionStruct(&version)->GetRawDword(Gff4::FieldId::SavegameSaveVersionInternal, defaultVersion);
+        int n = GetVersionStruct().GetRawDword(Gff4::FieldId::SavegameSaveVersionInternal, defaultVersion);
         if (n >= 1)
         {
             if (BuildRootTemplate(saveFile) == 0)
