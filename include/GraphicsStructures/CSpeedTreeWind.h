@@ -8,6 +8,7 @@
 #include "FixedArray.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 
 namespace GraphicsStructures
 {
@@ -35,18 +36,18 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     class ClothParameters
     {
       public:
-        float channelResponse;        // +0x00
-        float channelRateLimit;       // +0x04
-        float strength;               // +0x08
-        float gustStrengthMin;        // +0x0C
-        float gustStrengthMax;        // +0x10
-        float gustDurationMin;        // +0x14
-        float gustDurationMax;        // +0x18
-        float gustIntervalMin;        // +0x1C
-        float gustIntervalMax;        // +0x20
-        float gustDirectionChange;    // +0x24
+        float channelResponse;               // +0x00
+        float channelRateLimit;              // +0x04
+        float strength;                      // +0x08
+        float gustStrengthMin;               // +0x0C
+        float gustStrengthMax;               // +0x10
+        float gustDurationMin;               // +0x14
+        float gustDurationMax;               // +0x18
+        float gustIntervalMin;               // +0x1C
+        float gustIntervalMax;               // +0x20
+        float gustDirectionChange;           // +0x24
         Math::Vector4f gustAxisRatio; // +0x30
-        ClothParameters();            // 0x00A55E30
+        ClothParameters();                   // 0x00A55E30
     };
 
     CSpeedTreeWind(int);
@@ -76,7 +77,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
         gustFrequency, bendExponent, leafExponent;
     int windMatrixCount, leafAngleCount;
     float strength;
-    Math::Vector4f direction; // +0x40
+    Pathfinding::Vector4f direction; // +0x40
     OscillationParameters branchOscillationX, branchOscillationY, leafRocking, leafRustling;
     ClothParameters clothParameters;          // +0x90
     FixedArray<WindInstance *> windInstances; // +0xD0 data, +0xD4 count

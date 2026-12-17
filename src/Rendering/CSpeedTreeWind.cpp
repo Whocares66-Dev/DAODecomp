@@ -412,7 +412,7 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
     this->strength = strength;
     Math::Vector4f normalized;
     ::Vector3::Normalized(&normalized, direction);
-    _mm_store_ps(&this->direction.x, normalized.v);
+    this->direction = normalized;
     const unsigned int count = windInstances.Size();
     for (unsigned int i = 0; i < count; ++i)
     {
