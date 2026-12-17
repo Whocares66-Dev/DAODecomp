@@ -152,11 +152,10 @@ class SoundManager
         }
     } ducking; // +0x10
     // Start snapshots this block at +0x28 before updating playback state.
-    SoundSettings settings;              // +0x28
-    bool initialised;                    // +0x54
-    unsigned char occlusionEnabled;      // +0x55
-    unsigned char allowMusicProjectLoad; // +0x56
-    char pad57[1];
+    SoundSettings settings;                     // +0x28
+    bool initialised;                           // +0x54
+    unsigned char occlusionEnabled;             // +0x55
+    unsigned char allowMusicProjectLoad;        // +0x56
     int ambientVoicesPlaying;                   // +0x58
     int gameMode;                               // +0x5C
     int previousGameMode;                       // +0x60
@@ -175,7 +174,6 @@ class SoundManager
     ECBase::ECDynArray<SoundEmitter *> emitters;              // +0xE4 (its s_default; SoundEmitter::AttachInstance)
     WStringMap<CategoryDuckingEvent *> categoryDuckingEvents; // +0xF4
     MusicController *music;                                   // +0x120
-    char unk124[0x130 - 0x124];                               // +0x124
     SoundOcclusionCache occlusionCache;                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
 
