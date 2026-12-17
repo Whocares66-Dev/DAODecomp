@@ -353,7 +353,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.scaleRange = scaleRange;
     Math::Vector4f direction;
     direction.v = worldAxisAcceleration.simd;
-    node->params.worldAxisAcceleration.v = direction.v;
+    node->params.worldAxisAcceleration = direction;
     node->params.orientationMode = orientationMode;
     node->params.alignmentMode = alignmentMode;
     node->params.targetAttraction = targetAttraction;

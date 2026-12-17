@@ -8,6 +8,7 @@
 #include "GraphicsStructures/EmitterFlags.h"
 #include "Math/PointUA4f.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 namespace GraphicsStructures
 {
 class EmitterParameters
@@ -41,7 +42,7 @@ class EmitterParameters
     Math::PointUA4f ageMapColorMultiplier; // +0x6C AgeMapColorMultiplier (export tag 28)
     float ageMapScaleXMultiplier;          // +0x7C
     float ageMapScaleYMultiplier;          // +0x80
-    Math::Vector4f worldAxisAcceleration;  // +0x90
+    Pathfinding::Vector4f worldAxisAcceleration; // +0x90
     // Rotated by the owner when options.objectSpaceAcceleration is set (0x0055388E).
     Math::Vector4f worldAcceleration; // +0xA0
     float restitution;                // +0xB0
