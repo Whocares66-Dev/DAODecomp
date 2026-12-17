@@ -3,9 +3,6 @@
 #include "gfx/GMath2D.h"
 #include <math.h>
 
-// GFxFontResource.cpp instantiates ReadRawEdge with the edge length table.
-extern template UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadRawEdge(UInt, UByte *) const;
-
 static inline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)
 {
     if (x < *minX)
