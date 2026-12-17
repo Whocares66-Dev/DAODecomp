@@ -9,7 +9,6 @@ class LockerDownloadRequest
 {
   public:
     LockerDownloadRequest();
-    LockerDownloadRequest(const LockerDownloadRequest &other);
     ~LockerDownloadRequest();
     int state;               // +0x00
     ECBase::ECString first;  // +0x04

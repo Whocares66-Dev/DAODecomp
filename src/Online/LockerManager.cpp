@@ -86,14 +86,7 @@ static inline GUI::GUICommunityFeatures *GetCommunityFeatures(IGUISystem *gui)
 
 // FUNCTION: 0x004911E0 LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &)
 
-// FUNCTION: 0x00491280
-LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &other)
-    : state(other.state), first(other.first), second(other.second)
-{
-    resourceType = other.resourceType;
-    category = other.category;
-    overwrite = other.overwrite;
-}
+// FUNCTION: 0x00491280 LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &)
 
 // FUNCTION: 0x00491300
 LockerUploadRequest::LockerUploadRequest()
