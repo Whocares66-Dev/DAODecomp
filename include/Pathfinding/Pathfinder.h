@@ -24,7 +24,7 @@ class Pathfinder
     int ShouldCollapseTail(Path *pathSearch,
                            Path **pathSearchHolder);                        // 0x00A4BA70
     bool IsObtuseTurn(int x1, int y1, int x2, int y2, int x3, int y3);      // 0x00A4BAA0
-    int IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3);       // 0x00A4C140
+    bool IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3);      // 0x00A4C140
     int IsObtuseTurn(const Vector3 *a, const Vector3 *b, const Vector3 *c); // 0x00A4BB00
     bool CanWalkStraight(const Math::Vector4f &from, const Math::Vector4f &to, char flagA,
                          char ignoreCounter);                         // 0x00A4BB80

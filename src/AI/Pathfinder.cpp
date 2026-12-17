@@ -226,7 +226,7 @@ float Pathfinding::Pathfinder::OctileDistance2D(const Vector3 *a, const Vector3 
 }
 
 // FUNCTION: 0x00A4C140
-int Pathfinding::Pathfinder::IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3)
+bool Pathfinding::Pathfinder::IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3)
 {
     Vector3 start(x1, y1, 0.0f);
     Vector3 center(x2, y2, 0.0f);
@@ -768,8 +768,8 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         int nextRow;
         map->EntranceCell(route[state->abstractRouteIndex + 1] >> 16, route[state->abstractRouteIndex + 1] & 0xffff,
                           &nextColumn, &nextRow);
-        if (!static_cast<char>(IsGentleTurn(cells.back() >> 16, cells.back() & 0xffff, cellPath[0] >> 16,
-                                            cellPath[0] & 0xffff, nextColumn, nextRow)) &&
+        if (!IsGentleTurn(cells.back() >> 16, cells.back() & 0xffff, cellPath[0] >> 16, cellPath[0] & 0xffff,
+                          nextColumn, nextRow) &&
             state->abstractRouteIndex < count - 1)
         {
             MapAbstraction *blockMap = grid->abstraction;
