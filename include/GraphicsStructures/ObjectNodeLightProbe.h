@@ -46,7 +46,7 @@ class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
     virtual ~ObjectNodeLightProbeBlueprint(); // 0x0055FA10
     virtual void GetMemoryFootprint(int *outBytes,
                                     int *outSecondBytes); // 0x0055F790
-    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *,
+    virtual ObjectNode *Instantiate(char **, unsigned int *, Object *, Object *, ObjectBlueprint *,
                                     Graphics::GraphicsDriver *);                      // 0x0055F910
     virtual unsigned GetNodeSize();                                                   // 0x0055FA90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector); // 0x0055F710

@@ -48,7 +48,7 @@ GraphicsStructures::ObjectNodeSnaptoPoint *GraphicsStructures::ObjectNodeSnaptoP
 
 // FUNCTION: 0x005B0720
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNode *node = ObjectNodeUsePoint::Create(*cursor, owner, this);
@@ -75,7 +75,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint:
 
 // FUNCTION: 0x005B0800
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNode *node = ObjectNodeSnaptoPoint::Create(*cursor, owner, this);

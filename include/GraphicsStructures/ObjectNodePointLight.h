@@ -31,7 +31,7 @@ class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
     virtual ~ObjectNodePointLightBlueprint(); // 0x0055F400
     virtual void GetMemoryFootprint(int *outBytes,
                                     int *outSecondBytes); // 0x0055F1E0
-    virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x0055FAC0
     virtual unsigned GetNodeSize();                                        // 0x0055F3E0

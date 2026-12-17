@@ -27,7 +27,7 @@ GraphicsStructures::ObjectNodeBone *GraphicsStructures::ObjectNodeBone::Construc
 
 // FUNCTION: 0x005B09A0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeBoneBlueprint::Instantiate(
-    char **arenaCursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **arenaCursor, unsigned int *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *readerWord)
 {
     ObjectNode *node = ObjectNodeBone::ConstructAt(*arenaCursor, owner, this);

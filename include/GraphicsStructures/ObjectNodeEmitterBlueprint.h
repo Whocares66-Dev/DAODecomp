@@ -51,7 +51,7 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     virtual ~ObjectNodeEmitterBlueprint();           // 0x00561980 (deleting destructor
                                                      // 0x00561A70)
     virtual void GetMemoryFootprint(int *a, int *b); // 0x005604D0
-    virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *driver);                   // 0x005613D0
     virtual unsigned GetNodeSize();                                                      // 0x0055FFE0
@@ -77,10 +77,10 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     ECBase::ECString *GetSemanticName();                                            // 0x0087DE40
     Graphics::IBaseObject *GetMeshParticleModel();                                  // 0x00560070
     ECBase::ECString *GetMaterialName();                                            // 0x00560060
-    ObjectNode *CreatePhysicsEmitter(char **cursor, void *context, Object *owner, Object *crustTarget,
+    ObjectNode *CreatePhysicsEmitter(char **cursor, unsigned int *context, Object *owner, Object *crustTarget,
                                      ObjectBlueprint *objectBlueprint,
                                      Graphics::GraphicsDriver *driver); // 0x00560E10
-    ObjectNode *CreateStandardEmitter(char **cursor, void *context, Object *owner, Object *crustTarget,
+    ObjectNode *CreateStandardEmitter(char **cursor, unsigned int *context, Object *owner, Object *crustTarget,
                                       ObjectBlueprint *objectBlueprint,
                                       Graphics::GraphicsDriver *driver); // 0x005609E0
     EmitterFlags options;                                                // +0x130

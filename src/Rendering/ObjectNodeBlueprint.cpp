@@ -142,7 +142,7 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
     {
         if (!children[i]->IsBone())
         {
-            int count = 0;
+            unsigned int count = 0;
             node->AddChild(children[i]->Instantiate(a, &count, b, 0, c, d));
         }
     }
@@ -509,7 +509,7 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
 }
 
 // FUNCTION: 0x00572230
-void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, ObjectNode *node,
+void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, unsigned int *, ObjectNode *node,
                                                        Graphics::GraphicsDriver *)
 {
     node->localRotation = rotation;

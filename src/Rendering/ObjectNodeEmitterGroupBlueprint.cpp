@@ -68,7 +68,7 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object 
 
 // FUNCTION: 0x005B34B0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNodeEmitterGroup *node = ConstructNode(*cursor, owner, this);

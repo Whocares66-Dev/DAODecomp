@@ -21,9 +21,9 @@ class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint
     {
     } // 0x0058BFC0
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B0590
-    virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x005B0720
-    virtual unsigned GetNodeSize();                   // 0x005B0580
+    virtual unsigned GetNodeSize();                                        // 0x005B0580
 };
 } // namespace GraphicsStructures

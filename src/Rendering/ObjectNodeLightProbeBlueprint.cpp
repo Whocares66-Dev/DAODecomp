@@ -62,7 +62,7 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::GetMemoryFootprint(int *
 
 // FUNCTION: 0x0055F7E0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBlueprint::Instantiate(
-    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNodeAmbientLight *node = ConstructNode(*cursor, owner, this);
@@ -86,7 +86,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBluepr
 
 // FUNCTION: 0x0055F910
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(
-    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *readerWord)
 {
     ObjectNodeLightProbe *node = ConstructNode(*cursor, owner, this);
@@ -121,7 +121,7 @@ unsigned GraphicsStructures::ObjectNodeLightProbeBlueprint::GetNodeSize()
 
 // FUNCTION: 0x0055FAC0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprint::Instantiate(
-    char **cursor, void *context, Object *object, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *context, Object *object, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *readerWord)
 {
     Object *o = object;
@@ -137,7 +137,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprin
     unsigned char lightVersion = version;
     node->version = lightVersion;
     unsigned char tint = GetUseVariationTint();
-    void *aux = context;
+    unsigned int *aux = context;
     node->useVariationTint = tint;
     InitNode(o, aux, node, readerWord);
     node->instantiated = 1;

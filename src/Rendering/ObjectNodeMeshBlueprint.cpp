@@ -193,7 +193,7 @@ static inline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::
 
 // FUNCTION: 0x0057D010
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate(
-    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *blueprint,
+    char **cursor, unsigned int *aux, Object *owner, Object *crustTarget, ObjectBlueprint *blueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNodeMesh *node;

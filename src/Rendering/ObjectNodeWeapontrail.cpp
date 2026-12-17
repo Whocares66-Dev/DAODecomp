@@ -494,7 +494,7 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
 
 // FUNCTION: 0x005B1A60
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNodeWeapontrail *node = ObjectNodeWeapontrail_Construct(*cursor, owner, this);

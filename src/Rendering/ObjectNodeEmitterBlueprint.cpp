@@ -235,7 +235,7 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
 
 // FUNCTION: 0x005609E0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(
-    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNodeEmitter *node = meshParticleModel != 0  ? ConstructMeshNode(*cursor, owner, this)
@@ -319,7 +319,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 
 // FUNCTION: 0x00560E10
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter(
-    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     unsigned int count;
@@ -421,7 +421,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 
 // FUNCTION: 0x005613D0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(
-    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     if (options.physicsEmitter)

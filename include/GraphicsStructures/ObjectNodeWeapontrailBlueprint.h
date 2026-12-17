@@ -25,7 +25,7 @@ class ObjectNodeWeapontrailBlueprint : public ObjectNodeBlueprint
     virtual ~ObjectNodeWeapontrailBlueprint();               // 0x0058C0F0 (scalar deleting
                                                              // 0x0058C180)
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B18A0
-    virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x005B1A60
     virtual unsigned GetNodeSize();                                        // 0x005B0C60

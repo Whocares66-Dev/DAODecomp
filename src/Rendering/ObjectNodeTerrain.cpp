@@ -530,7 +530,7 @@ GraphicsStructures::ObjectNodeTerrain *GraphicsStructures::ObjectNodeTerrain::Cr
 
 // FUNCTION: 0x005B2B90
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNodeTerrain *node = ObjectNodeTerrain::Create(*cursor, owner, this);

@@ -37,7 +37,7 @@ class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
     ObjectNodeAmbientLightBlueprint();                      // 0x0055F410
     virtual ~ObjectNodeAmbientLightBlueprint();             // 0x0055F450
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B3340
-    virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x0055F7E0
     virtual unsigned GetNodeSize();                                        // 0x0055F440

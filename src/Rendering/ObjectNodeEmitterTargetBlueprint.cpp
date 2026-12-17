@@ -47,7 +47,7 @@ GraphicsStructures::ObjectNodeEmitterTarget *GraphicsStructures::ObjectNodeEmitt
 
 // FUNCTION: 0x005B0B80
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint,
+    char **cursor, unsigned int *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint,
     Graphics::GraphicsDriver *driver)
 {
     ObjectNodeEmitterTarget *node = ObjectNodeEmitterTarget::Create(*cursor, owner, this);

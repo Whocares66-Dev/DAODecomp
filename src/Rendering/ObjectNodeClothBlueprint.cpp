@@ -32,7 +32,7 @@ unsigned GraphicsStructures::ObjectNodeClothBlueprint::GetNodeSize()
 
 // FUNCTION: 0x005B36C0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(
-    char **cursor, void *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    char **cursor, unsigned int *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *readerWord)
 {
     i190 = readerWord;

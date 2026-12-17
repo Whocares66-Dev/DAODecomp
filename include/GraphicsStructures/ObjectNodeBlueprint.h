@@ -41,7 +41,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
   public:
     typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
 
-    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *,
+    virtual ObjectNode *Instantiate(char **, unsigned int *, Object *, Object *, ObjectBlueprint *,
                                     Graphics::GraphicsDriver *) = 0;
     virtual unsigned GetNodeSize() = 0;           // new: slot 3 (+0xC) of the table for
                                                   // Graphics::IMemoryFootprint at 0x008E17D6; pure virtual;
@@ -186,7 +186,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     Graphics::Batch *drawBatch;                      // +0x120 (ObjectNode::GetDrawBatch)
     char pad124[0x130 - 0x124];
     ObjectNodeBlueprint(); // 0x00571ED0
-    void InitNode(Object *owner, void *context, ObjectNode *node,
+    void InitNode(Object *owner, unsigned int *count, ObjectNode *node,
                   Graphics::GraphicsDriver *readerData); // 0x00572230
     Math::Matrix4x4f *GetBindMatrix();                   // 0x00571500
     Math::Matrix4x4f *GetInverseBindMatrix();            // 0x00533030

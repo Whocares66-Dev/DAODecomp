@@ -16,16 +16,16 @@ class ObjectNodeBone : public ObjectNode
   public:
     virtual int GetKind();
     virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *); // 0x005B5D40
-    virtual void UpdateBindPose(Math::Matrix4x4f *);                       // 0x005B5DB0
-    virtual void GetMemoryFootprint(int *, int *);             // 0x005B5D00
+    virtual void UpdateBindPose(Math::Matrix4x4f *);                                               // 0x005B5DB0
+    virtual void GetMemoryFootprint(int *, int *);                                                 // 0x005B5D00
     ObjectNodeBone(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
     {
     }
     // The out-of-line constructor 0x005B0920 takes `this` on the stack with its
     // arguments and permits null (a custom convention; caller pops 12 bytes).
     static ObjectNodeBone *ConstructAt(void *where, Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B0920
-    Math::Matrix4x4f bindInverse;              // +0x180
-    Math::Matrix4x4f skinMatrix;               // +0x1C0 (the model-space matrix times bindInverse)
+    Math::Matrix4x4f bindInverse;                                                                   // +0x180
+    Math::Matrix4x4f skinMatrix; // +0x1C0 (the model-space matrix times bindInverse)
 };
 
 // The bone's blueprint: its bone index at +0x130 (Instantiate 0x005B09A0
@@ -49,10 +49,10 @@ class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint
     {
     } // Scalar deleting destructor at 0x0058C020.
     virtual void GetMemoryFootprint(int *a, int *b); // 0x005B08E0
-    virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x005B09A0
-    int boneIndex;                                    // +0x130
+    int boneIndex;                                                         // +0x130
     // inline in ModelHierarchyReader::ReadBoneBlueprint 0x00595610: no bone yet
     ObjectNodeBoneBlueprint() : boneIndex(-1)
     {

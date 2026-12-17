@@ -21,11 +21,11 @@ class ObjectNodeTerrainBlueprint : public ObjectNodeBlueprint
     virtual ~ObjectNodeTerrainBlueprint();                  // 0x0058C4E0 (scalar deleting
                                                             // 0x0058C570)
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B22A0
-    virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x005B2B90
-    virtual unsigned GetNodeSize();                   // 0x005B1E80
-    ObjectNodeTerrainBlueprint();                     // 0x0058C460
+    virtual unsigned GetNodeSize();                                        // 0x005B1E80
+    ObjectNodeTerrainBlueprint();                                          // 0x0058C460
 
     ECBase::ECString name0; // +0x130
     ECBase::ECString name1; // +0x14C

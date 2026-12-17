@@ -29,7 +29,7 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
     ObjectNodeClothBlueprint();          // 0x005B35C0
     virtual ~ObjectNodeClothBlueprint(); // 0x005B3A00 (scalar deleting
                                          // 0x005B3AD0)
-    virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x005B36C0
     virtual unsigned GetNodeSize();                                        // 0x005B36B0

@@ -31,10 +31,10 @@ class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
     virtual ~ObjectNodeEmitterGroupBlueprint();             // 0x005B33E0 (scalar deleting),
                                                             // body 0x005B32C0
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B3340
-    virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
+    virtual ObjectNode *Instantiate(char **cursor, unsigned int *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    Graphics::GraphicsDriver *readerWord);       // 0x005B34B0
-    virtual unsigned GetNodeSize();                         // 0x005B3330
+                                    Graphics::GraphicsDriver *readerWord);              // 0x005B34B0
+    virtual unsigned GetNodeSize();                                                     // 0x005B3330
     virtual void AttachToObject(Object *a1, GraphicsStructures::ObjectNode *groupNode); // slot 6, 0x005B3400
     static ObjectNodeEmitterGroup *ConstructNode(void *memory, Object *owner,
                                                  ObjectNodeBlueprint *blueprint); // 0x005B3380
