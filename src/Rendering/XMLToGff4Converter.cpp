@@ -50,8 +50,6 @@
 #include <wchar.h>
 #include <xmmintrin.h>
 
-#pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
-
 extern ECBase::ECString g_emptyString;
 
 float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
@@ -1970,6 +1968,29 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNamedNode(XML_Document_Node 
     flatRef->SetStringField(Gff4::FieldId::MMHName, &xmlNode->GetAttribute(L"Name", g_emptyString));
 }
 
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeLightProbe(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    flatRef->SetStringField(Gff4::FieldId::MMHName, &xmlNode->GetAttribute(L"Name", g_emptyString));
+}
+
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeUsePoint(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    flatRef->SetStringField(Gff4::FieldId::MMHName, &xmlNode->GetAttribute(L"Name", g_emptyString));
+}
+
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeSnaptoPoint(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    flatRef->SetStringField(Gff4::FieldId::MMHName, &xmlNode->GetAttribute(L"Name", g_emptyString));
+}
+
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeGUI(XML_Document_Node *node, Gff4::FlatRef *out)
+{
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHID, &node->GetAttribute(L"ID", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialObject, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialLibrary, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
+}
+
 // FUNCTION: 0x005A28B0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node *node, Gff4::FlatRef *out)
 {
@@ -2579,11 +2600,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
     {
         ReadXMLNodeAmbientLight(node, ref);
     }
-    // Keep calls to the folded readers at their distinct original dispatch sites.
     else if (name.EqualsNoCase(L"NodeLightProbe"))
     {
-        ReadXMLNamedNode(node, ref);
-        _ReadBarrier();
+        ReadXMLNodeLightProbe(node, ref);
     }
     else if (name.EqualsNoCase(L"NodeEmitter"))
     {
@@ -2619,8 +2638,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
     }
     else if (name.EqualsNoCase(L"NodeGUI"))
     {
-        ReadXMLNodeTerrain(node, ref);
-        _WriteBarrier();
+        ReadXMLNodeGUI(node, ref);
     }
     else if (name.EqualsNoCase(L"NodeCloth"))
     {
@@ -2680,13 +2698,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
     }
     else if (name.EqualsNoCase(L"NodeUsePoint"))
     {
-        ReadXMLNamedNode(node, ref);
-        _WriteBarrier();
+        ReadXMLNodeUsePoint(node, ref);
     }
     else if (name.EqualsNoCase(L"NodeSnaptoPoint"))
     {
-        ReadXMLNamedNode(node, ref);
-        _ReadWriteBarrier();
+        ReadXMLNodeSnaptoPoint(node, ref);
     }
     else if (name.EqualsNoCase(L"NodeEmitterTarget"))
     {

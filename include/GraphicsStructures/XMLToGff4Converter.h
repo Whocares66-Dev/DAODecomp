@@ -140,14 +140,18 @@ class XMLToGff4Converter
     void ParseFloatsText(const ECBase::ECString &text, int count,
                          float *out); // 0x005B47F0
 
-    void ReadXMLAgeMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                    // 0x00597F60
-    void ReadXMLReflectionMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);             // 0x0059FA80
-    void ReadXMLNodeEmitterGroup(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);          // 0x005A20C0
-    void ReadXMLNodeTerrain(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);               // 0x005A2360
-    void ReadXMLAttribute(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                 // 0x005A24B0
-    void ReadXMLNodeWeapontrail(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);           // 0x0059F100
-    void ReadXMLNodeCrustHierarchy(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);        // 0x005A2740
-    void ReadXMLNamedNode(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                 // 0x005A2830
+    void ReadXMLAgeMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);             // 0x00597F60
+    void ReadXMLReflectionMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);      // 0x0059FA80
+    void ReadXMLNodeEmitterGroup(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);   // 0x005A20C0
+    void ReadXMLNodeTerrain(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);        // 0x005A2360
+    void ReadXMLAttribute(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);          // 0x005A24B0
+    void ReadXMLNodeWeapontrail(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);    // 0x0059F100
+    void ReadXMLNodeCrustHierarchy(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef); // 0x005A2740
+    void ReadXMLNamedNode(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);          // 0x005A2830
+    void ReadXMLNodeLightProbe(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);
+    void ReadXMLNodeUsePoint(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);
+    void ReadXMLNodeSnaptoPoint(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);
+    void ReadXMLNodeGUI(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);
     void ReadXMLVertexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                // 0x00597170
     void ReadXMLIndexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                 // 0x00597220
     void ReadXMLAgeMapElement(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);             // 0x00598010

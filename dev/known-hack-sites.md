@@ -666,12 +666,6 @@ Not explained:
 - XMLToGff4Converter.cpp ReadXMLJoint 0x005A5620, the `joint` and `vectors` structs: six 16-byte vectors with equal
   reference counts in a frame over 128 bytes; the exe's order is normal1, axis1, normal2, axis2, anchor2, anchor1, an
   order of ties (dev/compiler_tips.md, "Stack-slot order of locals").
-- XMLToGff4Converter.cpp ReadXMLModelNodes 0x005A62B0, four barriers (`_ReadBarrier`, two `_WriteBarrier`,
-  `_ReadWriteBarrier`): they keep calls of linker-folded functions apart (dev/compiler_tips.md, the barrier sections).
-  The calls after the barriers go to ReadXMLNamedNode 0x005A2830 (NodeLightProbe, NodeUsePoint, NodeSnaptoPoint,
-  NodeEmitterTarget) and ReadXMLNodeTerrain 0x005A2360 (NodeTerrain, NodeGUI): the exe's four and two sites call one
-  address, so the original most likely had separate functions with identical bodies that the linker folded; without the
-  barriers VC8 merges the identical call tails. Only separate source functions would replace them.
 - XMLToGff4Converter.cpp `SetCookSource` (two overloads, one call site each, CookPHYMeshShape 0x005996E0): plain
   `inline` gives 858 bytes against 1138 (calls); both bodies written in place give 1132 (the loads of `vertexList` and
   `indexList` move to the function entry instead of after the constructor; the exe loads `indexList` first, then
