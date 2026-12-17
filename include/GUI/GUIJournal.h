@@ -34,7 +34,6 @@ class GUIJournal : public GUI::GUIScene
     virtual void Close();  // override slot 6, 0x00707CB0
     // Secondary deleting destructor slots adjust this by 8, 28 and 32 bytes
     // at 0x00708050, 0x00708060 and 0x00708070 respectively.
-    GUIJournal(const GUIJournal &other);                           // 0x007080F0
     GUIJournal();                                                  // 0x007083F0
     void GoToCodex(const ECBase::ECString &codex);                 // 0x00707E30
     void GoToJournalPRCTab(const ECBase::ECString &contentId);     // 0x00707EA0

@@ -59,18 +59,7 @@ GUI::GUIJournal::~GUIJournal()
 
 // FUNCTION: 0x007080B0 GUI::GUIJournal::RegisterClass
 
-// FUNCTION: 0x007080F0
-GUI::GUIJournal::GUIJournal(const GUIJournal &other)
-    : GUIScene(other), notificationQuest(other.notificationQuest), notificationQuestGroup(other.notificationQuestGroup),
-      notificationQuestIsCompleted(other.notificationQuestIsCompleted), notificationCodex(other.notificationCodex),
-      notificationCodexGroup(other.notificationCodexGroup), lastSelectedQuest(other.lastSelectedQuest),
-      lastSelectedQuestGroup(other.lastSelectedQuestGroup),
-      lastSelectedCompletedQuest(other.lastSelectedCompletedQuest),
-      lastSelectedCompletedQuestGroup(other.lastSelectedCompletedQuestGroup),
-      lastSelectedCodex(other.lastSelectedCodex), lastSelectedCodexGroup(other.lastSelectedCodexGroup),
-      notificationOpenPRCTab(other.notificationOpenPRCTab), notificationContentID(other.notificationContentID)
-{
-}
+// FUNCTION: 0x007080F0 GUI::GUIJournal::GUIJournal(const GUI::GUIJournal &)
 
 // FUNCTION: 0x00708280
 void GUI::GUIJournal::OnShow()
