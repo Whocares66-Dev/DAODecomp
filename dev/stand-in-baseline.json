@@ -13,10 +13,10 @@
  "bound temporary": 0,
  "forced barrier": 38,
  "forced volatile": 49,
- "forced noinline": 157,
- "forced inline": 212,
+ "forced noinline": 152,
+ "forced inline": 206,
  "slot placement": 28,
- "explicit constructor call": 60,
+ "explicit constructor call": 33,
  "dead branch": 4,
  "duplicate definition": 0
 }
