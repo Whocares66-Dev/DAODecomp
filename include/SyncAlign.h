@@ -25,8 +25,7 @@ struct SyncRecord
     Graphics::IAnimatableNode *ownRootNode; // +0x08
     float rate;                             // +0x0C
     unsigned char atGoal, useNodes;         // +0x10, +0x11
-    short unk12;
-    float dwarfOffset; // +0x14
+    float dwarfOffset;                      // +0x14
 };
 
 class SyncAlign

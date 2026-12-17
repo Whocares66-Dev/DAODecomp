@@ -347,3 +347,5 @@
 # 0x00A289C0 TreeInstanceArray::Resize  Gff4/ReadFloatVector4.h in front of TreeInstance.h again.
 # Measured with unit copies at the unit's own path length (tools/declcount_probe.py's copies sit at another path
 # length and gave windows that did not hold for the real unit here).
+# 2026-12-17. SyncAlign.h's SyncRecord without its padding short: on top of the CResRef and atmosphere assignments
+# every function in its reach matches without a repair (FloatyLayer::Update included).
