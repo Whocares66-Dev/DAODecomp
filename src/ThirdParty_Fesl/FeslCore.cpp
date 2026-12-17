@@ -271,7 +271,10 @@ extern DirtySDK::NetCrit g_plasmaGlobalCrit;
 
 extern Fesl::GlobalCriticalSection g_globalCriticalSection;
 
-extern unsigned short DAT_00BF1480;
+namespace Fesl
+{
+extern unsigned short g_defaultLanBroadcastPort;
+} // namespace Fesl
 
 using namespace Fesl;
 
@@ -2229,7 +2232,7 @@ void Fesl::GameManagerParametersImpl::Reset()
 {
     GameManagerParametersImpl *__restrict self = this;
     self->flags = 0;
-    self->lanBroadcastPort = DAT_00BF1480;
+    self->lanBroadcastPort = g_defaultLanBroadcastPort;
     self->dedicatedServerType = 0;
     self->demanglerType = 1;
     self->gameNetworkTimeoutMs = 10000;
@@ -6043,7 +6046,10 @@ namespace Fesl
 unsigned char g_theaterCommandsInitialized = 0;
 } // namespace Fesl
 Fesl::TitleParametersImpl *g_feslTitleParameters = 0;
-int DAT_00C1DA0C = 0;
+namespace Fesl
+{
+int g_nextSequenceId = 0;
+} // namespace Fesl
 eastl::uint32_t_may_alias eastl::gEmptyString = 0;
 
 // ============================================================================
@@ -6415,7 +6421,10 @@ Fesl::LegacyCommand *PTR_PTR_00bf13b0[] = {
     &Fesl::g_thtrCmdDQEG, &Fesl::g_thtrCmdQKCK, &Fesl::g_thtrCmdUQUE, 0,
 };
 
-unsigned short DAT_00BF1480 = 9999;
+namespace Fesl
+{
+unsigned short g_defaultLanBroadcastPort = 9999;
+} // namespace Fesl
 char DAT_00bf1482 = 10;
 
 namespace Fesl
@@ -6740,8 +6749,8 @@ UserInfoImpl::UserInfoImpl()
     active = false;
     memset(flags, 0, sizeof(flags));
     flagA8 = false;
-    sequenceId = DAT_00C1DA0C;
-    DAT_00C1DA0C = DAT_00C1DA0C + 1;
+    sequenceId = g_nextSequenceId;
+    g_nextSequenceId = g_nextSequenceId + 1;
 }
 
 // FUNCTION: 0x00425560
