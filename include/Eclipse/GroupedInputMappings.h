@@ -78,9 +78,8 @@ class GroupedInputMappings : public SmartData::SmartObject
     virtual void RegisterMessageHandlers();      // 0x00895270
     virtual ~GroupedInputMappings();             // slot 4, 0x00895110
 
-    GroupedInputMappings();                                  // 0x00895330
-    GroupedInputMappings(const GroupedInputMappings &other); // 0x008951B0
-    static GroupedInputMappings *Get();                      // 0x00895DC0
+    GroupedInputMappings();             // 0x00895330
+    static GroupedInputMappings *Get(); // 0x00895DC0
     void AddAction(const ECBase::ECString &key, const LocString &desc, bool valid,
                    bool hidden); // 0x00894530
     void AddInputMapping(const ECBase::ECString &name,

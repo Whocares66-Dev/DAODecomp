@@ -552,12 +552,7 @@ SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, EC
 {
 }
 
-// FUNCTION: 0x008951B0
-Eclipse::GroupedInputMappings::GroupedInputMappings(const GroupedInputMappings &other)
-    : SmartData::SmartObject(other), attrMap(other.attrMap), attrString(other.attrString), name(other.name),
-      actions(other.actions)
-{
-}
+// FUNCTION: 0x008951B0 Eclipse::GroupedInputMappings::GroupedInputMappings(const Eclipse::GroupedInputMappings &)
 
 // FUNCTION: 0x00895270
 void Eclipse::GroupedInputMappings::RegisterMessageHandlers()
