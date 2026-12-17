@@ -679,18 +679,18 @@ void Graphics::ISceneInstance::UpdateSky()
     Math::VectorUA4f *fog = fogParameters.Begin();
     Math::VectorUA4f *sky = skyParameters.Begin();
     Math::VectorUA4f *cloud = cloudParameters.Begin();
-    sky[0].Math::VectorUA4f::VectorUA4f(atmosphere->phaseParameters);
-    sky[1].Math::VectorUA4f::VectorUA4f(atmosphere->extinction);
-    sky[2].Math::VectorUA4f::VectorUA4f(atmosphere->mieAngular);
-    sky[3].Math::VectorUA4f::VectorUA4f(atmosphere->rayleighAngular);
-    sky[4].Math::VectorUA4f::VectorUA4f(atmosphere->v110);
+    sky[0] = atmosphere->phaseParameters;
+    sky[1] = atmosphere->extinction;
+    sky[2] = atmosphere->mieAngular;
+    sky[3] = atmosphere->rayleighAngular;
+    sky[4] = atmosphere->v110;
     memcpy(&sky[5], &atmosphere->skyMatrix, sizeof(atmosphere->skyMatrix));
-    cloud[0].Math::VectorUA4f::VectorUA4f(atmosphere->cloudShape);
-    cloud[1].Math::VectorUA4f::VectorUA4f(atmosphere->cloudColorRange);
-    cloud[2].Math::VectorUA4f::VectorUA4f(atmosphere->v160);
+    cloud[0] = atmosphere->cloudShape;
+    cloud[1] = atmosphere->cloudColorRange;
+    cloud[2] = atmosphere->v160;
     waterFogParameters.Set(atmosphere->v110);
-    fog[0].Math::VectorUA4f::VectorUA4f(atmosphere->fogColorDensity);
-    fog[1].Math::VectorUA4f::VectorUA4f(atmosphere->v100);
+    fog[0] = atmosphere->fogColorDensity;
+    fog[1] = atmosphere->v100;
 }
 
 // FUNCTION: 0x005395B0

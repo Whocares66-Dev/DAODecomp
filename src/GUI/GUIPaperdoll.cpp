@@ -3155,7 +3155,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyR
                 Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
                 Math::Vector4f read = element.ReadFloatVector4(
                     element.GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParamVector), fallback);
-                vector.vector.Math::VectorUA4f::VectorUA4f(read);
+                vector.vector = read;
                 ECBase::ECDynArray<HeadPreset::MaterialVector> &entries = morphRecipe->materials;
                 entries.push_back(vector);
             }

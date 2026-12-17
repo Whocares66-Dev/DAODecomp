@@ -395,7 +395,7 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
     {
         if (src->owner != 0)
             variation = src->owner->variationTint;
-        tint.Math::VectorUA4f::VectorUA4f(&src->tint.x);
+        tint = &src->tint.x;
         alpha = src->alpha;
         fresnelFalloff = src->fresnelFalloff;
         if (src->invertFresnel)

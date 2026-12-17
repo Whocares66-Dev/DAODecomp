@@ -1345,13 +1345,13 @@ void SpeedTreeModel::SetInstanceConstants(SpeedTreeInstance *instance)
     windMatrixOffset = src->windMatrixOffset;
     treeScale = src->scale;
     Math::Vector4f local(src->position.x, src->position.y, src->position.z, 1.0f);
-    treePos.Math::VectorUA4f::VectorUA4f(local);
+    treePos = local;
     treePos.w = src->yaw;
     renderTransform[0] = src->renderTransform[0];
     renderTransform[1] = src->renderTransform[1];
     renderTransform[2] = src->renderTransform[2];
     renderTransform[3] = src->renderTransform[3];
-    rotationTrigValues.Math::VectorUA4f::VectorUA4f(src->yawVector);
+    rotationTrigValues = src->yawVector;
 
     switch (selectedKind)
     {

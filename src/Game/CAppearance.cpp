@@ -923,7 +923,7 @@ template <> void Core::ListQueue<TwoDimArrayCache::Entry *>::DeleteEntries()
 static inline void ReadTintColour(Gff4::StructReader &reader, Math::VectorUA4f &colour, Gff4::FieldId::Enum fieldId,
                                   const Math::Vector4f &defaultValue = Math::Vector4f(1.0f, 1.0f, 1.0f, 1.0f))
 {
-    colour.Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(fieldId, defaultValue));
+    colour = reader.ReadFloatVector4ById(fieldId, defaultValue);
 }
 
 // FUNCTION: 0x00749600

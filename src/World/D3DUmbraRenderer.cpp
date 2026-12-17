@@ -174,12 +174,12 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f 
     tmp.y = from->y;
     tmp.z = from->z;
     tmp.w = 1.0f;
-    line.from.VectorUA4f::VectorUA4f(tmp);
+    line.from = tmp;
     tmp.x = to->x;
     tmp.y = to->y;
     tmp.z = to->z;
     tmp.w = 1.0f;
-    line.to.VectorUA4f::VectorUA4f(tmp);
+    line.to = tmp;
     line.color = *color;
     debugLines.push_back(line);
 }

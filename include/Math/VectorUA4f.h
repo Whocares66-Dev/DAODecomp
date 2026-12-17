@@ -13,6 +13,8 @@ class VectorUA4f
     VectorUA4f(const Vector4f &o);            // 0x004621A0
     explicit VectorUA4f(const Quaternion *o); // folded with the Vector4f conversion at 0x004621A0
     VectorUA4f &operator=(const VectorUA4f &o);
+    VectorUA4f &operator=(const Vector4f &o);
+    VectorUA4f &operator=(const float *components);
     static int __cdecl Equals4(const float *a, const float *b);
     static bool __cdecl NotEquals4(const float *a, const float *b);
     static float __cdecl Dot4(const float *a, const float *b);

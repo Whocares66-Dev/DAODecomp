@@ -727,7 +727,7 @@ void AnimBase::SetColor(float *vec4)
 {
     if (Math::VectorUA4f::NotEquals4(vec4, &color.x))
     {
-        color.Math::VectorUA4f::VectorUA4f(vec4);
+        color = vec4;
         Graphics::IBaseObject *model = modelLods->currentModel;
         if (model != 0)
         {

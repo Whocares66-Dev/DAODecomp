@@ -678,7 +678,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructR
                 reader->ReadFloatVector3(&v, FindField(*reader, Gff4::FieldId::MMHClothAttachmentLocalPos), &def.x);
                 Math::Vector4f pos(v.x, v.y, v.z, 1.0f);
                 // the position is copy-constructed in place (VectorUA4f(const Vector4f &) 0x004621A0)
-                (&att.localPos)->Math::VectorUA4f::VectorUA4f(pos);
+                att.localPos = pos;
             }
         }
     }
