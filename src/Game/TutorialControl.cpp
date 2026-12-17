@@ -298,13 +298,7 @@ inline void TutorialControl::RegisterClass()
 
 // FUNCTION: 0x00693C90 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x00693D10
-TutorialControl::TutorialControl(const TutorialControl &other)
-    : SmartObject(other), pendingList(other.pendingList), enabled(other.enabled),
-      pausedByTutorial(other.pausedByTutorial), trainingMode(other.trainingMode), trainingStep(other.trainingStep),
-      waitEventKind(other.waitEventKind), waitEventArg(other.waitEventArg)
-{
-}
+// FUNCTION: 0x00693D10 TutorialControl::TutorialControl(const TutorialControl &)
 
 // FUNCTION: 0x00693DE0
 inline TutorialControl::~TutorialControl()

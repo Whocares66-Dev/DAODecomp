@@ -25,7 +25,6 @@ class TutorialControl : public SmartData::SmartObject
                                                    // 0x006941F0)
 
     TutorialControl();                                     // 0x006939E0
-    TutorialControl(const TutorialControl &other);         // 0x00693D10
     void AddTutorial(ECBase::ECString guid, int flag);     // 0x00693F10
     void ForScript_BeginTrainingStep(int a, int b, int c); // 0x00693190
     void ForScript_SetTrainingMode(int mode);              // 0x00692E90
@@ -39,7 +38,6 @@ class TutorialControl : public SmartData::SmartObject
                          SmartData::IndexedPointerMemberLookup> pendingList; // +0x58
     SmartData::Attribute<bool> enabled;                                      // +0x74
     unsigned char pausedByTutorial;                                          // +0x84
-    char pad_0085[3];                                                        // +0x85
     int trainingMode;                                                        // +0x88 (0 when inactive)
     SmartData::Attribute<int> trainingStep;                                  // +0x8C
     int waitEventKind;                                                       // +0x9C
