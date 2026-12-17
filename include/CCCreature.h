@@ -631,121 +631,104 @@ class CCCreature : public CCObject, public ItemPossessor
         minimizedSkillHeaders; // +0x70C
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short> >,
                          SmartData::IndexedMemberLookup>
-        minimizedTalentHeaders;                    // +0x728
-    SyncAlign syncAlign;                           // +0x744
-    SmartData::Attribute<float> abilityUpkeepCost; // +0x754
-    PlayerSteering *playerSteering;                // +0x764
-    LookAt *lookAt;                                // +0x768
-    bool lookAtEnabled;                            // +0x76C
-    unsigned char unk76D[0x3];
+        minimizedTalentHeaders;                           // +0x728
+    SyncAlign syncAlign;                                  // +0x744
+    SmartData::Attribute<float> abilityUpkeepCost;        // +0x754
+    PlayerSteering *playerSteering;                       // +0x764
+    LookAt *lookAt;                                       // +0x768
+    bool lookAtEnabled;                                   // +0x76C
     Physics::PhysicsControllerCapsule *physicsController; // +0x770
     bool snappingToGround;                                // +0x774
-    unsigned char unk775[0x3];
-    int controllerInteractionCount;     // +0x778
-    float controllerRadius;             // +0x77C
-    float controllerHeight;             // +0x780
-    float controllerCenterY;            // +0x784
-    float slopeSlideSpeed;              // +0x788
-    PortraitRenderer *portraitRenderer; // +0x78C
-    unsigned int bodyBagId;             // +0x790
-    bool corpseDecayStarted;            // +0x794
-    unsigned char unk795[0x3];
-    int placed; // +0x798
-    int unk79C;
-    Math::Vector4f unk7A0;   // +0x7A0
-    CAppearance *appearance; // +0x7B0: InitMembers 0x006B4114 stores a new
-                             // CAppearance (0x1F0, CAppearance::CAppearance
-                             // 0x0074A440); GETCREATUREGORELEVEL 0x0065D60C calls
-                             // CAppearance::ForScript_GetCreatureGoreLevel on it
-    bool modelBuildAllowed;  // +0x7B4
-    unsigned char unk7B5[0x3];
-    CAppearance *appearanceSnapshot;   // +0x7B8 (SnapshotAppearance 0x0069F3A0: new
-                                       // CAppearance, CAppearance::CopyFrom
-                                       // 0x0074A610 from +0x7B0)
-    CAppearance *pendingAppearance;    // +0x7BC
-    bool pendingModelUpdate;           // +0x7C0 (OnModelLoaded 0x006C054B..0x006C0559:
-                                       // three movzx byte reads pushed as BuildModel's
-                                       // update, rebuild, preserve)
-    unsigned char pendingModelRebuild; // +0x7C1
-    bool pendingModelPreserve;         // +0x7C2
-    unsigned char pad7C3;
+    int controllerInteractionCount;                       // +0x778
+    float controllerRadius;                               // +0x77C
+    float controllerHeight;                               // +0x780
+    float controllerCenterY;                              // +0x784
+    float slopeSlideSpeed;                                // +0x788
+    PortraitRenderer *portraitRenderer;                   // +0x78C
+    unsigned int bodyBagId;                               // +0x790
+    bool corpseDecayStarted;                              // +0x794
+    int placed;                                           // +0x798
+    Math::Vector4f unk7A0;                                // +0x7A0
+    CAppearance *appearance;                              // +0x7B0: InitMembers 0x006B4114 stores a new
+                                                          // CAppearance (0x1F0, CAppearance::CAppearance
+                                                          // 0x0074A440); GETCREATUREGORELEVEL 0x0065D60C calls
+                                                          // CAppearance::ForScript_GetCreatureGoreLevel on it
+    bool modelBuildAllowed;                               // +0x7B4
+    CAppearance *appearanceSnapshot;                      // +0x7B8 (SnapshotAppearance 0x0069F3A0: new
+                                                          // CAppearance, CAppearance::CopyFrom
+                                                          // 0x0074A610 from +0x7B0)
+    CAppearance *pendingAppearance;                       // +0x7BC
+    bool pendingModelUpdate;                              // +0x7C0 (OnModelLoaded 0x006C054B..0x006C0559:
+                                                          // three movzx byte reads pushed as BuildModel's
+                                                          // update, rebuild, preserve)
+    unsigned char pendingModelRebuild;                    // +0x7C1
+    bool pendingModelPreserve;                            // +0x7C2
     SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> stats; // +0x7C4
     unsigned char charType;                                                        // +0x7D4
-    unsigned char unk7D5[0x3];
-    int unk7D8;                         // +0x7D8
-    int unk7DC;                         // +0x7DC
-    int idleTwitchCountdown;            // +0x7E0
-    int unk7E4;                         // +0x7E4
-    int package;                        // +0x7E8
-    int packageAI;                      // +0x7EC
-    int stealthMode;                    // +0x7F0
-    float stealthRadius;                // +0x7F4
-    unsigned char handItemStealthDirty; // +0x7F8
-    bool controllable;                  // +0x7F9
-    unsigned short unk7FA;
+    int unk7D8;                                                                    // +0x7D8
+    int unk7DC;                                                                    // +0x7DC
+    int idleTwitchCountdown;                                                       // +0x7E0
+    int unk7E4;                                                                    // +0x7E4
+    int package;                                                                   // +0x7E8
+    int packageAI;                                                                 // +0x7EC
+    int stealthMode;                                                               // +0x7F0
+    float stealthRadius;                                                           // +0x7F4
+    unsigned char handItemStealthDirty;                                            // +0x7F8
+    bool controllable;                                                             // +0x7F9
     ECBase::ECDynArray<void *>
         field_0x7FC; // +0x7FC (built by ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 in 0x006BA890)
-    ChunkPool<ChunkRecord8> lockedQueue;    // +0x80C
-    ECBase::ECDynArray<void *> field_0x850; // +0x850 (built by 0x005D27A0 in 0x006BA890)
-    unsigned char dialogNotEmpty;           // +0x860
-    unsigned char unk861[0xF];
-    SoundEmitter soundEmitter;              // +0x870
-    SoundEmitter soundEmitter2;             // +0x8D0
-    int bodySoundMaterial;                  // +0x930
-    int movementSoundMaterial;              // +0x934
-    int mainHandSoundMaterial;              // +0x938
-    int offHandSoundMaterial;               // +0x93C
-    int offHandSwingSoundTime;              // +0x940
-    int mainHandSwingSoundTime;             // +0x944
-    SoundEventInstance *offHandSwingSound;  // +0x948
-    SoundEventInstance *mainHandSwingSound; // +0x94C
-    int footstepSoundMaterial;              // +0x950
-    float walkRunBlend;                     // +0x954
-    unsigned char soundMovementState;       // +0x958
-    unsigned char unk959[0x3];
-    SoundEventInstance *alternatingSoundB; // +0x95C
-    SoundEventInstance *alternatingSoundA; // +0x960
-    int alternatingSoundTime;              // +0x964
-    bool alternatingSoundUsesA;            // +0x968
-    bool disable2daProbabilities;          // +0x969
-    unsigned short unk96A;
-    ECBase::ECString soundSetName;     // +0x96C (PlaySoundSetVoice 0x0069FE50 copies
-                                       // it with ECString's pool-allocator copy)
-    ECBase::ECString soundSetName_988; // +0x988
-    SoundSetMap soundSetData;          // +0x9A4
-    int unk9EC;                        // +0x9EC
-    Pathfinding::Vector4f vel9F0;      // +0x9F0 (the constructors 0x006B9ED0, 0x006BA890 store x, y, z only;
-                                       // InitMembers 0x006B4070 assigns it with a bare movaps)
-    float vegetationSoundDistance;     // +0xA00
-    float updateTimer;                 // +0xA04
-    int selectionVfxHandle;            // +0xA08
-    int selectionVfxRow;               // +0xA0C
-    unsigned char cursorTargeted;      // +0xA10
-    unsigned char unkA11[0x3];
-    int pooledVfxHandle; // +0xA14
-    unsigned char unkA18[0x8];
-    Math::Vector4f areaSlotPosition;       // +0xA20
-    MovementController movementController; // +0xA30
-    float bodyTiltA;                       // +0xB30
-    float bodyTiltB;                       // +0xB34
-    float bodyTiltRateA;                   // +0xB38
-    float bodyTiltRateB;                   // +0xB3C
-    unsigned char placementDirty;          // +0xB40
-    unsigned char applyAtOnce;             // +0xB41
-    unsigned short unkB42;
-    MeleeRings meleeRings;                // +0xB44
-    AttackRecordList attackRecords;       // +0xB54
-    CreaturePoolRef creaturePoolRef;      // +0xB60
-    SubActionProgress *subActionProgress; // +0xB64
-    int lightSubsetIndex;                 // +0xB68
-    unsigned char surfaceSoundRow;        // +0xB6C
-    unsigned char weaponTrailsEnabled;    // +0xB6D
-    unsigned short unkB6E;
+    ChunkPool<ChunkRecord8> lockedQueue;     // +0x80C
+    ECBase::ECDynArray<void *> field_0x850;  // +0x850 (built by 0x005D27A0 in 0x006BA890)
+    unsigned char dialogNotEmpty;            // +0x860
+    SoundEmitter soundEmitter;               // +0x870
+    SoundEmitter soundEmitter2;              // +0x8D0
+    int bodySoundMaterial;                   // +0x930
+    int movementSoundMaterial;               // +0x934
+    int mainHandSoundMaterial;               // +0x938
+    int offHandSoundMaterial;                // +0x93C
+    int offHandSwingSoundTime;               // +0x940
+    int mainHandSwingSoundTime;              // +0x944
+    SoundEventInstance *offHandSwingSound;   // +0x948
+    SoundEventInstance *mainHandSwingSound;  // +0x94C
+    int footstepSoundMaterial;               // +0x950
+    float walkRunBlend;                      // +0x954
+    unsigned char soundMovementState;        // +0x958
+    SoundEventInstance *alternatingSoundB;   // +0x95C
+    SoundEventInstance *alternatingSoundA;   // +0x960
+    int alternatingSoundTime;                // +0x964
+    bool alternatingSoundUsesA;              // +0x968
+    bool disable2daProbabilities;            // +0x969
+    ECBase::ECString soundSetName;           // +0x96C (PlaySoundSetVoice 0x0069FE50 copies
+                                             // it with ECString's pool-allocator copy)
+    ECBase::ECString soundSetName_988;       // +0x988
+    SoundSetMap soundSetData;                // +0x9A4
+    Pathfinding::Vector4f vel9F0;            // +0x9F0 (the constructors 0x006B9ED0, 0x006BA890 store x, y, z only;
+                                             // InitMembers 0x006B4070 assigns it with a bare movaps)
+    float vegetationSoundDistance;           // +0xA00
+    float updateTimer;                       // +0xA04
+    int selectionVfxHandle;                  // +0xA08
+    int selectionVfxRow;                     // +0xA0C
+    unsigned char cursorTargeted;            // +0xA10
+    int pooledVfxHandle;                     // +0xA14
+    Math::Vector4f areaSlotPosition;         // +0xA20
+    MovementController movementController;   // +0xA30
+    float bodyTiltA;                         // +0xB30
+    float bodyTiltB;                         // +0xB34
+    float bodyTiltRateA;                     // +0xB38
+    float bodyTiltRateB;                     // +0xB3C
+    unsigned char placementDirty;            // +0xB40
+    unsigned char applyAtOnce;               // +0xB41
+    MeleeRings meleeRings;                   // +0xB44
+    AttackRecordList attackRecords;          // +0xB54
+    CreaturePoolRef creaturePoolRef;         // +0xB60
+    SubActionProgress *subActionProgress;    // +0xB64
+    int lightSubsetIndex;                    // +0xB68
+    unsigned char surfaceSoundRow;           // +0xB6C
+    unsigned char weaponTrailsEnabled;       // +0xB6D
     SmartData::Attribute<bool> userSelected; // +0xB70
     unsigned char seenByParty;               // +0xB80
-    unsigned char unkB81[0x3];
-    SmartData::Attribute<bool> canLevelUp;               // +0xB84
-    int trackable;                                       // +0xB94
+    SmartData::Attribute<bool> canLevelUp;   // +0xB84
+    int trackable;                           // +0xB94
     ECBase::ECDynArray<unsigned int> ownedAreasOfEffect; // +0xB98
     ECBase::ECDynArray<unsigned int> triggerSet;         // +0xBA8
     unsigned char unkBB8[0x8];
@@ -763,54 +746,45 @@ class CCCreature : public CCObject, public ItemPossessor
     // ECDynArray: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40 in the
     // copy constructor (0x006BAF40); ForScript_ClearPerceptionList 0x006B8D20
     // empties it with ECDynArray::ClearStorage
-    ECBase::ECDynArray<unsigned int> pendingHostilityChanged; // +0xC28
-    int stealthCheckCountdown;                                // +0xC38
-    bool stealthCheckDue;                                     // +0xC3C
-    bool effectsDirty;                                        // +0xC3D
-    unsigned short unkC3E;
-    ECBase::ECDynArray<unsigned int> unkC40; // +0xC40 (built by 0x00519A40 in 0x006BA890)
-    int unkC50;                              // +0xC50
-    int spawnEventSent;                      // +0xC54
-    int loading;                             // +0xC58
-    unsigned char unkC5C;                    // +0xC5C
-    unsigned char unkC5D[0x3];
-    CCCombatData *combatData;              // +0xC60
-    unsigned int statsFloaty;              // +0xC64
-    unsigned int interactionFloaty;        // +0xC68
-    unsigned int offscreenIndicatorFloaty; // +0xC6C
-    int itemConditionResult;               // +0xC70
-    InteractionParams interaction;         // +0xC74
-    float ambientAccumulatorMs;            // +0xC84
-    int decayTime;                         // +0xC88
-    bool decayDelaySet;                    // +0xC8C
-    unsigned char unkC8D[0x3];
-    int ghost;        // +0xC90
-    bool isStatue;    // +0xC94
-    bool inPartyByte; // +0xC95
-    unsigned short unkC96;
+    ECBase::ECDynArray<unsigned int> pendingHostilityChanged;     // +0xC28
+    int stealthCheckCountdown;                                    // +0xC38
+    bool stealthCheckDue;                                         // +0xC3C
+    bool effectsDirty;                                            // +0xC3D
+    ECBase::ECDynArray<unsigned int> unkC40;                      // +0xC40 (built by 0x00519A40 in 0x006BA890)
+    int unkC50;                                                   // +0xC50
+    int spawnEventSent;                                           // +0xC54
+    int loading;                                                  // +0xC58
+    unsigned char unkC5C;                                         // +0xC5C
+    CCCombatData *combatData;                                     // +0xC60
+    unsigned int statsFloaty;                                     // +0xC64
+    unsigned int interactionFloaty;                               // +0xC68
+    unsigned int offscreenIndicatorFloaty;                        // +0xC6C
+    int itemConditionResult;                                      // +0xC70
+    InteractionParams interaction;                                // +0xC74
+    float ambientAccumulatorMs;                                   // +0xC84
+    int decayTime;                                                // +0xC88
+    bool decayDelaySet;                                           // +0xC8C
+    int ghost;                                                    // +0xC90
+    bool isStatue;                                                // +0xC94
+    bool inPartyByte;                                             // +0xC95
     float heartbeatPeriod;                                        // +0xC98
     float heartbeatTimer;                                         // +0xC9C
     ECBase::ECDynArray<ECBase::ECString> temporaryAnimationTrees; // +0xCA0
     int equippableSlotMask;                                       // +0xCB0
     SmartData::Attribute<bool> showAsAllyOnMap;                   // +0xCB4
     bool equippedItemsScaled;                                     // +0xCC4
-    unsigned char unkCC5[0xB];
-    Math::Vector4f roamCenter; // +0xCD0
-    float roamDistance;        // +0xCE0
-    bool roamReturnPending;    // +0xCE4
-    unsigned char unkCE5[0x3];
-    int roamCheckTimer;       // +0xCE8
-    int approachTimer;        // +0xCEC
-    bool approachTimerActive; // +0xCF0
-    unsigned char unkCF1[0x3];
-    int animationSignal; // +0xCF4: OnAnimationEvent 0x006C0CF8 stores the value of an animation event of type 8;
-                         // GameModePartyPicker::StageEntry::Update 0x007658BD tests it on the stage clone, clears
-                         // it and releases the entry's held effect (EndEffect 0x00765400)
-    int importance;      // +0xCF8
-    bool modelOnScreen;  // +0xCFC
-    unsigned char unkCFD[0x3];
+    Math::Vector4f roamCenter;                                    // +0xCD0
+    float roamDistance;                                           // +0xCE0
+    bool roamReturnPending;                                       // +0xCE4
+    int roamCheckTimer;                                           // +0xCE8
+    int approachTimer;                                            // +0xCEC
+    bool approachTimerActive;                                     // +0xCF0
+    int animationSignal;       // +0xCF4: OnAnimationEvent 0x006C0CF8 stores the value of an animation event of type 8;
+                               // GameModePartyPicker::StageEntry::Update 0x007658BD tests it on the stage clone, clears
+                               // it and releases the entry's held effect (EndEffect 0x00765400)
+    int importance;            // +0xCF8
+    bool modelOnScreen;        // +0xCFC
     float timeSinceFullUpdate; // +0xD00
-    unsigned char unkD04[0xC];
     Math::Vector4f mapIconPosition; // +0xD10
                                     // static_assert(sizeof(CCCreature) == 0xD20);
 };

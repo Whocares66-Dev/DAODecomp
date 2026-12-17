@@ -304,12 +304,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                               float blend);       // 0x00696B50
     void QueueExecuteEffect(CGameEffect *effect); // 0x00695F20
     int QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int where,
-                            int isStatic);                                                            // 0x0073D080
+                            int isStatic);                                                         // 0x0073D080
     void QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag); // 0x0069A6E0
     int QueueNewCommand(int type, CDataArrays *data, int where, int isStatic, int playerIssued, int mode,
-                        unsigned char signalComplete);                                                // 0x0073D000
+                        unsigned char signalComplete);                                          // 0x0073D000
     void QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag); // 0x0069A740
-    int QueuePlayAnimation(CommandParameterBlock *block, int where, int isStatic, int mode);            // 0x0073D150
+    int QueuePlayAnimation(CommandParameterBlock *block, int where, int isStatic, int mode);    // 0x0073D150
     void RemoveAttachedObject(unsigned int objectId);                                           // 0x006983D0
     void RemoveInteractiveEffect();                                                             // 0x0069B830
     void ResetFade();                                                                           // 0x006951D0
@@ -360,13 +360,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     ECBase::ECDynArray<unsigned int> attachedIds;  // +0x108: ids of attached objects
     unsigned int attachedToId;                     // +0x118: id of the object this one is attached
                                                    // to, -1 when none
-    int unk11C;
-    Math::Vector4f position;      // +0x120
-    Math::Vector4f orientation;   // +0x130
-    Quaternion placementRotation; // +0x140
-    int roomId;                   // +0x150
-    AnimBase *animBase;           // +0x154
-    EffectList *effectList;       // +0x158
+    Math::Vector4f position;                       // +0x120
+    Math::Vector4f orientation;                    // +0x130
+    Quaternion placementRotation;                  // +0x140
+    int roomId;                                    // +0x150
+    AnimBase *animBase;                            // +0x154
+    EffectList *effectList;                        // +0x158
     // GetProjectileQueue (0x006984F0) retains the allocated object in esi
     // across the ListQueue base constructor (0x004C5C60).
     struct ProjectileQueue : Core::ListQueue<unsigned int>
@@ -380,9 +379,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int reserved188;
     unsigned char visibilityState;  // +0x18C
     unsigned char visibilityTarget; // +0x18D
-    unsigned char unk18E;
-    unsigned char unk18F;
-    float fadeValue; // +0x190
+    float fadeValue;                // +0x190
     float appliedFadeValue;
     float fadeScale; // +0x198: constructed 1.0
     float appliedFadeScale;
@@ -391,19 +388,11 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                    // zero-extended, unnormalized, as SetOpacity's / SetFade's
                    // bool)
     bool appliedFadeFlag;
-    unsigned char unk1A6;
-    unsigned char unk1A7;
     int reserved1A8;
-    bool visible; // +0x1AC
-    unsigned char unk1AD;
-    unsigned char unk1AE;
-    unsigned char unk1AF;
-    Math::Vector4f groundVector;    // +0x1B0
-    float groundHeight;             // +0x1C0
-    unsigned char groundCacheValid; // +0x1C4
-    unsigned char unk1C5;
-    unsigned char unk1C6;
-    unsigned char unk1C7;
+    bool visible;                    // +0x1AC
+    Math::Vector4f groundVector;     // +0x1B0
+    float groundHeight;              // +0x1C0
+    unsigned char groundCacheValid;  // +0x1C4
     int visibilityLock;              // +0x1C8
     ECBase::ECString wsA;            // +0x1CC
     ECBase::ECString wsB;            // +0x1E8
@@ -412,27 +401,19 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     bool shownInRoom;                // +0x23C
     unsigned char notHeldByCutscene; // +0x23D
     unsigned char sceneControlled;   // +0x23E
-    unsigned char unk23F;
-    int lodClass; // +0x240
+    int lodClass;                    // +0x240
     float lodCost;
     int reserved248;
     float reserved24C;
-    unsigned char unusedFlag250; // +0x250 (cleared by slot 69)
-    unsigned char unk251;
-    unsigned char unk252;
-    unsigned char unk253;
-    unsigned int areaId;             // +0x254: the area the object is in (the destructor and
-                                     // RemoveFromArea write -1)
-    unsigned char animBaseCreated;   // +0x258
-    unsigned char isPlotDestination; // +0x259
-    unsigned char isPlotGiver;       // +0x25A
-    unsigned char unk25B;
+    unsigned char unusedFlag250;                        // +0x250 (cleared by slot 69)
+    unsigned int areaId;                                // +0x254: the area the object is in (the destructor and
+                                                        // RemoveFromArea write -1)
+    unsigned char animBaseCreated;                      // +0x258
+    unsigned char isPlotDestination;                    // +0x259
+    unsigned char isPlotGiver;                          // +0x25A
     SmartData::Attribute<bool> mapNoteVisibleAttribute; // +0x25C
     ECBase::ECString eventScriptName;                   // +0x26C
     unsigned char eventScriptSet;                       // +0x288
-    unsigned char unk289;
-    unsigned char unk28A;
-    unsigned char unk28B;
     std::set<int> disabledEvents;                       // +0x28C
     ECBase::ECDynArray<EventListener *> eventListeners; // +0x298: FindEventListener 0x00697350 reads an out-of-range
                                                         // index as ECDynArray<EventListener*>::s_default
@@ -446,13 +427,10 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char destroyable;                          // +0x2BC: 0x00699AFD (constructed 1)
     unsigned char destroyRequested;                     // +0x2BD: 0x00696A60 (ForScript_DestroyObject
                                                         // returns when set)
-    unsigned char unk2BE;
-    unsigned char unk2BF;
-    int immortal;                // +0x2C0: 0x00699FE4 (ForScript_Engine_SetImmortal)
-    bool plot;                   // +0x2C4: 0x00699FD4 (ForScript_SetPlot); 0x0080E100 returns it as is
-    unsigned char active;        // +0x2C5: 0x00698D02 (SetActive writes it; IsActive reads it)
-    unsigned char alwaysVisible; // +0x2C6: 0x00661C58
-    unsigned char unk2C7;
+    int immortal;                                       // +0x2C0: 0x00699FE4 (ForScript_Engine_SetImmortal)
+    bool plot;                               // +0x2C4: 0x00699FD4 (ForScript_SetPlot); 0x0080E100 returns it as is
+    unsigned char active;                    // +0x2C5: 0x00698D02 (SetActive writes it; IsActive reads it)
+    unsigned char alwaysVisible;             // +0x2C6: 0x00661C58
     Command *previousCommand;                // +0x2C8: 0x0069995E (constructed 0)
     Core::ListQueue<Command *> commandQueue; // +0x2CC
     CurrentActionQueue *currentActionQueue;  // +0x2DC
@@ -465,16 +443,11 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int originalTeamId;
     float interactionRadius; // +0x3CC
     int animPlayFlag;
-    int commandResult; // +0x3D4: constructed 0x80000000
-    ResRef resRef;     // +0x3D8 (0x41 bytes)
-    unsigned char unk419;
-    unsigned char unk41A;
-    unsigned char unk41B;
+    int commandResult;                 // +0x3D4: constructed 0x80000000
+    ResRef resRef;                     // +0x3D8 (0x41 bytes)
     CRoom *room;                       // +0x41C
     unsigned char manualPlacement;     // +0x420
     unsigned char deactivationPending; // +0x421
-    unsigned char unk422;
-    unsigned char unk423;
     unsigned int savedUnavailableLodLevels;
     int savedModelLodLevel;
     bool interactive;          // +0x42C: constructed 1
@@ -483,7 +456,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char mouseOver;
     unsigned char dragSelectHighlight;
     unsigned char registeredInWorld; // +0x431
-    unsigned char unk432[14];
 };
 
 inline SEffectsHolder *CCObject::AsEffectsHolder()

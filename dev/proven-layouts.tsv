@@ -15099,8 +15099,6 @@ CCCreature	0x988	28	std::wstring	soundSetName_988	1	0	src/Game/0x006BAFE0_CCCrea
 CCCreature	0x9A4	72	SoundSetData	soundSetData	1	1	src/Game/0x006B9ED0_CCCreature_CCCreature.cpp	own
 CCCreature	0x9A4	72	?	soundSetData	1	1	src/Game/0x006BA890_CCCreature_CCCreature_Clone.cpp	own
 CCCreature	0x9A4	72	CCCreatureMember9A4	soundSetData	1	0	src/Game/0x006BAFE0_CCCreature_CCCreature.cpp	own
-CCCreature	0x9EC	4	int	unk9EC	1	0	src/Game/0x006B9ED0_CCCreature_CCCreature.cpp	own
-CCCreature	0x9EC	4	?	unk9EC	1	0	src/Game/0x006BA890_CCCreature_CCCreature_Clone.cpp	own
 CCCreature	0x9F0	16	__m128	vel9F0	1	1	src/Game/0x006A5510_CCCreature_UpdateVegetationSound.cpp	own
 CCCreature	0x9F0	16	Vec4f	vel9F0	1	1	src/Game/0x006B4070_CCCreature_InitMembers.cpp	own
 CCCreature	0x9F0	16	Math::Vector4f	vel9F0	1	0	src/Game/0x006B9ED0_CCCreature_CCCreature.cpp	own
@@ -15970,8 +15968,6 @@ CCObject	0x18C	1	unsigned char	visibilityState	6	5	src/Game/0x006951D0_CCObject_
 CCObject	0x18C	1	unsigned char	unk18C	1	0	src/Game/0x00695C00_CCObject_SetVisibilityTarget.cpp	own
 CCObject	0x18D	1	unsigned char	visibilityTarget	5	5	src/Game/0x00695A90_CCObject_UpdateFade.cpp	own
 CCObject	0x18D	3	unsigned char	visibilityTarget	2	2	src/Game/0x006951D0_CCObject_ResetFade.cpp	own
-CCObject	0x18E	1	unsigned char	unk18E	1	0	src/Game/0x00695C00_CCObject_SetVisibilityTarget.cpp	own
-CCObject	0x18F	1	unsigned char	unk18F	1	0	src/Game/0x00695C00_CCObject_SetVisibilityTarget.cpp	own
 CCObject	0x190	4	float	fadeValue	4	4	src/Game/0x00695060_CCObject_SetFade.cpp	own
 CCObject	0x194	4	float	unk194	4	4	src/Game/0x00695080_CCObject_ApplyFade.cpp	own
 CCObject	0x198	4	float	fadeScale	3	3	src/Game/0x00695080_CCObject_ApplyFade.cpp	own
@@ -16020,7 +16016,6 @@ CCObject	0x23D	3	unsigned char	unk23D	1	1	src/Conversation/0x007E30B0_CutscenePl
 CCObject	0x23D	1	unsigned char	unk23D	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
 CCObject	0x23E	1	unsigned char	sceneControlled	3	3	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
 CCObject	0x23E	2	unsigned char	sceneControlled	1	1	src/Game/0x00698E50_CCObject_SetSceneControlled.cpp	own
-CCObject	0x23F	1	unsigned char	unk23F	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
 CCObject	0x240	4	int	lodClass	2	2	src/Game/0x00699670_CCObject_CCObject.cpp	own
 CCObject	0x240	4	int	lodClass	1	1	src/Game/0x006C1400_CCCreature_SetAppearance.cpp	base-of-matched
 CCObject	0x244	4	float	unk244	2	2	src/Game/0x00699670_CCObject_CCObject.cpp	own
@@ -16028,9 +16023,6 @@ CCObject	0x248	4	int	unk248	3	3	src/Game/0x00699670_CCObject_CCObject.cpp	own
 CCObject	0x24C	4	float	unk24C	2	2	src/Game/0x00699670_CCObject_CCObject.cpp	own
 CCObject	0x250	1	unsigned char	unk250	5	2	src/Game/0x00695FE0_CCObject_ApplyCameraShake.cpp	own
 CCObject	0x250	1	unsigned char	unusedFlag250	1	1	src/Game/0x00695970_CCObject_OnAnimationPlayed.cpp	own
-CCObject	0x251	1	unsigned char	unk251	3	0	src/Game/0x00695FE0_CCObject_ApplyCameraShake.cpp	own
-CCObject	0x252	1	unsigned char	unk252	3	0	src/Game/0x00695FE0_CCObject_ApplyCameraShake.cpp	own
-CCObject	0x253	1	unsigned char	unk253	3	0	src/Game/0x00695FE0_CCObject_ApplyCameraShake.cpp	own
 CCObject	0x254	4	unsigned int	areaId	6	6	src/Game/0x00695CD0_CCObject_GetArea.cpp	own
 CCObject	0x254	4	int	areaId	1	1	src/Game/0x00697060_CCObject_RemoveFromArea.cpp	own
 CCObject	0x254	4	unsigned int	areaId	1	1	src/Game/0x006F1FE0_Journal_RebuildPlotGivers.cpp	used
@@ -16048,7 +16040,6 @@ CCObject	0x259	1	unsigned char	isPlotDestination	5	4	src/Game/0x006979A0_CCObjec
 CCObject	0x259	3	unsigned char	isPlotDestination	1	1	src/Game/0x0069F1E0_CCObject_SetPlotDestination.cpp	own
 CCObject	0x25A	1	unsigned char	isPlotGiver	3	3	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
 CCObject	0x25A	2	unsigned char	isPlotGiver	2	2	src/Game/0x006979A0_CCObject_UpdatePlotMarker.cpp	own
-CCObject	0x25B	1	unsigned char	unk25B	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
 CCObject	0x25C	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	mapNoteVisibleAttribute	2	2	src/Game/0x00699670_CCObject_CCObject.cpp	own
 CCObject	0x25C	4	SmartBoolAttribute	mapNoteVisibleAttribute	1	1	src/Game/0x00697970_CCObject_SetMapNoteVisible.cpp	own
 CCObject	0x25C	16	AttrBool	mapNoteVisibleAttribute	1	0	src/Game/0x0069A140_CCObject_CCObject.cpp	own
@@ -16095,8 +16086,6 @@ CCObject	0x2BC	1	unsigned char	unk2BC	2	0	src/Game/0x00696A60_CCObject_ForScript
 CCObject	0x2BD	1	unsigned char	destroyRequested	2	2	src/Game/0x00699670_CCObject_CCObject.cpp	own
 CCObject	0x2BD	3	unsigned char	destroyRequested	1	1	src/Game/0x00696A60_CCObject_ForScript_DestroyObject.cpp	own
 CCObject	0x2BD	1	unsigned char	unk2BD	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
-CCObject	0x2BE	1	unsigned char	unk2BE	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
-CCObject	0x2BF	1	unsigned char	unk2BF	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
 CCObject	0x2C0	4	int	immortal	4	4	src/Game/0x00697EE0_CCObject_SaveToStruct.cpp	own
 CCObject	0x2C0	4	?	immortal	2	2	src/Game/0x00698ED0_CCObject_LoadFromStruct.cpp	own
 CCObject	0x2C0	4	int	unk2C0	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
@@ -16108,7 +16097,6 @@ CCObject	0x2C5	3	unsigned char	active	1	1	src/Game/0x00697C90_CCObject_UpdateMov
 CCObject	0x2C5	1	unsigned char plot,	active	1	1	src/Game/0x00697EE0_CCObject_SaveToStruct.cpp	own
 CCObject	0x2C6	1	unsigned char	alwaysVisible	2	2	src/Game/0x00699670_CCObject_CCObject.cpp	own
 CCObject	0x2C6	1	unsigned char	unk2C6	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
-CCObject	0x2C7	1	unsigned char	unk2C7	1	0	src/Game/0x00698CD0_CCObject_SetActive.cpp	own
 CCObject	0x2C8	4	Command*	previousCommand	3	3	src/Game/0x00699670_CCObject_CCObject.cpp	own
 CCObject	0x2C8	4	int	unk2C8	1	1	src/Game/0x0073C5E0_CCObject_GetPreviousCommand.cpp	own
 CCObject	0x2C8	4	void*	previousCommand	1	1	src/Game/0x007515D0_CCObject_CCObject_constCCObject.cpp	own
