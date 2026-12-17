@@ -14,12 +14,12 @@
 
 extern const int kNetDeflateLevel;
 
-extern const int DAT_00B588B4;
+extern const int kNetNoConnectionId;
 
 extern const unsigned int kNetInvalidEndpointId;
 extern const int kNetUpdateClient;
 extern const int kNetUpdateServer;
-extern const int DAT_00B58904;
+extern const int kNetNoWindowIndex;
 extern const unsigned short kNetInvalidBufferId;
 extern const unsigned int kNetMaxFrameSize;
 extern const unsigned int kNetFrameHeaderSize;
@@ -236,7 +236,7 @@ void CNetLayerWindow::Reset(CNetLayer *netLayer)
     layer = netLayer;
     inUse = 0;
     averagePingMs = 100;
-    connectionId = DAT_00B588B4;
+    connectionId = kNetNoConnectionId;
     endpointId = kNetInvalidEndpointId;
     endpointAddress = kNetInvalidEndpointId;
     nextSendSeq = 0;
@@ -546,7 +546,7 @@ int CNetLayerWindow::Service(unsigned int code)
         }
         if (code == kNetUpdateClient)
         {
-            layer->hostWindowIndex = DAT_00B58904;
+            layer->hostWindowIndex = kNetNoWindowIndex;
             layer->ReturnToStartMenu(0x10532);
         }
         ReleaseAllFrames();

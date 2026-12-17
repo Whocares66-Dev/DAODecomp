@@ -70,7 +70,7 @@ extern const int DAT_00B588AC = 32;
 
 extern const int DAT_00B588B0 = -1;
 
-extern const int DAT_00B588B4 = -2;
+extern const int kNetNoConnectionId = -2;
 
 extern const int DAT_00B588B8 = -3;
 
@@ -134,7 +134,7 @@ extern const int DAT_00B588FC = 30000;
 
 extern const int DAT_00B58900 = 2;
 
-extern const int DAT_00B58904 = -1;
+extern const int kNetNoWindowIndex = -1;
 
 extern const int DAT_00B58908 = 30;
 
