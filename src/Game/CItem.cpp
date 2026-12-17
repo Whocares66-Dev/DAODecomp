@@ -34,7 +34,7 @@ unsigned int CItem::GetEquippableSlots()
 {
     int out;
     unsigned char ok = g_rules->GetInt(6, baseItemRow, 0xd5b0ae22, &out);
-    return ok == 1 ? (unsigned int)out : 0;
+    return ok == 1 ? out : 0;
 }
 
 namespace Items

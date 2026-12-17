@@ -339,7 +339,7 @@ bool GameModeDialog::HandleMessage(const ::SelectResponseMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
-    bool take = offeredReplies.size() > static_cast<unsigned>(message.responseIndex) && !continueWaitsForClick &&
+    bool take = offeredReplies.size() > message.responseIndex && !continueWaitsForClick &&
                 (*offeredReplies.At(message.responseIndex) == -1 ||
                  conversation->GetLineLocString(*offeredReplies.At(message.responseIndex)).GetText()->empty());
     if (!take)
@@ -544,7 +544,7 @@ bool GameModeDialog::TakeReply(int index)
             }
         }
     }
-    if (offeredReplies.InlineSize() > static_cast<unsigned>(index))
+    if (offeredReplies.InlineSize() > index)
     {
         if (offeredReplies[index] == -1)
         {

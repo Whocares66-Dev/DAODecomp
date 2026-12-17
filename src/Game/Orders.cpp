@@ -81,7 +81,7 @@ void Orders::UseObject(int creatureId, int targetId, unsigned short action)
     ev->target = targetId;
     ev->SetInteger(0, action);
     obj->RunEventScript(ev);
-    Orders::OrderReceived(obj, (unsigned)targetId);
+    Orders::OrderReceived(obj, targetId);
 }
 
 // FUNCTION: 0x007F6690

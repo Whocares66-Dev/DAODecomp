@@ -1700,7 +1700,7 @@ void Journal::BeginConversationRecord()
     ECBase::ECDynArray<ConversationRecord *> *arr = conversations.GetValueAddressForChange();
     arr->InsertAt(record, 0);
     ECBase::ECDynArray<ConversationRecord *> *cur = conversations.GetValueAddress();
-    while (cur->InlineSize() > static_cast<unsigned int>(maxConversationRecords))
+    while (cur->InlineSize() > maxConversationRecords)
     {
         ConversationRecord *p = *arr->GetLast();
         arr->pop_back();

@@ -83,7 +83,7 @@ unsigned int CProjectileManager::PickTargetHook(int result)
     {
         return *p->At(0);
     }
-    unsigned int idx = (unsigned int)rand() % count;
+    unsigned int idx = rand() % count;
     return *p->At(idx);
 }
 

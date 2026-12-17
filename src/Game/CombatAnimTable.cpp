@@ -67,8 +67,9 @@ unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<int> *values, ECBas
 }
 
 // FUNCTION: 0x00A3A440
-unsigned int CombatAnimTable::PackKeyFromLists(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
-                                              ECBase::ECDynArray<int> *thirdValues)
+unsigned int CombatAnimTable::PackKeyFromLists(ECBase::ECDynArray<int> *firstValues,
+                                               ECBase::ECDynArray<int> *secondValues,
+                                               ECBase::ECDynArray<int> *thirdValues)
 {
     unsigned int first = PackBitList(firstValues, &firstWidths, firstBits);
     unsigned int second = PackBitList(secondValues, &secondWidths, secondBits);
@@ -90,8 +91,9 @@ unsigned int CombatAnimTable::PickRandomRow(int key)
 }
 
 // FUNCTION: 0x00A3A510
-unsigned int CombatAnimTable::PickRandomAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
-                                                 ECBase::ECDynArray<int> *thirdValues)
+unsigned int CombatAnimTable::PickRandomAnimation(ECBase::ECDynArray<int> *firstValues,
+                                                  ECBase::ECDynArray<int> *secondValues,
+                                                  ECBase::ECDynArray<int> *thirdValues)
 {
     return PickRandomRow(PackKeyFromLists(firstValues, secondValues, thirdValues));
 }
@@ -157,7 +159,7 @@ unsigned int CombatAnimPicker::PickNonRepeating(int key, unsigned int attackerId
     unsigned int count = list->Count();
     if (count > 1)
     {
-        if (prevKey == static_cast<unsigned int>(key))
+        if (prevKey == key)
         {
             unsigned int step = 1;
             if (count > 2)
@@ -167,7 +169,7 @@ unsigned int CombatAnimPicker::PickNonRepeating(int key, unsigned int attackerId
         else
         {
             index = rand() % count;
-            prevKey = static_cast<unsigned int>(key);
+            prevKey = key;
         }
         std::pair<unsigned int, unsigned int> &p = lastPickByAttacker.entries[attackerId];
         p.first = index;
@@ -196,7 +198,8 @@ CombatAnimTable::~CombatAnimTable()
 }
 
 // FUNCTION: 0x00A3B240
-void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstColumns, ECBase::ECDynArray<int> *secondColumns, ECBase::ECDynArray<int> *thirdColumns)
+void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstColumns,
+                           ECBase::ECDynArray<int> *secondColumns, ECBase::ECDynArray<int> *thirdColumns)
 {
     if (!g_rules)
         return;
@@ -223,7 +226,7 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
             unsigned int firstMask = PackBitList(&firstValues, &firstWidths, firstBits);
             unsigned int secondMask = PackBitList(&secondValues, &secondWidths, secondBits);
             unsigned int thirdMask = PackBitList(&thirdValues, &thirdWidths, thirdBits);
-            int packedKey = static_cast<int>(PackKey(firstMask, secondMask, thirdMask));
+            int packedKey = PackKey(firstMask, secondMask, thirdMask);
             if (!rowsByRequirement.FindValue(packedKey))
             {
                 rowsByRequirement.entries.insert(std::pair<int, RowList *>(packedKey, new RowList(0)));
@@ -272,13 +275,13 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
                         for (unsigned int i = 0; i < candidateColumns.size(); ++i)
                         {
                             const int &columnMask = candidateColumns[i];
-                            thirdMatches &= ((columnMask & requiredColumns[i]) > 0 ||
-                                             requiredColumns[i] == candidateColumns[i] ||
-                                             (candidateColumns[i] != 0 && requiredColumns[i] == 0));
+                            thirdMatches &=
+                                ((columnMask & requiredColumns[i]) > 0 || requiredColumns[i] == candidateColumns[i] ||
+                                 (candidateColumns[i] != 0 && requiredColumns[i] == 0));
                         }
                         if (firstMatches && secondMatches && thirdMatches)
                         {
-                            int destinationKey = static_cast<int>(PackKey(first, second, third));
+                            int destinationKey = PackKey(first, second, third);
                             RowList *const &existing = LookupRows(rowsByKey, destinationKey);
                             if (!existing)
                             {

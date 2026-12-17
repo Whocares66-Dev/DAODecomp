@@ -24,9 +24,9 @@ AbilityInstance::~AbilityInstance()
 
 // FUNCTION: 0x0075A230
 AbilityInstance::AbilityInstance()
-    : abilityTemplate(static_cast<Ability *>(0)), status(0), isError(0), error(-1), isWarning(0), warning(-1),
-      sourceItem(-1), sourceItemTag(""), sourceItemName(ECBase::ECString()), refTemplate(""), itemIcon(""),
-      pendingActivation(0), cooldownEntry(0)
+    : abilityTemplate(0), status(0), isError(0), error(-1), isWarning(0), warning(-1), sourceItem(-1),
+      sourceItemTag(""), sourceItemName(ECBase::ECString()), refTemplate(""), itemIcon(""), pendingActivation(0),
+      cooldownEntry(0)
 {
     AddNamedMember(L"AbilityTemplate", &abilityTemplate);
     AddNamedMember(L"Status", &status);

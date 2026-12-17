@@ -407,7 +407,7 @@ void ArmyControl::ForScript_SetPlotActionSet(int value)
     list->Clear(false);
     for (unsigned i = 0; i < armyInfos.size(); ++i)
     {
-        if (armyInfos[i]->state.Get() && armyInfos[i]->actionSet == (unsigned int)value)
+        if (armyInfos[i]->state.Get() && armyInfos[i]->actionSet == value)
             list->push_back(armyInfos[i]);
     }
     for (unsigned i = list->size(); i < 5; ++i)

@@ -602,7 +602,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                         if (injuries.size() > 5)
                         {
                             ECBase::ECString injuryCount;
-                            ECBase::ECString::Format(&injuryCount, L"%d", static_cast<int>(injuries.size()));
+                            ECBase::ECString::Format(&injuryCount, L"%d", injuries.size());
                             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43494e4a,
                                                                                          injuryCount, 0);
                         }

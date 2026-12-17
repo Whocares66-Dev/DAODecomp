@@ -897,8 +897,7 @@ ECBase::ECString CAppearance::VariationModelName(C2DASource *table, unsigned cha
             {
                 unsigned char genderIndex = gender;
                 const wchar_t *raceText = race.c_str();
-                ECBase::ECString::Format(&tmp, L"%hc%hc_", (unsigned int)raceText[0],
-                                         (unsigned int)GenderLetter(genderIndex));
+                ECBase::ECString::Format(&tmp, L"%hc%hc_", raceText[0], GenderLetter(genderIndex));
             }
             result = tmp + result;
         }
