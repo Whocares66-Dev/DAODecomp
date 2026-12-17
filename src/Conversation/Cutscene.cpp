@@ -139,16 +139,11 @@ static inline unsigned PartyLeaderId()
 
 } // namespace
 
-static inline GameModeCutscene *CutsceneMode(GameModeController *controller)
-{
-    return static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
-}
-
 static inline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
 {
     if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
     {
-        GameModeCutscene *cutscene = CutsceneMode(controller);
+        GameModeCutscene *cutscene = static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
         cutscene->ClearSubtitle(*line.GetText());
     }
 }
@@ -1716,7 +1711,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 GameModeController *controller = g_clientExoApp->gameModeController;
                 if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
                 {
-                    GameModeCutscene *mode = CutsceneMode(controller);
+                    GameModeCutscene *mode = static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
                     mode->SetSubtitle(line, isSpeaking);
                 }
                 else if (controller->GetGameMode() == ScriptConst::GM_DIALOG)
@@ -1764,7 +1759,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                     GameModeController *controller = g_clientExoApp->gameModeController;
                     if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
                     {
-                        GameModeCutscene *mode = CutsceneMode(controller);
+                        GameModeCutscene *mode = static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
                         mode->ClearSubtitle(*text.GetText());
                     }
                     else if (controller->GetGameMode() == ScriptConst::GM_DIALOG)
@@ -2175,11 +2170,6 @@ void EC::Cutscene::Actor::StopActions()
     }
 }
 
-static inline GraphicsStructures::ObjectNodePointLight &PointLightNode(GraphicsStructures::ILight &light)
-{
-    return static_cast<GraphicsStructures::ObjectNodePointLight &>(light);
-}
-
 // FUNCTION: 0x007D0B80
 void EC::Cutscene::Actor::SetLightRadius(float radius)
 {
@@ -2191,7 +2181,7 @@ void EC::Cutscene::Actor::SetLightRadius(float radius)
         {
             GraphicsStructures::ILight *p = (*c)[i];
             if (p->GetLightType() == 1)
-                PointLightNode(*p).SetRadius(radius);
+                static_cast<GraphicsStructures::ObjectNodePointLight &>(*p).SetRadius(radius);
         }
     }
 }
@@ -2207,7 +2197,7 @@ void EC::Cutscene::Actor::SetLightColor(const float *rgba)
         {
             GraphicsStructures::ILight *p = (*c)[i];
             if (p->GetLightType() == 1)
-                PointLightNode(*p).SetColor(rgba);
+                static_cast<GraphicsStructures::ObjectNodePointLight &>(*p).SetColor(rgba);
         }
     }
 }
@@ -2223,7 +2213,7 @@ void EC::Cutscene::Actor::SetLightIntensity(float intensity)
         {
             GraphicsStructures::ILight *p = (*c)[i];
             if (p->GetLightType() == 1)
-                PointLightNode(*p).SetIntensity(intensity);
+                static_cast<GraphicsStructures::ObjectNodePointLight &>(*p).SetIntensity(intensity);
         }
     }
 }
