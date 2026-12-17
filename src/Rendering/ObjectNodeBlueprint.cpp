@@ -343,7 +343,7 @@ ObjectNodeLightProbeBlueprint *ObjectNodeBlueprint::GetLightProbeBlueprint()
     return 0;
 }
 
-ObjectNodeBlueprint *ObjectNodeBlueprint::GetEmitterBlueprint()
+ObjectNodeEmitterBlueprint *ObjectNodeBlueprint::GetEmitterBlueprint()
 {
     return 0;
 }

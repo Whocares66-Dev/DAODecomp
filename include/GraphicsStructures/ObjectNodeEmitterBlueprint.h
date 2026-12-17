@@ -43,7 +43,7 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetEmitterBlueprint() // folded return this 0x0079AF30
+    virtual ObjectNodeEmitterBlueprint *GetEmitterBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

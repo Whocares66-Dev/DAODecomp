@@ -469,7 +469,7 @@ ObjectNodeEmitterSpriteLinked<T>::ObjectNodeEmitterSpriteLinked(Object *owner, O
     ringHead = 0;
     ringTail = 0;
     segmentCursor = 0xffffffff;
-    ObjectNodeEmitterBlueprint *emitter = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
+    ObjectNodeEmitterBlueprint *emitter = blueprint->GetEmitterBlueprint();
     if (emitter != 0)
     {
         float v;

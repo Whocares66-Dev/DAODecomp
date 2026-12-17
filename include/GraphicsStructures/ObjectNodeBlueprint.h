@@ -31,6 +31,7 @@ class Object;
 class ObjectBlueprint;
 class ObjectNode;
 class ObjectNodeClothBlueprint;
+class ObjectNodeEmitterBlueprint;
 class ObjectNodeLightProbeBlueprint;
 class ObjectNodeMeshBlueprint;
 class MeshChunk;
@@ -131,7 +132,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                                                      // Graphics::IMemoryFootprint at 0x004137B0;
                                                                      // ObjectNodeLightProbeBlueprint's table returns
                                                                      // this (folded return this);
-    virtual ObjectNodeBlueprint *GetEmitterBlueprint();              // new: slot 32 (+0x80) of the table for
+    virtual ObjectNodeEmitterBlueprint *GetEmitterBlueprint();       // new: slot 32 (+0x80) of the table for
                                                                      // Graphics::IMemoryFootprint at 0x004137B0;
                                                                      // ObjectNodeEmitterBlueprint's table returns this
                                                                      // (folded return this);
