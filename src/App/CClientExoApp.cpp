@@ -1259,7 +1259,7 @@ template <class T> inline SmartData::IAttribute *ExplicitObjectIDMemberLookup<T>
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
     {
-        return static_cast<SmartData::IAttribute *>(object);
+        return object;
     }
     return &SmartData::g_nullAttribute;
 }
