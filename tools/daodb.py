@@ -1012,12 +1012,6 @@ def names_agree(symbol, address):
     ):
         return True  # 0x00681EF0: 86B ECBase::ECDynArray<std::pair<ECString,ECString>>::ECDynArray(const&) wrapping 0x00681780 std::vector<...>::operator= (called by CCModule::GetLinkAreaMiniMaps 0x006825E0; misnamed std::vector in read-only DAOAddressLibrary)
     if (
-        address in (0x0054E770, 0x005CED70)
-        and got == ["ECHashMap", "ECHashMap"]
-        and want == ["ModelPlacementOverrides", "ModelPlacementOverrides"]
-    ):
-        return True  # 0x0054E770 / 0x005CED70 (IDs 8006 / 10357): ECBase::ECHashMap<ECString,VectorUA4f> (UserParamMap)'s value and copy constructors: the ECHashMap(V) shape (0x0056B040, 0x00523710), destroyed by the folded ECHashMap<ECString,?> destructor 0x00519760, read by ObjectNodeEmitter::SetUserParameters through FindCursor 0x004C5BF0 / GetValue 0x00569BA0 (named EC::ModelPlacementOverrides in read-only DAOAddressLibrary)
-    if (
         address == 0x005329D0
         and got == ["Map", "Contains"]
         and want == ["_Tree", "count"]
