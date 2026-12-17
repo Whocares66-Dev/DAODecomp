@@ -28,13 +28,8 @@
 #include <string.h>
 #include <wchar.h>
 
-// Use the stream readers already instantiated in other translation units.
+// WideStringStream.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
 extern template std::wistream &std::wistream::get(wchar_t &ch);
-extern template std::wistream &std::wistream::operator>>(int &);
-extern template std::wistream &std::wistream::operator>>(unsigned int &);
-extern template std::wistream &std::wistream::operator>>(short &);
-extern template std::wistream &std::wistream::operator>>(unsigned short &);
-extern template std::wistream &std::wistream::operator>>(float &);
 
 static inline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
