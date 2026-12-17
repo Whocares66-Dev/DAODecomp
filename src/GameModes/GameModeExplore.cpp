@@ -174,6 +174,9 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 unsigned char g_objectGlowEnabled;
 
 unsigned int g_selectedTarget = 0xffffffff;
+// The target UpdateSelectedTargetMarker last marked (0x00C06798): it lies in the unit's plain .data block between
+// g_selectedTarget and g_aimRing, so it is file-scope, not a static local to that function.
+static int g_markedTargetId = -1;
 
 static inline bool InputIsDown(Input *input, int key)
 {
@@ -3249,7 +3252,6 @@ void GameModeExplore::UpdateDragSelect()
 // FUNCTION: 0x00712700
 void GameModeExplore::UpdateSelectedTargetMarker()
 {
-    static int s_markedTargetId = -1;
     int id = -1;
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
@@ -3268,15 +3270,15 @@ void GameModeExplore::UpdateSelectedTargetMarker()
             }
         }
     }
-    if (s_markedTargetId != id)
+    if (g_markedTargetId != id)
     {
-        CCCreature *oldCreature = g_clientExoApp->GetCreatureById(s_markedTargetId);
+        CCCreature *oldCreature = g_clientExoApp->GetCreatureById(g_markedTargetId);
         CCCreature *newCreature = g_clientExoApp->GetCreatureById(id);
         if (newCreature != 0)
             newCreature->SetCursorTargeted(true);
         if (oldCreature != 0)
             oldCreature->SetCursorTargeted(false);
-        s_markedTargetId = id;
+        g_markedTargetId = id;
     }
 }
 
