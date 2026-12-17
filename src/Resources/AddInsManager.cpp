@@ -834,68 +834,11 @@ AddInXmlEntry::~AddInXmlEntry()
 
 // FUNCTION: 0x005F2630 std::vector<AddInsManager::AddInEntry>::insert
 
-// FUNCTION: 0x005F26E0
-AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)
-{
-    uid = other.uid;
-    extendedModuleUid = other.extendedModuleUid;
-    title = other.title;
-    description = other.description;
-    image = other.image;
-    rating = other.rating;
-    ratingDescription = other.ratingDescription;
-    url = other.url;
-    releaseDate = other.releaseDate;
-    version = other.version;
-    gameVersion = other.gameVersion;
-    publisher = other.publisher;
-    type = other.type;
-    addInType = other.addInType;
-    priority = other.priority;
-    reserved174 = other.reserved174;
-    isBioWare = other.isBioWare;
-    enabled = other.enabled;
-    requiresAuthorization = other.requiresAuthorization;
-    addInState = other.addInState;
-    xmlFormat = other.xmlFormat;
-    titleEnUs = other.titleEnUs;
-    titleFrFr = other.titleFrFr;
-    titleItIt = other.titleItIt;
-    titleDeDe = other.titleDeDe;
-    titleEsEs = other.titleEsEs;
-    titlePlPl = other.titlePlPl;
-    titleRuRu = other.titleRuRu;
-    titlePseudo = other.titlePseudo;
-    titleCsCz = other.titleCsCz;
-    titleHuHu = other.titleHuHu;
-    prereqs = other.prereqs;
-    titleStrref = other.titleStrref;
-    descriptionStrref = other.descriptionStrref;
-    ratingStrref = other.ratingStrref;
-    ratingDescriptionStrref = other.ratingDescriptionStrref;
-    urlStrref = other.urlStrref;
-    publisherStrref = other.publisherStrref;
-    return *this;
-}
+// FUNCTION: 0x005F26E0 AddInXmlEntry::operator=
 
 // FUNCTION: 0x005F29F0 std::vector<AddInsManager::AddInEntry>::push_back
 
-// FUNCTION: 0x005F2A90
-AddInXmlEntry::AddInXmlEntry(const AddInXmlEntry &other)
-    : uid(other.uid), extendedModuleUid(other.extendedModuleUid), title(other.title), description(other.description),
-      image(other.image), rating(other.rating), ratingDescription(other.ratingDescription), url(other.url),
-      releaseDate(other.releaseDate), version(other.version), gameVersion(other.gameVersion),
-      publisher(other.publisher), type(other.type), addInType(other.addInType), priority(other.priority),
-      reserved174(other.reserved174), isBioWare(other.isBioWare), enabled(other.enabled),
-      requiresAuthorization(other.requiresAuthorization), addInState(other.addInState), xmlFormat(other.xmlFormat),
-      titleEnUs(other.titleEnUs), titleFrFr(other.titleFrFr), titleItIt(other.titleItIt), titleDeDe(other.titleDeDe),
-      titleEsEs(other.titleEsEs), titlePlPl(other.titlePlPl), titleRuRu(other.titleRuRu),
-      titlePseudo(other.titlePseudo), titleCsCz(other.titleCsCz), titleHuHu(other.titleHuHu), prereqs(other.prereqs),
-      titleStrref(other.titleStrref), descriptionStrref(other.descriptionStrref), ratingStrref(other.ratingStrref),
-      ratingDescriptionStrref(other.ratingDescriptionStrref), urlStrref(other.urlStrref),
-      publisherStrref(other.publisherStrref)
-{
-}
+// FUNCTION: 0x005F2A90 AddInXmlEntry::AddInXmlEntry(const AddInXmlEntry &)
 
 // FUNCTION: 0x005F3240
 AddInXmlEntry::AddInXmlEntry() : prereqs(0)

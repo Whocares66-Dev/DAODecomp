@@ -30,7 +30,6 @@ struct AddInXmlEntry
     bool isBioWare;
     bool enabled;
     bool requiresAuthorization;
-    unsigned char pad17B;
     int addInState;
     int xmlFormat;
     ECBase::ECString titleEnUs;   // +0x184 the Title element's localized children: en-us, then
@@ -50,8 +49,6 @@ struct AddInXmlEntry
     unsigned int ratingDescriptionStrref;
     unsigned int urlStrref;
     unsigned int publisherStrref;
-    AddInXmlEntry();                                      // 0x005F3240
-    AddInXmlEntry(const AddInXmlEntry &other);            // 0x005F2A90
-    ~AddInXmlEntry();                                     // 0x005F1FC0
-    AddInXmlEntry &operator=(const AddInXmlEntry &other); // 0x005F26E0
+    AddInXmlEntry();  // 0x005F3240
+    ~AddInXmlEntry(); // 0x005F1FC0
 };
