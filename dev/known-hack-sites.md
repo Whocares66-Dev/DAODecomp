@@ -608,6 +608,13 @@ Not explained:
   still defers ebp (164). A copy `name = nameArg` without volatile: the null test reads the parameter's own register
   and the copy is a second register (152 with the struct). Volatile without the struct: the length's spill takes the
   parameter slot and the frame is 4 bytes (168).
+- TagField.cpp `DecodedLength`, `DecodeBuffer`, `FinishField` (one call site each, in TagFieldGetString 0x004444F0 and
+  TagFieldSetString 0x00444830): plain `inline` (170 and 248 bytes against 323 and 327) and plain `inline` under /Ob2
+  (same sizes) keep the calls; the bodies written at their call sites give 306 and 311 bytes (the expanded copies
+  take fresh registers).
+- DirtyNetWin.cpp `SocketInfoGlobal` (one call site in SocketInfo 0x004490E0): plain `static inline` 489 bytes against
+  706; the body written in the `if (!sock)` block 724: `g_socketState` is loaded into eax and spilled where the exe
+  keeps it in ebx.
 - CryptMD5.cpp CryptMD5ProcessBlock 0x00450760, `volatile unsigned int *x`: the exe loads every `x[k]` into ebp and then
   adds it, 64 times; it never adds from memory and never keeps a word for a later round. Without the volatile VC8
   keeps the sixteen words in spill slots across the four rounds (frame 0x80, 1717 bytes against 1745).
@@ -637,6 +644,10 @@ Helpers with a threshold the sites do not reach:
 - FxMasterBoneList.cpp `BeginBonePoses` (threshold 4) and `EndBonePoses` (2) in LinkToFaceGraph 0x00A18F60: weight 1,
   the second Begin after the `for` loop 4.
 - FxName.cpp `NameBucket` 4 to 8 (Find, Insert, Remove, weight 1).
+- FxName.cpp `FxName::operator==(const char *volatile)` 0x00A08FE0: with a plain parameter the body is 38 bytes with
+  the argument load (`mov ecx,[esp+4]`) after `mov eax,[eax]` (5 bytes differ). `(*slot)->string == text` in one
+  expression, a dereference through `entry` after `if (!entry) entry = NullName.entry` (36), and
+  `GetAsString() == text` (22) do not move the load.
 - FxArchive.cpp `SwapBytes` 1 to 2 (SerializeValue instances, three `if`s deep).
 - FxString::c_str 1/2 (FxArchive::Open, VisitNode, FUN_00A11620, operator==, operator<<).
 - FxList::Begin / End 1/2 (FUN_00A0A7A0 and RemoveActor 0x00A0AAF0 at 1/4; a `for` initializer and `||` guards give
@@ -667,6 +678,10 @@ Not explained:
   destination. A plain struct assignment followed by `if (size > 16)`: the sixth store comes first and the size goes to
   eax (91 bytes); `Printf` before `length = 16`: 86. The sibling overload 0x00420FF0 copies the same six words through
   edx alone.
+- FeslCore.cpp FUN_0041FEB0 `(volatile char &)DAT_00bf1482`: without the cast the function is 687 bytes against 693,
+  the six extra bytes being register renumbering (esi/edi/ebp) after the length loop. The `goto ready` / `goto found`
+  flow written as nested blocks (one `while` for the key search, a shared separator append) gives 607 bytes: the exe
+  repeats the separator append and the end search on both paths.
 - ConnectionManagerImpl.cpp ConnectionStateHandler::FUN_00433F20, `volatile settings` reference: the exe forms the
   settings address before it reads the mode (`mov eax,[ecx+0x7c]; add eax,0x10; mov eax,[eax]`). A plain inline
   `ConnectionStateMachine::GetSessionSettings()` returning `&session->settings` is folded to `mov eax,[eax+0x10]` (91
