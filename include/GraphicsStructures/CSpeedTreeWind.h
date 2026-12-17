@@ -46,7 +46,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
         float gustIntervalMin;               // +0x1C
         float gustIntervalMax;               // +0x20
         float gustDirectionChange;           // +0x24
-        Math::Vector4f gustAxisRatio; // +0x30
+        Pathfinding::Vector4f gustAxisRatio; // +0x30
         ClothParameters();                   // 0x00A55E30
     };
 

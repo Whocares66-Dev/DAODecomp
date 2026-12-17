@@ -909,7 +909,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
             }
             clothParameters.gustDirectionChange = value;
         }
-        _mm_store_ps(&clothParameters.gustAxisRatio.x, clothAxis.v);
+        clothParameters.gustAxisRatio = clothAxis;
     }
     return true;
 }
