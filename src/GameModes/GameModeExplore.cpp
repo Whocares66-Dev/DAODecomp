@@ -346,8 +346,8 @@ void CursorTarget::ResetAbilityTargeting()
     shape = 0;
     size = 0.0f;
     length = 0.0f;
-    _mm_store_ps(&center.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
-    _mm_store_ps(&direction.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
+    center = Math::Vector4f(0.0f, 0.0f, 0.0f);
+    direction = Math::Vector4f(0.0f, 0.0f, 0.0f);
     scriptRequest = 0;
     scriptEventType = 0;
     scriptCallerId = -1;
@@ -2638,7 +2638,7 @@ void GameModeExplore::UpdateAim()
                 outOfReach = false;
             if (g_abilityTargeting.shape == 1)
             {
-                g_abilityTargeting.center.v = pos.v;
+                g_abilityTargeting.center = pos;
                 Vector3f::Zero();
             }
             else
@@ -2650,11 +2650,11 @@ void GameModeExplore::UpdateAim()
                     MarkAimedArea();
                     return;
                 }
-                g_abilityTargeting.center.v = creature->position.v;
+                g_abilityTargeting.center = creature->position;
                 pos.z = g_abilityTargeting.center.z;
                 Math::Vector4f difference;
                 difference.v = _mm_sub_ps(g_abilityTargeting.center.v, pos.v);
-                g_abilityTargeting.direction.v = Vector3::Normalized(&pos, &difference)->v;
+                g_abilityTargeting.direction = *Vector3::Normalized(&pos, &difference);
             }
         }
         int effect = AimRingEffect(g_abilityTargeting.shape, outOfReach);
