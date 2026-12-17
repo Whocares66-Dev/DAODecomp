@@ -559,8 +559,8 @@ void dao_emit_AddNamedMember(
 // FUNCTION: 0x00456540 SmartData::TokenManager::RegisterToken
 
 // FUNCTION: 0x00456590
-void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int targetWidth, int targetHeight,
-                                                      unsigned char force)
+void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, unsigned int targetWidth,
+                                                      unsigned int targetHeight, unsigned char force)
 {
     float scaleX = 1.0f;
     float scaleY = 1.0f;
@@ -568,9 +568,9 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
     bool same = (s_mainWidth == width) & (s_mainHeight == height);
     if (rt != 0)
     {
-        const float viewportWidth = static_cast<unsigned>(targetWidth);
+        const float viewportWidth = targetWidth;
         scaleX = viewportWidth / rt->GetWidth();
-        const float viewportHeight = static_cast<unsigned>(targetHeight);
+        const float viewportHeight = targetHeight;
         scaleY = viewportHeight / g_mainRenderTarget->GetHeight();
         same = same & (s_viewportScaleX == scaleX);
         same = same & (s_viewportScaleY == scaleY);

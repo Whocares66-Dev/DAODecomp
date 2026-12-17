@@ -34,7 +34,8 @@ class FrameBufferEffects
     ~FrameBufferEffects();
     static void ForgetBoundTarget(Graphics::RenderTarget *target);
     static void DrawFilterQuad(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic);
-    static void __cdecl OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force);
+    static void __cdecl OnResize(int width, int height, unsigned int targetWidth, unsigned int targetHeight,
+                                 unsigned char force);
     void SendEvent(int event);
     FrameBufferEffect *Find(const ECBase::ECString &name);
     static void ClearTargets();
