@@ -564,7 +564,7 @@ bool CCPlaceable::OnAnimationEvent(AnimationEvent *event, bool skip)
 }
 
 // FUNCTION: 0x0074C720
-short CCPlaceable::GetAction(unsigned int index)
+unsigned short CCPlaceable::GetAction(unsigned int index)
 {
     unsigned short result = ScriptConst::PLACEABLE_ACTION_INVALID;
     if (stateTable != 0)
@@ -1475,7 +1475,7 @@ bool CCPlaceable::ShouldShowInteractiveEffect()
     {
         if (!IsInventoryEmpty())
         {
-            int act = static_cast<unsigned short>(GetAction(0));
+            int act = GetAction(0);
             result = act == ScriptConst::PLACEABLE_ACTION_OPEN_INVENTORY || act == ScriptConst::PLACEABLE_ACTION_UNLOCK;
         }
     }
@@ -2149,7 +2149,7 @@ bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
     return true;
 }
 
-short CCObject::GetAction(unsigned int)
+unsigned short CCObject::GetAction(unsigned int)
 {
     return 0;
 }

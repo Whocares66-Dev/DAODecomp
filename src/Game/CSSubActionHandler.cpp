@@ -2809,7 +2809,7 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *actor)
                 creature->MoveLootToBag(placeable);
         }
 
-        const short action = static_cast<short>(data->GetInteger(0));
+        const unsigned short action = static_cast<unsigned short>(data->GetInteger(0));
         if (action != placeable->GetAction(0) && action != placeable->GetAction(1))
             return -1;
         placeable->action = action;

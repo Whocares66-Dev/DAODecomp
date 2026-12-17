@@ -81,7 +81,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                              int flag);                                                   // slot 62, 0x00750B10
     Math::Vector4f *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position); // 0x0074F650
     virtual void RemoveFromArea();                                                        // slot 63, 0x00750A60
-    virtual short GetAction(unsigned int index);                                          // slot 64, 0x0074C720
+    virtual unsigned short GetAction(unsigned int index);                                 // slot 64, 0x0074C720
     virtual void AddToScene(Graphics::ISceneInstance *scene);                             // slot 65, 0x0074F7A0
     virtual int GetHealth();                                                              // slot 72, 0x00750F50
     virtual void SetCurrentHealth(int value, bool playEffects);                           // slot 73, 0x0074E8E0
