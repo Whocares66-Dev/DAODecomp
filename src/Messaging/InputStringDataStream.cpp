@@ -4,9 +4,9 @@
 
 namespace Messages
 {
-std::wistream *StreamReadInt2(std::wistream *stream, int *value);
-std::wistream *StreamReadInt4(std::wistream *stream, int *values);
-std::wistream *StreamReadFloat4(std::wistream *stream, float *value);
+std::wistream &StreamReadInt2(std::wistream &stream, int *value);
+std::wistream &StreamReadInt4(std::wistream &stream, int *values);
+std::wistream &StreamReadFloat4(std::wistream &stream, float *value);
 
 // Messages::DataStream's virtual destructor is the header's inline empty body;
 // this unit emits its out-of-line copy for DataStream's vftable, which the
@@ -27,19 +27,19 @@ void InputStringDataStream::ReadUInt8(unsigned char *out)
 // FUNCTION: 0x004EA450
 void InputStringDataStream::ReadInt2(int *out)
 {
-    StreamReadInt2(&InputStringDataStream_data, out);
+    StreamReadInt2(InputStringDataStream_data, out);
 }
 
 // FUNCTION: 0x004EA470
 void InputStringDataStream::ReadInt4(int *out)
 {
-    StreamReadInt4(&InputStringDataStream_data, out);
+    StreamReadInt4(InputStringDataStream_data, out);
 }
 
 // FUNCTION: 0x004EA490
 void InputStringDataStream::ReadFloat4(float *out)
 {
-    StreamReadFloat4(&InputStringDataStream_data, out);
+    StreamReadFloat4(InputStringDataStream_data, out);
 }
 
 // FUNCTION: 0x004EA4D0
