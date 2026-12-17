@@ -59,7 +59,6 @@ int Renderer::SQProgramBuilderXML2::SplitInstructions(wchar_t *text)
 }
 
 // FUNCTION: 0x00472580
-#pragma intrinsic(wcslen)
 bool Renderer::SQProgramBuilderXML2::StripHashComment(wchar_t *text)
 {
     if (text != 0)
@@ -78,7 +77,6 @@ bool Renderer::SQProgramBuilderXML2::StripHashComment(wchar_t *text)
     }
     return false;
 }
-#pragma function(wcslen)
 
 // FUNCTION: 0x004725F0
 int Renderer::SQProgramBuilderXML2::ParseRenderMode(wchar_t *text)
