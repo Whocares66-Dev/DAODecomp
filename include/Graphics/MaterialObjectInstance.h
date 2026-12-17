@@ -193,8 +193,9 @@ class MaterialObjectInstance : public IMemoryFootprint
 
     Multithreading::SynchSafePointer<MaterialObject> materialObject; // +0x04 (0x004F50BD SynchSafePointer(0))
     MaterialSemantic *semantic;                                      // +0x0C (0x004F50CF)
-    bool flag10;                                                     // +0x10 (0x004F50D2 = 1)
-    float shaderControlBooleans[6];                          // +0x14, six 4-byte shader constants supplied as raw bytes
+    bool materialValid;             // +0x10 (0x004F50D2 = 1); cleared when a pass fails to apply and the fallback
+                                    // material is set (RenderPasses 0x004F4AC0, Render 0x004F5840)
+    float shaderControlBooleans[6]; // +0x14, six 4-byte shader constants supplied as raw bytes
     ECBase::ECDynArray<MaterialParameterBlock *> passBlocks; // +0x2C (0x004F50D5; the destructor deletes each)
     // +0x3C: the semantic override and its clear-after-render flag
     // (SetSemanticOverride 0x004F2810; the library's sem3c is .first): a pair,

@@ -501,7 +501,7 @@ void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBi
 // FUNCTION: 0x004F3340
 void Graphics::MaterialObjectInstance::ApplyPassParameters(MaterialPass *pass, unsigned int index)
 {
-    if (flag10)
+    if (materialValid)
     {
         MaterialParameterBlock *block = passBlocks[index];
         ParameterRequest **cur;
@@ -866,7 +866,7 @@ void Graphics::MaterialObjectInstance::ClearParameters()
 bool Graphics::MaterialObjectInstance::RenderPasses(Batch *batch, Renderer::RenderContext *context, int instanceCount,
                                                     MaterialPass *pass, unsigned int index)
 {
-    if (!flag10)
+    if (!materialValid)
         return Render(batch, context, instanceCount);
 
     PreparePassBlock(pass, index);
@@ -878,7 +878,7 @@ bool Graphics::MaterialObjectInstance::RenderPasses(Batch *batch, Renderer::Rend
         MaterialObjectManager *manager = MaterialObjectManager::Get();
         MaterialObjectManager::Handle fallback = manager->GetObject(s_fallbackMaterialObjectName);
         SetMaterialObject(&fallback);
-        flag10 = result;
+        materialValid = result;
     }
     return result;
 }
@@ -951,7 +951,7 @@ void Graphics::MaterialPassStateArray::Resize(unsigned int count)
 // FUNCTION: 0x004F5080
 Graphics::MaterialObjectInstance::MaterialObjectInstance(
     Multithreading::SynchSafePointer<MaterialObject> *material_object)
-    : materialObject(0), semantic(0), flag10(1), passBlocks(0), instanceOverride(0), clearOverrideAfterRender(0),
+    : materialObject(0), semantic(0), materialValid(1), passBlocks(0), instanceOverride(0), clearOverrideAfterRender(0),
       textureParameters(Multithreading::SynchSafePointer<Graphics::Texture>(0))
 {
     SetMaterialObject(material_object);
@@ -1081,12 +1081,12 @@ bool Graphics::MaterialObjectInstance::Render(Batch *batch, Renderer::RenderCont
             MaterialParameterBlock *block = passBlocks[index];
             if (!pass->Apply(batch, context, instanceCount, block, force))
             {
-                if (flag10 == 1)
+                if (materialValid == 1)
                 {
                     MaterialObjectManager *m = MaterialObjectManager::Get();
                     MaterialObjectManager::Handle fallback = m->GetObject(s_fallbackMaterialObjectName);
                     SetMaterialObject(&fallback);
-                    flag10 = 0;
+                    materialValid = 0;
                 }
                 break;
             }

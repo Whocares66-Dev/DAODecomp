@@ -37785,10 +37785,10 @@ Graphics::MaterialObjectInstance	0xC	4	MaterialSemantic*	semantic	1	1	src/Render
 Graphics::MaterialObjectInstance	0xC	4	int	unkC	2	1	src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp	own
 Graphics::MaterialObjectInstance	0xC	4	void*	semantic	1	1	src/Rendering/0x004F49B0_Graphics_MaterialObjectInstance_SetMaterialObject.cpp	own
 Graphics::MaterialObjectInstance	0xC	4	MaterialSemantic*	sem0c	1	1	src/Rendering/SOMaterialSort.cpp	used
-Graphics::MaterialObjectInstance	0x10	1	bool	flag10	2	2	src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp	own
+Graphics::MaterialObjectInstance	0x10	1	bool	materialValid	2	2	src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp	own
 Graphics::MaterialObjectInstance	0x10	4	unsigned char	unk10	1	1	src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp	own
 Graphics::MaterialObjectInstance	0x10	1	unsigned char	unk10	1	1	src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp	own
-Graphics::MaterialObjectInstance	0x10	4	bool	flag10	1	0	src/Rendering/0x004F5220_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp	own
+Graphics::MaterialObjectInstance	0x10	4	bool	materialValid	1	0	src/Rendering/0x004F5220_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp	own
 Graphics::MaterialObjectInstance	0x14	24	?	unk14	1	1	src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp	own
 Graphics::MaterialObjectInstance	0x2C	16	std::vector<MaterialParameterBlock*>	passBlocks	4	4	src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp	own
 Graphics::MaterialObjectInstance	0x2C	16	std::vector<unsigned int>	vec2c	1	1	src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp	own
