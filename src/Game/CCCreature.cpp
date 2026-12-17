@@ -5320,43 +5320,39 @@ int CCCreature::IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, 
     Math::Vector4f mine;
     Math::Vector4f theirs;
     *stealthed = 0;
-    if (area == 0 || room == 0)
-        goto failed;
-    CCCreature *other = g_clientExoApp->GetCreatureById(id);
-    if (other == 0)
-        goto failed;
-    if (other->areaId != areaId)
-        goto failed;
-    CRoom *otherRoom = other->room;
-    if (!room->SeesRoom(otherRoom))
-        goto failed;
-    if (IsDead())
-        goto failed;
-    if (other->IsActive() != true)
-        goto failed;
-    if (other->IsDead())
-        goto failed;
-
-    mine.v = position.v;
-    theirs.v = other->position.v;
-    float dist = Math::Vector4f::Distance2D(theirs, mine);
-    float range = stats.Get()->perceptionRange;
-    if (flag != 0)
-        range = 60.0f;
-    if (!(dist < range))
-        goto failed;
-    if ((unsigned char)other->IsStealthedHostileTo(CGameObject_data.Get()))
+    if (area != 0 && room != 0)
     {
-        *stealthed = 1;
-        goto failed;
+        CCCreature *other = g_clientExoApp->GetCreatureById(id);
+        if (other != 0 && other->areaId == areaId)
+        {
+            CRoom *otherRoom = other->room;
+            if (room->SeesRoom(otherRoom) && !IsDead() && other->IsActive() == true && !other->IsDead())
+            {
+                mine.v = position.v;
+                theirs.v = other->position.v;
+                float dist = Math::Vector4f::Distance2D(theirs, mine);
+                float range = stats.Get()->perceptionRange;
+                if (flag != 0)
+                    range = 60.0f;
+                if (dist < range)
+                {
+                    if ((unsigned char)other->IsStealthedHostileTo(CGameObject_data.Get()))
+                    {
+                        *stealthed = 1;
+                    }
+                    else
+                    {
+                        if (flag)
+                            return 1;
+                        mine.z += 1.7999999523162842;
+                        theirs.z += 1.7999999523162842;
+                        if (area->LineOfSight(&mine, &theirs, 0, -1, 0x24))
+                            return 1;
+                    }
+                }
+            }
+        }
     }
-    if (flag)
-        return 1;
-    mine.z += 1.7999999523162842;
-    theirs.z += 1.7999999523162842;
-    if (area->LineOfSight(&mine, &theirs, 0, -1, 0x24))
-        return 1;
-failed:
     return 0;
 }
 
