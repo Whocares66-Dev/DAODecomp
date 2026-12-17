@@ -1663,7 +1663,7 @@ void AddInsManager::ReleaseAllResources()
 }
 
 // FUNCTION: 0x005FA090
-bool AddInsManager::SaveAddInsXml()
+bool AddInsManager::SaveAddIns()
 {
     using ECBase::ECString;
     bool result = false;
@@ -1795,7 +1795,7 @@ void AddInsManager::WriteAddInsXmlIfDirty()
     {
         if (TryLock())
         {
-            SaveAddInsXml();
+            SaveAddIns();
             Unlock();
             isAddInsXmlDirty = false;
         }
