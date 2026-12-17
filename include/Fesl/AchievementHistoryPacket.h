@@ -6,7 +6,7 @@
 // (0x0041CCB0, inlined), then clears the texts at +0x10 and +0x30 and the
 // dword at +0x68.
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_0041CCB0.h"
+#include "Fesl/AchievementSource.h"
 #include <stddef.h>
 
 namespace Fesl

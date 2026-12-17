@@ -3,7 +3,7 @@
 // is its scalar deleting destructor 0x00442550, slots 1..19 are _purecall.
 // The destructor of UserManagerImpl (0x00443210) installs it before the
 // base's 0x00AE1944.
-#include "Fesl/FeslUnknown_0041CC30.h"
+#include "Fesl/ManagerBase.h"
 
 namespace Fesl
 {

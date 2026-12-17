@@ -5,10 +5,10 @@
 // known vftable method: 0x00442710.
 #include <stddef.h>
 #include "Fesl/FeslAlloc.h"
-#include "Fesl/FeslUnknown_004422B0.h"
-#include "Fesl/FeslUnknown_00442A80.h"
+#include "Fesl/TempIdSet.h"
+#include "Fesl/UserRecordList.h"
 #include "Fesl/ListenerList.h"
-#include "Fesl/FeslUnknown_00442B40.h"
+#include "Fesl/UserCallbackList.h"
 #include "Fesl/UserManager.h"
 
 class ServiceHubImpl;

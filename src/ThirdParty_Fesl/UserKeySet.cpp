@@ -5,8 +5,8 @@
 // out-of-line bodies live in UserManagerImpl.cpp.
 
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/FeslUnknown_00442250.h"
-#include "Fesl/FeslUnknown_004422B0.h"
+#include "Fesl/UserKeySet.h"
+#include "Fesl/TempIdSet.h"
 
 typedef Fesl::UserKeySet::base_type UserKeyTree;
 typedef Fesl::TempIdSet::base_type UserInfoTree;

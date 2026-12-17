@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00439950.h"
+#include "Fesl/AttributedRecord.h"
 #include "Fesl/FeslDateTime.h"
 
 namespace Fesl

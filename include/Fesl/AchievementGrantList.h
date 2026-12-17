@@ -1,6 +1,6 @@
 #pragma once
 #include "Fesl/Collection.h"
-#include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/AchievementGrant.h"
 namespace Fesl
 {
 // Named group of awards with the collection table at 0x00AE570C.

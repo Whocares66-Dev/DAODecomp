@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_0041CD10.h"
+#include "Fesl/EndpointAddress.h"
 #include <stddef.h>
 
 class TransactorImpl;

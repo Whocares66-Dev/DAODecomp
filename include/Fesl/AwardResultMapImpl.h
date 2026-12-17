@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00436EF0.h"
+#include "Fesl/AwardResultMap.h"
 #include <EASTL/fixed_map.h>
 
 namespace Fesl

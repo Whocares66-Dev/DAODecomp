@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_004226B0.h"
+#include "Fesl/TransactionPayload.h"
 #include "Fesl/MemberCallback.h"
 #include <stddef.h>
 

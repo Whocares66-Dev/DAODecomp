@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_0041D1B0.h"
+#include "Fesl/Serializable.h"
 
 namespace Fesl
 {

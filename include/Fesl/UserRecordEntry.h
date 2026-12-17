@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00420B10.h"
-#include "Fesl/FeslUnknown_00442250.h"
+#include "Fesl/UserInfoImpl.h"
+#include "Fesl/UserKeySet.h"
 
 namespace Fesl
 {

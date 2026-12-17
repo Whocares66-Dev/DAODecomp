@@ -1,7 +1,7 @@
 #pragma once
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_00439950.h"
-#include "Fesl/FeslUnknown_0043C3A0.h"
+#include "Fesl/AttributedRecord.h"
+#include "Fesl/AchievementDefinitionEntry.h"
 #include <EASTL/string.h>
 #include <EASTL/vector_map.h>
 

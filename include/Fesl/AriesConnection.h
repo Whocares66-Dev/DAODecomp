@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DirtySDK/ProtoAries.h"
-#include "Fesl/FeslUnknown_0041CD10.h"
+#include "Fesl/EndpointAddress.h"
 #include "Fesl/AllocatorImpl.h"
 #include <stdio.h>
 #include <stdlib.h>

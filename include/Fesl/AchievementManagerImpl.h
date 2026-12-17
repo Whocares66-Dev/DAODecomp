@@ -2,17 +2,17 @@
 
 #include "Fesl/AchievementManager.h"
 #include "Fesl/FeslAlloc.h"
-#include "Fesl/FeslUnknown_0041CC70.h"
-#include "Fesl/FeslUnknown_0041D440.h"
-#include "Fesl/FeslUnknown_0041CCB0.h"
+#include "Fesl/ConnectionLifecycleListener.h"
+#include "Fesl/IdleListener.h"
+#include "Fesl/AchievementSource.h"
 #include "Fesl/AchievementManagerParameters.h"
 #include "Fesl/ListenerList.h"
-#include "Fesl/FeslUnknown_0043C330.h"
+#include "Fesl/AchievementGroupEntry.h"
 #include <stddef.h>
 #include <EASTL/list.h>
-#include "Fesl/FeslUnknown_0043AED0.h"
-#include "Fesl/FeslUnknown_00440040.h"
-#include "Fesl/FeslUnknown_00438300.h"
+#include "Fesl/AchievementGrantList.h"
+#include "Fesl/AchievementGroupList.h"
+#include "Fesl/AchievementAwardList.h"
 
 class ServiceHubImpl;
 

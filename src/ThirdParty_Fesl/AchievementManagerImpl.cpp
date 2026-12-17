@@ -15,24 +15,24 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ExceptionListReader.h"
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_0041E270.h"
-#include "Fesl/FeslUnknown_00421FB0.h"
-#include "Fesl/FeslUnknown_004221B0.h"
-#include "Fesl/FeslUnknown_00426370.h"
-#include "Fesl/FeslUnknown_00429F00.h"
-#include "Fesl/FeslUnknown_00436F10.h"
-#include "Fesl/FeslUnknown_00436F30.h"
-#include "Fesl/FeslUnknown_00437050.h"
-#include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_00437920.h"
-#include "Fesl/FeslUnknown_00438300.h"
-#include "Fesl/FeslUnknown_004384C0.h"
-#include "Fesl/FeslUnknown_004385C0.h"
-#include "Fesl/FeslUnknown_00439950.h"
-#include "Fesl/FeslUnknown_0043AED0.h"
-#include "Fesl/FeslUnknown_0043C330.h"
-#include "Fesl/FeslUnknown_0043C3A0.h"
-#include "Fesl/FeslUnknown_00440040.h"
+#include "Fesl/UserInfo.h"
+#include "Fesl/AchievementDefinitionRecord.h"
+#include "Fesl/AchievementHistoryPacket.h"
+#include "Fesl/AchievementDefPacket.h"
+#include "Fesl/TransactionCanceller.h"
+#include "Fesl/AchievementGrantBase.h"
+#include "Fesl/AchievementGrant.h"
+#include "Fesl/AchievementGroup.h"
+#include "Fesl/AchievementAward.h"
+#include "Fesl/AchievementHistoryEntry.h"
+#include "Fesl/AchievementAwardList.h"
+#include "Fesl/AchievementHistoryList.h"
+#include "Fesl/AwardResultMapImpl.h"
+#include "Fesl/AttributedRecord.h"
+#include "Fesl/AchievementGrantList.h"
+#include "Fesl/AchievementGroupEntry.h"
+#include "Fesl/AchievementDefinitionEntry.h"
+#include "Fesl/AchievementGroupList.h"
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/MemberCallback.h"
@@ -1594,7 +1594,7 @@ void Fesl::AchievementManagerImpl::FUN_0043B9A0(Fesl::TxnPacket *input, int unus
 
 namespace Fesl
 {
-// One attribute of the group (folded with FeslUnknown_00437050::vf10, 0x0043A200).
+// One attribute of the group (folded with AchievementGroup::vf10, 0x0043A200).
 bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
 {
     if (IsOnline())

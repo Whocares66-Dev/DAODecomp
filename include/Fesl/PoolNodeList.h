@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00442930.h"
+#include "Fesl/PointerPoolNode.h"
 #include "Fesl/IntrusiveList.h"
 #include <new>
 #include <stddef.h>

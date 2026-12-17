@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_004425C0.h"
-#include "Fesl/FeslUnknown_00443A90.h"
+#include "Fesl/PoolNodeList.h"
+#include "Fesl/RecordPoolNode.h"
 
 namespace Fesl
 {

@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <EASTL/fixed_vector.h>
 #include "ErrorQueue.h"
-#include "Fesl/FeslUnknown_0041D440.h"
+#include "Fesl/IdleListener.h"
 #include "Fesl/TransactionTransport.h"
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/PendingTransaction.h"

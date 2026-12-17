@@ -1,5 +1,5 @@
 #pragma once
-#include "Fesl/FeslUnknown_0041CC30.h"
+#include "Fesl/ManagerBase.h"
 
 namespace Fesl
 {

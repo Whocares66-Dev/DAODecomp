@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/FrameworkParameters.h"
-#include "Fesl/FeslUnknown_0041CD10.h"
+#include "Fesl/EndpointAddress.h"
 
 namespace Fesl
 {

@@ -1,6 +1,6 @@
 #pragma once
 #include "Fesl/Collection.h"
-#include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/AchievementAward.h"
 namespace Fesl
 {
 // Table 0x00AE5720 extends the collection interface with a name/owner lookup.

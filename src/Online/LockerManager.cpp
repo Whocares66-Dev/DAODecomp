@@ -16,7 +16,7 @@
 #include "LockerManager.h"
 #include "ECBase/ECString.h"
 #include "ServiceHubImpl.h"
-#include "Fesl/FeslUnknown_00421E00.h"
+#include "Fesl/TagBufferReader.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "DirectoryEntry.h"
@@ -44,7 +44,7 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/UserManagerImpl.h"
-#include "Fesl/FeslUnknown_0041E270.h"
+#include "Fesl/UserInfo.h"
 #include "TransactorImpl.h"
 #include "Fesl/DomainPartition.h"
 #include <stdlib.h>

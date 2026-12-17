@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00422490.h"
+#include "Fesl/PoolNode.h"
 #include <new>
 
 namespace Fesl

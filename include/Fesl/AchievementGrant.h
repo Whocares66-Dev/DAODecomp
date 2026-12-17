@@ -1,10 +1,10 @@
 #pragma once
-#include "Fesl/FeslUnknown_00436F10.h"
+#include "Fesl/AchievementGrantBase.h"
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_004384C0.h"
+#include "Fesl/AchievementHistoryList.h"
 #include <EASTL/list.h>
 #include "Fesl/AchievementService.h"
-#include "Fesl/FeslUnknown_00429F00.h"
+#include "Fesl/TransactionCanceller.h"
 #include "ServiceHubImpl.h"
 namespace Fesl
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00437920.h"
+#include "Fesl/AchievementHistoryEntry.h"
 #include "Fesl/Collection.h"
 
 namespace Fesl

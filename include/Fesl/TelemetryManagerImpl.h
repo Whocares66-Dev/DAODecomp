@@ -1,9 +1,9 @@
 #pragma once
 
 #include "DirtySDK/TelemApi.h"
-#include "Fesl/FeslUnknown_0041CC30.h"
-#include "Fesl/FeslUnknown_0041CC70.h"
-#include "Fesl/FeslUnknown_0041D440.h"
+#include "Fesl/ManagerBase.h"
+#include "Fesl/ConnectionLifecycleListener.h"
+#include "Fesl/IdleListener.h"
 #include "Fesl/AllocatorImpl.h"
 #include <stdio.h>
 #include <stdlib.h>

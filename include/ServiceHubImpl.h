@@ -7,8 +7,8 @@
 #include <EASTL/fixed_map.h>
 #include <EASTL/fixed_vector.h>
 #include "Fesl/ServiceHub.h"
-#include "Fesl/FeslUnknown_0041CD10.h"
-#include "Fesl/FeslUnknown_0041D440.h"
+#include "Fesl/EndpointAddress.h"
+#include "Fesl/IdleListener.h"
 #include "Fesl/TitleParametersImpl.h"
 
 class TransactorImpl;
