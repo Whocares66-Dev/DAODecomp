@@ -161,6 +161,12 @@ def _addrs_genuinely_differ(addrs):
     return True
 
 
+# A dynamic initializer (??__E) or atexit destructor (??__F) is a function the compiler emits with internal
+# linkage. A header that defines a static object gives every including unit its own copy of the object and of
+# these two functions under the same name, so one such name at several addresses is not a collision.
+INTERNAL_LINKAGE_PREFIXES = ("??__E", "??__F")
+
+
 def check_manifest():
     """Return (annotated_def_collisions, reverse_code_splits) lists of dicts."""
     if not MANIFEST.exists():
@@ -185,6 +191,8 @@ def check_manifest():
 
     ann_collisions = []
     for sym, pairs in sorted(sym_defs.items()):
+        if sym.startswith(INTERNAL_LINKAGE_PREFIXES):
+            continue
         addrs = sorted({a for a, _ in pairs if _is_code_va(a)})
         if len(addrs) > 1 and _addrs_genuinely_differ(addrs):
             ann_collisions.append(
@@ -198,6 +206,8 @@ def check_manifest():
     rev_splits = []
     for sym, pairs in sorted(sym_all.items()):
         if any(k in sym for k in STL_OR_CONTAINER_MARKERS):
+            continue
+        if sym.startswith(INTERNAL_LINKAGE_PREFIXES):
             continue
         addrs = sorted({a for a, _ in pairs if _is_code_va(a)})
         if len(addrs) > 1 and _addrs_genuinely_differ(addrs):
