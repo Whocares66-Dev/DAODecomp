@@ -14,7 +14,7 @@ class UserInfo
     virtual unsigned GetUnkAC() const = 0;
     virtual int FUN_00420BA0(int index) const = 0;
     virtual unsigned __int64 GetUnkB0() const = 0;
-    virtual unsigned char GetSessionId(unsigned __int64 *out) = 0;
+    virtual unsigned char GetExternalId(unsigned __int64 *out) = 0;
     virtual unsigned char FUN_00420B70(unsigned *out) = 0;
 };
 

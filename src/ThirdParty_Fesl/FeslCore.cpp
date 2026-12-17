@@ -3452,7 +3452,7 @@ void UserInfoImpl::SetMasterUserId(__int64 id)
 }
 
 // FUNCTION: 0x00420B40
-unsigned char UserInfoImpl::GetSessionId(unsigned __int64 *out)
+unsigned char UserInfoImpl::GetExternalId(unsigned __int64 *out)
 {
     if (out != 0 && hasExternalId != 0)
     {

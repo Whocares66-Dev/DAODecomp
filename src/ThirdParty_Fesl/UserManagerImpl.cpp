@@ -158,7 +158,7 @@ UserInfo *UserManagerImpl::FUN_00442810(const unsigned __int64 *key)
     {
         UserInfo *entry = &entries.GetNext(node)->user;
         unsigned __int64 externalId;
-        entry->GetSessionId(&externalId);
+        entry->GetExternalId(&externalId);
         if (externalId && externalId == *key)
             result = entry;
     }
