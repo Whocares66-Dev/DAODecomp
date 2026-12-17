@@ -1973,8 +1973,23 @@ void Physics::PhysicsScene::PopFilter()
     mp->Unlock();
 }
 
+// Simulate's SDK parameter and default material values: they lie in the unit's plain .data block around the class's
+// timing statics (0x00C127D4..0x00C12808, then the unread s_twoPi), so they are file-scope, not statics local to
+// Simulate.
+static float g_skinWidth = 0.05f;            // 0x00C127D4
+static float g_sleepLinVelSquared = 0.0225f; // 0x00C127D8
+static float g_sleepAngVelSquared = 0.0196f; // 0x00C127DC
+static float g_bounceThreshold = -0.2f;      // 0x00C127E0
+static float g_dynFrictScaling = 1.0f;       // 0x00C127E4
+static float g_staFrictScaling = 1.0f;       // 0x00C127E8
+static float g_sdkParam73 = 0.001f;          // 0x00C127EC
 float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
 int Physics::PhysicsScene::s_maxIterations = 1;
+static float g_defaultMaterialValue24 = 0.5f; // 0x00C127F8
+static float g_defaultMaterialValue14 = 0.5f; // 0x00C127FC
+static float g_defaultMaterialValue1C = 0.5f; // 0x00C12800
+static float g_defaultMaterialValue2C = 0.5f; // 0x00C12804
+static float g_defaultMaterialValue34 = 0.5f; // 0x00C12808
 bool Physics::PhysicsScene::s_accumulateTimeSteps;
 static float s_twoPi = 6.2831855f; // 0x00C1280C: nothing in the exe reads it
 
@@ -1982,18 +1997,6 @@ static float s_twoPi = 6.2831855f; // 0x00C1280C: nothing in the exe reads it
 void Physics::PhysicsScene::Simulate()
 {
     static const float s_minStepSeconds = 0.01666666753590107f;
-    static float s_skinWidth = 0.05f;
-    static float s_sleepLinVelSquared = 0.0225f;
-    static float s_sleepAngVelSquared = 0.0196f;
-    static float s_bounceThreshold = -0.2f;
-    static float s_dynFrictScaling = 1.0f;
-    static float s_staFrictScaling = 1.0f;
-    static float s_sdkParam73 = 0.001f;
-    static float s_defaultMaterialValue24 = 0.5f;
-    static float s_defaultMaterialValue14 = 0.5f;
-    static float s_defaultMaterialValue1C = 0.5f;
-    static float s_defaultMaterialValue2C = 0.5f;
-    static float s_defaultMaterialValue34 = 0.5f;
     static __declspec(align(16)) float s_upVector[4] = {0, 0, 1, 1};
     static unsigned char s_applySdkParameters = 0;
     static unsigned char s_enableSse = 0;
@@ -2004,24 +2007,24 @@ void Physics::PhysicsScene::Simulate()
     {
         s_applySdkParameters = false;
         NxPhysicsSDK &p = nxScene->getPhysicsSDK();
-        p.setParameter(NX_SKIN_WIDTH, s_skinWidth);
-        p.setParameter(NX_DEFAULT_SLEEP_LIN_VEL_SQUARED, s_sleepLinVelSquared);
-        p.setParameter(NX_DEFAULT_SLEEP_ANG_VEL_SQUARED, s_sleepAngVelSquared);
-        p.setParameter(NX_BOUNCE_THRESHOLD, s_bounceThreshold);
-        p.setParameter(NX_DYN_FRICT_SCALING, s_dynFrictScaling);
-        p.setParameter(NX_STA_FRICT_SCALING, s_staFrictScaling);
+        p.setParameter(NX_SKIN_WIDTH, g_skinWidth);
+        p.setParameter(NX_DEFAULT_SLEEP_LIN_VEL_SQUARED, g_sleepLinVelSquared);
+        p.setParameter(NX_DEFAULT_SLEEP_ANG_VEL_SQUARED, g_sleepAngVelSquared);
+        p.setParameter(NX_BOUNCE_THRESHOLD, g_bounceThreshold);
+        p.setParameter(NX_DYN_FRICT_SCALING, g_dynFrictScaling);
+        p.setParameter(NX_STA_FRICT_SCALING, g_staFrictScaling);
         p.setParameter(NX_CONTINUOUS_CD, s_sdkParam8);
         p.setParameter(NX_ADAPTIVE_FORCE, s_sdkParam68);
         p.setParameter(NX_COLL_VETO_JOINTED, s_sdkParam69);
-        p.setParameter(NX_CCD_EPSILON, s_sdkParam73);
+        p.setParameter(NX_CCD_EPSILON, g_sdkParam73);
         nxScene->setTiming(s_maxTimestep, s_maxIterations,
                            s_accumulateTimeSteps == 1 ? NX_TIMESTEP_VARIABLE : NX_TIMESTEP_FIXED);
         NxMaterial *m = nxScene->getMaterialFromIndex(0);
-        m->setRestitution(s_defaultMaterialValue24);
-        m->setDynamicFriction(s_defaultMaterialValue14);
-        m->setStaticFriction(s_defaultMaterialValue1C);
-        m->setStaticFrictionV(s_defaultMaterialValue34);
-        m->setDynamicFrictionV(s_defaultMaterialValue2C);
+        m->setRestitution(g_defaultMaterialValue24);
+        m->setDynamicFriction(g_defaultMaterialValue14);
+        m->setStaticFriction(g_defaultMaterialValue1C);
+        m->setStaticFrictionV(g_defaultMaterialValue34);
+        m->setDynamicFrictionV(g_defaultMaterialValue2C);
         float inv;
         if (s_upVector[3] != 0.0f)
             inv = 1.0f / s_upVector[3];
