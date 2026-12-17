@@ -33,7 +33,7 @@ unsigned char g_fmodUp;
 
 unsigned long EclipsePrivate::CContentRenderer_FMOD::s_initThreadId;
 
-extern const unsigned char DAT_00AF0460;
+extern const unsigned char kFileSeekBegin;
 
 extern const unsigned int DAT_00AF0444;
 
@@ -236,7 +236,7 @@ FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void
     stream->ioSemaphore.Wait(INFINITE);
     if (stream->file != 0)
     {
-        unsigned long newPosition = stream->file->Seek(DAT_00AF0460, pos, 0);
+        unsigned long newPosition = stream->file->Seek(kFileSeekBegin, pos, 0);
         if (newPosition >= stream->sizeBytes)
         {
             stream->ioSemaphore.Release(1);

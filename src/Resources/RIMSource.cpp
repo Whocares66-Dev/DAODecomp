@@ -16,7 +16,7 @@
 #include "Diagnostics.h"
 #include "Renderer/SOSemanticOverride.h"
 
-extern const unsigned char DAT_00AF0460;
+extern const unsigned char kFileSeekBegin;
 
 extern ECBase::ECString g_ddsExtension;
 
@@ -496,7 +496,7 @@ bool ECResMan::RIMSource::ReadBlock()
     int off = blockOffset;
     unsigned int sz = file->Size();
     packedSize = sz - off;
-    file->Seek(DAT_00AF0460, off, 0);
+    file->Seek(kFileSeekBegin, off, 0);
     if (unpackedSize > 0)
     {
         ProfileLoadTag(3);

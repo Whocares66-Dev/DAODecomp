@@ -2,9 +2,9 @@
 #include "ECFileAccess/PNGFileAccess.h"
 #include <string.h>
 
-extern const unsigned char DAT_00AF0460;
-extern const unsigned char DAT_00AF0461;
-extern const unsigned char DAT_00AF0462;
+extern const unsigned char kFileSeekBegin;
+extern const unsigned char kFileSeekCurrent;
+extern const unsigned char kFileSeekEnd;
 extern const unsigned char s_pngSignature[8];
 extern const unsigned char s_pngScreenshotTagChunk[0x36];
 
@@ -53,11 +53,11 @@ void ECFileAccess::PNGFileAccess::WriteDescriptionAndEndChunks()
         buf[10] = 0x60;
         buf[11] = 0x82;
         unsigned int distance = Tell();
-        Seek(DAT_00AF0462, -12, -1);
+        Seek(kFileSeekEnd, -12, -1);
         Write(s_pngScreenshotTagChunk, sizeof(s_pngScreenshotTagChunk), 1);
         Write(buf, 0xc, 1);
         descriptionWritten = 1;
-        Seek(DAT_00AF0460, distance, 0);
+        Seek(kFileSeekBegin, distance, 0);
     }
 }
 
@@ -73,7 +73,7 @@ void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
     if (handle == INVALID_HANDLE_VALUE)
         return;
     unsigned int pos = Tell();
-    Seek(DAT_00AF0460, 0, 0);
+    Seek(kFileSeekBegin, 0, 0);
     Read(buf, 8, 1);
     if (!memcmp(s_pngSignature, buf, 8))
     {
@@ -89,12 +89,12 @@ void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
                     descriptionWritten = 1;
                 break;
             }
-            Seek(DAT_00AF0461, len, 0);
+            Seek(kFileSeekCurrent, len, 0);
             n = Read(buf, 4, 2);
         }
         ::operator delete(data);
     }
-    Seek(DAT_00AF0460, pos, 0);
+    Seek(kFileSeekBegin, pos, 0);
 }
 
 // FUNCTION: 0x00A39A00
@@ -111,7 +111,7 @@ bool ECFileAccess::PNGFileAccess::FindTextChunk(const ECBase::ECString &keyword,
 {
     unsigned char chunk[8];
     unsigned int startPos = Tell();
-    Seek(DAT_00AF0460, 0, 0);
+    Seek(kFileSeekBegin, 0, 0);
     Read(chunk, 8, 1);
     if (memcmp(s_pngSignature, chunk, 8) == 0 && Read(chunk, 4, 2) > 0)
     {
@@ -127,20 +127,20 @@ bool ECFileAccess::PNGFileAccess::FindTextChunk(const ECBase::ECString &keyword,
                 {
                     *outOffset = Tell() + (-8 - size);
                     ::operator delete(data);
-                    Seek(DAT_00AF0460, startPos, 0);
+                    Seek(kFileSeekBegin, startPos, 0);
                     return true;
                 }
                 ::operator delete(data);
-                Seek(DAT_00AF0461, 4, 0);
+                Seek(kFileSeekCurrent, 4, 0);
             }
             else
             {
-                Seek(DAT_00AF0461, size + 4, 0);
+                Seek(kFileSeekCurrent, size + 4, 0);
             }
         } while (Read(chunk, 4, 2) > 0);
     }
     *outOffset = Size();
-    Seek(DAT_00AF0460, startPos, 0);
+    Seek(kFileSeekBegin, startPos, 0);
     return false;
 }
 
@@ -154,7 +154,7 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(const ECBase::ECString &keyword,
         unsigned int offset = 0;
         if (FindTextChunk(keyword, &offset) == true)
         {
-            Seek(DAT_00AF0460, offset, 0);
+            Seek(kFileSeekBegin, offset, 0);
             unsigned char hdr[8];
             Read(hdr, 8, 1);
             unsigned int size = hdr[0];
@@ -172,7 +172,7 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(const ECBase::ECString &keyword,
             result = true;
         }
     }
-    Seek(DAT_00AF0460, savedPos, 0);
+    Seek(kFileSeekBegin, savedPos, 0);
     return result;
 }
 
@@ -180,7 +180,7 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(const ECBase::ECString &keyword,
 void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, const ECBase::ECString &value)
 {
     unsigned int savedPosition = Tell();
-    Seek(DAT_00AF0460, 0, 0);
+    Seek(kFileSeekBegin, 0, 0);
     const unsigned int valueLen = value.GetLength();
     const unsigned int keyLen = key.GetLength();
     if (handle != INVALID_HANDLE_VALUE && descriptionWritten == 1)
@@ -195,7 +195,7 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
         readOffset = moveSource = 0;
         if (FindTextChunk(key, &readOffset) == 1)
         {
-            Seek(DAT_00AF0460, readOffset, moveSource);
+            Seek(kFileSeekBegin, readOffset, moveSource);
             signed char hdr[8];
             Read(hdr, 8, 1);
             int chunkLen = hdr[0];
@@ -226,7 +226,7 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
         unsigned char *buffer = new unsigned char[writeSize];
         LARGE_INTEGER tailDistance;
         tailDistance.QuadPart = -static_cast<int>(readSize);
-        Seek(DAT_00AF0462, tailDistance.LowPart, tailDistance.HighPart);
+        Seek(kFileSeekEnd, tailDistance.LowPart, tailDistance.HighPart);
         Read(buffer + readOffset, readSize, 1);
         if (moveTail == 1)
         {
@@ -243,12 +243,12 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
         memcpy(afterKey + 9, value.ToNarrow().c_str(), valueLen);
         unsigned int crc = ComputeCrc(buffer + 4, keyLen + 5 + valueLen);
         memcpy(afterKey + 9 + valueLen, &crc, sizeof(crc));
-        Seek(DAT_00AF0462, tailDistance.LowPart, tailDistance.HighPart);
+        Seek(kFileSeekEnd, tailDistance.LowPart, tailDistance.HighPart);
         Write(buffer, writeSize, 1);
         Truncate();
         delete[] buffer;
     }
-    Seek(DAT_00AF0460, savedPosition, 0);
+    Seek(kFileSeekBegin, savedPosition, 0);
 }
 
 extern const unsigned char s_pngSignature[8] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};

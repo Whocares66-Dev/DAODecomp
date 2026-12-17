@@ -15,7 +15,7 @@ extern const unsigned int DAT_00AF0458;
 
 extern const int DAT_00AF0464;
 
-extern const unsigned char DAT_00AF0460;
+extern const unsigned char kFileSeekBegin;
 
 static inline void SetLength(Resource *r, unsigned int n)
 {
@@ -428,7 +428,7 @@ bool ECResMan::ErfSource::LoadDirectory()
         {
             if (file != 0)
             {
-                if (file->Seek(DAT_00AF0460, 0, 0) == 0)
+                if (file->Seek(kFileSeekBegin, 0, 0) == 0)
                 {
                     if (ReadHeader(&count, &unused, &flags) == 1)
                     {

@@ -17,7 +17,7 @@
 
 extern CClientOptions *g_ClientOptions;
 
-extern const unsigned char DAT_00AF0460;
+extern const unsigned char kFileSeekBegin;
 
 ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {
     {0xFF, 0xD8},
@@ -94,7 +94,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
     unsigned int fileSize = Size();
     unsigned int writeLen = fileSize;
     unsigned char *buffer;
-    Seek(DAT_00AF0460, 0, 0);
+    Seek(kFileSeekBegin, 0, 0);
     unsigned char flag = isDragonAgeImage;
     if (flag == 0)
     {
@@ -109,7 +109,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
         fileSize = fileSize - len;
         buffer = static_cast<unsigned char *>(::operator new(fileSize + sz + 0x60));
         __int64 distance = (int)len;
-        Seek(DAT_00AF0460, (long)distance, (long)((unsigned __int64)distance >> 32));
+        Seek(kFileSeekBegin, (long)distance, (long)((unsigned __int64)distance >> 32));
         Read(buffer + sz + 0x60, fileSize, 1);
         writeLen = fileSize + 2;
     }
@@ -119,7 +119,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
     memcpy(buffer + 0x46, &s_exifTemplate.exifEntryCount, 0x1a);
 
     memcpy(buffer + 0x60, info.c_str(), sz);
-    Seek(DAT_00AF0460, 0, 0);
+    Seek(kFileSeekBegin, 0, 0);
     Write(buffer, writeLen + 0x5e + sz, 1);
     ::operator delete(buffer);
     return true;
@@ -288,7 +288,7 @@ bool ECFileAccess::JPGFileAccess::ReadExifBlock(unsigned int size)
 bool ECFileAccess::JPGFileAccess::ReadExif()
 {
     unsigned char buf[12];
-    Seek(DAT_00AF0460, 0, 0);
+    Seek(kFileSeekBegin, 0, 0);
     Read(buf, 0xc, 1);
     unsigned int marker, identifier;
     memcpy(&marker, buf, sizeof(marker));

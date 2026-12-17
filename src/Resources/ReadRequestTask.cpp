@@ -19,7 +19,7 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
-extern const unsigned char DAT_00AF0460;
+extern const unsigned char kFileSeekBegin;
 
 // FUNCTION: 0x004E9B20
 ECResMan::ReadRequestTask::ReadRequestTask() : Multithreading::Task(3)
@@ -86,7 +86,7 @@ int ECResMan::ReadRequestTask::Execute(float dt)
         {
             f = new ECFileAccess::FileAccess(this->name, DAT_00AF0444, DAT_00AF0458, this->accessHint);
         }
-        if (f != 0 && f->handle != INVALID_HANDLE_VALUE && f->Seek(DAT_00AF0460, resource->offset, 0) != 0xffffffff)
+        if (f != 0 && f->handle != INVALID_HANDLE_VALUE && f->Seek(kFileSeekBegin, resource->offset, 0) != 0xffffffff)
         {
             unsigned int size = resource->fileSize;
             resource->bytes = new unsigned char[size];

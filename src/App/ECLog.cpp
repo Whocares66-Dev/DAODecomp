@@ -31,7 +31,7 @@ extern const unsigned int kFileAccessWrite;
 
 extern const unsigned int DAT_00AF045C;
 
-extern const unsigned char DAT_00AF0462;
+extern const unsigned char kFileSeekEnd;
 
 // The CRT's inline swprintf (<swprintf.inl>), first used in link order by this unit.
 // FUNCTION: 0x004BF090 swprintf
@@ -137,7 +137,7 @@ void ECLog::OpenLogFile()
     file = new ECFileAccess::FileAccess(name, kFileAccessWrite, DAT_00AF045C, 2);
     if (file != 0 && file->handle != INVALID_HANDLE_VALUE)
     {
-        file->Seek(DAT_00AF0462, 0, 0);
+        file->Seek(kFileSeekEnd, 0, 0);
     }
     wcsncpy(s_logFilePath, name.c_str(), name.length() > 0x104 ? 0x104 : name.length());
     if (file != 0 && file->handle != INVALID_HANDLE_VALUE)

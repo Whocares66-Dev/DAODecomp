@@ -25,7 +25,7 @@ extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF0444;
 
-extern const unsigned int DAT_00AF044C;
+extern const unsigned int kFileAccessListDirectory;
 
 extern const unsigned int DAT_00AF0458;
 
@@ -280,7 +280,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
             }
             if (watchFlag)
             {
-                watcher = new ECFileAccess::FileAccess(folder, DAT_00AF044C, DAT_00AF0458, 2);
+                watcher = new ECFileAccess::FileAccess(folder, kFileAccessListDirectory, DAT_00AF0458, 2);
                 if (watcher)
                 {
                     if (watcher->handle != INVALID_HANDLE_VALUE)
