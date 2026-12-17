@@ -16,8 +16,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 
-extern int DAT_00c140fc;
-
 namespace D3DDriver
 {
 class D3DUmbraRenderer : public Renderer::IUmbraRenderer
