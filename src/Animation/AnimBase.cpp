@@ -30,8 +30,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 static inline int NodeLengthMs(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
@@ -996,7 +994,7 @@ int AnimBase::FindTreeIndex(const ECBase::ECString &name)
     ECBase::ECString s(name);
     if (s.EndsWithNoCase(L".anb", 4))
     {
-        s.resize(s.size() - 4);
+        s.Resize(s.size() - 4);
     }
     Multithreading::ScopedLock lock(&mutex, true);
     return treeNames.IndexOf(s);
@@ -1893,7 +1891,7 @@ void AnimBase::SetBlendTreePriority(const ECBase::ECString *treeName, int positi
         ECBase::ECString name(*treeName);
         if (name.EndsWithNoCase(L".anb", 4))
         {
-            name.resize(name.size() - 4);
+            name.Resize(name.size() - 4);
         }
         Multithreading::ScopedLock lock(&mutex, true);
         int idx = treeNames.IndexOf(name);
@@ -1929,10 +1927,10 @@ void AnimBase::MoveTreeBefore(ECBase::ECString *treeName, ECBase::ECString *befo
 {
     ECBase::ECString treeCopy(*treeName);
     if (treeCopy.EndsWithNoCase(L".anb", 4))
-        treeCopy.resize(treeCopy.size() - 4);
+        treeCopy.Resize(treeCopy.size() - 4);
     ECBase::ECString beforeCopy(*beforeName);
     if (beforeCopy.EndsWithNoCase(L".anb", 4))
-        beforeCopy.resize(beforeCopy.size() - 4);
+        beforeCopy.Resize(beforeCopy.size() - 4);
     Multithreading::ScopedLock lock(&mutex, true);
     int from = treeNames.IndexOf(treeCopy);
     int to = treeNames.IndexOf(beforeCopy);
@@ -2233,11 +2231,11 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
     {
         ECBase::ECString name(tree);
         if (name.EndsWithNoCase(L".anb", 4))
-            name.resize(name.size() - 4);
+            name.Resize(name.size() - 4);
         else if (name.EndsWithNoCase(L".cub", 4))
-            name.resize(name.size() - 4);
+            name.Resize(name.size() - 4);
         else if (name.EndsWithNoCase(L".dlb", 4))
-            name.resize(name.size() - 4);
+            name.Resize(name.size() - 4);
 
         Multithreading::ScopedLock lock(&mutex, true);
         if (!treeNames.Contains(name))
@@ -2290,7 +2288,7 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
                             for (unsigned i = 0; i < clips.InlineSize(); ++i)
                             {
                                 clip = *clips.At(i);
-                                clip.resize(clip.size() - 4);
+                                clip.Resize(clip.size() - 4);
                                 unsigned hash = GdaTables::GetAnimId(*names.At(i));
                                 if (loadGad)
                                     result &= this->CacheClipGad(&cache->gadByRow, clip, hash);
@@ -2340,15 +2338,15 @@ bool AnimBase::RemoveTree(const ECBase::ECString *tree, unsigned int flags)
         ECBase::ECString name(*treeName);
         if (name.EndsWithNoCase(L".anb", 4))
         {
-            name.resize(name.size() - 4);
+            name.Resize(name.size() - 4);
         }
         else if (name.EndsWithNoCase(L".cub", 4))
         {
-            name.resize(name.size() - 4);
+            name.Resize(name.size() - 4);
         }
         else if (name.EndsWithNoCase(L".dlb", 4))
         {
-            name.resize(name.size() - 4);
+            name.Resize(name.size() - 4);
         }
         TreeRecord *rec = treeRecords.GetOrDefault(name);
         if (rec != 0)

@@ -27,8 +27,6 @@ double DAT_00c32618 = std::numeric_limits<double>::infinity();
 
 SmartData::TokenManager *g_tokenManager;
 
-template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
-
 typedef std::vector<SmartData::IAttribute *> AttributePointers;
 
 typedef std::vector<SmartData::TokenPath> TokenPaths;
@@ -270,7 +268,7 @@ ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &
         ECBase::ECString name = s.CheckedSubstring(start, close - start);
         ECBase::ECString value = GetTokenText(TokenPath(name, 0x2e));
         ECBase::ECString result;
-        result.reserve(s.size());
+        result.Reserve(s.size());
         result.append(s.Left(pos));
         result.append(value);
         result.append(s.Right(s.size() - after));

@@ -23,8 +23,6 @@
 #include <limits>
 #include <string.h>
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 extern ECBase::ECString g_mmhExtension;
 extern const unsigned int DAT_00AF046C;
 
@@ -603,7 +601,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     const unsigned extensionLength = g_mmhExtension.size();
     if (name.EndsWithNoCase(g_mmhExtension, extensionLength))
     {
-        name.resize(name.size() - extensionLength);
+        name.Resize(name.size() - extensionLength);
     }
     part->BeginRoot(name.c_str());
 

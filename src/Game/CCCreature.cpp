@@ -175,7 +175,6 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 extern template void std::vector<int>::push_back(const int &);
 
 // CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
@@ -4894,9 +4893,9 @@ void CCCreature::SetCombatTrees(int on)
     if (!normal.empty() && !combat.empty())
     {
         if (normal.EndsWithNoCase(L".anb", 4))
-            normal.resize(normal.size() - 4);
+            normal.Resize(normal.size() - 4);
         if (combat.EndsWithNoCase(L".anb", 4))
-            combat.resize(combat.size() - 4);
+            combat.Resize(combat.size() - 4);
         int clip = anim->currentAnimId;
         ECString *name = anim->GetClipRootTreeName(clip);
         ECString before(name ? *name : ECString(L""));
@@ -8853,7 +8852,7 @@ void CCCreature::ApplyAnimationTree(int kind, const ECBase::ECString *name, bool
             ECBase::ECString treeName(*name);
             if (treeName.EndsWithNoCase(L".anb", 4))
             {
-                treeName.resize(treeName.size() - 4);
+                treeName.Resize(treeName.size() - 4);
             }
             if (rootName == treeName)
             {

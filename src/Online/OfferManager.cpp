@@ -59,9 +59,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern CTlkTable *g_tlkTable;
 
-// out of line in the exe (0x004C3F90)
-template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 // FUNCTION: 0x00497360
 Offer::Offer()
 {
@@ -235,7 +232,7 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
                 ch = b + 0x30;
                 k++;
             }
-            s->resize(s->size() >> 1);
+            s->Resize(s->size() >> 1);
         }
     }
 }

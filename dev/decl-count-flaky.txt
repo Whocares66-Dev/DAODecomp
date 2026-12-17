@@ -285,3 +285,6 @@
 # 0x00610D50 DragonAgeGUISystem::UpdateSharedMapCreatures (124 bytes)  matched again without AbilityInstance.h, whose
 #   class the unit does not use (it names AbilityInstance * only; window before: k = 1-62 at top, 5-45 after the
 #   includes).
+# 2026-12-17. ECString::Reserve (0x004C1ED0) and ECString::Resize (0x004C3F90), defined in ECString.cpp and called
+# where the exe calls those bodies, moved 0x00A289C0 TreeInstanceArray::Resize (window k = 56-62 at top): with
+# Gff4/ReadFloatVector4.h back as IRoomLayout.cpp's last include it matches again (now k = 0-5 63).

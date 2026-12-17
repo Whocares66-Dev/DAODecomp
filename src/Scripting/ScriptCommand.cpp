@@ -9980,7 +9980,7 @@ int CVirtualMachineCommands::DISPLAYPORTRAITMESSAGE(int, int)
     if (gui != 0)
     {
         ECBase::ECString text;
-        text.reserve(10);
+        text.Reserve(10);
         text.append((unsigned long)obj);
         text.append(L" ");
         text.append((long)n);

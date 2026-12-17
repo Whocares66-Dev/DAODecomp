@@ -1285,7 +1285,7 @@ ECBase::ECString CAppearance::PartModelName(unsigned char part, int head, bool u
                 name = *names->At(part);
                 if (name.EndsWithNoCase(L"_0", 2) || name.EndsWithNoCase(L"_1", 2) || name.EndsWithNoCase(L"_2", 2) ||
                     name.EndsWithNoCase(L"_3", 2))
-                    name.resize(name.size() - 2);
+                    name.Resize(name.size() - 2);
                 return name;
             }
         }

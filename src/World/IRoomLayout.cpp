@@ -3,7 +3,6 @@
 #include "IRoomLayout.h"
 #include "EC/ModelPlacement.h"
 #include "Renderer/FrameBufferEffects.h"
-#include "Gff4/ReadFloatVector4.h"
 #include "TreeInstance.h"
 #include "TreeInstanceArray.h"
 #include "ECBase/ECDynArray.h"
@@ -20,6 +19,7 @@
 #include "CRoom.h"
 #include "IAreaLayout.h"
 #include "RoomMask.h"
+#include "Gff4/ReadFloatVector4.h"
 
 // FUNCTION: 0x006C5280
 Vector3f IRoomLayout::GetLayoutBoundsCenter()

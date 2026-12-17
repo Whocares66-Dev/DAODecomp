@@ -288,6 +288,12 @@ bool ECBase::ECString::operator>(const ECString &other) const
     return other.compare(*this) < 0;
 }
 
+// FUNCTION: 0x004C1ED0
+void ECBase::ECString::Reserve(size_type n)
+{
+    reserve(n);
+}
+
 // FUNCTION: 0x004C2480
 ECBase::ECString::ECString(const wchar_t *text)
 {
@@ -773,6 +779,12 @@ bool ECBase::ECString::RemoveInvalidCharacters(bool lowercase, bool addAtDot, bo
     if (removed)
         resize(n);
     return removed;
+}
+
+// FUNCTION: 0x004C3F90
+void ECBase::ECString::Resize(size_type n)
+{
+    resize(n);
 }
 
 // FUNCTION: 0x004C4140

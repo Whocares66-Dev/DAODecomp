@@ -52,9 +52,6 @@ extern GUI::ScaleformManager *g_scaleformManager;
 extern CClientOptions *g_ClientOptions;
 extern AddInsManager g_addInsManager;
 
-// SetValueUnicode calls the shared string resize at 0x0051F7E2 (0x004C3F90).
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 // out of line in the exe (0x0051D2C0; ListMemberNames)
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
@@ -912,7 +909,7 @@ void GuiExternal::ReplaceDesignerTags(GuiMovie *movie, const GFxValue *args, uns
 {
     int length = GUTF8Util::GetLength(args->GetString());
     ECBase::ECString text;
-    text.resize(length);
+    text.Resize(length);
     const char *utf8 = args->GetString();
     GUTF8Util::DecodeString(&text[0], utf8);
     ::ReplaceDesignerTags(&text);
@@ -924,7 +921,7 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
 {
     int n = GUTF8Util::GetLength(text, -1);
     ECBase::ECString s;
-    s.resize(n);
+    s.Resize(n);
     GUTF8Util::DecodeString(&s[0], text, -1);
     ::ReplaceDesignerTags(&s);
     movie->SetFSCommandReturnValue(GFxValue(s.c_str()));
@@ -964,7 +961,7 @@ void GuiFSCommand::SetValueUnicode(GuiMovie *, const char *text)
     ECBase::PoolCharString value = s.substr(sp + 1, ECBase::PoolCharString::npos);
     int len = GUTF8Util::GetLength(value.c_str(), -1);
     ECBase::ECString wv;
-    wv.resize(len);
+    wv.Resize(len);
     GUTF8Util::DecodeString(&wv[0], value.c_str(), -1);
     SmartData::IAttribute *a = SmartData::TokenManager::Get()->Find(ECBase::ECString(name.c_str()), 0);
     if (a != 0 && a != &SmartData::g_nullAttribute)

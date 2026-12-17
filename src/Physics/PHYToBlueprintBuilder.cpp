@@ -32,8 +32,6 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 extern template GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<
     GraphicsStructures::ObjectBlueprint>::Get() const;
 
@@ -77,7 +75,7 @@ inline Physics::MeshShapePrototype &GraphicsStructures::PHYToBlueprintBuilder::G
 // FUNCTION: 0x005AED20
 void GraphicsStructures::PHYToBlueprintBuilder::GetXml(ECBase::ECString *outWString)
 {
-    outWString->resize(0);
+    outWString->Resize(0);
 }
 
 // From

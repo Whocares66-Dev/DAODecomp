@@ -24,8 +24,6 @@ inline bool IsFlag2(const AnimModelLod *lod)
     return ((lod->flags >> 2) & 1) != 0;
 }
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 extern ECBase::ECString g_emptyString;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -211,7 +209,7 @@ int AnimModelLods::ModelFileForLevel(const ECBase::ECString *name, unsigned int 
             }
             result = 0;
         }
-        out->resize(out->size() - 4);
+        out->Resize(out->size() - 4);
     }
     else
     {

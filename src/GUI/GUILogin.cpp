@@ -40,8 +40,6 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 extern CClientOptions *g_ClientOptions;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -833,7 +831,7 @@ void GUI::GUILogin::SetTOSText(char *text)
 {
     int len = GUTF8Util::GetLength(text, -1);
     ECBase::ECString s;
-    s.resize(len);
+    s.Resize(len);
     GUTF8Util::DecodeString(&s[0], text, -1);
     tosText.Set(s);
     tosLoaded.Set(true);
@@ -931,7 +929,7 @@ void GUI::GUILogin::AddCountryEntry(const char *code, const char *name, bool sel
 {
     ECBase::ECString wideName;
     ECBase::ECString wideCode(code);
-    wideName.resize(GUTF8Util::GetLength(name, -1));
+    wideName.Resize(GUTF8Util::GetLength(name, -1));
     GUTF8Util::DecodeString(&wideName[0], name, -1);
     GUIISOEntry *entry = new GUIISOEntry(&wideCode, &wideName);
     ECBase::ECDynArray<GUIISOEntry *> *list = countryList.GetValueAddressForChange();

@@ -55,8 +55,6 @@ extern template void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned
 extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
                                                                           GraphicsStructures::ModelExport);
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 extern const unsigned int DAT_00AF046C;
 
 static inline unsigned int ReadEntryDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback = 0)
@@ -2631,7 +2629,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     unsigned extensionLength = g_mmhExtension.size();
     bool hasExtension = name.EndsWithNoCase(g_mmhExtension, extensionLength);
     if (hasExtension)
-        name.resize(name.size() - extensionLength);
+        name.Resize(name.size() - extensionLength);
     object->name = name;
     ECString mesh = reader->ReadWStringById(Gff4::FieldId::MMHModelHierarchyModelDataName, g_emptyString);
     if (mesh.size() > 0)

@@ -17,8 +17,6 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "Quaternion.h"
 
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 // The VC8 SDK's IID_PPV_ARGS helper needs an inline instantiation under /Ob1.
 template inline void **IID_PPV_ARGS_Helper(IXMLDOMDocument **);
 
@@ -32,11 +30,11 @@ void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString *outWString)
         if (SysStringLen(local))
             outWString->Assign(local);
         else
-            outWString->resize(0);
+            outWString->Resize(0);
         SysFreeString(local);
         return;
     }
-    outWString->resize(0);
+    outWString->Resize(0);
 }
 
 // FUNCTION: 0x005ACDC0
@@ -360,7 +358,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     BSTR value = SysAllocString(text.c_str());
     element->put_text(value);
     SysFreeString(value);
-    text.resize(0);
+    text.Resize(0);
     if (shortIndices)
     {
         for (unsigned i = 0; i < triangleCount; ++i)

@@ -106,6 +106,8 @@ class ECString : public PoolString
     int Find(const wchar_t *chars, unsigned start) const;  // 0x004C0FB0
     unsigned int Crc32();                                  // 0x004C1150
     unsigned int LowerCaseCrc32() const;                   // 0x005CC6F0
+    void Reserve(size_type n);                             // 0x004C1ED0
+    void Resize(size_type n);                              // 0x004C3F90
     void Insert(const ECString &value, unsigned position); // 0x004C25D0
     void Insert(const wchar_t *value, unsigned position);  // 0x004C25F0
     ECString *Assign(const wchar_t *value);                // 0x004C2AD0

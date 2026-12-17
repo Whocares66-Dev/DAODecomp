@@ -76,9 +76,6 @@ ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
 
-// out of line in the exe (0x004C3F90)
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 template <class Iterator>
 static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLess> &s, const Iterator &it)
 {
@@ -1496,7 +1493,7 @@ GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
             height = path.Right(size - at - 8).WideToLongSigned();
         at = path.Find(L"?Async=", query);
         allowAsync = path.Right(size - at - 7).WideToLongSigned() == 1;
-        path.resize(query);
+        path.Resize(query);
     }
 
     {

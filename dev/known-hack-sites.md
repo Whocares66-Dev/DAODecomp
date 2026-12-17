@@ -101,7 +101,7 @@ Shared header or class:
   14-63) flip.
 - include/MovementAnimController.h `__forceinline Data::Data(AnimBase *)`: the MovementAnimController constructor
   0x00A69EC0 is 132 bytes against 453 without it.
-- `extern template` declarations of `PoolString::resize`, `vector<...>::resize` and `SynchSafePointer::Get` in the
+- `extern template` declarations of `vector<...>::resize` and `SynchSafePointer::Get` in the
   units of src/Animation and src/Physics: each unit's callers expand the member without them (for example
   AnimBase::AddTree, PHYLoader::ReadPHYRoot).
 
@@ -238,9 +238,6 @@ Not explained:
 ## src/Data
 
 Shared header or class:
-- TokenManager.cpp `noinline PoolString::reserve`: ReplaceTokens 0x005C7050 calls 0x004C1ED0 (unnamed, the string's
-  `reserve`) from a `while` body of weight 4 while `ECString::operator+` 0x004C3360 expands the stock `reserve` at
-  weight 1. It is an engine string member defined below its class (ECString.h).
 - TokenManager.cpp `inline __declspec(noinline) RootAttribute::GetValueAddress`: without it the loop's second call in
   FindKeyOfObject 0x005C6550 is not removed; with one call (`roots->Next(pos)`) it is 130 bytes against 135 (the exe
   re-derives the list address from the map pointer after Next). The specialization's effect is same-unit knowledge of
@@ -471,12 +468,6 @@ Not explained:
   ReceiveFrame.
 
 ## src/Online
-
-Shared header or class:
-- OfferManager.cpp `noinline PoolString::resize` 0x004C3F90: the only unit that emits it (the others declare it
-  `extern template`); a plain instantiation inlines it into DecodeObfuscatedString (423 bytes against 399). Ten other
-  units call it out of line too: an engine string member.
-  The decoding loop written as `while` (increment at the end of the body) instead of `for`: still 423 bytes.
 
 Helpers the exe expands:
 - OnlineFeatures.cpp `static __forceinline CopyNarrow` with `#pragma inline_depth(0)` in UnlockAchievementByIndex

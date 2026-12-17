@@ -6,9 +6,6 @@
 #include "Math/Matrix4x4fArray.h"
 #include "Game/ScriptConstants.h"
 
-// out of line in the exe (0x004C3F90)
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 static inline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
                                      const ECBase::ECString &name, const ECBase::ECString &treeName)
 {
@@ -818,11 +815,11 @@ void MovementAnimController::LoadAppearance(unsigned short appearanceRow, char g
                           g_rules->GetString(2, data.appearanceRow, 0x75f492ec, &combatTreeName);
         if (movementTreeName.size() > 0)
         {
-            movementTreeName.resize(movementTreeName.size() - 4);
+            movementTreeName.Resize(movementTreeName.size() - 4);
         }
         if (combatTreeName.size() > 0)
         {
-            combatTreeName.resize(combatTreeName.size() - 4);
+            combatTreeName.Resize(combatTreeName.size() - 4);
         }
         if (foundTrees && gender == ScriptConst::GENDER_FEMALE)
         {

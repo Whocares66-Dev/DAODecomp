@@ -874,7 +874,7 @@ void EC::Cutscene::Actor::AddAnimation(ECBase::ECString *treeName, ECBase::ECStr
             {
                 ECBase::ECString treeBaseName(*treeName);
                 if (treeBaseName.EndsWithNoCase(L".anb", 4))
-                    treeBaseName.resize(treeBaseName.size() - 4);
+                    treeBaseName.Resize(treeBaseName.size() - 4);
                 Graphics::IAnimatable *node = model->AsAnimatable();
                 node->PlayAnimationNode(&treeBaseName, clipName, 0.0f, time);
             }
