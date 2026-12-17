@@ -9,7 +9,10 @@
 #include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "ECResMan/RimMap.h"
-namespace Multithreading { class Task; }
+namespace Multithreading
+{
+class Task;
+}
 #undef FindResource // windows.h: the member keeps its name
 
 class Resource;
@@ -55,7 +58,7 @@ class ResMan
     // The retail body returns null (folded at 0x006D27D0).
     Resource *FindResourceInSource(const ECBase::ECString *name, const ECBase::ECString *sourceName, int type,
                                    int unused);
-    bool HasResource(const ECBase::ECString &name); // 0x004C5E40
+    bool HasResource(const ECBase::ECString &name);    // 0x004C5E40
     int GetRimLoadState(const ECBase::ECString &name); // 0x004C5FA0
     bool LoadRim(const ECBase::ECString &name, bool async, Multithreading::Task *continuationTask,
                  ReadRequest *continuationStatus, int offsetOverride, int c,
@@ -69,12 +72,13 @@ class ResMan
     bool RegisterSourceMaker(unsigned int kind, SourceMakerFn maker); // 0x004C6880
     bool ReleaseSourceRef(ResourceSource *source);                    // 0x004C7A10
     void IndexSourceByType(ResourceSource *source);                   // 0x004C7C50
-    bool AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip, ResourceSource **out,
-                   int flags, int baseArg);                                         // 0x004C7EA0
-    bool ReleaseSource(const ECBase::ECString &source);                             // 0x004C80F0
+    bool AddSource(const ECBase::ECString *name, unsigned int key, int priority,
+                   ECBase::ECDynArray<ECBase::ECString> *skip, ResourceSource **out, int flags,
+                   int baseArg);                        // 0x004C7EA0
+    bool ReleaseSource(const ECBase::ECString &source); // 0x004C80F0
     bool FinishRimLoad(RIMSource *rim, Multithreading::Task *continuationTask,
                        ReadRequest *continuationStatus); // 0x004C8190
-    bool ReleaseRim(const ECBase::ECString &name);      // 0x004C8330
+    bool ReleaseRim(const ECBase::ECString &name);       // 0x004C8330
     bool RegisterRim(ResourceSource *source, const ECBase::ECString *name, int priority,
                      unsigned int flag); // 0x004C7B00
     ECBase::ECDynArray<ECBase::ECString> *RescanDirectorySources(
@@ -86,21 +90,21 @@ class ResMan
     Core::ListQueue<ResourceSource *> sourceList; // +0x04: constructor 0x004C5C60 called with ecx = this+4
                                                   // (0x004C78AF)
     ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ResourceSource *> *>
-        typeMap;                                      // +0x14: constructor 0x005CB3F0 with ecx = this+0x14
-                                                      // (0x004C78BA); HasResource 0x004C5ECC finds in it
-    Multithreading::Mutex lockMutex;                  // +0x5C: constructor 0x004CB280
-                                                      // (0x004C78C9); Lock 0x004C5390 locks it
-    Map<unsigned int, SourceMakerFn> makerMap;        // +0x7C: std::map head (_Buynode 0x0051F0D0, head +4, size +8 =
-                                                      // 0, +0x10 = 0), 0x004C78D6..0x004C7900
-    RimMap rimMap;                                    // +0x90: ECResMan::RimMap, constructor 0x004C77F0 with ecx =
-                                                      // this+0x90 (0x004C792E); 0x58 is the distance to rimMutex at
-                                                      // +0xE8
-    Multithreading::Mutex rimMutex;                   // +0xE8: constructor 0x004CB280 (0x004C794C);
-                                                      // GetRimLoadState 0x004C5FF2 locks it
-    ECBase::ECDynArray<ECBase::ECString> *sourcesOut; // +0x108: zeroed at 0x004C795F; RescanDirectorySources
-                                                      // 0x004C6965 tests it
-    Multithreading::Mutex mutex;                      // +0x10C: constructor 0x004CB280 (0x004C7965);
-                                                      // RescanDirectorySources 0x004C6948
+        typeMap;                                        // +0x14: constructor 0x005CB3F0 with ecx = this+0x14
+                                                        // (0x004C78BA); HasResource 0x004C5ECC finds in it
+    Multithreading::Mutex lockMutex;                    // +0x5C: constructor 0x004CB280
+                                                        // (0x004C78C9); Lock 0x004C5390 locks it
+    Map<unsigned int, SourceMakerFn> makerMap;          // +0x7C: std::map head (_Buynode 0x0051F0D0, head +4, size +8 =
+                                                        // 0, +0x10 = 0), 0x004C78D6..0x004C7900
+    RimMap rimMap;                                      // +0x90: ECResMan::RimMap, constructor 0x004C77F0 with ecx =
+                                                        // this+0x90 (0x004C792E); 0x58 is the distance to rimMutex at
+                                                        // +0xE8
+    Multithreading::Mutex rimMutex;                     // +0xE8: constructor 0x004CB280 (0x004C794C);
+                                                        // GetRimLoadState 0x004C5FF2 locks it
+    ECBase::ECDynArray<ECBase::ECString> *sourcesOut;   // +0x108: zeroed at 0x004C795F; RescanDirectorySources
+                                                        // 0x004C6965 tests it
+    Multithreading::Mutex mutex;                        // +0x10C: constructor 0x004CB280 (0x004C7965);
+                                                        // RescanDirectorySources 0x004C6948
     ECBase::ECDynArray<SourceListener> sourceListeners; // +0x12C, default listener at 0x00C2BE2C
 };
 

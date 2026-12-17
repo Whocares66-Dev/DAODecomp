@@ -671,8 +671,9 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *source)
 }
 
 // FUNCTION: 0x004C7EA0
-bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip,
-                                 ResourceSource **out, int flags, int baseArg)
+bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key, int priority,
+                                 ECBase::ECDynArray<ECBase::ECString> *skip, ResourceSource **out, int flags,
+                                 int baseArg)
 {
     if (!name->size())
         return false;
