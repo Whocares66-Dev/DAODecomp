@@ -70,8 +70,8 @@ class IAttribute
 
 inline const int *IAttribute::GetTypeTag()
 {
-    extern const int DAT_00AFFD3C;
-    return &DAT_00AFFD3C;
+    static const int s_tag = 0;
+    return &s_tag;
 }
 } // namespace SmartData
 
