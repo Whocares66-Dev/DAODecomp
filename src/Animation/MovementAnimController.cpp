@@ -26,15 +26,15 @@ static inline bool TestFlag(unsigned flags, unsigned bit)
 extern CRules *g_rules;
 
 // MovementAnimController tuning constants in .rdata (0x00B59A60..0x00B59A80).
-extern const float kMoveAnimMinMotionWeight = 0.01f;   // 0x00B59A60 (StartLeafClips)
-extern const float kMoveAnimMaxBlend = 0.5f;           // 0x00B59A64
-extern const float kMoveAnimSpeedEpsilon = 1e-5f;      // 0x00B59A68
-static const float s_straightStartMaxDegrees = 45.0f;  // 0x00B59A6C
-static const float s_halfTurnStartMinDegrees = 157.5f; // 0x00B59A70
-static const float kMoveAnimTurnMinDegrees = 30.0f;    // 0x00B59A74
-static const float s_turnRateExplore = 120.0f;         // 0x00B59A78
-static const float s_turnRateCombat = 240.0f;          // 0x00B59A7C
-static const float kMoveAnimMinPlayRate = 0.25f;       // 0x00B59A80
+extern const float kMoveAnimMinMotionWeight = 0.01f;          // 0x00B59A60 (StartLeafClips)
+extern const float kMoveAnimMaxBlend = 0.5f;                  // 0x00B59A64
+extern const float kMoveAnimSpeedEpsilon = 1e-5f;             // 0x00B59A68
+static const float kMoveAnimStraightStartMaxDegrees = 45.0f;  // 0x00B59A6C
+static const float kMoveAnimHalfTurnStartMinDegrees = 157.5f; // 0x00B59A70
+static const float kMoveAnimTurnMinDegrees = 30.0f;           // 0x00B59A74
+static const float kMoveAnimTurnRateExplore = 120.0f;         // 0x00B59A78
+static const float kMoveAnimTurnRateCombat = 240.0f;          // 0x00B59A7C
+static const float kMoveAnimMinPlayRate = 0.25f;              // 0x00B59A80
 
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
@@ -669,9 +669,9 @@ void MovementAnimController::EnterStart()
             float angle = Vector3::AngleBetween<Math::Vector4f>(&data.input.movementDirection, &data.input.facing);
             const bool turnLeft = TestFlag(data.moveFlags, 2);
             bool running = IsRunSpeed(data.input.targetSpeed);
-            if (angle < s_straightStartMaxDegrees)
+            if (angle < kMoveAnimStraightStartMaxDegrees)
                 clip = running ? PauseRunForward : PauseWalkForward;
-            else if (angle < s_halfTurnStartMinDegrees)
+            else if (angle < kMoveAnimHalfTurnStartMinDegrees)
             {
                 yawScale = angle / 90.0;
                 if (turnLeft)
@@ -730,7 +730,7 @@ void MovementAnimController::EnterTurnInPlace()
             {
                 int lengthMs = clip->GetLengthMs();
                 float maxRate = data.combat ? 3.0f : 1.3f;
-                float turnRate = data.combat ? s_turnRateCombat : s_turnRateExplore;
+                float turnRate = data.combat ? kMoveAnimTurnRateCombat : kMoveAnimTurnRateExplore;
                 const double secondsPerMillisecond = 0.001f;
                 const double desiredRate = lengthMs * secondsPerMillisecond * (turnRate / angle);
                 float rate = desiredRate > maxRate ? maxRate : desiredRate;
