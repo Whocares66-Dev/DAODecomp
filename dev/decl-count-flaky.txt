@@ -233,3 +233,5 @@
 #   constructor no longer __forceinline) flipped 0x004365F0 FUN_004365F0 (8 bytes; --at top window before k = 0-1
 #   31-59 61-63, after k = 26-54 56-60): matched again without Fesl/HostResolverImpl.h, which ConnectionManagerImpl.cpp
 #   does not use (--at top then k = 0-15 17-21 51-63).
+# 2026-12-17. TransactorImpl's SendRequest and QueueMemberError templates defined below the class without noinline:
+#   0x004365F0 stays inside its window (--at top k = 0 2-6 36-63 after; one more declaration in front of it loses it).

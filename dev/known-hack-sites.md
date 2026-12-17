@@ -849,10 +849,6 @@ Not explained:
   bytes against 26.
   A plain parameter (same body, one expression, a named `Method` local, a named adjusted receiver): 26 bytes with 17
   differing; the exe loads both arguments before it forms the receiver.
-- TransactorImpl.h `__declspec(noinline)` member templates SendRequest (0x00433700) and QueueMemberError (0x00438420):
-  declared in the class and defined below it without `inline`, the Fesl units match except FUN_004365F0
-  (ConnectionManagerImpl.cpp, 516 bytes, 8 differ), with either one moved or both; tools/declcount_probe.py on the
-  unchanged unit matches only at k = 0-1 at the top.
 - TagArchive.cpp `__forceinline ReadBigEndian16` / `ReadBigEndian32`: ReadBigEndian16 written in place in
   ReadUInt16 0x00436AE0 gives 155 bytes against 147.
 

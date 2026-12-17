@@ -57,29 +57,12 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
                      int flags, int timeout); // 0x00433700
     // The same 0x00433700 body serves every receiver type (identical instantiations).
     template <class Receiver>
-    __declspec(noinline) void SendRequest(Fesl::TxnPacket *request, Receiver *receiver,
-                                          void (Receiver::*method)(Fesl::TxnPacket *, int), int flags,
-                                          int timeout) // 0x00433700
-    {
-        Fesl::MemberCallback callback;
-        callback.receiver = receiver;
-        memset(callback.storage.words, 0, sizeof(callback.storage.words));
-        unsigned words[4];
-        memcpy(words, &method, sizeof(method));
-        words[2] = callback.storage.words[2];
-        words[3] = callback.storage.words[3];
-        callback.dispatch = Fesl::FUN_00431FA0;
-        memcpy(callback.storage.words, words, sizeof(words));
-        SendWithCallback(request, callback, (void *)flags, timeout);
-    }
+    void SendRequest(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
+                     int flags, int timeout); // 0x00433700
     // Queues an error status for a receiver's response method (0x00438420); one body serves every receiver type.
     template <class Receiver>
-    __declspec(noinline) void QueueMemberError(int status, Receiver *receiver,
-                                               void (Receiver::*method)(Fesl::TxnPacket *, int), void *context)
-    {
-        void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
-        errors.AddNewErrorCase(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
-    }
+    void QueueMemberError(int status, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
+                          void *context);
     // Sends a request whose reply goes to a receiver's response method (0x00438470); one body serves every receiver.
     template <class Receiver>
     void SendToMember(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
@@ -154,3 +137,27 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     ServiceHubImpl *owner;                        // +0x33D0
     ErrorQueue errors;                            // +0x33D4
 };
+
+template <class Receiver>
+void TransactorImpl::SendRequest(Fesl::TxnPacket *request, Receiver *receiver,
+                                 void (Receiver::*method)(Fesl::TxnPacket *, int), int flags, int timeout)
+{
+    Fesl::MemberCallback callback;
+    callback.receiver = receiver;
+    memset(callback.storage.words, 0, sizeof(callback.storage.words));
+    unsigned words[4];
+    memcpy(words, &method, sizeof(method));
+    words[2] = callback.storage.words[2];
+    words[3] = callback.storage.words[3];
+    callback.dispatch = Fesl::FUN_00431FA0;
+    memcpy(callback.storage.words, words, sizeof(words));
+    SendWithCallback(request, callback, (void *)flags, timeout);
+}
+
+template <class Receiver>
+void TransactorImpl::QueueMemberError(int status, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
+                                      void *context)
+{
+    void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
+    errors.AddNewErrorCase(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
+}
