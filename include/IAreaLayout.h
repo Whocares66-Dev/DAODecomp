@@ -16,6 +16,7 @@
 //   member ends at +0x4A8 and the Math::Vector4f at +0xE0 aligns the class
 //   to 16.
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include "Math/PointUA4f.h"
 #include "Math/Vector3.h"
 #include "ECBase/ECString.h"
@@ -45,14 +46,14 @@ class IAreaLayout
     // slot 2, 0x005D1E00 (ret 8): the room under the point (x, y, z read), else
     // the layout chunk
     virtual IRoomLayout *RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point);
-    virtual IRoomLayout *GetRoomAtIndex(int index);      // slot 3, 0x005CFAC0
-    virtual IRoomLayout *GetRoomById(int id);            // slot 4, 0x005CFAF0
-    virtual IRoomLayout *GetLayoutChunk();               // slot 5 (folded Stub::ReturnZero)
+    virtual IRoomLayout *GetRoomAtIndex(int index);        // slot 3, 0x005CFAC0
+    virtual IRoomLayout *GetRoomById(int id);              // slot 4, 0x005CFAF0
+    virtual IRoomLayout *GetLayoutChunk();                 // slot 5 (folded Stub::ReturnZero)
     virtual bool Load(ECBase::ECString *name, int areaId); // slot 6, 0x005D1290
-    virtual void Clear();                                // slot 7, 0x005CFA40
-    void UnloadRooms();                                  // 0x005C81D0
-    int CountPendingRooms();                             // 0x005C84D0
-    IRoomLayout *FindRoomById(int id);                   // 0x005C8C50
+    virtual void Clear();                                  // slot 7, 0x005CFA40
+    void UnloadRooms();                                    // 0x005C81D0
+    int CountPendingRooms();                               // 0x005C84D0
+    IRoomLayout *FindRoomById(int id);                     // 0x005C8C50
 
     // Load calls these helpers on the layout itself (0x005D13B4..0x005D13D8, 0x005D1767).
     void ReadAtmosphere(Gff4::StructReader *gff);      // 0x005D00B0
@@ -86,7 +87,7 @@ class IAreaLayout
     Math::Vector4f sunlightDirection;             // +0xE0 (movaps in Load
                                                   // 0x005D14E4; (0, 0, 1) here)
     unsigned char sunlightCanBeOccluded;          // +0xF0
-    Math::Vector4f fogColor;                      // +0x100 (1, 1, 1)
+    Pathfinding::Vector4f fogColor;               // +0x100 (1, 1, 1)
     Math::Vector4f fogParameters;                 // +0x110 (500, 0.1, 0): fog max distance, max
                                                   // intensity, min distance (Load)
     AtmosphereSky liveAtmosphere;                 // +0x120 (AtmosphereSky(0) 0x005C9DE1)

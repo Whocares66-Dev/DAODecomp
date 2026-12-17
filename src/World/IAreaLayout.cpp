@@ -504,7 +504,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int areaId)
         if (ReadByteField(reader, Gff4::FieldId::EnvFogEnabled))
         {
             Math::Vector4f tmp;
-            fogColor.v = reader.ReadFloatVector3ById(&tmp, Gff4::FieldId::EnvFogColor, Vector3f())->v;
+            fogColor = *reader.ReadFloatVector3ById(&tmp, Gff4::FieldId::EnvFogColor, Vector3f());
             fogParameters.z = ReadFloatId(reader, Gff4::FieldId::EnvFogMinDistance);
             fogParameters.x = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxDistance);
             fogParameters.y = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxIntensity);
