@@ -12,7 +12,7 @@ declarations precede it in its unit (dev/decl-count-flaky.txt). This tool turns 
     python tools/declcount_probe.py src/Game/Store.cpp 0x007ED830 --remove include/Stub.h:57 --range 0 12
 
 For each insertion point (--at) and each k in --range, k declarations `void ZzDeclProbeN();` are inserted there and the
-unit is checked with tools/daocheck.py (unit copies in build/tmp/declprobe, the unit's folder on the include path).
+unit is checked with tools/daocheck.py (unit copies in build/d, at the unit's own path length; its folder on the include path).
 Insertion points:
     top          before the first line (before every header); in a unit that opens with its project PCH
                  (#include "PCH/<Name>PCH.h" first), right after that line instead: text in front of it turns the
@@ -377,14 +377,21 @@ def main():
     return 0
 
 
+def copy_namer(unit):
+    """(folder, name(n)) for the unit copies. VC8's output for some functions depends on the length of the source
+    file's path, so a copy must sit at a path exactly as long as the unit's own, or the probe reports windows the
+    real unit does not have. The folder is build/d/<two characters>; the name is padded to the unit's length."""
+    tag = "%02x" % (os.getpid() % 256)
+    work = daodb.REPO / "build" / "d" / tag
+    room = len(str(unit)) - len(str(work)) - 1 - len(".cpp")
+    if room < 4:  # a unit path too short to imitate: copies keep their own length (results may differ)
+        print("note: %s is too short a path to imitate; windows may differ from the real unit" % unit, file=sys.stderr)
+        room = 12
+    return work, lambda n: "%04d%s.cpp" % (n, "x" * (room - 4))
+
+
 def run(unit, addr, flags, lines, eol, points, ks, jobs, saved):
-    work = (
-        daodb.REPO
-        / "build"
-        / "tmp"
-        / "declprobe"
-        / ("%s_%d" % (unit.stem, os.getpid()))
-    )
+    work, name = copy_namer(unit)
     work.mkdir(parents=True, exist_ok=True)
     results = {at: {} for at in points}
 
@@ -403,7 +410,7 @@ def run(unit, addr, flags, lines, eol, points, ks, jobs, saved):
         for at in (a for a in points if not HEADER_POINT.match(a)):
             idx = insertion_index(lines, at, addr)
             for k in ks:
-                copy = work / ("%s_%s_%d.cpp" % (unit.stem, at.replace(":", "_"), k))
+                copy = work / name(len(todo))
                 copy.write_bytes(
                     "\n".join(lines[:idx] + probe(k, eol) + lines[idx:]).encode("utf-8")
                 )
@@ -417,7 +424,7 @@ def run(unit, addr, flags, lines, eol, points, ks, jobs, saved):
         # points in a header: the header itself changes, one k at a time
         heads = [a for a in points if HEADER_POINT.match(a)]
         if heads:
-            copy = work / ("%s_base.cpp" % unit.stem)
+            copy = work / name(9999)
             copy.write_bytes("\n".join(lines).encode("utf-8"))
             for at in heads:
                 f, ln = at.rsplit(":", 1)
