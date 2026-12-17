@@ -328,3 +328,7 @@
 # includers' later headers) flipped two ties, both brought back in their own units:
 # 0x004678F0 AddNode  Graphics/MaterialObjectInstance.h included after the GraphicsStructures node headers.
 # 0x00A289C0 TreeInstanceArray::Resize  Renderer/FrameBufferEffects.h right after EC/ModelPlacement.h.
+# 2026-12-17. GraphicsStructures' primitive material names and box tables moved from function-local statics into the
+# unit's plain .data block: with all seven block definitions in front of 0x00557590 BuildPrimitiveBlueprint it
+# differs by its +0xFE load swap; it matches with CreateBoxMesh's two tables and s_frameStamp defined after it, right
+# above CreateBoxMesh (the block keeps the exe's order).

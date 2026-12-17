@@ -61,6 +61,19 @@ float g_primitiveAlpha;
 namespace GraphicsStructures
 {
 
+// The unit's plain .data block, in the exe's order (0x00BF8000..0x00BF8511, continued above CreateBoxMesh): the
+// primitive material names and box tables lie between s_primitivePointSize and s_frameStamp, so they are file-scope,
+// not statics local to their readers.
+int s_primitiveTopologies[7] = {Graphics::PrimitiveTriangleList, Graphics::PrimitiveTriangleStrip,
+                                Graphics::PrimitiveTriangleFan,  Graphics::PrimitiveLineList,
+                                Graphics::PrimitiveLineStrip,    Graphics::PrimitiveLineStrip,
+                                Graphics::PrimitivePointList};
+float s_primitivePointSize = 100.0f;
+wchar_t s_materialNames[8][64] = {L"Primitive_D",     L"Primitive",     L"Primitive_WD",    L"Primitive_W",
+                                  L"PrimitiveText_D", L"PrimitiveText", L"PrimitiveText_D", L"PrimitiveText"};
+unsigned short s_deviceBoxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
+                                         2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+
 // FUNCTION: 0x005557F0
 GraphicsStructuresManager *CreateManager()
 {
@@ -94,9 +107,6 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(const ECBase::ECS
 // FUNCTION: 0x00555860
 const wchar_t *GetPrimitiveMaterial(bool wireframe, bool noDepth, bool text)
 {
-    static wchar_t s_materialNames[8][64] = {L"Primitive_D",     L"Primitive",       L"Primitive_WD",
-                                             L"Primitive_W",     L"PrimitiveText_D", L"PrimitiveText",
-                                             L"PrimitiveText_D", L"PrimitiveText"};
     return s_materialNames[(text != false) * 4 + (wireframe != false) * 2 + (noDepth != false)];
 }
 
@@ -351,8 +361,6 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
 // FUNCTION: 0x00556A40
 Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1)
 {
-    static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
     static float s_corners[8][3] = {
         {corner0[0], corner0[1], corner0[2]}, {corner1[0], corner0[1], corner0[2]},
         {corner0[0], corner1[1], corner0[2]}, {corner0[0], corner0[1], corner1[2]},
@@ -378,10 +386,10 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1)
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(entry);
     Graphics::RenderStream *indexStream = g_primitiveGraphicsDriver->CreateIndexStream(
-        s_boxIndices, sizeof(s_boxIndices), Graphics::UsageWriteOnly, Index16);
+        s_deviceBoxIndices, sizeof(s_deviceBoxIndices), Graphics::UsageWriteOnly, Index16);
     g_primitiveBoxIndexBuffer = indexStream;
     Graphics::Batch *result = g_primitiveGraphicsDriver->CreateIndexedBatch(
-        indexStream, &streams, sizeof(s_boxIndices) / sizeof(s_boxIndices[0]), 0, 0, 0, 0, elements,
+        indexStream, &streams, sizeof(s_deviceBoxIndices) / sizeof(s_deviceBoxIndices[0]), 0, 0, 0, 0, elements,
         sizeof(s_corners) / sizeof(s_corners[0]), 0, false);
     return result;
 }
@@ -862,13 +870,16 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
     return result;
 }
 
+// The rest of the unit's plain .data block: CreateBoxMesh's box and the frame stamp (0x00BF8468..0x00BF8511).
+float s_boxVertices[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                           1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
+                                   2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+unsigned short s_frameStamp = 1; // 0x00BF8510
+
 // FUNCTION: 0x00558AF0
 Multithreading::SynchSafePointer<ObjectBlueprint> CreateBoxMesh()
 {
-    static float s_boxVertices[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                      1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
-    static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
     return CreatePrimitiveMesh(Graphics::PrimitiveTriangleList, s_boxVertices, sizeof(s_boxVertices) / sizeof(Vector3),
                                s_boxIndices, sizeof(s_boxIndices) / sizeof(s_boxIndices[0]));
 }
@@ -992,13 +1003,6 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
     g_primitiveMaterialW = 0;
     g_primitiveDebugScene = font;
 }
-
-unsigned short s_frameStamp = 1; // 0x00BF8510
-int s_primitiveTopologies[7] = {Graphics::PrimitiveTriangleList, Graphics::PrimitiveTriangleStrip,
-                                Graphics::PrimitiveTriangleFan,  Graphics::PrimitiveLineList,
-                                Graphics::PrimitiveLineStrip,    Graphics::PrimitiveLineStrip,
-                                Graphics::PrimitivePointList};
-float s_primitivePointSize = 100.0f;
 
 } // namespace GraphicsStructures
 
