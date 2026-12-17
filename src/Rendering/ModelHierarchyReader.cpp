@@ -1404,7 +1404,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     return node;
 }
 
-static inline void SetClothFlag(int &flags, unsigned mask, bool value)
+static inline void SetClothFlag(unsigned int &flags, unsigned mask, bool value)
 {
     if (value)
         flags |= mask;
@@ -1466,7 +1466,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
     cloth->wakeUpCounter = ReadClothFloat(reader, Gff4::FieldId::MMHClothWakeUpCounter);
     cloth->sleepLinearVelocity = ReadClothFloat(reader, Gff4::FieldId::MMHClothSleepLinearVelocity);
-    int &clothFlags = cloth->flags;
+    unsigned int &clothFlags = cloth->flags;
     SetClothFlag(clothFlags, 0x1, ReadEntryByte(reader, Gff4::FieldId::MMHClothFlagPressure) != 0);
     SetClothFlag(clothFlags, 0x2, ReadEntryByte(reader, Gff4::FieldId::MMHClothFlagStatic) != 0);
     SetClothFlag(clothFlags, 0x4, ReadEntryByte(reader, Gff4::FieldId::MMHClothFlagDisableCollision) != 0);

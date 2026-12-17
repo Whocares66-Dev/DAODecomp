@@ -39,7 +39,7 @@ class ClothDescription
     float sleepLinearVelocity;                       // +0x64
     int collisionGroup;                              // +0x68
     int groupsMaskBits;                              // +0x6C
-    int flags;                                       // +0x70
+    unsigned int flags;                              // +0x70 (NxClothDesc::flags, NX_CLF_*)
     int unk74;                                       // +0x74
     bool windEnabled;                                // +0x78
     int windSpace;                                   // +0x7C
