@@ -448,11 +448,7 @@ void Equipment::SaveSchema(Gff4::Template *builder, Gff4::RootedFile *itemListFi
     ItemLocation::AddItemListToSchema(builder, itemListField, Gff4::FieldId::SavegameEquipmentItems);
 }
 
-// FUNCTION: 0x00798410
-SlotItemLocation::SlotItemLocation(const SlotItemLocation &source)
-    : ItemLocation(source), slots(source.slots), noSlot(source.noSlot)
-{
-}
+// FUNCTION: 0x00798410 SlotItemLocation::SlotItemLocation(const SlotItemLocation &)
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool SlotItemLocation::vf1C()
