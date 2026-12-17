@@ -457,7 +457,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     static float s_zoomEaseMaxSpeed = 2.0f;
     static float s_zoomEaseAcceleration = 20.0f;
     Math::Vector4f targetSpherical(record->farSpherical.x, 0.0f, record->farSpherical.z);
-    Math::Vector4f position(rawPosition.x, rawPosition.y, rawPosition.z);
+    Pathfinding::Vector4f position(rawPosition);
     Math::Vector4f centre = GetBehaviourCentre(record);
     Math::Vector4f delta;
     OrbitDisplacement(delta, position, centre);
@@ -895,9 +895,9 @@ CameraRig::CameraRig()
     pitchMin = s_defaultLimits[1];
     unk10 = s_defaultLimits[2];
     unk14 = s_defaultLimits[3];
-    _mm_store_ps(&finalPosition.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
-    _mm_store_ps(&rawPosition.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
-    _mm_store_ps(&unk60.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
+    finalPosition = Math::Vector4f(0.0f, 0.0f, 0.0f);
+    rawPosition = Math::Vector4f(0.0f, 0.0f, 0.0f);
+    unk60 = Math::Vector4f(0.0f, 0.0f, 0.0f);
     orientation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
     float fov = 60.0f;
     trailing = 0;

@@ -105,7 +105,7 @@ class CameraRig
     float pitchRate;                     // +0x48
     float orbitFarRadius;                // +0x4C
     float pitchKept;                     // +0x50
-    Math::Vector4f unk60;                // +0x60
+    Pathfinding::Vector4f unk60;         // +0x60
     Pathfinding::Vector4f finalPosition; // +0x70
     Pathfinding::Vector4f rawPosition;   // +0x80
     Quaternion orientation;              // +0x90
