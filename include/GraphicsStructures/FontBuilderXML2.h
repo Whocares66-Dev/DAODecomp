@@ -21,7 +21,7 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     virtual void CharacterData(const wchar_t *text, int count);
     virtual void ReadAttributes(const wchar_t **attrs);
     virtual void *TakeResult();
-    FontBuilderXML2(XMLParser2::IXMLParser *xmlParser, void *sink);
+    FontBuilderXML2(XMLParser2::IXMLParser *xmlParser, Font *font);
 
     Font *font;
     ECBase::ECDynArray<ECBase::ECString> items;

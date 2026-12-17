@@ -85,8 +85,8 @@ GraphicsStructures::FontBuilderXML2::~FontBuilderXML2()
 // From
 // src/Rendering/0x0055D450_GraphicsStructures_FontBuilderXML2_FontBuilderXML2.cpp
 // FUNCTION: 0x0055D450
-GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xmlParser, void *sink)
-    : font(static_cast<Font *>(sink)), items(0)
+GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xmlParser, Font *font)
+    : font(font), items(0)
 {
     resultReady = false;
     characterBuffer = 0;
