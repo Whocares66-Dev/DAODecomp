@@ -73,11 +73,6 @@ static inline FBRenderTargetResource *AsRenderTarget(FrameBufferResource *resour
     return 0;
 }
 
-static inline int BackbufferIndex(const FrameBufferResource *resource)
-{
-    return static_cast<const FBBackbufferResource *>(resource)->sizeClass;
-}
-
 static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 {
     switch (r->kind)
@@ -85,7 +80,7 @@ static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
     case FrameBufferResource::KindRenderTarget:
         return r;
     case FrameBufferResource::KindBackbuffer: {
-        int index = BackbufferIndex(r);
+        int index = static_cast<const FBBackbufferResource *>(r)->sizeClass;
         return GetPreallocatedResource(index);
     }
     default:
@@ -1669,7 +1664,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         case FrameBufferResource::KindRenderTarget:
             return BindTargetToFilter(filter, AsRenderTarget(resource), lhs);
         case FrameBufferResource::KindBackbuffer: {
-            int index = BackbufferIndex(resource);
+            int index = static_cast<const FBBackbufferResource *>(resource)->sizeClass;
             return BindTargetToFilter(filter, GetPreallocatedResource(index), lhs);
         }
         default:
@@ -1713,7 +1708,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         target = AsRenderTarget(resource);
         break;
     case FrameBufferResource::KindBackbuffer: {
-        int index = BackbufferIndex(resource);
+        int index = static_cast<const FBBackbufferResource *>(resource)->sizeClass;
         target = GetPreallocatedResource(index);
         break;
     }
@@ -1862,7 +1857,7 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
                 return false;
             if (resource && resource->kind == FrameBufferResource::KindBackbuffer)
             {
-                slot = BackbufferIndex(resource);
+                slot = static_cast<const FBBackbufferResource *>(resource)->sizeClass;
                 state = AfterSlot;
             }
             else
