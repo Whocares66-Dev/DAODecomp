@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
@@ -9,14 +10,14 @@ class PlayerSteering
 {
   public:
     CCCreature *creature;
-    Math::Vector4f direction;
+    Pathfinding::Vector4f direction;
     float magnitude;
     unsigned char reverse, changed;
     float unk28;
     int pad2C;
     float cameraYaw, heading, facing;
     unsigned char unk3C, unk3D, cameraTurning;
-    Math::Vector4f lastMovePoint;
+    Pathfinding::Vector4f lastMovePoint;
     unsigned int lastMoveTick;
     PlayerSteering(CCCreature *c);
     ~PlayerSteering(); // 0x005BDCF0

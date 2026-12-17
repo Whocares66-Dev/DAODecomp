@@ -242,9 +242,9 @@ void PlayerSteering::UpdateDirection(float dt)
         vec.v = Vector3::Normalized(&normalized, &vec)->v;
     }
     LimitTurnRate(&vec, dt);
-    changed |= (reverse != 0) | Vector3::NotEquals(&vec, &direction);
+    changed |= (reverse != 0) | Vector3::NotEquals<Math::Vector4f>(&vec, &direction);
     changed |= (mag != magnitude);
-    _mm_store_ps(&direction.x, vec.v);
+    direction = vec;
     magnitude = mag;
     reverse = false;
     if (GameModeExplore::s_steeringReset != 0)
@@ -325,7 +325,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
             }
         }
         lastMoveTick = now;
-        lastMovePoint.v = position->v;
+        lastMovePoint = *position;
     }
     return true;
 }
