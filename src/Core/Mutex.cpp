@@ -4,7 +4,7 @@
 // FUNCTION: 0x004CB280
 Multithreading::Mutex::Mutex(bool recursive, int unused)
 {
-    if (InitializeCriticalSectionAndSpinCount((LPCRITICAL_SECTION)this, 100))
+    if (InitializeCriticalSectionAndSpinCount(&criticalSection, 100))
     {
         this->recursive = recursive;
         this->lockCount = 0;
@@ -14,17 +14,17 @@ Multithreading::Mutex::Mutex(bool recursive, int unused)
 // FUNCTION: 0x004CB2B0
 bool Multithreading::Mutex::Lock(int timeout)
 {
-    if (TryEnterCriticalSection((LPCRITICAL_SECTION)this) == 0)
+    if (TryEnterCriticalSection(&criticalSection) == 0)
     {
         if (timeout != -1)
         {
             return false;
         }
-        EnterCriticalSection((LPCRITICAL_SECTION)this);
+        EnterCriticalSection(&criticalSection);
     }
     if (recursive == 0 && lockCount > 0)
     {
-        LeaveCriticalSection((LPCRITICAL_SECTION)this);
+        LeaveCriticalSection(&criticalSection);
         return false;
     }
     lockCount = lockCount + 1;
@@ -35,7 +35,7 @@ bool Multithreading::Mutex::Lock(int timeout)
 bool Multithreading::Mutex::Unlock()
 {
     lockCount = lockCount - 1;
-    LeaveCriticalSection((LPCRITICAL_SECTION)this);
+    LeaveCriticalSection(&criticalSection);
     return true;
 }
 
@@ -46,7 +46,7 @@ Multithreading::Mutex::~Mutex()
     {
         Unlock();
     }
-    DeleteCriticalSection((LPCRITICAL_SECTION)this);
+    DeleteCriticalSection(&criticalSection);
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)
