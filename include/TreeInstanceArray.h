@@ -18,5 +18,5 @@ class TreeInstanceArray
                                    // 0x00A28D50 writes past the end
 
     TreeInstance *data; // +0x0
-    int count;          // +0x4
+    unsigned int count; // +0x4
 };

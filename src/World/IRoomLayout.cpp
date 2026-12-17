@@ -209,8 +209,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
             for (unsigned int i = 0; i < n; ++i)
             {
                 Gff4::StructReader elem = list.GetStructElement(i);
-                TreeInstance &tree =
-                    i >= static_cast<unsigned int>(arr->count) ? TreeInstanceArray::s_default : arr->data[i];
+                TreeInstance &tree = i >= arr->count ? TreeInstanceArray::s_default : arr->data[i];
                 Gff4::Field *idField = FindField(elem, Gff4::FieldId::EnvAreaTreecontrollerID);
                 tree.id = elem.ReadDword(idField, &idDefault);
 
