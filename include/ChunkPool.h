@@ -21,7 +21,7 @@ template <class T> class ChunkPool
     ChunkPool(unsigned int count);
     ~ChunkPool();
     bool Grow(unsigned int count);
-    __declspec(noalias) void Release(T **value);
+    void Release(T **value);
     void ReleaseQueue(Core::ListQueue<T *> *queue);
     void ReleaseAll();
     T *Acquire();

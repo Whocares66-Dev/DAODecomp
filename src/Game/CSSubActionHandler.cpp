@@ -59,7 +59,6 @@ typedef ECBase::ECDynArray<CCCreature *> CreatureList;
 extern template CCCreature *&CreatureList::operator[](unsigned int); // CCParty.cpp, 0x0062F560
 // CCObjectCommandQueue.cpp owns the pool operations used here.
 extern template bool ChunkPool<SubAction>::Grow(unsigned int);
-extern template void ChunkPool<SubAction>::Release(SubAction **);
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 

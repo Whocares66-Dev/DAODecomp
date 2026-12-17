@@ -37,7 +37,6 @@ extern template bool ChunkPool<Command>::Grow(unsigned int);
 extern template Command *ChunkPool<Command>::AcquireAndInit();
 // CCObjectCommandQueue.cpp instantiates the subaction pool operations.
 extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
-extern template void ChunkPool<SubAction>::Release(SubAction **);
 
 extern CRules *g_rules;
 
