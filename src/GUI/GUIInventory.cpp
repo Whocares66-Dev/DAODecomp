@@ -653,15 +653,7 @@ void GUI::GUIInventory::RegisterClass()
 // FUNCTION: 0x00732640 MessageFactoryRegistry::RegisterText<ClearNewlyAcquiredFlagMessage>
 // FUNCTION: 0x00732700 MessageFactoryRegistry::RegisterText<SetBackpackSortMessage>
 
-// FUNCTION: 0x007327C0
-GUI::GUIInventory::GUIInventory(const GUIInventory &other)
-    : GUIScene(other), paperdoll(other.paperdoll), n0C4(other.n0C4), n110(other.n110), n15C(other.n15C),
-      n1A8(other.n1A8), activeFilterKey(other.activeFilterKey), heroSelected(other.heroSelected),
-      backpackView(other.backpackView), plotItems(other.plotItems), containerView(other.containerView),
-      isContainer(other.isContainer), containerHasPlotItems(other.containerHasPlotItems),
-      canAddItemsToContainer(other.canAddItemsToContainer)
-{
-}
+// FUNCTION: 0x007327C0 GUI::GUIInventory::GUIInventory(const GUI::GUIInventory &)
 
 // FUNCTION: 0x00732970
 SmartData::SmartObject *GUI::GUIInventory::Clone()

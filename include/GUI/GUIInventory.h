@@ -41,7 +41,6 @@ class GUIInventory : public GUI::GUIScene
     virtual ~GUIInventory();                     // override slot 4, 0x007321B0
     virtual void OnShow();                       // override slot 5, 0x00731280
     virtual void Close();                        // override slot 6, 0x007315E0
-    GUIInventory(const GUIInventory &other);     // 0x007327C0
     GUIInventory();                              // 0x007329E0
     void UpdatePaperdoll(float dt);
     // Close and the equipment update test g_onlineFeatures.isLoggedIn (0x00C23A75 is that byte of the object)
@@ -55,7 +54,6 @@ class GUIInventory : public GUI::GUIScene
     SmartData::TokenStringNotifier n1A8; // +0x1A8
     int activeFilterKey;                 // +0x1F4
     unsigned char heroSelected;          // +0x1F8
-    char pad_01F9[0x3];                  // +0x1F9 nothing proves a field here
     SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>
         backpackView; // +0x1FC (copy constructor 0x007327C0; OnShow 0x00731280
                       // Get/Set)
