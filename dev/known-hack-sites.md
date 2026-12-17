@@ -244,6 +244,9 @@ Engine list members:
 - CCCreature.cpp `noinline pair()` (Command / SubAction / multiset): GetMoveToLocationTarget, TurnToAngle, SteerDrive,
   MoveToLocation, OnGroupChanged, UpdatePerception, FindPerceptionNewcomers, UpdateAbilityEffectStatus change by 100
   to 400 bytes each; `noinline _Tree::clear` likewise.
+  Without the three `pair()` instantiations (sizes against the exe): GetMoveToLocationTarget 173/167, SteerDrive 351/335,
+  TurnToAngle 304/301, MoveToLocation 314/295, DefaultSet<unsigned long>::Erase 120/110, OnGroupChanged 519/503,
+  QueuePerceivedOfGroup 220/204, UpdatePerception 880/875; the call sits at weight 1/2 in GetMoveToLocationTarget.
 - CCCreatureStats.cpp `noinline pair()` and `list::push_back` (CooldownEntry): RemoveQueuedAbilityCommands,
   RefreshQueuedAbilities, CooldownManager::Find / Tick / `~` / FindOrCreate change by 41 to 328 bytes.
 
@@ -268,7 +271,8 @@ Not explained:
   `ret 8` with eax still zero. Without the barrier the a == 1 miss jumps into the a == 4 test (35 / 92 bytes against
   95). Early returns, a switch with returns, a switch on r, a flat else-if chain: no. `else r = 0;`,
   `else return 0;` and `else return r;` give the `ret` with an `xor eax,eax` in front (97 bytes); `return r;` after the
-  inner test: 92.
+  inner test: 92. A `r`-less form with plain `return a` / `return b` / `return 1` / `return 0` (the form of the
+  decompiler listing) and the same nested as a `switch (a)`: 104 to 108 bytes.
 - CCCreature.cpp GetSwingResults 0x006A40D0 barrier: 148 / 190 bytes against 194 (jump threading into the
   `cmp esi,4` branch). Early `return false`, nested return, one combined condition, a `bool any`: 17 to 148.
 - CCCreature.cpp IsWithinCombatApproachRange 0x006A8380, `_ReadBarrier` before the facing subtraction (4 bytes, xmm0 /
@@ -286,7 +290,8 @@ Not explained:
 - CCCreature.cpp RefreshMeleeRing 0x006AC510, `static_cast<MeleeRing *volatile &>(ring)`, `FixedArray<Place *>
   *__restrict placesPtr` and `StoreCornerAndGetPlace` (`static inline`): 8 bytes (the bounds `cmp` moves after the
   corner copy). Store before indexing, `places[i]` reference first, conditional reference: 13 to 27 bytes.
-- CCCreature.cpp OnGroupChanged 0x006B8250, barrier after the `isHostile.Set` loop head: 47 bytes.
+- CCCreature.cpp OnGroupChanged 0x006B8250, barrier after the `isHostile.Set` loop head: 47 bytes (without it
+  `this` takes edi and the cached `groupHostility` ebx, the exe has ebx and edi).
 - CCCreature.cpp FindPerceptionNewcomers 0x006B8540, volatile read of `other->position.x`, `volatile
   normalRangeSquared` and the `query` / `tracking` / `sight` structs: 4 / 876 bytes. Room id read after x, room id
   inline, SetXYZ for `to`: 13 to 344 bytes; `to` / `from` as plain locals in either order: 650 bytes.
@@ -300,7 +305,6 @@ Not explained:
   bytes without). `ItemProperty property(propertyId)`, `static_cast<int>`, `AddPerceived(other, status != 0)`: no.
 - CCCreature.cpp BuildFootDownSoundKey 0x006AAAA0, `(char *)this + footstepSoundMaterial`: 8 bytes (the material loads
   into ecx, not eax); `key[2] = footstepSoundMaterial` does not help.
-- CCCreature.cpp IsStillPerceived 0x006A8D60, `goto failed` chain: 221 bytes with plain returns.
 - CCCreatureStats.cpp UpdateQuickbarUsable 0x0071D4A0, two barriers around `bar.entries.size() - 1`: the exe forms the
   active quickbar's address with its own `lea eax,[eax+ecx*4+0x14c]`, reads the size through it (`mov ecx,[eax+8]`),
   loads the cursor and subtracts with `add ecx,-1`. Without the barriers the address folds into the size load, the
