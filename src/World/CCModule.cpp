@@ -101,7 +101,7 @@ extern const unsigned char kObjectTypeModule;
 
 extern const unsigned char kObjectTypeWaypoint;
 
-extern const bool DAT_00B59409;
+extern const bool kGameObjectArraySuccess;
 
 extern const unsigned int kReadPriorityMedium;
 
@@ -554,7 +554,7 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
         if (!objects)
             objects = g_clientExoApp->objectArray;
         CGameObject *object;
-        if (objects->GetGameObject(tagIndex[index].objectId, &object) == DAT_00B59409 &&
+        if (objects->GetGameObject(tagIndex[index].objectId, &object) == kGameObjectArraySuccess &&
             objectType == object->objectType)
         {
             if (!remaining)

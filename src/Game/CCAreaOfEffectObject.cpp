@@ -28,12 +28,12 @@
 #include "SaveSchema.h"
 
 extern const int kInvalidObjectId;
-extern const bool DAT_00B59409;
+extern const bool kGameObjectArraySuccess;
 extern CRules *g_rules;
 
 static inline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int id, CGameObject *&raw)
 {
-    if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
+    if (objects->GetGameObject(id, &raw) == kGameObjectArraySuccess && raw)
         return raw->GetCreature();
     return 0;
 }
@@ -466,7 +466,7 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
     if (this->attachedToId != kInvalidObjectId)
     {
         CGameObjectArray *objects = g_clientExoApp->objectArray;
-        if (objects->GetGameObject(this->attachedToId, &obj) == DAT_00B59409)
+        if (objects->GetGameObject(this->attachedToId, &obj) == kGameObjectArraySuccess)
         {
             CCCreature *p = obj->GetCreature();
             if (p != 0)
@@ -529,7 +529,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
     for (unsigned int i = start; i < list.size(); ++i)
     {
         CGameObject *object;
-        if (objects->GetGameObject(list[i], &object) == DAT_00B59409 && object->AsObject() &&
+        if (objects->GetGameObject(list[i], &object) == kGameObjectArraySuccess && object->AsObject() &&
             object->AsObject()->IsActive() && !object->AsObject()->ForScript_IsDead())
         {
             if (object->objectType == 6)

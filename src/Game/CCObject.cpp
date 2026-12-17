@@ -91,7 +91,7 @@ extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
-extern const bool DAT_00B59409;
+extern const bool kGameObjectArraySuccess;
 extern const int kInvalidObjectId;
 extern const int g_invalidTeamId;
 extern const unsigned char kObjectTypeVisualEffect;
@@ -1635,7 +1635,7 @@ int CCObject::FindNearestByTag(const ECBase::ECString *tag, unsigned char includ
     {
         CGameObject *pointer;
         CGameObjectArray *objects = g_clientExoApp->objectArray;
-        if (objects->GetGameObject(id, &pointer) != DAT_00B59409)
+        if (objects->GetGameObject(id, &pointer) != kGameObjectArraySuccess)
         {
             result = area->GetNextObjectId(&id);
             continue;

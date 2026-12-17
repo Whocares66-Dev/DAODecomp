@@ -192,7 +192,7 @@ extern template void std::vector<int>::push_back(const int &);
 // CreatePhysicsController's s_minHeight/s_minRadius, 0x00B0F2A4 is Math::EPSILON). External linkage keeps
 // the non-COMDAT .rdata block intact.
 extern const float g_lineOfSightEyeHeight = 1.8f;         // 0x00B0F264
-extern const float DAT_00B0F268 = 1.0f;                   // 0x00B0F268
+extern const float kCreatureReachDistance = 1.0f;         // 0x00B0F268
 const float CCCreature::s_wieldBodyOverlayWeight = 0.05f; // 0x00B0F26C
 extern const float kCreatureExtentStep = 0.1f;            // 0x00B0F270
 extern const float DAT_00B0F274 = -9.81f;                 // 0x00B0F274 (CCCreature::UpdateController::s_gravity)

@@ -25,7 +25,8 @@ extern const unsigned char kObjectTypeParty = 0x10;
 extern const unsigned char kObjectTypeMapPatch = 0x11;
 extern const unsigned char kObjectTypeVisualEffect = 0x12;
 extern const unsigned char kObjectTypeMap = 0x13;
-extern const bool DAT_00B59409 = false;
+// CGameObjectArray::GetGameObject's result when the id finds an object.
+extern const bool kGameObjectArraySuccess = false;
 extern const int kInvalidObjectId = -1;
 
 // FUNCTION: 0x00A57F70

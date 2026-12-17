@@ -1374,7 +1374,7 @@ int CSCommandHandler::GetMovementMode(CCCreature *creature, unsigned int command
     return mode;
 }
 
-extern const float DAT_00B0F268;
+extern const float kCreatureReachDistance;
 
 static inline float AppearanceRadius(const CCCreature *creature)
 {
@@ -1417,8 +1417,8 @@ int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
     if (radius == 0.0f)
     {
         float space = AppearanceRadius(creature);
-        float distance =
-            static_cast<float>(3.0 > space + DAT_00B0F268 ? 3.0 : AppearanceRadius(creature) + DAT_00B0F268);
+        float distance = static_cast<float>(
+            3.0 > space + kCreatureReachDistance ? 3.0 : AppearanceRadius(creature) + kCreatureReachDistance);
         action->SetFloat(0, distance);
         int mode = GetMovementMode(creature, command->type);
         action->SetInteger(2, mode);

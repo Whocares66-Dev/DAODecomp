@@ -178,7 +178,7 @@ extern CRules *g_rules;
 
 extern LodManager g_lodManager;
 
-extern const float DAT_00B0F268;
+extern const float kCreatureReachDistance;
 
 extern const unsigned char kObjectTypePlaceable;
 
@@ -227,7 +227,7 @@ __forceinline bool CheckReach(const Math::Vector4f &origin, PositionReference cr
     const __m128 center = _mm_load_ps(&origin.x);
     const __m128 toCreature = _mm_sub_ps(_mm_load_ps(&target.x), center);
     const float creatureDistance = Length3(toCreature);
-    const bool withinReach = creatureDistance <= DAT_00B0F268;
+    const bool withinReach = creatureDistance <= kCreatureReachDistance;
 
     const Math::Vector4f &point = requestedPosition.value;
     const __m128 toPoint = _mm_sub_ps(_mm_load_ps(&point.x), center);

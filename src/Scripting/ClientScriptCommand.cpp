@@ -304,7 +304,7 @@ extern CRules *g_rules;
 
 CVirtualMachine *g_VirtualMachine;
 
-extern const bool DAT_00B59409;
+extern const bool kGameObjectArraySuccess;
 
 extern const unsigned char kObjectTypeCreature;
 
@@ -2774,7 +2774,7 @@ int CClientVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int)
         CGameObjectArray *objects = g_clientExoApp->objectArray;
         bool ok = objects->GetGameObject(objId, &gameObj);
         CCCreature *body;
-        if (ok == DAT_00B59409 && (body = gameObj->GetCreature()) != 0)
+        if (ok == kGameObjectArraySuccess && (body = gameObj->GetCreature()) != 0)
         {
             SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attr = &body->equipment;
             if (attr->Get() && weaponSet < attr->Get()->GetSetCount() && weaponSet >= 0)

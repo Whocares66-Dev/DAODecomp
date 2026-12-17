@@ -1201,7 +1201,7 @@ extern const unsigned char kObjectTypeStore;
 
 extern const int g_invalidTeamId;
 
-extern const bool DAT_00B59409;
+extern const bool kGameObjectArraySuccess;
 
 extern int g_timeBeforeDecay;
 
@@ -7488,7 +7488,7 @@ int CVirtualMachineCommands::EFFECT(int, int)
     CGameObject *obj;
     CGameObjectArray *arr = g_clientExoApp->objectArray;
     bool ok = arr->GetGameObject(selfId, &obj);
-    if (ok == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
+    if (ok == kGameObjectArraySuccess && obj != 0)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Effect, effect) == 0)
         return Scripting::VMError::StackOverflow;
@@ -10171,7 +10171,7 @@ int CVirtualMachineCommands::EFFECTDAMAGE(int, int)
     effect->SetInteger(2, c);
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     bool found = objects->GetGameObject(selfId, &obj);
-    if ((found == DAT_00B59409) && obj != 0) // DAT_00B59409 = 0 (success)
+    if ((found == kGameObjectArraySuccess) && obj != 0)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Effect, effect) == 0)
         return Scripting::VMError::StackOverflow;
@@ -10207,7 +10207,7 @@ int CVirtualMachineCommands::EFFECTIMPACT(int, int)
     effect->SetInteger(2, i2);
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     bool bVar = objects->GetGameObject(selfId, &found);
-    if (bVar == DAT_00B59409 && found != 0) // DAT_00B59409 = 0 (success)
+    if (bVar == kGameObjectArraySuccess && found != 0)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (!g_pVirtualMachine->StackPushEngineStructure(StructureKind::Effect, effect))
         return Scripting::VMError::StackOverflow;
@@ -10260,7 +10260,7 @@ int CVirtualMachineCommands::EffectModifyProperty(int kind, int unused)
     }
 
     CGameObjectArray *arr = g_clientExoApp->objectArray;
-    if (arr->GetGameObject(selfId, &obj) == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
+    if (arr->GetGameObject(selfId, &obj) == kGameObjectArraySuccess && obj != 0)
         CGameEffect::SetCreatorFromObjectId(e, selfId);
 
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Effect, e) == 0)
@@ -12986,7 +12986,7 @@ int CVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int argc)
     int result = kInvalidObjectId;
     bool ok = objects->GetGameObject(objId, &gameObj);
     CCCreature *body;
-    if (ok == DAT_00B59409 && (body = gameObj->GetCreature()) != 0 && body->equipment.Get() != 0)
+    if (ok == kGameObjectArraySuccess && (body = gameObj->GetCreature()) != 0 && body->equipment.Get() != 0)
     {
         CCItem *item = 0;
         if (type == ScriptConst::INVENTORY_SLOT_MAIN)
@@ -13702,7 +13702,7 @@ int CVirtualMachineCommands::ApplyOrRemoveEffectModifyProperty(int flag, int)
         CGameObject *obj = 0;
         CGameObjectArray *objs = g_clientExoApp->objectArray;
         bool ok = objs->GetGameObject(selfId, &obj);
-        if (ok == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
+        if (ok == kGameObjectArraySuccess && obj != 0)
         {
             CCCreature *o = obj->GetCreature();
             if (o != 0)
