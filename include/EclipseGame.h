@@ -150,7 +150,6 @@ class EclipseGame
     unsigned char unkCC;               // +0xCC
     unsigned char exitRequested;       // +0xCD: 0x0040DD97 cleared; RequestExit sets it
     unsigned char applyGammaPending;   // +0xCE: 0x0040DD9D set to 1
-    unsigned char unkCF;               // +0xCF
     unsigned int tickCount;            // +0xD0: 0x0040DF48 GetTickCount
     ECBase::ECString writeDirectory;   // +0xD4: 0x0040DDA4; the writedir option
     ECBase::ECString autoLoginModule;  // +0xF0, command-line autologin value
@@ -181,18 +180,18 @@ class EclipseGame
     bool singleCore;                     // +0x1F4: 0x00410E18 in Run
     ECBase::ECDynArray<Graphics::IBaseObject *> queuedSceneObjects; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects
                                                                     // 0x00410F00 deletes its elements)
-    unsigned char disableCutscenes;         // +0x208: 0x00404462 in InitializeGame
-    unsigned char disableIntroMovies;       // +0x209: 0x0040447B in InitializeGame
-    unsigned char stfu;                     // +0x20A: 0x0040445B in InitializeGame
-    bool pausedForPendingChunks;            // +0x20B: set while paused for pending chunks
-    unsigned char unk20C;                   // +0x20C
-    unsigned char unk20D;                   // +0x20D
-    unsigned char unk20E;                   // +0x20E
-    unsigned char unk20F;                   // +0x20F
-    int screenWidth;                        // +0x210
-    int screenHeight;                       // +0x214
-    ECBase::ECString voLanguage;            // +0x218: 0x0040DECC
-    ECBase::ECString locale;                // +0x234: 0x0040DEE1
+    unsigned char disableCutscenes;                                 // +0x208: 0x00404462 in InitializeGame
+    unsigned char disableIntroMovies;                               // +0x209: 0x0040447B in InitializeGame
+    unsigned char stfu;                                             // +0x20A: 0x0040445B in InitializeGame
+    bool pausedForPendingChunks;                                    // +0x20B: set while paused for pending chunks
+    unsigned char unk20C;                                           // +0x20C
+    unsigned char unk20D;                                           // +0x20D
+    unsigned char unk20E;                                           // +0x20E
+    unsigned char unk20F;                                           // +0x20F
+    int screenWidth;                                                // +0x210
+    int screenHeight;                                               // +0x214
+    ECBase::ECString voLanguage;                                    // +0x218: 0x0040DECC
+    ECBase::ECString locale;                                        // +0x234: 0x0040DEE1
     unsigned char hideGui;                  // +0x250: 0x00404DE9 in ProcessCommandLineOption (capturemovie)
     unsigned char startupCutsceneRequested; // +0x251: 0x00404ED3 in ProcessCommandLineOption (runcutscene)
     float captureFrameRate;                 // +0x254: 0x0040DEEE
