@@ -31,7 +31,7 @@ class EffectsHolder
     virtual unsigned int GetDefaultEffectFlags();
 
     EffectsManager *GetEffectsManager(); // 0x0079F480
-    static bool TryStartEffectAnimation(EffectsHolder *, CGameEffect *);
+    static bool TryStartEffectAnimation(SEffectsHolder *, CGameEffect *);
     unsigned int GetTopEffectAnimation();
     int GetTopEffectAnimationPriority();
     bool HasSimulateDeath(bool);

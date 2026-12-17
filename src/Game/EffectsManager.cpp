@@ -125,7 +125,7 @@ EffectsManager::~EffectsManager()
 }
 
 // FUNCTION: 0x0079F180
-bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *effect)
+bool EffectsHolder::TryStartEffectAnimation(SEffectsHolder *holder, CGameEffect *effect)
 {
     bool result = false;
     EffectList *list = holder->vf04();
@@ -135,7 +135,7 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
         if (!top || top->GetAnimationPriority() <= effect->GetAnimationPriority())
         {
             if (effect->IsSync())
-                result = static_cast<SEffectsHolder *>(holder)->IsNotDeathblowing();
+                result = holder->IsNotDeathblowing();
         }
     }
     return result;
