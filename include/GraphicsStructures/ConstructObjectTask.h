@@ -20,7 +20,7 @@ class ConstructObjectTask : public ConstructTask
     void Reset(Multithreading::Event *event, const ObjectParams *params, int limit, int pool);          // 0x00577520
     ConstructObjectTask();                                                                              // 0x00578200
     ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name, const ECBase::ECString *objectName,
-                        int limit, int pool, int objectId, int detailParam, int groupsMask,
+                        int limit, int pool, int objectId, int actorObjectId, int groupsMask,
                         const ECBase::ECString *replaceNode, const ECBase::ECString *variant); // 0x00578260
 
     Multithreading::Event *completionEvent; // +0x1C

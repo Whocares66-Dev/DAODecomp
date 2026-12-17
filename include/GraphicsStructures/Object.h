@@ -108,7 +108,8 @@ class Object : public Graphics::IAnimatable,
     // 0x0054F990 (ret 0x14): the name is copied to modelName, a/b/groupsMask
     // stored at +0x30/+0x34/+0x38; a set flag marks flags bit 4, else the object
     // registers with GraphicsStructuresManager (slot 8, its IBaseObject)
-    Object(const ECBase::ECString &name, unsigned int a, unsigned int b, unsigned int groupsMask, bool flag);
+    Object(const ECBase::ECString &name, unsigned int objectId, unsigned int actorObjectId, unsigned int groupsMask,
+           bool flag);
     virtual ~Object(); // slot  0, 0x0054F230
     // IAnimatable (this at +0): slots 1-40, then Object's own slots 41-63 of the
     // primary table 0x00AF85DC

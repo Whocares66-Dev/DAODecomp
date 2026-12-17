@@ -81,19 +81,21 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     // footprint slot
     virtual void GetMemoryFootprint(int *total, int *other);
     virtual Graphics::IBaseObject *CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2,
-                                                        int a, int b, int c, ECBase::ECString *name3,
+                                                        int objectId, int actorObjectId, int groupsMask,
+                                                        ECBase::ECString *replaceNode,
                                                         ECBase::ECString *variant); // slot 2, 0x005784A0 (ret 0x1C)
     virtual Graphics::IBaseObject *CreateObject(ObjectParams *objectParams);        // slot 3, 0x00578340 (ret 4)
     virtual Graphics::IBaseObject *CreateObjectDirect(
-        const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
-        ECBase::ECString *replaceNode, ECBase::ECString *variant,
+        const ECBase::ECString *name, const ECBase::ECString *objectName, int limit, int pool, int objectId,
+        int actorObjectId, int groupsMask, ECBase::ECString *replaceNode, ECBase::ECString *variant,
         ECBase::ECDynArray<MeshLightmapRecord> *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
-    virtual Graphics::IBaseObject *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2,
-                                                     Graphics::IBaseObject *a3, int a4, int a5,
-                                                     int a6); // slot 5, 0x005733C0 (ret 0x18)
+    virtual Graphics::IBaseObject *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *effectName,
+                                                     Graphics::IBaseObject *target, int objectId, int actorObjectId,
+                                                     int groupsMask); // slot 5, 0x005733C0 (ret 0x18)
     virtual Graphics::IBaseObject *CreateCrustObjectDirect(ECBase::ECString *name, ECBase::ECString *effectName,
-                                                           Graphics::IBaseObject *target, int a4, int pool, int w1,
-                                                           int w2, int w3); // slot 6, 0x00579EB0 (ret 0x20)
+                                                           Graphics::IBaseObject *target, int limit, int pool,
+                                                           int objectId, int actorObjectId,
+                                                           int groupsMask); // slot 6, 0x00579EB0 (ret 0x20)
     virtual Graphics::IBaseObject *CreatePolygonObject(const Vector3f *points, unsigned int count, Math::Vector4f *a,
                                                        Math::Vector4f *b); // slot 7, 0x005785B0 (ret 0x10)
     virtual void RegisterObject(
@@ -102,20 +104,21 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                                                        // mutex, RemoveValue on +0x78
     virtual Graphics::IBaseObject *FindByName(ECBase::ECString *name); // slot 10, 0x005738F0: walks +0x78
                                                                        // comparing names with EqualsNoCase
-    virtual Graphics::IBaseObject *CreateMergeObject(ECBase::ECDynArray<ECBase::ECString> *a,
-                                                     const ECBase::ECString &name, int c, int d,
-                                                     int e); // slot 11, 0x005771B0 (ret 0x14): the second argument is
-                                                             // read as a string (ConstructMergeObjectTask::Reset);
-                                                             // GUI::ComposeMorphTask::ReloadPartModel 0x00800749 passes
-                                                             // an ECString built from L"" (0x004C2480) and destroyed
-                                                             // after the call (0x004C0DB0)
+    virtual Graphics::IBaseObject *CreateMergeObject(
+        ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString &objectName, int objectId,
+        int actorObjectId,
+        int groupsMask); // slot 11, 0x005771B0 (ret 0x14): the second argument is
+                         // read as a string (ConstructMergeObjectTask::Reset);
+                         // GUI::ComposeMorphTask::ReloadPartModel 0x00800749 passes
+                         // an ECString built from L"" (0x004C2480) and destroyed
+                         // after the call (0x004C0DB0)
     virtual Graphics::IBaseObject *CreateMergeObjectDirect(ECBase::ECDynArray<ECBase::ECString> *partNames,
-                                                           const ECBase::ECString *objectName, int a3, int pool, int w1,
-                                                           int w2,
-                                                           int w3); // slot 12, 0x0057B5A0 (ret 0x1C)
-    virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString *a, int b, int c,
-                                             int d); // slot 13, 0x00575170 (ret 0x14)
-    virtual void ApplyLightmapToExistingModel(Graphics::IBaseObject *object, ObjectParams *params, int a3,
+                                                           const ECBase::ECString *objectName, int limit, int pool,
+                                                           int objectId, int actorObjectId,
+                                                           int groupsMask); // slot 12, 0x0057B5A0 (ret 0x1C)
+    virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString *objectName, int objectId,
+                                             int actorObjectId, int groupsMask); // slot 13, 0x00575170 (ret 0x14)
+    virtual void ApplyLightmapToExistingModel(Graphics::IBaseObject *object, ObjectParams *params, int limit,
                                               int pool); // slot 14, 0x00573880 (ret 0x10)
     virtual Multithreading::SynchSafePointer<Morph> GetMorph(
         const ECBase::ECString *name); // slot 15, 0x00579A30 (ret 8): a morph by

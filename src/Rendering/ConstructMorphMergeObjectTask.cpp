@@ -346,19 +346,22 @@ void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, ECBase::ECDyn
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name,
                                                                                         ECBase::ECString *effectName,
                                                                                         Graphics::IBaseObject *target,
-                                                                                        int a4, int a5, int a6)
+                                                                                        int objectId, int actorObjectId,
+                                                                                        int groupsMask)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
     {
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructCrustObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.SetParameters(&s_doneEvent, *name, *effectName, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
+        s_task.SetParameters(&s_doneEvent, *name, *effectName, target, GetMaxInt(), PoolIdTop(), objectId,
+                             actorObjectId, groupsMask);
         Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
-    return CreateCrustObjectDirect(name, effectName, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
+    return CreateCrustObjectDirect(name, effectName, target, GetMaxInt(), PoolIdTop(), objectId, actorObjectId,
+                                   groupsMask);
 }
 
 // FUNCTION: 0x00573590 stdext::unchecked_copy<MeshLightmapRecord *,MeshLightmapRecord *>
@@ -369,7 +372,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
 
 // FUNCTION: 0x00573880
 void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(Graphics::IBaseObject *object,
-                                                                                 ObjectParams *params, int a3, int pool)
+                                                                                 ObjectParams *params, int, int pool)
 {
     ECMemory::PoolScope scope(pool);
     ::GraphicsStructures::ApplyLightmapsOrTextureVariant(object, &params->meshes, &params->pool);
@@ -492,8 +495,9 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
 
 // FUNCTION: 0x00575170
 void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(ECBase::ECString *name,
-                                                                                ECBase::ECString *a, int b, int c,
-                                                                                int d)
+                                                                                ECBase::ECString *objectName,
+                                                                                int objectId, int actorObjectId,
+                                                                                int groupsMask)
 {
     if (name->empty())
     {
@@ -505,7 +509,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(
         return 0;
     }
     Morph *data = morph.Get();
-    Graphics::IBaseObject *p = CreateMergeObject(&data->partNames, *a, b, c, d);
+    Graphics::IBaseObject *p = CreateMergeObject(&data->partNames, *objectName, objectId, actorObjectId, groupsMask);
     if (p != 0)
     {
         p->SetMorph(&morph, 0);
@@ -591,12 +595,12 @@ Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
 // FUNCTION: 0x00576FA0
 GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(
     Multithreading::Event *event, const ECBase::ECDynArray<ECBase::ECString> &partNames,
-    const ECBase::ECString &nameArg, int limit, int pool, int w0, int w1, int w2)
+    const ECBase::ECString &nameArg, int limit, int pool, int objectId, int actorObjectId, int groupsMask)
     : GraphicsStructures::ConstructTask(), completionEvent(event), mergePartNames(0), name(nameArg)
 {
-    unk40 = w0;
-    unk44 = w1;
-    groupsMask = w2;
+    unk40 = objectId;
+    unk44 = actorObjectId;
+    this->groupsMask = groupsMask;
     this->limit = limit;
     memoryPoolId = pool;
     mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(partNames);
@@ -607,8 +611,8 @@ GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(
 // FUNCTION: 0x00577070
 void GraphicsStructures::ConstructMergeObjectTask::Reset(Multithreading::Event *event,
                                                          const ECBase::ECDynArray<ECBase::ECString> &partNames,
-                                                         const ECBase::ECString &nameArg, int limit, int pool, int w0,
-                                                         int w1, int w2)
+                                                         const ECBase::ECString &nameArg, int limit, int pool,
+                                                         int objectId, int actorObjectId, int groupsMask)
 {
     completionEvent = event;
     if (mergePartNames != 0)
@@ -620,9 +624,9 @@ void GraphicsStructures::ConstructMergeObjectTask::Reset(Multithreading::Event *
     name = nameArg;
     this->limit = limit;
     memoryPoolId = pool;
-    unk40 = w0;
-    unk44 = w1;
-    groupsMask = w2;
+    unk40 = objectId;
+    unk44 = actorObjectId;
+    this->groupsMask = groupsMask;
 }
 
 // FUNCTION: 0x00577140
@@ -635,19 +639,22 @@ GraphicsStructures::DependencyList::~DependencyList()
 
 // FUNCTION: 0x005771B0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(
-    ECBase::ECDynArray<ECBase::ECString> *a, const ECBase::ECString &name, int c, int d, int e)
+    ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString &objectName, int objectId,
+    int actorObjectId, int groupsMask)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
     {
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(), PoolIdTop(), c, d, e);
+        s_task.Reset(&s_doneEvent, *partNames, objectName, GetMaxInt(), PoolIdTop(), objectId, actorObjectId,
+                     groupsMask);
         Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
-    return this->CreateMergeObjectDirect(a, &name, GetMaxInt(), PoolIdTop(), c, d, e);
+    return this->CreateMergeObjectDirect(partNames, &objectName, GetMaxInt(), PoolIdTop(), objectId, actorObjectId,
+                                         groupsMask);
 }
 
 // FUNCTION: 0x00577310 ECBase::ECDynArray<MeshLightmapRecord>::Clear
@@ -842,7 +849,7 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask()
 // FUNCTION: 0x00578260
 GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name,
                                                              const ECBase::ECString *objectName, int limit, int pool,
-                                                             int objectId, int detailParam, int groupsMask,
+                                                             int objectId, int actorObjectId, int groupsMask,
                                                              const ECBase::ECString *replaceNode,
                                                              const ECBase::ECString *variant)
     : ConstructTask(), completionEvent(event)
@@ -852,7 +859,7 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Eve
     objectParams.name = *name;
     objectParams.name2 = *objectName;
     objectParams.objectId = objectId;
-    objectParams.detailParam = detailParam;
+    objectParams.detailParam = actorObjectId;
     objectParams.groupsMask = groupsMask;
     objectParams.word = *replaceNode;
     objectParams.pool = *variant;
@@ -882,17 +889,17 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 
 // FUNCTION: 0x005784A0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(
-    const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
-    ECBase::ECString *variant)
+    const ECBase::ECString *name, const ECBase::ECString *name2, int objectId, int actorObjectId, int groupsMask,
+    ECBase::ECString *replaceNode, ECBase::ECString *variant)
 {
     ECBase::ECString *v = variant;
     ObjectParams params;
     params.name = *name;
     params.name2 = *name2;
-    params.objectId = a;
-    params.detailParam = b;
-    params.groupsMask = c;
-    params.word = *name3;
+    params.objectId = objectId;
+    params.detailParam = actorObjectId;
+    params.groupsMask = groupsMask;
+    params.word = *replaceNode;
     params.pool = *v;
     Graphics::IBaseObject *result = this->CreateObject(&params);
     return result;
@@ -1263,8 +1270,8 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
 
 // FUNCTION: 0x00579EB0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(
-    ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int a4, int pool, int w1,
-    int w2, int w3)
+    ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int, int pool, int objectId,
+    int actorObjectId, int groupsMask)
 {
     ECMemory::PoolScope scope(pool);
     if (target != 0)
@@ -1281,7 +1288,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
                 handle = LoadObjectBlueprint(&lowered);
             if (handle.target == 0)
                 return 0;
-            return handle.Get()->InstantiateAsCrust(*effectName, &object, w1, w2, w3);
+            return handle.Get()->InstantiateAsCrust(*effectName, &object, objectId, actorObjectId, groupsMask);
         }
     }
     return 0;
@@ -1611,8 +1618,9 @@ void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(
 
 // FUNCTION: 0x0057B370
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(
-    const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
-    ECBase::ECString *replaceNode, ECBase::ECString *variant, ECBase::ECDynArray<MeshLightmapRecord> *lightmaps)
+    const ECBase::ECString *name, const ECBase::ECString *objectName, int, int pool, int objectId, int actorObjectId,
+    int groupsMask, ECBase::ECString *replaceNode, ECBase::ECString *variant,
+    ECBase::ECDynArray<MeshLightmapRecord> *lightmaps)
 {
     ECMemory::PoolScope scope(pool);
     ECBase::ECString lowered = name->ToLowerAscii();
@@ -1628,7 +1636,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
             return 0;
     }
 
-    Object *inst = handle.Get()->Instantiate(*objectName, w1, w2, w3,
+    Object *inst = handle.Get()->Instantiate(*objectName, objectId, actorObjectId, groupsMask,
                                              ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
     Graphics::IBaseObject *result;
     if (inst)
@@ -1648,8 +1656,8 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 
 // FUNCTION: 0x0057B5A0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(
-    ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString *objectName, int a3, int pool, int w1,
-    int w2, int w3)
+    ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString *objectName, int, int pool, int objectId,
+    int actorObjectId, int groupsMask)
 {
     ECMemory::PoolScope guard(pool);
     const ECBase::ECDynArray<ECBase::ECString> *names = partNames;
@@ -1673,7 +1681,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
     {
         cur = parts[0];
         parts.VectorEraseAt(0);
-        result = cur.Get()->Instantiate(*objectName, w1, w2, w3, parts);
+        result = cur.Get()->Instantiate(*objectName, objectId, actorObjectId, groupsMask, parts);
     }
     else
     {

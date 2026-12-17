@@ -569,7 +569,7 @@ void GraphicsStructures::ConstructCrustObjectTask::SetParameters(Multithreading:
                                                                  const ECBase::ECString &name,
                                                                  const ECBase::ECString &effectName,
                                                                  Graphics::IBaseObject *target, int maxInt, int pool,
-                                                                 int a4, int a5, int mask)
+                                                                 int objectId, int actorObjectId, int mask)
 {
     doneEvent = event;
     first = name;
@@ -577,7 +577,7 @@ void GraphicsStructures::ConstructCrustObjectTask::SetParameters(Multithreading:
     crustTarget = target;
     maxLimit = maxInt;
     poolId = pool;
-    paramA = a4;
-    paramB = a5;
+    paramA = objectId;
+    paramB = actorObjectId;
     groupsMask = mask;
 }

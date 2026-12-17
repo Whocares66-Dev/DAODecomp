@@ -216,11 +216,12 @@ static __forceinline void SetDefaultObjectName(GraphicsStructures::ObjectBluepri
 
 // FUNCTION: 0x00567F80
 GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCrust(
-    const ECBase::ECString &requestedName, Object *crustTarget, unsigned a, unsigned b, unsigned c)
+    const ECBase::ECString &requestedName, Object *crustTarget, unsigned objectId, unsigned actorObjectId,
+    unsigned groupsMask)
 {
     ECBase::ECString objectName(requestedName);
     SetDefaultObjectName(*this, objectName);
-    Object *object = new Object(objectName, a, b, c, false);
+    Object *object = new Object(objectName, objectId, actorObjectId, groupsMask, false);
     object->blueprint = BlueprintPointer(this);
     object->isCrustEffect = true;
     if (hasRemoteMaterial)
@@ -275,14 +276,15 @@ void GraphicsStructures::Object::ReleaseContents(Object *object)
 
 // FUNCTION: 0x00568590
 GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(const ECBase::ECString &requestedName,
-                                                                             unsigned int a, unsigned int b, int c,
+                                                                             unsigned int objectId,
+                                                                             unsigned int actorObjectId, int groupsMask,
                                                                              const BlueprintParts &parts)
 {
     Object *object;
     {
         ECBase::ECString objectName(requestedName);
         SetDefaultObjectName(*this, objectName);
-        object = new Object(objectName, a, b, c, false);
+        object = new Object(objectName, objectId, actorObjectId, groupsMask, false);
     }
     object->boundsMin.v = NormalizedW(boxMin).v;
     object->boundsMax.v = NormalizedW(boxMax).v;

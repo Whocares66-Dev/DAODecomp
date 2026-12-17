@@ -39,14 +39,14 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     ObjectNodeBlueprint *FindNodeByName(const ECBase::ECString &name); // 0x00567BE0 (breadth first over the node tree)
     bool ExpandObjectBounds(Object *object, char **placement);         // 0x00566410
     void BuildExportValues(Object *object);                            // 0x005665B0
-    Object *InstantiateAsCrust(const ECBase::ECString &objectName, Object *crustTarget, unsigned a, unsigned b,
-                               unsigned c); // 0x00567F80
+    Object *InstantiateAsCrust(const ECBase::ECString &objectName, Object *crustTarget, unsigned objectId,
+                               unsigned actorObjectId, unsigned groupsMask); // 0x00567F80
     // 0x00568590 (ret 0x14): a new Object of this blueprint. Object::CreateCopy
     // 0x0054FE20 passes its name argument, its +0x30 and +0x38 (the Object
     // constructor's second and fourth arguments), 0, and an empty parts array
     // (built by the ECDynArray<SynchSafePointer> constructor 0x004FC640), and
     // uses the result as an Object.
-    Object *Instantiate(const ECBase::ECString &name, unsigned int a, unsigned int b, int c,
+    Object *Instantiate(const ECBase::ECString &name, unsigned int objectId, unsigned int actorObjectId, int groupsMask,
                         const ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > &parts);
 
     ECBase::ECString name;                                              // +0x08 the model's name
@@ -55,7 +55,7 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     ObjectNodeBlueprint *rootNodeBlueprint;                             // +0x44
     Graphics::GraphicsDriver *driver;                                   // +0x48 (BuildTriangleMeshBlueprint 0x0055752F)
     ECBase::ECString faceFxActorName;                                   // +0x4C
-    FacialAnimation::FacialAnimationBlueprint *faceFxActor;                                                  // +0x68
+    FacialAnimation::FacialAnimationBlueprint *faceFxActor;             // +0x68
     int isReady;                                                        // +0x6C (1 after the constructor)
     long instanceCount;                                                 // +0x70
     unsigned int intArraySize;                                          // +0x74

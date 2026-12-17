@@ -107,12 +107,14 @@ class IGraphicsInternal : public IGraphics
     virtual void UnregisterObject(Graphics::IBaseObject *obj);
     virtual Graphics::IBaseObject *CreateDebugBox(Math::Vector4f *min, Math::Vector4f *max);
     virtual Graphics::IBaseObject *CreateDebugMesh(std::vector<float> *points);
-    virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name, int a3,
-                                                   int a4, int a5);
+    virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name,
+                                                   int objectId, int actorObjectId, int groupsMask);
     virtual Graphics::IBaseObject *CreateModelNodeFromNames(ECBase::ECDynArray<ECBase::ECString> *names,
-                                                            const ECBase::ECString *a2, int a3, int a4, int a5);
-    virtual Graphics::IBaseObject *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2,
-                                                           Graphics::IBaseObject *a3, int a4, int a5, int a6);
+                                                            const ECBase::ECString *objectName, int objectId,
+                                                            int actorObjectId, int groupsMask);
+    virtual Graphics::IBaseObject *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *effectName,
+                                                           Graphics::IBaseObject *crustTarget, int objectId,
+                                                           int actorObjectId, int groupsMask);
     virtual void RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterface);
     virtual void SaveScreenshots();
     virtual void SetScreenshotSequence(const ECBase::ECString &name);

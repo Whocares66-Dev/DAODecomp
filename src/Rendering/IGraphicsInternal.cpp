@@ -267,30 +267,34 @@ static inline bool IsStreamingThread()
 }
 
 // FUNCTION: 0x005275C0
-Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2,
-                                                                           Graphics::IBaseObject *a3, int a4, int a5,
-                                                                           int a6)
+Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name,
+                                                                           ECBase::ECString *effectName,
+                                                                           Graphics::IBaseObject *crustTarget,
+                                                                           int objectId, int actorObjectId,
+                                                                           int groupsMask)
 {
     Graphics::IBaseObject *result;
     if (IsStreamingThread())
     {
-        result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(name, a2, a3, GetMaxInt(), PoolIdTop(), a4,
-                                                                           a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(
+            name, effectName, crustTarget, GetMaxInt(), PoolIdTop(), objectId, actorObjectId, groupsMask);
     }
     else
     {
-        result = GraphicsStructures::GetManager()->CreateCrustObject(name, a2, a3, a4, a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObject(name, effectName, crustTarget, objectId,
+                                                                     actorObjectId, groupsMask);
     }
     if (result != 0)
         return result;
     if (IsStreamingThread())
     {
-        result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(&(*name + L".mmh"), a2, a3, GetMaxInt(),
-                                                                           PoolIdTop(), a4, a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(
+            &(*name + L".mmh"), effectName, crustTarget, GetMaxInt(), PoolIdTop(), objectId, actorObjectId, groupsMask);
     }
     else
     {
-        result = GraphicsStructures::GetManager()->CreateCrustObject(&(*name + L".mmh"), a2, a3, a4, a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObject(&(*name + L".mmh"), effectName, crustTarget,
+                                                                     objectId, actorObjectId, groupsMask);
     }
     return result;
 }
@@ -653,15 +657,18 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateDebugMesh(std::vector<f
 
 // FUNCTION: 0x00527EF0
 Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase::ECString &model,
-                                                                   const ECBase::ECString &name, int a3, int a4, int a5)
+                                                                   const ECBase::ECString &name, int objectId,
+                                                                   int actorObjectId, int groupsMask)
 {
     if (IsStreamingThread())
     {
-        return GraphicsStructures::GetManager()->CreateObjectDirect(&model, &name, GetMaxInt(), PoolIdTop(), a3, a4, a5,
-                                                                    &g_emptyString, &g_emptyString, 0);
+        return GraphicsStructures::GetManager()->CreateObjectDirect(&model, &name, GetMaxInt(), PoolIdTop(), objectId,
+                                                                    actorObjectId, groupsMask, &g_emptyString,
+                                                                    &g_emptyString, 0);
     }
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
-    return manager->CreateObjectFromArgs(&model, &name, a3, a4, a5, &g_emptyString, &g_emptyString);
+    return manager->CreateObjectFromArgs(&model, &name, objectId, actorObjectId, groupsMask, &g_emptyString,
+                                         &g_emptyString);
 }
 
 // FUNCTION: 0x00527F90
@@ -734,7 +741,8 @@ GuiMovieRef::GuiMovieRef(GPtr<GFxMovieView> view) : movie(view)
 
 // FUNCTION: 0x00528170
 Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(
-    ECBase::ECDynArray<ECBase::ECString> *nameList, const ECBase::ECString *a2, int a3, int a4, int a5)
+    ECBase::ECDynArray<ECBase::ECString> *nameList, const ECBase::ECString *objectName, int objectId, int actorObjectId,
+    int groupsMask)
 {
     if (IsLogSuppressed())
     {
@@ -748,12 +756,13 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(
     if (IsStreamingThread())
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GetManager();
-        result = mgr->CreateMergeObjectDirect(nameList, a2, GetMaxInt(), PoolIdTop(), a3, a4, a5);
+        result = mgr->CreateMergeObjectDirect(nameList, objectName, GetMaxInt(), PoolIdTop(), objectId, actorObjectId,
+                                              groupsMask);
     }
     else
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GetManager();
-        result = mgr->CreateMergeObject(nameList, *a2, a3, a4, a5);
+        result = mgr->CreateMergeObject(nameList, *objectName, objectId, actorObjectId, groupsMask);
     }
     return result;
 }

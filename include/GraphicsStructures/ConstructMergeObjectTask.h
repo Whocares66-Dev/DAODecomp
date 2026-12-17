@@ -14,11 +14,12 @@ class ConstructMergeObjectTask : public ConstructTask
   public:
     ConstructMergeObjectTask();
     ConstructMergeObjectTask(Multithreading::Event *event, const ECBase::ECDynArray<ECBase::ECString> &partNames,
-                             const ECBase::ECString &nameArg, int limit, int pool, int w0, int w1, int w2);
+                             const ECBase::ECString &nameArg, int limit, int pool, int objectId, int actorObjectId,
+                             int groupsMask);
     virtual ~ConstructMergeObjectTask();
     virtual int Execute(float timeout);
     void Reset(Multithreading::Event *event, const ECBase::ECDynArray<ECBase::ECString> &partNames,
-               const ECBase::ECString &name, int limit, int pool, int w0, int w1, int w2);
+               const ECBase::ECString &name, int limit, int pool, int objectId, int actorObjectId, int groupsMask);
 
   private:
     Multithreading::Event *completionEvent;
