@@ -39,12 +39,6 @@ namespace
 {
 const NxActorGroup ControllerGroup = 4;
 
-inline GraphicsStructures::Object *AnimatableObject(Physics::ISimulatable *simulatable)
-{
-    if (!simulatable)
-        return 0;
-    return static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
-}
 } // namespace
 
 // FUNCTION: 0x0081C470
@@ -87,7 +81,8 @@ int __cdecl Physics::GetActorSoundMaterial(NxActor *actor)
         if (record->owner)
         {
             int result = 0;
-            GraphicsStructures::Object *object = AnimatableObject(record->owner->GetOwnerSimulatable());
+            Physics::ISimulatable *simulatable = record->owner->GetOwnerSimulatable();
+            GraphicsStructures::Object *object = simulatable ? static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable()) : 0;
             if (object)
                 object->GetSoundMaterial(&result);
             return result;
@@ -108,7 +103,8 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
         if (record->owner)
         {
             int result = -1;
-            GraphicsStructures::Object *object = AnimatableObject(record->owner->GetOwnerSimulatable());
+            Physics::ISimulatable *simulatable = record->owner->GetOwnerSimulatable();
+            GraphicsStructures::Object *object = simulatable ? static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable()) : 0;
             if (object && object->room)
             {
                 result = object->room->roomId;
