@@ -1085,6 +1085,7 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
     Math::Vector4f delta;
     delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
     delta.z = 0.0f;
+    bool selectedOnScreen = false;
     if (IsHostileTargetInCentre(leader, partyList))
     {
         Rect rect = GetEclipseGame()->GetClientRect();
@@ -1103,22 +1104,21 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
             marginY = static_cast<int>(rect.h * s_keepInViewMarginFraction);
         }
         PartyMembers &party = *partyList;
+        selectedOnScreen = true;
         for (unsigned int i = 0; i < party.size(); ++i)
         {
             if (party[i]->selected)
             {
                 if (!IsObjectOnScreen(party[i]->creature, 0, marginX, marginY))
                 {
-                    goto offscreen;
+                    selectedOnScreen = false;
+                    break;
                 }
             }
         }
-        goto add;
     }
-offscreen:
-    if (!ObjectScreenPosition(leader, 0))
+    if (selectedOnScreen || !ObjectScreenPosition(leader, 0))
     {
-    add:
         AddToVector4f(&panOffset, delta.v);
     }
     delta.v = _mm_sub_ps(focus.v, leader->position.v);
