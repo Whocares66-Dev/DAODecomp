@@ -539,10 +539,10 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
 {
     Renderer::ShadowMaps::Shutdown();
     Renderer::ShutdownUmbra();
-    if (field158 != 0)
+    if (nullSubmissionQueue != 0)
     {
-        delete field158;
-        field158 = 0;
+        delete nullSubmissionQueue;
+        nullSubmissionQueue = 0;
     }
     if (scaleformRenderer != 0)
     {
@@ -1296,7 +1296,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
 
     if (gameRenderingFlag != 0)
     {
-        field158 = new Renderer::SubmissionQueueNULL();
+        nullSubmissionQueue = new Renderer::SubmissionQueueNULL();
         scaleformRenderer = new Renderer::ScaleformRenderer();
 
         if (objD)
@@ -1564,7 +1564,7 @@ Eclipse::IGraphicsInternal::IGraphicsInternal()
       screenshotSequence(), cutsceneRunning(0), applicationTimePaused(0), deviceReady(true), defaultSubmissionQueue(),
       scaleformRenderer(0), guiMovies(GuiMovieEntry()), objD(0), objE(0), vignetteMaterial(0), vignetteMesh(0),
       gameRenderingFlag(0), f_115(false), renderCommandTask(0), vecRange(0), screenshotName(), hideInterface(0),
-      field158(0), vec15C(0), loadingScreenOn(false), loadingTask(0), deferredDeletes(0)
+      nullSubmissionQueue(0), vec15C(0), loadingScreenOn(false), loadingTask(0), deferredDeletes(0)
 {
     windowWidth = 0x400;
     windowHeight = 0x300;

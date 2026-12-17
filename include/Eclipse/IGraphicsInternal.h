@@ -224,9 +224,9 @@ class IGraphicsInternal : public IGraphics
     ECFileAccess::ImageTextInfo *screenshotImageInfo;        // +0x150
     unsigned char hideInterface;                             // +0x154
     char pad155[3];
-    Renderer::SubmissionQueueNULL *field158; // +0x158
-    ECBase::ECDynArray<unsigned int> vec15C; // +0x15C
-    bool loadingScreenOn;                    // +0x16C
+    Renderer::SubmissionQueueNULL *nullSubmissionQueue; // +0x158 (StartRenderer, StopRenderer)
+    ECBase::ECDynArray<unsigned int> vec15C;            // +0x15C
+    bool loadingScreenOn;                               // +0x16C
     char pad16D[3];
     UpdateAndRenderLoadingGUITask *loadingTask;         // +0x170
     ECBase::ECDynArray<Math::Float4 *> deferredDeletes; // +0x174
