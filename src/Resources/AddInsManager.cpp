@@ -304,7 +304,7 @@ void AddInsManager::SetTextureQualitySources(int quality)
     {
         if ((*this)[i].enabled)
         {
-            if ((*this)[i].i178 != desired && (*this)[i].isGameVersionCompatible)
+            if ((*this)[i].textureQuality != desired && (*this)[i].isGameVersionCompatible)
             {
                 int type = At(i)->addInType;
                 switch (type)
@@ -316,7 +316,7 @@ void AddInsManager::SetTextureQualitySources(int quality)
                     ReleaseFolderSource(At(i)->uid + "\\" + path + previous);
                     AddFolderSource(At(i)->uid, path + current + L"\\", priority, true);
                     AddFolderSource(At(i)->uid, path + L"patch_" + current + L"\\", priority, true);
-                    At(i)->i178 = desired;
+                    At(i)->textureQuality = desired;
                     break;
                 }
                 default:
@@ -330,7 +330,7 @@ void AddInsManager::SetTextureQualitySources(int quality)
                         ReleaseFolderSource(At(i)->uid + "\\" + path + previous);
                         AddFolderSource(At(i)->uid, path + current + L"\\", priority, true);
                         AddFolderSource(At(i)->uid, path + L"patch_" + current + L"\\", priority, true);
-                        At(i)->i178 = desired;
+                        At(i)->textureQuality = desired;
                         break;
                     }
                     default:
@@ -340,13 +340,13 @@ void AddInsManager::SetTextureQualitySources(int quality)
                 }
             }
         }
-        else if ((*this)[i].i178)
+        else if ((*this)[i].textureQuality)
         {
             ECBase::ECString path(L"core");
             path = path + "\\" + L"textures" + "\\";
             ReleaseFolderSource((*this)[i].uid + "\\" + path + L"patch_" + previous);
             ReleaseFolderSource((*this)[i].uid + "\\" + path + previous);
-            (*this)[i].i178 = 0;
+            (*this)[i].textureQuality = 0;
         }
     }
 }
@@ -415,8 +415,8 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
             lower.ReplaceAll(" ", "");
             if (mount)
             {
-                ++(*this)[i].i164;
-                if ((*this)[i].i164 <= 1 && !(*this)[i].moduleMounted)
+                ++(*this)[i].moduleMountCount;
+                if ((*this)[i].moduleMountCount <= 1 && !(*this)[i].moduleMounted)
                 {
                     bool ok = true;
                     ok &= AddFolderSource(At(i)->uid, module, priority, false);
@@ -437,11 +437,11 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
             }
             else
             {
-                --(*this)[i].i164;
-                if ((*this)[i].i164 <= 0 && (*this)[i].moduleMounted)
+                --(*this)[i].moduleMountCount;
+                if ((*this)[i].moduleMountCount <= 0 && (*this)[i].moduleMounted)
                 {
                     ECResMan::Manager()->ReleaseRim(lower + "_dscripts.rim");
-                    At(i)->i164 = 0;
+                    At(i)->moduleMountCount = 0;
                     g_tlkTable->UnloadFile(lower);
                     module = (At(i)->uid + L"\\") + "module";
                     ReleaseFolderSource(module + FindAlias("CAMP_OVERRIDE"));
@@ -1197,10 +1197,10 @@ bool AddInsManager::ApplyChanges()
                     break;
                 case 1:
                 case 2:
-                    (At(i))->i164--;
-                    if ((At(i))->i164 <= 0)
+                    (At(i))->moduleMountCount--;
+                    if ((At(i))->moduleMountCount <= 0)
                     {
-                        (At(i))->i164 = 0;
+                        (At(i))->moduleMountCount = 0;
                         g_tlkTable->UnloadFile(name);
                     }
 
@@ -1870,9 +1870,9 @@ bool AddInsManager::LoadAddIns()
     {
         AddInEntry entry;
         entry.uid = (*this)[i].uid;
-        entry.moduleMountRefCount = (*this)[i].i164;
+        entry.moduleMountRefCount = (*this)[i].moduleMountCount;
         entry.rootSourceMountCount = (*this)[i].rootSourceMountCount;
-        entry.textureQuality = (*this)[i].i178;
+        entry.textureQuality = (*this)[i].textureQuality;
         entry.changed = (*this)[i].changed;
         entry.coreMounted = (*this)[i].coreMounted;
         entry.moduleMounted = (*this)[i].moduleMounted;
@@ -1958,10 +1958,10 @@ bool AddInsManager::LoadAddIns()
         {
             if ((*this)[i].uid.EqualsNoCase(saved[j].uid))
             {
-                (*this)[i].i164 = saved[j].moduleMountRefCount;
+                (*this)[i].moduleMountCount = saved[j].moduleMountRefCount;
                 (*this)[i].rootSourceMountCount = saved[j].rootSourceMountCount;
                 (*this)[i].changed = saved[j].changed;
-                (*this)[i].i178 = saved[j].textureQuality;
+                (*this)[i].textureQuality = saved[j].textureQuality;
                 (*this)[i].coreMounted = saved[j].coreMounted;
                 (*this)[i].moduleMounted = saved[j].moduleMounted;
                 (*this)[i].detailsViewed = saved[j].hasBeenSeen;

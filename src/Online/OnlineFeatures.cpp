@@ -3540,9 +3540,9 @@ AddInItem::AddInItem()
 AddInRecord::AddInRecord()
     : extendedModuleUid(), uid(), title(), description(), image(), rating(), ratingDescription(), url(), releaseDate(),
       version(), gameVersion(), publisher(), requiresAuthorization(0), authorized(1), hadAuthenticationFailures(0),
-      i164(0), changed(1), detailsViewed(0), coreMounted(0), moduleMounted(0), isGameVersionCompatible(1), i178(0),
-      titleEnUs(), titleFrFr(), titleItIt(), titleDeDe(), titleEsEs(), titlePlPl(), titleRuRu(), titlePseudo(),
-      titleCsCz(), titleHuHu(), prerequisites(0)
+      moduleMountCount(0), changed(1), detailsViewed(0), coreMounted(0), moduleMounted(0), isGameVersionCompatible(1),
+      textureQuality(0), titleEnUs(), titleFrFr(), titleItIt(), titleDeDe(), titleEsEs(), titlePlPl(), titleRuRu(),
+      titlePseudo(), titleCsCz(), titleHuHu(), prerequisites(0)
 {
 }
 

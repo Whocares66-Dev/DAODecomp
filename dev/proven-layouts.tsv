@@ -11756,8 +11756,8 @@ AddInRecord	0x15F	1	?	b15f	7	1	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
 AddInRecord	0x15F	1	?	b15f	1	1	src/Resources/AddInRecord.cpp	own
 AddInRecord	0x160	1	?	b160	1	1	src/Resources/AddInRecord.cpp	own
 AddInRecord	0x160	1	?	b160	7	0	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
-AddInRecord	0x164	4	?	i164	1	1	src/Resources/AddInRecord.cpp	own
-AddInRecord	0x164	4	?	i164	7	0	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
+AddInRecord	0x164	4	?	moduleMountCount	1	1	src/Resources/AddInRecord.cpp	own
+AddInRecord	0x164	4	?	moduleMountCount	7	0	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
 AddInRecord	0x16C	1	?	b16c	1	1	src/Resources/AddInRecord.cpp	own
 AddInRecord	0x16C	1	?	b16c	7	0	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
 AddInRecord	0x174	1	?	b174	7	1	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
@@ -11770,8 +11770,8 @@ AddInRecord	0x177	1	?	unk177	7	1	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	us
 AddInRecord	0x177	0	?	b177	1	1	src/Resources/AddInRecord.cpp	own
 AddInRecord	0x177	1	?	unk177	1	1	src/Resources/AddInRecord.cpp	own
 AddInRecord	0x177	0	?	b177	7	0	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
-AddInRecord	0x178	4	?	i178	1	1	src/Resources/AddInRecord.cpp	own
-AddInRecord	0x178	4	?	i178	7	0	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
+AddInRecord	0x178	4	?	textureQuality	1	1	src/Resources/AddInRecord.cpp	own
+AddInRecord	0x178	4	?	textureQuality	7	0	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
 AddInRecord	0x17C	28	?	w17c	7	1	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
 AddInRecord	0x17C	28	?	w17c	1	1	src/Resources/AddInRecord.cpp	own
 AddInRecord	0x198	28	?	w198	7	1	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used

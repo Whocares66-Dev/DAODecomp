@@ -37,7 +37,8 @@ class AddInRecord
     bool requiresAuthorization;     // +0x15E
     bool authorized;                // +0x15F
     bool hadAuthenticationFailures; // +0x160
-    int i164;
+    int moduleMountCount; // +0x164 MountResources 0x005EF460: counts the mounts of the module folders (mounted at 1,
+                          // released at 0); LoadAddIns 0x005FA760 carries it over a reload
     int rootSourceMountCount;
     unsigned char changed; // +0x16C set when Enable/Disable change the enabled state
     int addInState;
@@ -45,17 +46,18 @@ class AddInRecord
     unsigned char coreMounted;    // +0x175
     unsigned char moduleMounted;  // +0x176
     bool isGameVersionCompatible; // +0x177 the game version check's result
-    int i178;
-    ECBase::ECString titleEnUs;                      // +0x17C the localized titles: en-us (the default), then
-    ECBase::ECString titleFrFr;                      //   fr-fr
-    ECBase::ECString titleItIt;                      //   it-it
-    ECBase::ECString titleDeDe;                      //   de-de
-    ECBase::ECString titleEsEs;                      //   es-es
-    ECBase::ECString titlePlPl;                      //   pl-pl
-    ECBase::ECString titleRuRu;                      //   ru-ru
-    ECBase::ECString titlePseudo;                    //   pseudo
-    ECBase::ECString titleCsCz;                      //   cs-cz
-    ECBase::ECString titleHuHu;                      //   hu-hu
+    int textureQuality;           // +0x178 SetTextureQualitySources 0x005EE270: the mounted texture folders' quality (1
+                                  // medium, 2 high), 0 when none are mounted
+    ECBase::ECString titleEnUs;   // +0x17C the localized titles: en-us (the default), then
+    ECBase::ECString titleFrFr;   //   fr-fr
+    ECBase::ECString titleItIt;   //   it-it
+    ECBase::ECString titleDeDe;   //   de-de
+    ECBase::ECString titleEsEs;   //   es-es
+    ECBase::ECString titlePlPl;   //   pl-pl
+    ECBase::ECString titleRuRu;   //   ru-ru
+    ECBase::ECString titlePseudo; //   pseudo
+    ECBase::ECString titleCsCz;   //   cs-cz
+    ECBase::ECString titleHuHu;   //   hu-hu
     ECBase::ECDynArray<PrereqItem> prerequisites;    // +0x294 PrereqList
     bool operator==(const AddInRecord &other) const; // 0x005ECA90
     void CheckGameVersion();                         // 0x005EDDE0
