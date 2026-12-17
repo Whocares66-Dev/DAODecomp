@@ -69,7 +69,7 @@ bool G2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, bool *out)
 }
 
 // folded in the exe with 0x004431A0
-int G2DA::vf14()
+int G2DA::GetRowCount()
 {
     return rowCount;
 }

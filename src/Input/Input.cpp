@@ -1001,7 +1001,7 @@ void Input::ResetKeys()
             unsigned crc = g_ClientOptions->locale.GetValueAddress()->Crc32();
             if (table->FindColumn(crc) == -1)
                 crc = ECBase::ECString(L"EN-US").Crc32();
-            for (int row = 0; row < table->vf14(); ++row)
+            for (int row = 0; row < table->GetRowCount(); ++row)
             {
                 ECBase::ECString action;
                 bool haveAction = table->GetStringByRowId(row, 0xb49ca166, &action);

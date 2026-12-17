@@ -31,8 +31,8 @@ class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachin
     virtual int WaitFor(CVirtualMachineScript * state, float seconds);
     virtual int WaitUntil(CVirtualMachineScript * state, int delay);
     virtual int GetWaitUntilTimeout();
-    virtual void vf3C(int);
-    virtual int vf40();
+    virtual void SetWaitUntilTimeout(int);
+    virtual int GetWaitUntilDone();
     virtual ECBase::ECString GetGameDefinedStructureName(int type);
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type);
     virtual void DescribeGameDefinedStructure(int type, void *structure, int *status, ECBase::ECString **outLabel,

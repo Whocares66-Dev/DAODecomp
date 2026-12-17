@@ -998,7 +998,7 @@ void PlotManager::SetPlotFlag(const ECBase::ECString &guid, int flag, bool value
                 C2DASource *table = g_rules->gdaStore->FindTable(0x74);
                 if (table)
                 {
-                    int count = table->vf14();
+                    int count = table->GetRowCount();
                     for (int i = 0; i < count; ++i)
                     {
                         ECBase::ECString s;

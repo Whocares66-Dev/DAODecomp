@@ -3852,7 +3852,7 @@ int CVirtualMachineCommands::GETM2DAROWS(int, int argc)
     }
     if (table != 0)
     {
-        value = table->vf14();
+        value = table->GetRowCount();
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -4474,7 +4474,7 @@ int CVirtualMachineCommands::GETLOCALINT(int, int)
     int value = 0;
     if (backend != 0)
     {
-        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
         value = backend->ForScript_GetLocalInt(&key);
     }
 
@@ -4519,7 +4519,7 @@ int CVirtualMachineCommands::SETLOCALINT(int, int)
         }
         if (b != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             b->ForScript_SetLocalInt(&key, value, 0, true);
         }
     }
@@ -4562,7 +4562,7 @@ int CVirtualMachineCommands::GETLOCALFLOAT(int, int)
     value = 0.0f;
     if (backend != 0)
     {
-        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
         value = backend->ForScript_GetLocalFloat(&key);
     }
 
@@ -4612,7 +4612,7 @@ int CVirtualMachineCommands::SETLOCALFLOAT(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalFloat(&key, value, 0, true);
         }
     }
@@ -4654,7 +4654,7 @@ int CVirtualMachineCommands::GETLOCALSTRING(int, int)
         }
         if (sb != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &args, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &args, 1);
             result = sb->ForScript_GetLocalString(&key);
         }
     }
@@ -4695,7 +4695,7 @@ int CVirtualMachineCommands::SETLOCALSTRING(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalString(&key, &value, 0, true);
         }
     }
@@ -4738,7 +4738,7 @@ int CVirtualMachineCommands::GETLOCALOBJECT(int, int)
     value = -1;
     if (backend != 0)
     {
-        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
         value = backend->ForScript_GetLocalObject(&key);
     }
 
@@ -4782,7 +4782,7 @@ int CVirtualMachineCommands::SETLOCALOBJECT(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalObject(&key, value, 0, true);
         }
     }
@@ -4817,7 +4817,7 @@ int CVirtualMachineCommands::GETLOCALLOCATION(int, int)
         }
         if (table != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             found = table->ForScript_GetLocalLocation(&key);
         }
     }
@@ -4870,7 +4870,7 @@ int CVirtualMachineCommands::SETLOCALLOCATION(int, int)
 
         if (self != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             self->ForScript_SetLocalLocation(&key, loc, 0, true);
         }
     }
@@ -4901,7 +4901,7 @@ int CVirtualMachineCommands::GETLOCALPLAYER(int, int)
     unsigned int result = 0xffffffff;
     if (backend != 0)
     {
-        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
         result = backend->ForScript_GetLocalPlayer(&key);
     }
     // Exe quirk: pushes the player ID value cast to void *, whereas SETLOCALPLAYER pops an
@@ -4950,7 +4950,7 @@ int CVirtualMachineCommands::SETLOCALPLAYER(int, int)
         }
         if (sb != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             sb->ForScript_SetLocalPlayer(&key, *structure, 0, true);
         }
     }
@@ -4989,7 +4989,7 @@ int CVirtualMachineCommands::GETLOCALEVENT(int, int)
         }
         if (sb != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             b = sb->ForScript_GetLocalEvent(&key);
         }
     }
@@ -5037,7 +5037,7 @@ int CVirtualMachineCommands::SETLOCALEVENT(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalEvent(&key, st, 0, true);
         }
     }
@@ -5079,7 +5079,7 @@ int CVirtualMachineCommands::GETLOCALCOMMAND(int, int)
         }
         if (sb != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             b = sb->ForScript_GetLocalCommand(&key);
         }
     }
@@ -5119,7 +5119,7 @@ int CVirtualMachineCommands::GETLOCALEFFECT(int, int)
         }
         if (sb != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             b = sb->ForScript_GetLocalEffect(&key);
         }
     }
@@ -5167,7 +5167,7 @@ int CVirtualMachineCommands::SETLOCALEFFECT(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalEffect(&key, st, 0, true);
         }
     }
@@ -5212,7 +5212,7 @@ int CVirtualMachineCommands::GETLOCALRESOURCE(int, int)
     }
     if (sb)
     {
-        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
         result = sb->ForScript_GetLocalResource(&key);
     }
     if (g_pVirtualMachine->StackPushResource(&result) == 0)
@@ -5254,7 +5254,7 @@ int CVirtualMachineCommands::SETLOCALRESOURCE(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalResource(&key, &res, 0, true);
         }
     }
@@ -8537,7 +8537,7 @@ int CVirtualMachineCommands::SETFOLLOWERSTATE(int, int)
             if (event != 0x4e554c4c && creature && creature->tagText.size() &&
                 creature->tagText != &NamedCreatureTag("player") && table)
             {
-                int count = table->vf14();
+                int count = table->GetRowCount();
                 for (int i = 0; i < count; ++i)
                 {
                     ECBase::ECString name;
@@ -15053,7 +15053,7 @@ int CVirtualMachineCommands::SETLOCALCOMMAND(int, int)
         {
             // This header has no default constructor; the original key is
             // uninitialized storage.
-            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetVariableNames(), &name, 1);
             table->ForScript_SetLocalCommand(&key, cmd, 0, true);
         }
     }
@@ -17269,7 +17269,7 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
         if (!handler)
             return 0;
         Command *command = handler->pool.AcquireAndInit();
-        command->CopyFrom(static_cast<const Command *>(source));
+        *command = *static_cast<const Command *>(source);
         return command;
     }
     if (structureType == StructureKind::Effect || structureType == StructureKind::ItemProperty)

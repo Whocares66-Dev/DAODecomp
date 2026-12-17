@@ -25,7 +25,7 @@ class Command
   public:
     Command();
     Command(const Command &source);
-    Command *CopyFrom(const Command *source);
+    Command &operator=(const Command &source);
     ~Command();
     void SetSequence(unsigned short sequence);
     void SetType(unsigned char t);

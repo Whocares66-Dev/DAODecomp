@@ -17,7 +17,7 @@ class C2DASource
     virtual bool Load() = 0;
     virtual bool Reset() = 0;
     virtual unsigned int GetColumnCount() = 0;
-    virtual int vf14() = 0;
+    virtual int GetRowCount() = 0;
     virtual int FindColumn(unsigned int columnHash) = 0;
     virtual int FindRow(int rowId) = 0;
     virtual bool GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString *out) = 0;

@@ -28,7 +28,7 @@ bool __cdecl DateTimeLocalization::ReadColumnForTag(const ECString &tag, unsigne
         C2DASource *table = store->FindTable(0xa2);
         if (table != 0)
         {
-            int count = table->vf14();
+            int count = table->GetRowCount();
             int row = 0;
             if (count > 0)
             {

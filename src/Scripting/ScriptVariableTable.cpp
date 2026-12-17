@@ -708,7 +708,7 @@ void ScriptVariableTable::ForScript_SetLocalCommand(const ScriptVariableKey *key
         if (current == 0)
             var->commandValue = new Command(*value);
         else
-            current->CopyFrom(value);
+            *current = *value;
         if (flag)
             var->flag = 1;
     }

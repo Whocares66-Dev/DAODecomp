@@ -36,7 +36,7 @@ template <class T> __forceinline void GrowArrayForElement(ECBase::ECDynArray<T> 
 }
 
 // GOG calls the linker-folded sp getter at 0x004621C0.
-int CVirtualMachineStack::GetDword_0x0()
+int CVirtualMachineStack::GetStackPointer()
 {
     return sp;
 }
@@ -201,7 +201,7 @@ int CVirtualMachine::GetReturnInteger(int *outType, int *outValue)
 // FUNCTION: 0x00A2D1E0
 int CVirtualMachine::StackPeekString(ECBase::ECString **outString, int depth)
 {
-    int count = stack.GetDword_0x0();
+    int count = stack.GetStackPointer();
     if (count > depth && depth >= 0)
     {
         for (int i = depth; i >= 0; --i)
@@ -414,7 +414,7 @@ void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, const C
 int CVirtualMachine::StackPushInteger(int value)
 {
     stack.PushCell(Scripting::ScriptType::Int);
-    int index = stack.GetDword_0x0();
+    int index = stack.GetStackPointer();
     stack.values[index - 1].i = value;
     return 1;
 }
@@ -423,7 +423,7 @@ int CVirtualMachine::StackPushInteger(int value)
 int CVirtualMachine::StackPushFloat(float value)
 {
     stack.PushCell(Scripting::ScriptType::Float);
-    int index = stack.GetDword_0x0();
+    int index = stack.GetStackPointer();
     stack.values[index - 1].f = value;
     return 1;
 }
@@ -450,7 +450,7 @@ int CVirtualMachine::StackPushVector(const float *v)
 int CVirtualMachine::StackPushString(const ECBase::ECString *s)
 {
     stack.PushCell(Scripting::ScriptType::String);
-    int idx = stack.GetDword_0x0();
+    int idx = stack.GetStackPointer();
     stack.values[idx - 1].str = new ECBase::ECString(*s);
     return 1;
 }
@@ -461,7 +461,7 @@ int CVirtualMachine::StackPushArray(const ScriptArray *array)
     if (array != 0)
     {
         stack.PushCell(array->type);
-        int count = stack.GetDword_0x0();
+        int count = stack.GetStackPointer();
         stack.values[count - 1].array = new ScriptArray(*array);
         return 1;
     }
@@ -472,7 +472,7 @@ int CVirtualMachine::StackPushArray(const ScriptArray *array)
 int CVirtualMachine::StackPushResource(const ECBase::ECString *s)
 {
     stack.PushCell(Scripting::ScriptType::Resource);
-    int idx = stack.GetDword_0x0();
+    int idx = stack.GetStackPointer();
     stack.values[idx - 1].str = new CScriptEvent::ResourceName(*s);
     return 1;
 }
@@ -486,7 +486,7 @@ int CVirtualMachine::StackPushEngineStructure(int type, void *structure)
     }
     void *handle = implementer->CopyGameDefinedStructure(type, structure);
     stack.PushCell(type + Scripting::ScriptType::EngineStructure);
-    int index = stack.GetDword_0x0();
+    int index = stack.GetStackPointer();
     stack.values[index - 1].p = handle;
     return 1;
 }
@@ -495,7 +495,7 @@ int CVirtualMachine::StackPushEngineStructure(int type, void *structure)
 int CVirtualMachine::StackPushObject(int value)
 {
     stack.PushCell(Scripting::ScriptType::Object);
-    int idx = stack.GetDword_0x0();
+    int idx = stack.GetStackPointer();
     stack.values[idx - 1].i = value;
     return 1;
 }
@@ -879,7 +879,7 @@ void ScriptCache::Preload(ECBase::ECString *name)
 int CVirtualMachine::StackPushNewArray(int arrayType)
 {
     stack.PushCell(arrayType);
-    int idx = stack.GetDword_0x0();
+    int idx = stack.GetStackPointer();
     ScriptArray *arr = new ScriptArray(arrayType);
     stack.values[idx - 1].array = arr;
     return 1;
@@ -987,7 +987,7 @@ void CVirtualMachineStack::Truncate(int count)
 // FUNCTION: 0x00A2F3C0
 int CVirtualMachine::StackPopInteger(int *out)
 {
-    int n = stack.GetDword_0x0();
+    int n = stack.GetStackPointer();
     if (n <= 0)
     {
         return 0;
@@ -1005,7 +1005,7 @@ int CVirtualMachine::StackPopInteger(int *out)
 // FUNCTION: 0x00A2F410
 int CVirtualMachine::StackPopFloat(float *out)
 {
-    int n = stack.GetDword_0x0();
+    int n = stack.GetStackPointer();
     if (n <= 0)
         return 0;
     n = n - 1;
@@ -1041,7 +1041,7 @@ int CVirtualMachine::StackPopVector(float *v)
 // FUNCTION: 0x00A2F4C0
 int CVirtualMachine::StackPopString(ECBase::ECString *out)
 {
-    int n = stack.GetDword_0x0();
+    int n = stack.GetStackPointer();
     if (n <= 0)
     {
         return 0;
@@ -1059,7 +1059,7 @@ int CVirtualMachine::StackPopString(ECBase::ECString *out)
 // FUNCTION: 0x00A2F520
 int CVirtualMachine::StackPopArray(ScriptArray **out)
 {
-    int n = stack.GetDword_0x0();
+    int n = stack.GetStackPointer();
     if (n <= 0)
         return 0;
     int tag = stack.tags[n - 1];
@@ -1076,7 +1076,7 @@ int CVirtualMachine::StackPopArray(ScriptArray **out)
 // FUNCTION: 0x00A2F5F0
 int CVirtualMachine::StackPopResource(ECBase::ECString *out)
 {
-    int n = stack.GetDword_0x0();
+    int n = stack.GetStackPointer();
     if (n <= 0)
     {
         return 0;
@@ -1094,7 +1094,7 @@ int CVirtualMachine::StackPopResource(ECBase::ECString *out)
 // FUNCTION: 0x00A2F650
 int CVirtualMachine::StackPopEngineStructure(int type, void *out)
 {
-    int n = stack.GetDword_0x0();
+    int n = stack.GetStackPointer();
     if (n <= 0)
     {
         return 0;
@@ -1118,7 +1118,7 @@ int CVirtualMachine::StackPopEngineStructure(int type, void *out)
 // FUNCTION: 0x00A2F6D0
 int CVirtualMachine::StackPopObject(int *out)
 {
-    int n = stack.GetDword_0x0();
+    int n = stack.GetStackPointer();
     if (n <= 0)
     {
         return 0;
@@ -1135,7 +1135,7 @@ int CVirtualMachine::StackPopObject(int *out)
 // FUNCTION: 0x00A2F720
 int CVirtualMachine::StackPopValue(ScriptStackValue *value)
 {
-    int count = stack.GetDword_0x0();
+    int count = stack.GetStackPointer();
     if (count <= 0)
     {
         return 0;
@@ -1152,7 +1152,7 @@ int CVirtualMachine::StackPopValue(ScriptStackValue *value)
 // FUNCTION: 0x00A2F780
 int CVirtualMachine::StackPopCells(int count)
 {
-    int depth = stack.GetDword_0x0();
+    int depth = stack.GetStackPointer();
     int c = count;
     int last = c - 1;
     if (depth > last && c > 0)
@@ -1357,7 +1357,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     *out = new CVirtualMachineScript();
     (*out)->scriptFlags = 0;
     (*out)->startAddress = resumeAddress;
-    (*out)->savedSp = stack.GetDword_0x0();
+    (*out)->savedSp = stack.GetStackPointer();
     (*out)->savedStack = new CVirtualMachineStack();
     (*out)->savedStack->owner = this;
     (*out)->savedStack->SaveStack(&stack, stateLocalsBytes, stateGlobalsBytes);
@@ -1853,7 +1853,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 byteSize = ReadBE16(codeBytes, *pc, 2);
             }
             unsigned char equal = 1;
-            int sp = stack.GetDword_0x0();
+            int sp = stack.GetStackPointer();
             if (sp < (byteSize >> 1))
             {
                 return Scripting::VMError::StackUnderflow;
@@ -1904,7 +1904,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                     equal &= cellsMatch;
                 }
             }
-            stack.Truncate(stack.GetDword_0x0() - byteSize * 2);
+            stack.Truncate(stack.GetStackPointer() - byteSize * 2);
             StackPushInteger(opcode == Scripting::VMOpcode::Equal ? equal : !equal);
             if (subtype == Scripting::VMAuxCode::StructStruct)
             {
@@ -2514,7 +2514,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             short destroy = ReadBE16(codeBytes, *pc, 2) >> 2;
             short offset = ReadBE16(codeBytes, *pc, 4) >> 2;
             short save = ReadBE16(codeBytes, *pc, 6) >> 2;
-            int sp = stack.GetDword_0x0();
+            int sp = stack.GetStackPointer();
             if (offset + save < destroy)
             {
                 sp = sp + (offset - destroy) + save;
@@ -2527,7 +2527,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 {
                     stack.CopyCell(i + off, i);
                 }
-                stack.Truncate(stack.GetDword_0x0() - offset);
+                stack.Truncate(stack.GetStackPointer() - offset);
             }
             *pc += 8;
             break;
@@ -2608,7 +2608,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 delete command;
                 return 0;
             }
-            if (implementer->vf40() == 0)
+            if (implementer->GetWaitUntilDone() == 0)
             {
                 if (!StackPushInteger(0))
                 {
@@ -2635,7 +2635,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             {
                 return Scripting::VMError::StackUnderflow;
             }
-            implementer->vf3C(static_cast<int>(sec * 1000.0));
+            implementer->SetWaitUntilTimeout(static_cast<int>(sec * 1000.0));
             if (!StackPushInteger(val))
             {
                 return Scripting::VMError::StackOverflow;
@@ -2662,7 +2662,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
 // FUNCTION: 0x00A31D00
 int CVirtualMachine::RunLoadedScript(int param, char keep)
 {
-    int count = stack.GetDword_0x0();
+    int count = stack.GetStackPointer();
     int chunk = 0;
     int savedDepth = returnDepth;
     returnType = 0;
@@ -2745,7 +2745,7 @@ int CVirtualMachine::RunScript(const ECBase::ECString &script, int id, int valid
             }
             savedBase = levelBaseDepth;
             levelBaseDepth = returnDepth;
-            count = stack.GetDword_0x0();
+            count = stack.GetStackPointer();
             Clock::Microseconds();
             int result = RunLoadedScript(loadResult, 0);
             Clock::Microseconds();
@@ -2759,7 +2759,7 @@ int CVirtualMachine::RunScript(const ECBase::ECString &script, int id, int valid
             }
             if (result == 0)
             {
-                int after = stack.GetDword_0x0();
+                int after = stack.GetStackPointer();
                 if (after == count + 1)
                 {
                     if (stack.tags[count] == Scripting::ScriptType::Int)
@@ -2774,7 +2774,7 @@ int CVirtualMachine::RunScript(const ECBase::ECString &script, int id, int valid
                     }
                     return 1;
                 }
-                else if (stack.GetDword_0x0() == count)
+                else if (stack.GetStackPointer() == count)
                 {
                     if (nestingLevel == -1)
                     {
@@ -2856,7 +2856,7 @@ int CVirtualMachine::RunScriptSituation(CVirtualMachineScript *savedScript, int 
 }
 
 // The linker folds this getter with the stack pointer getter at 0x004621C0.
-ScriptVariableNames *CVirtualMachine::GetDword_0x0()
+ScriptVariableNames *CVirtualMachine::GetVariableNames()
 {
     return variableNames;
 }

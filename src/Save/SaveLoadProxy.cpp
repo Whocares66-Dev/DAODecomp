@@ -787,7 +787,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
             if (table)
             {
                 ECBase::ECString value;
-                int count = table->vf14();
+                int count = table->GetRowCount();
                 ECBase::ECDynArray<ECBase::ECString> allowed(0);
                 for (int row = 0; row < count; ++row)
                 {

@@ -2816,7 +2816,7 @@ void OnlineFeatures::LoadAchievementDefinitions(Fesl::AchievementManagerParamete
         C2DASource *table = g_rules->gdaStore->FindTable(0x10c);
         if (table)
         {
-            int count = table->vf14();
+            int count = table->GetRowCount();
             if (count > 400)
                 count = 400;
             int i = 0;
@@ -3923,7 +3923,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
     C2DASource *table = g_rules->gdaStore->FindTable(0x10c);
     if (table)
     {
-        int count = table->vf14();
+        int count = table->GetRowCount();
         if (count > 400)
         {
             ECBase::ECString msg;

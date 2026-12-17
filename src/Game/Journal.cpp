@@ -1649,7 +1649,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
                     EclipseGame::Get()->GetOnlineFeatures()->offerMgr->GetU30();
                 }
             }
-            int rowCount = table->vf14();
+            int rowCount = table->GetRowCount();
             int i = 0;
             if (rowCount > 0)
             {
@@ -2038,7 +2038,7 @@ Journal::Journal()
     if (table)
     {
         ECBase::ECDynArray<CodexGroup *> *groups = codexGroups.GetValueAddress();
-        int n = table->vf14();
+        int n = table->GetRowCount();
         for (int i = 0; i < n; ++i)
         {
             int enabled, id;

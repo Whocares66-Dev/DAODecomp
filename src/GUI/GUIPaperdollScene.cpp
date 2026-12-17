@@ -257,7 +257,7 @@ static __forceinline void WriteHeroicStats(TiXmlElement *root, CreaturePropertie
         ECBase::ECString name;
         int nameCol = heroicTable->FindColumn(0x1f872a59);
         int idCol = heroicTable->FindColumn(0x66fbc936);
-        for (int r = 1; r < heroicTable->vf14(); ++r)
+        for (int r = 1; r < heroicTable->GetRowCount(); ++r)
         {
             int id;
             heroicTable->GetStringByIndices(r, nameCol, &name);
@@ -331,7 +331,7 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
     }
     if (expTable != 0)
     {
-        int rows = expTable->vf14();
+        int rows = expTable->GetRowCount();
         for (int r = 0; r < rows; ++r)
         {
             expTable->GetIntByRowIndex(r, 0xa0f02e99, &xpNeeded);
@@ -2662,7 +2662,7 @@ void ForScript_PreloadCharGen()
         return;
     GUI::GUIPaperdoll paperdoll(-1, -1);
     Multithreading::SynchSafePointer<GraphicsStructures::Morph> morphs[6];
-    for (int row = 0; row < table->vf14(); ++row)
+    for (int row = 0; row < table->GetRowCount(); ++row)
     {
         int code;
         table->GetIntByIndices(row, 0, &code);
@@ -2693,7 +2693,7 @@ void ForScript_PreloadCharGen()
         {
             CCCreature *creature = new CCCreature(-1, 0, 1);
             creature->SetTag(&g_paperCreatureTag);
-            appearance.SetUnk54(race);
+            appearance.SetRacialType(race);
             appearance.SetGender(ScriptConst::GENDER_FEMALE - g);
             appearance.SetOriginalType(type);
             appearance.SizeFromAprBase(type);

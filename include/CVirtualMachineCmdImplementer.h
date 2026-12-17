@@ -37,17 +37,17 @@ class CVirtualMachineCmdImplementer
     }
     virtual int GetWaitUntilDelay();
     virtual int GetWaitUntilTimeout();
-    virtual void vf3C(int)
+    virtual void SetWaitUntilTimeout(int)
     {
     }
-    virtual int vf40()
+    virtual int GetWaitUntilDone()
     {
         return 0;
     }
     virtual ECBase::ECString GetGameDefinedStructureName(int type) = 0;
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type) = 0;
-    virtual void DescribeGameDefinedStructure(int type, void *structure, int *status,
-                                              ECBase::ECString **outLabel, ECBase::ECString **outValue) = 0;
+    virtual void DescribeGameDefinedStructure(int type, void *structure, int *status, ECBase::ECString **outLabel,
+                                              ECBase::ECString **outValue) = 0;
     virtual void DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel,
                                 ECBase::ECString **outValue) = 0;
     virtual int ConnectDebugger() = 0;

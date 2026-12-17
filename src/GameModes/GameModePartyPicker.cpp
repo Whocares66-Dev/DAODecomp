@@ -919,7 +919,7 @@ void GameModePartyPicker::ReadEntryRows()
             creatureName = creature->tagText;
         }
         int rowIndex = 0;
-        int rowCount = table->vf14();
+        int rowCount = table->GetRowCount();
         if (rowCount > 0)
         {
             do
@@ -931,7 +931,7 @@ void GameModePartyPicker::ReadEntryRows()
                     break;
                 }
                 ++rowIndex;
-            } while (rowIndex < table->vf14());
+            } while (rowIndex < table->GetRowCount());
         }
         int value;
         table->GetIntByRowIndex(row, 0xa1a48550, &value);
@@ -1245,7 +1245,7 @@ void GameModePartyPicker::BuildEntries()
                 int key = 0x7fffffff, stature = 1;
                 ECBase::ECString animation(L"");
                 int vfx = 0;
-                for (int row = 0; row < table->vf14(); ++row)
+                for (int row = 0; row < table->GetRowCount(); ++row)
                 {
                     ECBase::ECString tag;
                     table->GetStringByRowIndex(row, 0x88578372, &tag);

@@ -84,7 +84,7 @@ extern const unsigned int DAT_00AF046C;
 using ECBase::ECString;
 
 // FUNCTION: 0x00424090
-void CAppearance::SetUnk54(unsigned int value)
+void CAppearance::SetRacialType(unsigned int value)
 {
     racialType = value;
 }
@@ -1156,7 +1156,7 @@ void CAppearance::CopyFrom(CAppearance *src)
     SizeFromAprBase(src->appearanceType);
     SetOriginalType(src->originalAppearanceType);
     SetGender(src->gender);
-    SetUnk54(src->racialType);
+    SetRacialType(src->racialType);
     SetGore(src->ForScript_GetCreatureGoreLevel());
     SetBodyTintMask(src->bodyTintMask);
     SetBodyTint(src->bodyTint);

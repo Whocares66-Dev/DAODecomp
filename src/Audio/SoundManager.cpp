@@ -2113,7 +2113,7 @@ bool SoundManager::SyncProjects()
     {
         ECBase::ECString project(tableProjects[i].first);
         bool found = false;
-        int rows = table->vf14();
+        int rows = table->GetRowCount();
         for (int row = 0; row < rows; ++row)
         {
             if (table->GetStringByRowIndex(row, projectNameColumn, &name) && name == project)
@@ -2147,7 +2147,7 @@ bool SoundManager::SyncProjects()
         }
     }
 
-    int rows = table->vf14();
+    int rows = table->GetRowCount();
     for (int row = 0; row < rows; ++row)
     {
         if (!table->GetStringByRowIndex(row, projectNameColumn, &name) || name.empty())

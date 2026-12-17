@@ -93,7 +93,7 @@ class CAppearance
     void SetEyesColor(unsigned int value);           // 0x00747B90
     void SetHairColor(unsigned int value);           // 0x005552B0
     void SetTattoo(unsigned char value);             // 0x00747B80
-    void SetUnk54(unsigned int value);               // 0x00424090
+    void SetRacialType(unsigned int value);          // 0x00424090
     unsigned short GetAppearanceType() const
     {
         return appearanceType;

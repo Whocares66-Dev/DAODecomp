@@ -375,7 +375,7 @@ void GuiFSCommand::GetNum2DARows(GuiMovie *movie, const char *name)
     C2DASource *table = store->FindTable(key.WideToLongSigned());
     if (table)
     {
-        count = table->vf14();
+        count = table->GetRowCount();
     }
     movie->SetFSCommandReturnValue(GFxValue(count));
 }
@@ -895,7 +895,7 @@ void ReplaceDesignerTags(ECBase::ECString *text)
     {
         ECBase::ECString pattern;
         ECBase::ECString replacement;
-        int rowCount = table->vf14();
+        int rowCount = table->GetRowCount();
         for (int i = 0; i < rowCount; ++i)
         {
             table->GetStringByIndices(i, 1, &pattern);

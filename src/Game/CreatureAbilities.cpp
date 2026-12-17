@@ -207,7 +207,7 @@ ECString CreatureAbilities::GetModuleOverrideListWithCurrent()
     if (table != 0)
     {
         ECString value;
-        int count = table->vf14();
+        int count = table->GetRowCount();
         for (int i = 0; i < count; ++i)
         {
             table->GetStringByRowIndex(i, 0xc9112dda, &value);
@@ -1117,7 +1117,7 @@ void AbilityChains::Build()
         int a = -1;
         int b = -1;
         int c = -1;
-        int rows = table->vf14();
+        int rows = table->GetRowCount();
         bool ok = true;
         int row = 0;
         if (rows > 0)

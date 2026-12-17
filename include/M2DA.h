@@ -13,11 +13,7 @@ class M2DA : public C2DASource
     virtual bool Load();     // slot 2, 0x005C5E80
     virtual bool Reset();    // override slot 3, matched, 0x004EC900
     virtual unsigned int GetColumnCount();
-    virtual int vf14(); // C2DASource row-count slot, reads rowCount at 0x00424040
-    int GetRowCount()
-    {
-        return vf14();
-    }
+    virtual int GetRowCount();                       // C2DASource row-count slot, reads rowCount at 0x00424040
     virtual int FindColumn(unsigned int columnHash); // override slot 6, matched, 0x004EC0E0
     virtual int FindRow(int rowId);                  // override slot 7, matched, 0x004EC130
     virtual bool GetStringByRowId(int rowId, unsigned int columnHash,

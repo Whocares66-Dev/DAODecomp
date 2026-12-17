@@ -100,7 +100,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
                        GetTag(sourceCreature) != &g_TagPlayer;
             if (changed)
             {
-                int count = table->vf14();
+                int count = table->GetRowCount();
                 for (int i = 1; i < count; ++i)
                 {
                     int type;
@@ -205,7 +205,7 @@ void PortraitRenderer::ReadPortraitRow()
         if (table != 0)
         {
             ECBase::ECString rowTag;
-            const int count = table->vf14();
+            const int count = table->GetRowCount();
             for (int row = 1; row < count; ++row)
             {
                 if (table->GetStringByRowIndex(row, PortraitColumn::Tag, &rowTag) != 1)
@@ -440,7 +440,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
         ECBase::ECString name;
         if (table)
         {
-            int count = table->vf14();
+            int count = table->GetRowCount();
             for (int row = 1; row < count; ++row)
             {
                 int value;

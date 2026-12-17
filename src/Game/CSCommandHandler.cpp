@@ -90,22 +90,22 @@ Command::Command(const Command &source)
 }
 
 // FUNCTION: 0x00741FC0
-Command *Command::CopyFrom(const Command *source)
+Command &Command::operator=(const Command &source)
 {
-    sequence = source->sequence;
-    type = source->type;
-    if (source->data != 0)
+    sequence = source.sequence;
+    type = source.type;
+    if (source.data != 0)
     {
         if (data != 0)
         {
             delete data;
         }
-        data = new CDataArrays(*source->data);
+        data = new CDataArrays(*source.data);
     }
-    signalComplete = source->signalComplete;
-    isStatic = source->isStatic;
-    playerIssued = source->playerIssued;
-    return this;
+    signalComplete = source.signalComplete;
+    isStatic = source.isStatic;
+    playerIssued = source.playerIssued;
+    return *this;
 }
 
 // FUNCTION: 0x00742060

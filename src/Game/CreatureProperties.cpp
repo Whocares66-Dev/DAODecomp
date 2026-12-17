@@ -289,7 +289,7 @@ void __cdecl CreatureProperties::LoadDefinitions()
     int engineLink;
     int row;
     C2DASource *table = g_rules->gdaStore->FindTable(0x62);
-    int count = table->vf14();
+    int count = table->GetRowCount();
     s_defaultPropertyCount = count;
     s_defaultProperties.ReserveIfAboveSize(count);
     for (row = 0; row < count; ++row)
@@ -329,7 +329,7 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
     C2DASource *table = g_rules->gdaStore->FindTable(0x10d);
     if (table != 0)
     {
-        int n = table->vf14();
+        int n = table->GetRowCount();
         heroicProperties.ReserveIfAboveSize(n);
         for (int i = 0; i < n; ++i)
         {
@@ -351,7 +351,7 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
         table = g_rules->gdaStore->FindTable(0x10e);
         if (table != 0)
         {
-            int n = table->vf14();
+            int n = table->GetRowCount();
             s_partyProperties.ReserveIfAboveSize(n);
             for (int i = 0; i < n; ++i)
             {

@@ -739,7 +739,7 @@ void CCCreatureStats::ApplyItemStats(CCItem *item, float scale)
     if (!itemStats || !baseItems || !propertyTable || !materialScaling)
         return;
 
-    const int rowCount = propertyTable->vf14();
+    const int rowCount = propertyTable->GetRowCount();
     int materialRow = 0;
     const int materialType = item->materialType.Get();
     baseItems->GetIntByRowId(materialType, 0x56bce3d9, &materialRow);

@@ -6568,7 +6568,7 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
             int colTable = table->FindColumn(0x30420c44);
             int colAni = table->FindColumn(0x60b54bc5);
             int row = 0;
-            if (0 < table->vf14())
+            if (0 < table->GetRowCount())
             {
                 do
                 {
@@ -6584,7 +6584,7 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
                         {
                             int colName = sub->FindColumn(0x43c8d895);
                             int j = 0;
-                            if (0 < sub->vf14())
+                            if (0 < sub->GetRowCount())
                             {
                                 do
                                 {
@@ -6603,11 +6603,11 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
                                                                     cell.ToLowerAscii() + L".ani", false);
                                         }
                                     }
-                                } while (++j < sub->vf14());
+                                } while (++j < sub->GetRowCount());
                             }
                         }
                     }
-                } while (++row < table->vf14());
+                } while (++row < table->GetRowCount());
             }
         }
         s_loaded = 1;

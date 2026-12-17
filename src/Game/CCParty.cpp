@@ -3111,7 +3111,7 @@ void CCParty::BuildPartyPickerList()
     if (table)
     {
         int row;
-        int count = table->vf14();
+        int count = table->GetRowCount();
         for (row = 0; row < count; row++)
         {
             ECBase::ECString tag;
@@ -3641,7 +3641,7 @@ CCParty::CCParty(int playerId, unsigned int objectId)
         float maximum;
         if (limitsTable->GetFloatByRowId(0x13, 0x61d4debf, &maximum))
         {
-            int rowCount = thresholdTable->vf14();
+            int rowCount = thresholdTable->GetRowCount();
             for (int i = 0; i < rowCount; ++i)
             {
                 int threshold;

@@ -28,7 +28,7 @@ static inline RowList *const &LookupRows(RowMap &rows, const int &key)
 int CombatAnimTable::GetColumnBitWidth(unsigned int columnId, C2DASource *gdaTable)
 {
     int bits = 0;
-    for (int row = 0; row < gdaTable->vf14(); ++row)
+    for (int row = 0; row < gdaTable->GetRowCount(); ++row)
     {
         int value;
         if (gdaTable->GetIntByRowId(row, columnId, &value))
@@ -215,7 +215,7 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
     unsigned int requiredSecond, requiredThird;
     // Group source rows by the requirements encoded in their columns.
     RowMap rowsByRequirement;
-    for (int row = 1; row < table->vf14(); ++row)
+    for (int row = 1; row < table->GetRowCount(); ++row)
     {
         RowList firstValues(0), secondValues(0), thirdValues(0);
         bool rowReadable = ReadRowColumns(row, firstColumns, &firstValues, table);

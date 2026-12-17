@@ -1662,7 +1662,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
                 if (table != 0 && message.skipDefaultAppearance == 0)
                 {
                     int row = 1;
-                    int rowCount = table->vf14();
+                    int rowCount = table->GetRowCount();
                     ECBase::ECString name;
                     for (int i = 0; i < rowCount; ++i)
                     {

@@ -12,10 +12,10 @@ class ScriptArray;
 class CVirtualMachineStack
 {
   public:
-    int sp;                 // +0x0 cell count
-    int bp;                 // +0x4
-    int capacity;           // +0x8
-    int *tags;              // +0xC cell types
+    int sp;       // +0x0 cell count
+    int bp;       // +0x4
+    int capacity; // +0x8
+    int *tags;    // +0xC cell types
     // A cell value: the tag in tags[] says which member is live
     union Cell {
         int i;
@@ -31,7 +31,7 @@ class CVirtualMachineStack
     CVirtualMachineStack();                             // the compiler-made stack constructor, out of
                                                         // line in CVirtualMachine's constructor
     ~CVirtualMachineStack();                            // 0x00A2F7E0
-    int GetDword_0x0();                                 // 0x004621C0, the linker-folded `mov eax,[ecx]` getter
+    int GetStackPointer();                              // 0x004621C0, the linker-folded `mov eax,[ecx]` getter
                                                         // (reads sp)
     void AddToInteger(int index, int delta);            // 0x00A2D110
     void CopyCell(int sourceCell, int destinationCell); // 0x00A2F7F0
@@ -50,5 +50,5 @@ class CVirtualMachineStack
     void SaveStack(const CVirtualMachineStack *source, int localsBytes,
                    int globalsBytes);                               // 0x00A2FB90
     void CopyValue(int tag, const Cell *source, Cell *destination); // 0x00A2D4E0
-    void FreeCellValue(int type, Cell *cell);                // 0x00A2F260
+    void FreeCellValue(int type, Cell *cell);                       // 0x00A2F260
 };

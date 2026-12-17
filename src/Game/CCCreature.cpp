@@ -3307,7 +3307,7 @@ void CCCreature::LoadEquipmentLayout()
     C2DASource *table = g_rules->gdaStore->FindTable(0xa1);
     if (table)
     {
-        int count = table->vf14();
+        int count = table->GetRowCount();
         for (int row = 0; row < count; ++row)
         {
             ECBase::ECString str;
@@ -4799,7 +4799,7 @@ void CCCreature::SetRacialType(int race)
     }
     if (appearance != 0)
     {
-        appearance->SetUnk54(race);
+        appearance->SetRacialType(race);
     }
 }
 
@@ -6758,7 +6758,7 @@ bool CCCreature::CanLevelUp()
         if (table != 0)
         {
             int cls = stats.Get()->GetClass();
-            int rows = table->vf14();
+            int rows = table->GetRowCount();
             for (int i = 0; i < rows; ++i)
             {
                 scratch.specClassRow = 0;
@@ -11434,7 +11434,7 @@ void CCCreature::ForScript_SetSoundSet(const ECBase::ECString *name, bool update
             C2DASource *table = store->FindTableByName(tableName);
             if (table != 0)
             {
-                int rowCount = table->vf14();
+                int rowCount = table->GetRowCount();
                 int col = table->FindColumn(0xd7bb7367);
                 for (int row = 0; row < rowCount; ++row)
                 {

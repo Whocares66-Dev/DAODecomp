@@ -17,7 +17,7 @@ class G2DA : public C2DASource
     virtual bool Load();
     virtual bool Reset();                  // override slot 3, matched, 0x004ECFF0
     virtual unsigned int GetColumnCount(); // override slot 4, matched, 0x004ECF70
-    virtual int vf14();
+    virtual int GetRowCount();
     virtual int FindColumn(unsigned int columnHash);
     virtual int FindRow(int rowId);
     virtual bool GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString *out);
@@ -41,10 +41,6 @@ class G2DA : public C2DASource
     G2DA(const ECBase::ECString &name);
     bool GetRowStruct(int rowIndex, Gff4::StructReader *out);
     bool NumberRows(unsigned int first);
-    int GetRowCount()
-    {
-        return vf14();
-    }
     bool loaded;                // +0x04
     ECBase::ECString name;      // +0x08
     Resources tableResource;    // +0x24

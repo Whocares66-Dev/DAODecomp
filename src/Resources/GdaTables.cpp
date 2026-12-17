@@ -215,7 +215,7 @@ unsigned char GdaTables::LoadAnimNames()
         C2DASource *table = g_rules->gdaStore->FindTable(0);
         if (table != 0)
         {
-            int count = table->vf14();
+            int count = table->GetRowCount();
             int id;
             int column = table->FindColumn(0x7a398af9);
             ECBase::ECString name;

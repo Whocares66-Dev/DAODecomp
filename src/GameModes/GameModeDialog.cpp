@@ -1122,7 +1122,7 @@ void GameModeDialog::InitDepthOfField()
         int focusRow = -1;
         C2DASource *focus = g_rules->gdaStore->FindTable(0xcb);
         int focusColumn = focus->FindColumn(ECBase::ECString(L"FocusDistance").ToLowerAscii().Crc32());
-        for (int row = 0; row < focus->vf14(); ++row)
+        for (int row = 0; row < focus->GetRowCount(); ++row)
         {
             float distance;
             if (focus->GetFloatByIndices(row, focusColumn, &distance) && distance < 0.0f)
@@ -1134,7 +1134,7 @@ void GameModeDialog::InitDepthOfField()
         C2DASource *params = g_rules->gdaStore->FindTable(0xcc);
         int paramColumn = params->FindColumn(ECBase::ECString(L"Parameter").ToLowerAscii().Crc32());
         ECBase::ECString name;
-        for (int row = 0; row < params->vf14(); ++row)
+        for (int row = 0; row < params->GetRowCount(); ++row)
         {
             if (params->GetStringByIndices(row, paramColumn, &name))
             {

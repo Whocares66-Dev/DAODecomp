@@ -3317,7 +3317,7 @@ bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int
             if (table && pool && creature && pool->IsInPartyPool(id))
             {
                 ECBase::ECString name(creature->tagText);
-                int count = table->vf14();
+                int count = table->GetRowCount();
                 for (int i = 0; i < count; ++i)
                 {
                     ECBase::ECString value;

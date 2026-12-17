@@ -543,7 +543,7 @@ unsigned int M2DA::GetColumnCount()
 }
 
 // Folded with Fesl::GameManagerParametersImpl::GetDemanglerType (0x00424040).
-int M2DA::vf14()
+int M2DA::GetRowCount()
 {
     return rowCount;
 }

@@ -948,7 +948,7 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
     if (table != 0)
     {
         CCParty *party = g_clientExoApp->GetParty();
-        const int count = table->vf14();
+        const int count = table->GetRowCount();
         int row = 0;
         if (count > 0)
             do
@@ -1196,7 +1196,7 @@ bool PartyTactics::ListBaseConditions(int target, std::vector<unsigned int> *out
         int baseMask = 0;
         if (targets->GetIntByRowId(target, 0x12a02374, &baseMask) && baseMask != 0)
         {
-            int count = conditions->vf14();
+            int count = conditions->GetRowCount();
             for (int i = 0; i < count; ++i)
             {
                 unsigned int rowId = 0;
@@ -1372,7 +1372,7 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
         int targetBaseTypeMask = 0;
         if (targets->GetIntByRowId(target, 0x12a02374, &targetBaseTypeMask) && targetBaseTypeMask != 0)
         {
-            int count = commands->vf14();
+            int count = commands->GetRowCount();
             for (int i = 0; i < count; ++i)
             {
                 unsigned int rowId = 0;
@@ -1517,7 +1517,7 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
     {
         CCParty *party = g_clientExoApp->GetParty();
         const unsigned int hero = party->GetHero();
-        const int count = table->vf14();
+        const int count = table->GetRowCount();
         for (int i = 0; i < count; ++i)
         {
             unsigned int rowId = 0;

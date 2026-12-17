@@ -23,7 +23,7 @@ class CVirtualMachine
     CVirtualMachine(const ECBase::ECString &compiled, const ECBase::ECString &source, const ECBase::ECString &debug);
     ~CVirtualMachine();
 
-    ScriptVariableNames *GetDword_0x0();               // 0x004621C0, the linker-folded `mov eax,[ecx]` getter (reads
+    ScriptVariableNames *GetVariableNames();           // 0x004621C0, the linker-folded `mov eax,[ecx]` getter (reads
                                                        // variableNames)
     int PopReturnAddress(int *outValue);               // 0x00A2D140
     int PushReturnAddress(int value);                  // 0x00A2D180

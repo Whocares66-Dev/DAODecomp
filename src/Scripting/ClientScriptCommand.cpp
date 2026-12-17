@@ -406,7 +406,7 @@ int CClientVirtualMachineCommands::SETWAITTIMEOUT(int id, int nArgs)
     if (g_VirtualMachine->StackPopFloat(&seconds) == 0)
         return VMError::StackUnderflow;
     int milliseconds = seconds * 1000.0;
-    vf3C(milliseconds);
+    SetWaitUntilTimeout(milliseconds);
     return 0;
 }
 
@@ -863,13 +863,13 @@ int CClientVirtualMachineCommands::GetWaitUntilTimeout()
 }
 
 // folded in the exe with Stub::GetDword_0x14 (0x0041F060)
-int CClientVirtualMachineCommands::vf40()
+int CClientVirtualMachineCommands::GetWaitUntilDone()
 {
     return waitUntilDone;
 }
 
 // folded in the exe with Stub::SetDword_0x10 (0x00423EE0)
-void CClientVirtualMachineCommands::vf3C(int value)
+void CClientVirtualMachineCommands::SetWaitUntilTimeout(int value)
 {
     waitUntilTimeout = value;
 }
@@ -1513,7 +1513,7 @@ int CClientVirtualMachineCommands::GET2DAROWS(int commandId, int argumentCount)
     GdaStore *store = g_rules->gdaStore;
     C2DASource *table = store->FindTable(tableId);
     if (table != 0)
-        rows = table->vf14();
+        rows = table->GetRowCount();
     return g_VirtualMachine->StackPushInteger(rows) ? 0 : VMError::StackOverflow;
 }
 
@@ -1814,7 +1814,7 @@ int CClientVirtualMachineCommands::GETLOCALSTRING(int commandId, int argumentCou
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetVariableNames(), &name, 1);
             ival = backend->ForScript_GetLocalInt(&key);
         }
         if (g_VirtualMachine->StackPushInteger(ival) == 0)
@@ -1824,7 +1824,7 @@ int CClientVirtualMachineCommands::GETLOCALSTRING(int commandId, int argumentCou
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetVariableNames(), &name, 1);
             fval = backend->ForScript_GetLocalFloat(&key);
         }
         if (g_VirtualMachine->StackPushFloat(fval) == 0)
@@ -1834,7 +1834,7 @@ int CClientVirtualMachineCommands::GETLOCALSTRING(int commandId, int argumentCou
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetVariableNames(), &name, 1);
             result = backend->ForScript_GetLocalString(&key);
         }
         if (g_VirtualMachine->StackPushString(&result) == 0)
@@ -1897,7 +1897,7 @@ int CClientVirtualMachineCommands::SETLOCALSTRING(int commandId, int argumentCou
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
     }
@@ -1905,13 +1905,13 @@ int CClientVirtualMachineCommands::SETLOCALSTRING(int commandId, int argumentCou
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetVariableNames(), &name, 1);
             backend->ForScript_SetLocalFloat(&key, f, 1, true);
         }
     }
     else if (backend != 0)
     {
-        ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_VirtualMachine->GetVariableNames(), &name, 1);
         backend->ForScript_SetLocalString(&key, &value, 1, true);
     }
     return 0;
@@ -2100,7 +2100,7 @@ int CClientVirtualMachineCommands::GETM2DAROWS(int commandId, int argumentCount)
         table = store->FindTableByName(name);
     }
     if (table != 0)
-        value = table->vf14();
+        value = table->GetRowCount();
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -4150,7 +4150,7 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
             if (h != 0)
             {
                 Command *c = h->pool.AcquireAndInit();
-                c->CopyFrom(static_cast<const Command *>(source));
+                *c = *static_cast<const Command *>(source);
                 return c;
             }
         }

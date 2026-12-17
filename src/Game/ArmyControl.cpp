@@ -377,7 +377,7 @@ void ArmyControl::LoadArmyInfosFromGda()
     C2DASource *table = store->FindTable(0x8e);
     if (table != 0)
     {
-        int count = table->vf14();
+        int count = table->GetRowCount();
         for (int row = 0; row < count; ++row)
         {
             int id;
