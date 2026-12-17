@@ -1041,15 +1041,7 @@ inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
 
 // FUNCTION: 0x00625080 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x00625100
-GUI::GUICommunityFeatures::GUICommunityFeatures(const GUICommunityFeatures &other)
-    : GUI::GUIScene(other), attr0c0(other.attr0c0), attr0e8(other.attr0e8), attr0f8(other.attr0f8),
-      attr108(other.attr108), screenshotCount(other.screenshotCount), screenshotInfo(other.screenshotInfo),
-      attr144(other.attr144), screenshotFilters(other.screenshotFilters),
-      selectedFilterIndex(other.selectedFilterIndex), selectedScreenshotCount(other.selectedScreenshotCount),
-      pendingUploadFileName(other.pendingUploadFileName), attr194(other.attr194), achievementIds(other.achievementIds)
-{
-}
+// FUNCTION: 0x00625100 GUI::GUICommunityFeatures::GUICommunityFeatures(const GUI::GUICommunityFeatures &)
 
 // From
 // src/GUI/0x00625270_GUI_GUICommunityFeatures_HandleMessage_RetrieveAchievementListMessage.cpp

@@ -88,7 +88,6 @@ class GUICommunityFeatures : public GUI::GUIScene
     virtual void RefreshData();                                     // override slot 20 of the table at +28, 0x00625830
     void ApplyFilter(int filter);                                   // 0x00623880
     void ClearScreenshots();                                        // 0x006256E0
-    GUICommunityFeatures(const GUICommunityFeatures &other);        // 0x00625100
     GUICommunityFeatures();                                         // 0x006273A0
     static bool __cdecl IsAchievementShot(GUIScreenshotInfo *info); // 0x00620980
     static bool __cdecl IsPlayerShot(GUIScreenshotInfo *info);      // 0x006209A0
