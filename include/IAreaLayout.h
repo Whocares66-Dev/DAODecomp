@@ -68,7 +68,8 @@ class IAreaLayout
                                                   // the wind file it names)
     Math::Vector4f minimapLowerLeft;              // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
     Math::Vector4f minimapUpperRight;             // +0x60 (0, 0, 0)
-    int i70;                                      // +0x70 (Load stores its second argument, 0x005D12E5)
+    int areaId;                                   // +0x70 (Load stores its second argument, 0x005D12E5: CCArea
+                                                  // passes its object id)
     unsigned char cutoffSystemEnabled;            // +0x74 (1, 0x005C9C71)
     int cutoffHeight;                             // +0x78
     int layoutType;                               // +0x7C (CCArea::IsChunkedLayout 0x0067B4DA
