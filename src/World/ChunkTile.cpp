@@ -1015,7 +1015,7 @@ inline EC::ModelPlacementArray *EC::CExteriorChunk::GetModelPlacements()
 // FUNCTION: 0x005CE3A0
 inline void IRoomLayout::SetFogColor(const Math::Vector4f &value)
 {
-    fogColor.v = value.v;
+    fogColor = value;
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)

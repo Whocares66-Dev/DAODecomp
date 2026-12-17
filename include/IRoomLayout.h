@@ -38,6 +38,7 @@
 // Slots whose target is a shared stub or a purecall keep their slot name
 // (vfNN): the exe does not name them.
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
@@ -159,7 +160,7 @@ class IRoomLayout
     Quaternion rotation;
     Math::Vector4f dynShadowDirection; // +0x40 (0x005D3A75 16-byte copy in
                                        // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
-    Math::Vector4f fogColor;           // +0x50: SetFogColor 0x005CE3A0, initially white
+    Pathfinding::Vector4f fogColor;    // +0x50: SetFogColor 0x005CE3A0, initially white
     float fogMaxDistance;              // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
                                        // slot 13
     float fogMinDistance;              // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]

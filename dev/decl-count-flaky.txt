@@ -324,3 +324,7 @@
 # 2026-12-17. Pathfinding::Vector4f's own x, y, z copy constructor (one declaration more in its 373 includers) flipped
 # 0x007ED830 Store::Store again (796 bytes against 803); brought back by including Store.h right after CCModule.h
 # (Store.h right after GamePCH.h no longer matches; most later positions do).
+# 2026-12-17. IRoomLayout's fogColor as Pathfinding::Vector4f (Pathfinding/Vector4f.h now in front of IRoomLayout.h's
+# includers' later headers) flipped two ties, both brought back in their own units:
+# 0x004678F0 AddNode  Graphics/MaterialObjectInstance.h included after the GraphicsStructures node headers.
+# 0x00A289C0 TreeInstanceArray::Resize  Renderer/FrameBufferEffects.h right after EC/ModelPlacement.h.
