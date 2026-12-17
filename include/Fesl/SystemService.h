@@ -29,9 +29,9 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
                        const char *clientType); // slot 4, 0x004271B0 (ret 0x20)
     // slot 5, 0x004272A0: builds the "fsys" Goodbye request (reason 5 selects a second reason string).
     virtual void Goodbye(TxnPacket *receiver, int reasonCode, const char *message);
-    virtual void vf18(TxnPacket *fields); // slot 6, 0x00427360
-    virtual void vf1C(TxnPacket *p);      // slot 7, 0x00427300
-    virtual void Ping(TxnPacket *txn);    // slot 8, 0x00427330 (Ping)
+    virtual void Suicide(TxnPacket *fields); // slot 6, 0x00427360
+    virtual void GetPingSites(TxnPacket *p); // slot 7, 0x00427300
+    virtual void Ping(TxnPacket *txn);       // slot 8, 0x00427330 (Ping)
 
     // ConnectionStateListener slot 1 (0x0042E9D0): once connected (state 3), says Hello.
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error);

@@ -7098,7 +7098,7 @@ void AchievementService::FUN_00425F90(TxnPacket *fields, const char **values, un
 }
 
 // FUNCTION: 0x00426020
-void AchievementService::FUN_00426020(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
+void AchievementService::GetAchievementDefinitions(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
     const char *txn = g_achiCmdGetAchievementDefinitions.name;
     fields->Clear();
@@ -7500,7 +7500,7 @@ LegacyCommand *ChunkService::vf04(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00426F00
-void ChunkService::FUN_00426F00(TxnPacket *fields)
+void ChunkService::GetNextChunk(TxnPacket *fields)
 {
     const char *txn = g_chunkCmdGetNextChunk.name;
     fields->Clear();
@@ -7509,7 +7509,7 @@ void ChunkService::FUN_00426F00(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00426F30
-void ChunkService::FUN_00426F30(TxnPacket *fields)
+void ChunkService::ExpireAllChunks(TxnPacket *fields)
 {
     const char *txn = g_chunkCmdExpireAllChunks.name;
     fields->Clear();
@@ -7609,7 +7609,7 @@ void Fesl::SystemService::Goodbye(Fesl::TxnPacket *receiver, int reasonCode, con
 }
 
 // FUNCTION: 0x00427300
-void Fesl::SystemService::vf1C(Fesl::TxnPacket *p)
+void Fesl::SystemService::GetPingSites(Fesl::TxnPacket *p)
 {
     const char *context = g_fsysCmdGetPingSites.name;
     p->Clear();
@@ -7627,7 +7627,7 @@ void Fesl::SystemService::Ping(Fesl::TxnPacket *txn)
 }
 
 // FUNCTION: 0x00427360
-void Fesl::SystemService::vf18(Fesl::TxnPacket *fields)
+void Fesl::SystemService::Suicide(Fesl::TxnPacket *fields)
 {
     const char *value = g_fsysCmdSuicide.name;
     fields->Clear();

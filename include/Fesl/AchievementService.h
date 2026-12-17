@@ -50,8 +50,8 @@ class AchievementService : public TxnService, public HubService
                                       unsigned); // 0x0042BB70
     virtual void GetOwnerAchievementsByGroup(TxnPacket *, const Owner *, unsigned, const char **, unsigned,
                                              unsigned); // 0x0042BBF0
-    virtual void FUN_00426020(TxnPacket *, const char **, unsigned,
-                              int); // 0x00426020
+    virtual void GetAchievementDefinitions(TxnPacket *, const char **, unsigned,
+                                           int); // 0x00426020
     virtual void GetAchievementDefinitionsByGroup(TxnPacket *, const char **, unsigned,
                                                   int); // 0x00426080
     virtual void GetAchievementGroupDefinitions(TxnPacket *, const char **, unsigned,
