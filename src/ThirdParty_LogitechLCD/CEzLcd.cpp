@@ -79,7 +79,7 @@ int CEzLcd::SelectDeviceFamily(int arg)
 // Tries the requested LCD mode, then tries the fallback modes in priority
 // order.
 // FUNCTION: 0x00897530
-int CEzLcd::FUN_00897530(int mode)
+int CEzLcd::SetDeviceFamilyToUse(int mode)
 {
     wantedDeviceFamily = mode;
     if (lcdOutput.IsDeviceFamilySupported(mode, 0))
@@ -122,7 +122,7 @@ int CEzLcd::FUN_00897530(int mode)
 }
 
 // FUNCTION: 0x00897610
-void CEzLcd::vfunction1(unsigned int param)
+void CEzLcd::OnLCDButtonDown(unsigned int param)
 {
     switch (param)
     {
@@ -142,7 +142,7 @@ void CEzLcd::vfunction1(unsigned int param)
 }
 
 // FUNCTION: 0x00897680
-void CEzLcd::vfunction2(unsigned value)
+void CEzLcd::OnLCDButtonUp(unsigned value)
 {
     switch (value)
     {
@@ -264,7 +264,7 @@ void CEzLcd::Update()
             DWORD now = GetTickCount();
             if (now - last > 2000)
             {
-                FUN_00897530(wantedDeviceFamily);
+                SetDeviceFamilyToUse(wantedDeviceFamily);
                 last = now;
             }
         }

@@ -235,7 +235,7 @@ void CEzLcdPage::OnLCDButtonDown(int button)
     default:
         break;
     }
-    lcd->vfunction1(button);
+    lcd->OnLCDButtonDown(button);
 }
 
 void CEzLcdPage::OnLCDButtonUp(int button)
@@ -257,5 +257,5 @@ void CEzLcdPage::OnLCDButtonUp(int button)
     default:
         break;
     }
-    lcd->vfunction2(button);
+    lcd->OnLCDButtonUp(button);
 }

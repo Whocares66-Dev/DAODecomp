@@ -34,8 +34,8 @@ struct HBITMAP__;
 class CEzLcd
 {
   public:
-    virtual void vfunction1(unsigned);
-    virtual void vfunction2(unsigned);
+    virtual void OnLCDButtonDown(unsigned);
+    virtual void OnLCDButtonUp(unsigned);
     // Initialize 0x00897C80 stores its last two arguments here; CKeyboardLCD::Initialize 0x006C97F0 passes
     // 160 and 43, the lgLcdBitmap160x43x1 screen size.
     int lcdWidth;                    // +0x4
@@ -48,13 +48,13 @@ class CEzLcd
     int currentPageIndex;            // +0x2FC: ShowPage 0x008978D0 stores its index
     int initNeeded;             // +0x300: Initialize sets it, Update 0x00897960 connects while it is set and clears it
     int initSucceeded;          // +0x304: the connect result (Update: result >= 0)
-    int buttonState[4];         // +0x308: vfunction1 / vfunction2 set and clear one per button bit (1, 2, 4, 8)
+    int buttonState[4];         // +0x308: OnLCDButtonDown / OnLCDButtonUp set and clear one per button bit (1, 2, 4, 8)
     int previousButtonState[4]; // +0x318: Update copies buttonState here
     lgLcdConfigureContext *configureContext; // +0x328: copied into the connect context's onConfigure
     int isPersistent;                        // +0x32C: the connect context's isPersistent
     int isAutostartable;                     // +0x330: the connect context's isAutostartable
     int currentDeviceFamily;                 // +0x334: the family SelectDeviceFamily last opened
-    int wantedDeviceFamily;                  // +0x338: FUN_00897530's argument; Update retries it every 2 s
+    int wantedDeviceFamily;                  // +0x338: SetDeviceFamilyToUse's argument; Update retries it every 2 s
     CEzLcd();
     ~CEzLcd();
     int SetText(int, const wchar_t *);
@@ -66,7 +66,7 @@ class CEzLcd
     int AddText(int, int, int, int);
     int AddBitmap();
     int ModifyControlsOnPage(int);
-    int FUN_00897530(int);
+    int SetDeviceFamilyToUse(int);
     void Update();
     int AddNewPage();
     int Initialize(const wchar_t *, int, int, lgLcdConfigureContext *, int, int);
