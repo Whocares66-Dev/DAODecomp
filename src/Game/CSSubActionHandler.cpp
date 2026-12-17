@@ -2752,7 +2752,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
     e3->SetObject(2, castRecord->targetId);
     e3->SetInteger(0, castRecord->ability);
     e3->SetInteger(1, castRecord->result);
-    e3->SetVector(0, &castRecord->location);
+    e3->SetVector(0, &castRecord->location.xyzw);
     e3->ownScript = L"ability_core";
     if (GetAbilityType(castRecord->ability, 0) == 4)
     {

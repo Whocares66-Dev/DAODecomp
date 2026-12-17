@@ -760,19 +760,7 @@ void CCCreature::RefreshControllerInteraction()
     ApplyControllerInteraction(controllerInteractionCount > 0);
 }
 
-// FUNCTION: 0x0069EBF0
-CastRecord &CastRecord::operator=(const CastRecord &other)
-{
-    ability = other.ability;
-    targetId = other.targetId;
-    result = other.result;
-    impactCounter = other.impactCounter;
-    location.v = other.location.v;
-    eventName = other.eventName;
-    itemId = other.itemId;
-    targetHook = other.targetHook;
-    return *this;
-}
+// FUNCTION: 0x0069EBF0 CastRecord::operator=
 
 // FUNCTION: 0x0069EC40
 void CCItem::RemoveAllEffectsCallback(CCItem *item)
@@ -7493,7 +7481,7 @@ void CCCreature::RaiseAbilityImpact(AnimationEvent *event)
                 r = 1;
             ev->SetInteger(3, r);
         }
-        ev->SetVector(0, &rec->location);
+        ev->SetVector(0, &rec->location.xyzw);
         ev->ownScript = L"ability_core";
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
         if (GetAbilityType(rec->ability, 0) == 4)
@@ -7593,7 +7581,7 @@ bool CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
             ev->creator = CGameObject_data.Get();
             ev->SetObject(0, CGameObject_data.Get());
             ev->SetInteger(0, rec->ability);
-            ev->SetVector(0, &rec->location);
+            ev->SetVector(0, &rec->location.xyzw);
             DeliverNamedEvent(this, ev, L"ability_core");
         }
     }

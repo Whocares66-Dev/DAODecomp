@@ -28,13 +28,13 @@
 // FUNCTION: 0x00AD6C70 `dynamic atexit destructor for 'g_axisTexts''
 // FUNCTION: 0x00AD6C80 `dynamic atexit destructor for 'g_triggerTexts''
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
-
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
 
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
+
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
 
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 

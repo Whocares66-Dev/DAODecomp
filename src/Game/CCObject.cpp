@@ -521,7 +521,7 @@ void CastRecord::Reset()
     targetId = -1;
     result = 0x80000000;
     impactCounter = 1;
-    SetXYZ(location, 0.0f, 0.0f, 0.0f);
+    SetXYZ(location.xyzw, 0.0f, 0.0f, 0.0f);
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1244,7 +1244,7 @@ CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
     targetId = 0xffffffff;
     result = 0x80000000;
     impactCounter = 1;
-    SetXYZ(location, 0.0f, 0.0f, 0.0f);
+    SetXYZ(location.xyzw, 0.0f, 0.0f, 0.0f);
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;

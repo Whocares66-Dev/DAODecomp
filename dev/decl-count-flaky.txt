@@ -314,3 +314,10 @@
 # 2026-12-17. CCObject.h and CCCreature.h without their 54 padding members (the compiler aligns them): on top of
 # Resources.h without Aliases.h, 0x006B19B0 ReapplyGoreThreshold and 0x007F3740 ReadPortraitRow match without a
 # repair (on its own the removal moved ReapplyGoreThreshold: k = 1-61 at top, failing at 0, 62, 63).
+# 2026-12-17. CClientExoApp's two vectors and CastRecord's location as aligned 3-vectors with the implicit copies
+# (two commits, one item) move three ties; each brought back in its own unit:
+# 0x007ED830 Store::Store  Store.h is now the unit's first include after GamePCH.h (window before: k = 3-52 at top).
+# 0x007C0480 ForScript_PreloadCharGen  ECFileAccess/Aliases.h now sits in the alphabetical block, in front of
+#   ECFileAccess/DirectoryEntry.h; right after GUIPaperdollScene.h (in front of GUI/ComposeMorphTask.h) it differs.
+# 0x0063E5B0 FloatyLayer::Update  the tied symbol is the extern g_floatyBatchUpdateOffscreenIDs: it is now the last
+#   of the four offscreen externs (window before: k = 1-9 11-12 ... 53-63 at top).

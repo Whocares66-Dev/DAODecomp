@@ -8301,7 +8301,7 @@ int CVirtualMachineCommands::SETABILITYRESULT(int, int argc)
                 castRecord->targetId = targetId;
                 castRecord->ability = ability;
                 castRecord->result = result;
-                castRecord->location.v = location.v;
+                castRecord->location = Vector3f(location.v);
                 castRecord->itemId = itemId;
                 castRecord->targetHook = targetHook;
             }

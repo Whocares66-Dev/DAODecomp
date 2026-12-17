@@ -3,7 +3,6 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
-#include "ECFileAccess/Aliases.h"
 #include "GUI/ComposeMorphTask.h"
 #include "GUI/GUIPaperdoll.h"
 #include <new>
@@ -26,6 +25,7 @@
 #include "CharGenSelectGenderMessage.h"
 #include "CharGenSelectRaceMessage.h"
 #include "CreatureProperty.h"
+#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "EclipseGame.h"
 #include "ECResMan/ReadRequest.h"
