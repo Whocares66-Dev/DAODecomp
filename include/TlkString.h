@@ -68,7 +68,7 @@ template <template <class> class L, template <class> class S, class N>
 inline Attribute<TlkString, L, S, N> &Attribute<TlkString, L, S, N>::operator=(const Attribute &other)
 {
     const S<TlkString> *storage = &other;
-    storage->value.CopyTo(&this->value);
+    this->value = storage->value;
     const N *notification = &other;
     this->observers = notification->observers;
     return *this;

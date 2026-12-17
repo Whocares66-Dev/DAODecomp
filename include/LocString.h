@@ -34,8 +34,8 @@ class LocString
     mutable unsigned char hasText;  // +0x25
     unsigned char isLiteral;        // +0x26
 
-    // From 0x006CC570 (SaveLoadProxy::ReadMetaGender): the compiler-inlined
-    // member-wise copy.
+    // The implicit assignment's member-wise copy, for destinations held as a TlkString
+    // (an attribute's value), which the implicit assignment does not accept.
     LocString *CopyTo(LocString *d) const
     {
         d->resolved = resolved;
