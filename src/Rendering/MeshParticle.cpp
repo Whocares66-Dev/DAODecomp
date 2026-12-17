@@ -54,11 +54,13 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     if (emitter->inheritsMotion && kMeshParticleEpsilon < dt)
     {
         offset.v = (Vector3f(position.v) - Vector3f(emitter->previousInheritPosition.v)).simd;
-        position.v = Quaternion::RotateVector(&midpoint.xyzw, &emitter->previousInheritRotationConjugate, &offset)->v;
-        position.v = _mm_add_ps(emitter->inheritPosition.v,
-                                Quaternion::RotateVector(&offset, &emitter->inheritRotation, &position)->v);
-        velocity.v = Quaternion::RotateVector(&offset, &emitter->previousInheritRotationConjugate, &velocity)->v;
-        velocity.v = Quaternion::RotateVector(&offset, &emitter->inheritRotation, &velocity)->v;
+        position = *Quaternion::RotateVector(&midpoint.xyzw, &emitter->previousInheritRotationConjugate, &offset);
+        position.v =
+            _mm_add_ps(emitter->inheritPosition.v,
+                       Quaternion::RotateVector<Math::Vector4f>(&offset, &emitter->inheritRotation, &position)->v);
+        velocity =
+            *Quaternion::RotateVector<Math::Vector4f>(&offset, &emitter->previousInheritRotationConjugate, &velocity);
+        velocity = *Quaternion::RotateVector<Math::Vector4f>(&offset, &emitter->inheritRotation, &velocity);
     }
 
     {
@@ -127,7 +129,7 @@ void GraphicsStructures::MeshParticle::InitRoll(const EmitterUpdateContext *, co
     const Math::Vector4f axis(Quaternion::RotateVector(&rotated, emitterRotation, &params->defaultTangent)->v);
     MeshParticleRandomSeed = NextParticleSeed(MeshParticleRandomSeed);
     float t = SignedSpread(MeshParticleRandomSeed);
-    spinAxis.v = axis.v;
+    spinAxis = axis;
     spinAngle = t * range + base;
 }
 
