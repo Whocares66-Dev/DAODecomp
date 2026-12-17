@@ -1357,8 +1357,8 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
 // FUNCTION: 0x00542440
 void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPrevious)
 {
-    _mm_store_ps(&previousWorldPosition.x, worldPosition.v);
-    previousInheritPosition.v = inheritPosition.v;
+    previousWorldPosition = worldPosition;
+    previousInheritPosition = inheritPosition;
     Quaternion conjugate;
     previousInheritRotationConjugate = *inheritRotation.Conjugate(&conjugate);
     if (emitterBlueprint->options.hasTarget)
@@ -1374,7 +1374,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     switch (params.alignmentMode)
     {
     case 1:
-        inheritPosition.v = worldPosition.v;
+        inheritPosition = worldPosition;
         inheritRotation = worldRotation;
         break;
     case 2:
@@ -1400,8 +1400,8 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     }
     if (resetPrevious)
     {
-        previousWorldPosition.v = worldPosition.v;
-        previousInheritPosition.v = inheritPosition.v;
+        previousWorldPosition = worldPosition;
+        previousInheritPosition = inheritPosition;
         previousInheritRotationConjugate = *inheritRotation.Conjugate(&conjugate);
     }
 }

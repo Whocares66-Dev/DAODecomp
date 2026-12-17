@@ -302,8 +302,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorl
     Math::Point4f p;
     GetWorldTranslation(&p.x);
     Math::Vector4f c = FromHomogeneous(p);
-    previousWorldPosition.v = c.v;
-    worldPosition.v = c.v;
+    previousWorldPosition = c;
+    worldPosition = c;
     int count = children.InlineSize();
     for (int i = 0; i < count; ++i)
     {
