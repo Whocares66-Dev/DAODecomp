@@ -8,7 +8,7 @@ namespace Animation
 {
 struct BlendNode
 {
-    __forceinline void SetVector4(const Math::PointUA4f &sampleValue)
+    void SetVector4(const Math::PointUA4f &sampleValue)
     {
         memcpy(&vector4, &sampleValue, sizeof(sampleValue));
     }
