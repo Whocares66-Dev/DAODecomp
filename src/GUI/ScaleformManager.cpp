@@ -160,15 +160,10 @@ int GUI::ScaleformManager::MapKeyCode(int key)
 }
 
 // GuiMovie registers itself as the view's user data in its constructor.
-static inline GuiMovie *MovieFromView(const GFxMovieView *view)
-{
-    return static_cast<GuiMovie *>(view->GetUserData());
-}
-
 // FUNCTION: 0x00510980
 void GUI::ScaleformManager::DispatchFSCommand(GFxMovieView *source, const char *name, const char *arg)
 {
-    GuiMovie *movie = MovieFromView(source);
+    GuiMovie *movie = static_cast<GuiMovie *>(source->GetUserData());
     commands.DispatchFSCommand(movie, name, arg);
 }
 
@@ -176,7 +171,7 @@ void GUI::ScaleformManager::DispatchFSCommand(GFxMovieView *source, const char *
 void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, const char *name, const GFxValue *args,
                                                       unsigned int count)
 {
-    GuiMovie *movie = MovieFromView(obj);
+    GuiMovie *movie = static_cast<GuiMovie *>(obj->GetUserData());
     commands.DispatchExternalInterface(movie, name, args, count);
 }
 
