@@ -157,7 +157,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual void WriteMeshGroupXml(std::wofstream *stream, ECBase::ECString *name, Array<Math::Point4f> *positions,
                                    Array<Math::Point4f> *normals, Array<Math::Point4f> *tangents,
                                    Array<Math::Point4f> *binormals, Array<Array<Math::Point4f> > *texCoords,
-                                   ECBase::ECDynArray<unsigned int> *a6); // slot 29, 0x00578B90 (ret 0x20)
+                                   ECBase::ECDynArray<unsigned int> *triangleIndices); // slot 29, 0x00578B90 (ret 0x20)
     virtual std::wofstream *OpenMeshXml(const ECBase::ECString &dir,
                                         const ECBase::ECString &name); // slot 30, 0x005788B0 (ret 8)
     virtual void CloseMeshXml(std::wofstream *stream);                 // slot 31, 0x00579300 (ret 4)

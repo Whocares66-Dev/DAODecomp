@@ -39,13 +39,12 @@ class ScaleformTokenObserver;
 class GuiMovie
 {
   public:
-    // 0x0051A040, ret 0x18 (six stack arguments). arg1 is copied into +0x00
-    // (0x0051A078); arg2 is the view, taken with its AddRef (call [[ebp+8]],
-    // 0x0051A08A) and stored at +0x1C; arg3 is stored at +0x20 (0x0051A0A3); arg4
-    // and arg5 are read with fild at 0x0051A28F and set as
+    // 0x0051A040, ret 0x18 (six stack arguments). name is copied into +0x00
+    // (0x0051A078); view is taken with its AddRef (call [[ebp+8]], 0x0051A08A)
+    // and stored at +0x1C; sceneId is stored at +0x20 (0x0051A0A3); stageWidth
+    // and stageHeight are read with fild at 0x0051A28F and set as
     // _root.OriginalStageWidth / _root.OriginalStageHeight (0x0051A2AA,
-    // 0x0051A288), so they are the stage's width and height; arg6 is stored at
-    // +0x24 (0x0051A0AF).
+    // 0x0051A288); flags is stored at +0x24 (0x0051A0AF).
     GuiMovie(const ECBase::ECString &name, GPtr<GFxMovieView> view, int sceneId, int stageWidth, int stageHeight,
              unsigned int flags);
     ~GuiMovie(); // 0x00519EC0
