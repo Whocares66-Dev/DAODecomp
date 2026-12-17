@@ -33,7 +33,6 @@ class GameModeGUI : public GameMode
     virtual void Update(float dt);                                  // override slot 8, 0x00717FA0
     virtual bool IsFinished();                                      // override slot 11, 0x00718730
     virtual bool IsInterruptible();                                 // override slot 12, 0x00718740
-    GameModeGUI(const GameModeGUI &other);                          // 0x00718760
     GameModeGUI(GameModeController *controller, CameraRig *camera); // 0x00719080
     void SetFinished();                                             // 0x00717BA0
     void SetScreen(int screenId);                                   // 0x007183C0
@@ -41,7 +40,6 @@ class GameModeGUI : public GameMode
     SmartData::Attribute<bool> closeSceneCompletely; // +0x84
     bool wasPaused;                                  // +0x94
     unsigned char popFullScreensOnLeave;             // +0x95
-    char pad_0096[0x2];                              // +0x96 nothing proves a field here
     int screen;                                      // +0x98
 
     // Overloads the handler templates are named by

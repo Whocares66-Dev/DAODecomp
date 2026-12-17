@@ -363,13 +363,7 @@ inline bool GameModeGUI::IsInterruptible()
     return !closeSceneCompletely.Get();
 }
 
-// FUNCTION: 0x00718760
-GameModeGUI::GameModeGUI(const GameModeGUI &other) : GameMode(other), closeSceneCompletely(other.closeSceneCompletely)
-{
-    wasPaused = other.wasPaused;
-    popFullScreensOnLeave = other.popFullScreensOnLeave;
-    screen = other.screen;
-}
+// FUNCTION: 0x00718760 GameModeGUI::GameModeGUI(const GameModeGUI &)
 
 // FUNCTION: 0x007187D0
 inline void GameModeGUI::Enter()
