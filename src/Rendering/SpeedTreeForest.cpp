@@ -861,7 +861,7 @@ float __cdecl Math::FastSqrt(float x)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0052D060
-Graphics::IWindInstance *SpeedTreeWorld::GetWindByFraction(void *position, float fraction)
+Graphics::IWindInstance *SpeedTreeWorld::GetWindByFraction(const Math::Vector4f *position, float fraction)
 {
     if (windWorld != 0)
     {
@@ -1541,13 +1541,12 @@ GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::Spe
 }
 
 // FUNCTION: 0x0052E680
-void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
+void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(const Math::Vector4f *newPosition)
 {
-    const Math::Vector4f *p = static_cast<const Math::Vector4f *>(pos);
-    if (Vector3::NotEquals(p, &position))
+    if (Vector3::NotEquals(newPosition, &position))
     {
-        wind = world->GetWindByFraction(pos, fraction);
-        position.v = p->v;
+        wind = world->GetWindByFraction(newPosition, fraction);
+        position.v = newPosition->v;
     }
 }
 
@@ -2706,9 +2705,9 @@ void SpeedTreeForest::RemakeBounds()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005329C0
-void GraphicsStructures::SpeedTreeWorld::SetWind(void *wind)
+void GraphicsStructures::SpeedTreeWorld::SetWind(Graphics::IWindInstanceContainer *wind)
 {
-    windWorld = static_cast<Graphics::IWindInstanceContainer *>(wind);
+    windWorld = wind;
     UpdateWindProxies();
 }
 
@@ -2810,7 +2809,7 @@ void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perF
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005331C0
-void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(void *proxy)
+void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(Graphics::IWindProxy *proxy)
 {
     WindProxy *p = static_cast<WindProxy *>(proxy);
     windProxies.RemoveValue(p);
@@ -2965,8 +2964,10 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
             if (enable)
             {
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-                void *indices = drv->LockBuffer(this->billboardIndexStream, 0, 0, Graphics::LockDiscard);
-                void *vertices = drv->LockBuffer(this->billboardVertexStream, 0, 0, Graphics::LockDiscard);
+                unsigned short *indices = static_cast<unsigned short *>(
+                    drv->LockBuffer(this->billboardIndexStream, 0, 0, Graphics::LockDiscard));
+                BillboardVertex *vertices = static_cast<BillboardVertex *>(
+                    drv->LockBuffer(this->billboardVertexStream, 0, 0, Graphics::LockDiscard));
                 this->FillStaticBillboards(vertices, indices);
                 drv->UnlockBuffer(this->billboardVertexStream);
                 drv->UnlockBuffer(this->billboardIndexStream);
@@ -3005,7 +3006,7 @@ void GraphicsStructures::SpeedTreeForest::DrawModelGroup(Renderer::RenderContext
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00532C70
-void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
+void SpeedTreeForest::FillStaticBillboards(BillboardVertex *vertices, unsigned short *indices)
 {
     int total = 0;
     unsigned int index = 0;
@@ -3029,8 +3030,8 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
         unsigned int groupIndex = 0;
         if (GetModelGroupCount() > 0)
         {
-            unsigned short *indexOut = static_cast<unsigned short *>(indices);
-            BillboardVertex *out = static_cast<BillboardVertex *>(vertices);
+            unsigned short *indexOut = indices;
+            BillboardVertex *out = vertices;
             do
             {
                 ModelGroup *g = GetModelGroupAt(groupIndex);

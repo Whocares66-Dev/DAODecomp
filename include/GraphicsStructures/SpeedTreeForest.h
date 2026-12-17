@@ -22,6 +22,7 @@ class VertexRenderStream;
 
 namespace GraphicsStructures
 {
+struct BillboardVertex;
 class SpeedTreeInstance;
 class SpeedTreeModel;
 class VertexElement;
@@ -62,23 +63,23 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     void DeleteAllInstances();                                            // 0x00535E60
     void DrawBillboards(Renderer::RenderContext *context, bool perFrame); // 0x00532A50
     void DrawModelGroup(Renderer::RenderContext *context, ModelGroup *group,
-                        int kind);                                  // 0x00533140 (ret 0xC; DrawModels 0x00533452 passes
-                                                                    // this in ecx, the body does not read it)
-    void DrawModels(Renderer::RenderContext *context);              // 0x005333D0
-    void FillStaticBillboards(void *vertices, void *indices);       // 0x00532C70
-    ModelGroup *GetModelGroup(SpeedTreeModel *model);               // 0x00535ED0
-    ModelGroup *GetModelGroupAt(unsigned index);                    // 0x005320D0
-    unsigned int GetModelGroupCount();                              // 0x005320B0
-    void RemakeBounds();                                            // 0x005328E0
-    bool HasNoInstances();                                          // 0x005328A0
-    void SetStaticBillboards(bool enable);                          // 0x00533080
-    void BuildBillboards(bool all);                                 // 0x00534230
-    bool TryDrawStaticBillboards(Renderer::RenderContext *context); // 0x00533360
-    void UpdateCameraMoved();                                       // 0x0052E520
-    void UpdateLightProbe();                                        // 0x00531FA0
-    void UpdateGroupLods(ModelGroup *group);                        // 0x00536010
-    void UpdateLods();                                              // 0x00536390
-    void UpdateVisibility();                                        // 0x00536430
+                        int kind);                     // 0x00533140 (ret 0xC; DrawModels 0x00533452 passes
+                                                       // this in ecx, the body does not read it)
+    void DrawModels(Renderer::RenderContext *context); // 0x005333D0
+    void FillStaticBillboards(BillboardVertex *vertices, unsigned short *indices); // 0x00532C70
+    ModelGroup *GetModelGroup(SpeedTreeModel *model);                              // 0x00535ED0
+    ModelGroup *GetModelGroupAt(unsigned index);                                   // 0x005320D0
+    unsigned int GetModelGroupCount();                                             // 0x005320B0
+    void RemakeBounds();                                                           // 0x005328E0
+    bool HasNoInstances();                                                         // 0x005328A0
+    void SetStaticBillboards(bool enable);                                         // 0x00533080
+    void BuildBillboards(bool all);                                                // 0x00534230
+    bool TryDrawStaticBillboards(Renderer::RenderContext *context);                // 0x00533360
+    void UpdateCameraMoved();                                                      // 0x0052E520
+    void UpdateLightProbe();                                                       // 0x00531FA0
+    void UpdateGroupLods(ModelGroup *group);                                       // 0x00536010
+    void UpdateLods();                                                             // 0x00536390
+    void UpdateVisibility();                                                       // 0x00536430
 
     unsigned char isPlainForest;                         // +0x2C
     unsigned char allBillboards;                         // +0x2D
