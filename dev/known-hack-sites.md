@@ -351,6 +351,23 @@ Not explained:
   the creature is in ebx and both parameters are reloaded from their slots (240). The same body as a
   `static __forceinline` helper taking the handler and both parameters by value: 240; as a plain `static inline`
   helper it is called.
+- CCObject.cpp GetOffscreenIndicatorPosition 0x006960C0, `ICamera *__restrict camera`: 15 bytes differ without it.
+- CCObject.cpp OnAnimEventAnimationDone 0x00696C50, `goto fade` from the two animation-state tests: the exe places the
+  fade return right after the second test (the first test jumps to it, the second falls into it). One `||` condition
+  with the return in its block, and the inverted condition with the main path in the block and the return after it,
+  both put the fade return at the end (119 bytes differ).
+- CCParty.cpp UpdateSurvival 0x00631F30, `#pragma inline_depth(0)` around `survivalSet.set.clear()` (the exe calls
+  0x006318E0, named `std::set<unsigned int>::clear`): with the party loop written as a `while` instead of the `for`
+  (so the `for` weight is not carried past the loop) the clear is still expanded and the prologue moves `push ebp`
+  (850 bytes against 787).
+- CCParty.cpp MoveGroupTo 0x006389F0, `CCCreature *__restrict orient`: 11 bytes differ without it.
+- EffectsManager.cpp EffectsManager::AddEffect 0x007A1920, `goto add`: `if (invalid == 0) { if (ApplyEffect(..) == 1)
+  SetInvalidWord(1); } else if (invalid == 1) SetInvalidWord(1);` swaps ebx / esi / edi and loads the list before
+  the effect (23 bytes); the condition as one `?:` expression: 270 bytes against 256.
+- Journal.cpp WriteToSave 0x006ED770 and ReadFromSave 0x006F7290, `const Gff4::BlockRef *__restrict source` (three
+  sites): the exe loads all three words of the returned BlockRef before storing the first. Without `__restrict`, and
+  with `elem = *list.GetStructListElement(&tmp, i)` written directly, the loads and stores interleave (17 bytes in
+  WriteToSave; each site alone changes its function).
 
 ## src/GameModes
 
@@ -378,6 +395,9 @@ Not explained:
   in-party arm. Without the barrier the else-standard is merged into the flags&4 block (645 bytes);
   `isInParty || action != -1`, `!isInParty && action == -1` and `else if (action != -1)` give 24 to 341 differing
   bytes.
+- GameModeLoading.cpp UpdateGameLoad 0x006C76F0 and UpdateAreaListSwap 0x006C8800, `goto resetStep` (two per
+  function) into a reset block placed between two cases: the reset call written in each `else` branch changes both
+  functions.
 
 ## src/GUI
 
@@ -414,6 +434,9 @@ Helpers the exe expands:
   to 6377). WriteHeroStats written into its only caller (also inside an extra block) swaps the stack slots of
   `filePath` and a string temporary (13 bytes differ). The CameraWorkspace accessors (`UpdateCamera` 0x007B38A0) and
   `ReadUniqueValues` (`ReadCharFile` 0x007BA7F0) also change their callers as plain `inline`.
+- GuiFSCommand.cpp `static __forceinline TrySetModuleName` (one caller, GetCurrentModuleName 0x0051EE10): written in
+  place (if / else, or an early return) the two `SetVariable` result slots share one stack slot; the exe keeps them 4
+  bytes apart (frame 0x44 against 0x40, 31 bytes differ).
 
 Not explained:
 - GUIPaperdoll.cpp GUIPaperdoll::LoadHeadPresetFile 0x00809F50, a `_ReadWriteBarrier()` before each of the two
@@ -931,6 +954,11 @@ Not explained:
 - SmartData/Attribute.h `__forceinline RegisterNamedMember`: see src/Input (GroupedInputs).
 - MovementAnimController.h `__forceinline Data::Data(AnimBase *)`: see src/Animation.
 - PooledList.h `volatile int count`: see src/Core.
+- ItemIteratorHandle.h `__forceinline IteratorCurrent`: as plain `inline` the 13 other includers match, but
+  ClientScriptCommand.cpp GETITEMSININVENTORY 0x006DA490 (its calls under several guards inside `while` loops) calls it
+  out of line (711 bytes differ).
+- CCObject.h `__forceinline DeliverNamedEvent` (ECString by value; six call sites in four units, all expanded in the
+  exe): kept as a helper.
 
 ## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)
 
