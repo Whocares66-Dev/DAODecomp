@@ -1376,7 +1376,7 @@ inline SmartData::MemberIteratorImpl *SmartData::Attribute<
 
 // FUNCTION: 0x004072F0
 template <>
-void *__cdecl SmartData::NamedMemberLookup<
+SmartData::IAttribute *__cdecl SmartData::NamedMemberLookup<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >::
     FindMember(ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > *members,
                unsigned int id)
@@ -1462,7 +1462,7 @@ void EclipseGame::ProcessCommandLine(const ECBase::ECString &commandLine, bool a
 }
 
 // FUNCTION: 0x00408240
-void *SmartData::Attribute<
+SmartData::IAttribute *SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
     SmartData::NamedMemberLookup>::FindMember(unsigned int id)
 {

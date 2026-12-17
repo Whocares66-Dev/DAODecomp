@@ -10,7 +10,7 @@ template <class T> class PointerMemberLookup : public NoMemberLookup<T>
 template <class T> class PointerMemberLookup<T *>
 {
   public:
-    static void *FindMemberPolicy(T **p, unsigned int id)
+    static IAttribute *FindMemberPolicy(T **p, unsigned int id)
     {
         if (*p != 0)
         {

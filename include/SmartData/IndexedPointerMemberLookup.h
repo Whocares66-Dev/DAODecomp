@@ -1,12 +1,11 @@
 #pragma once
+#include "SmartData/NullAttribute.h"
 #include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 
 namespace SmartData
 {
-class NullAttribute;
-extern NullAttribute g_nullAttribute;
 
 template <class A> struct IndexedPointerObjectTraits
 {
@@ -34,7 +33,7 @@ template <class A> class IndexedPointerMemberLookup
     {
         return static_cast<unsigned int>(name->WideToLongSigned());
     }
-    static void *FindMemberPolicy(A *array, unsigned int index)
+    static IAttribute *FindMemberPolicy(A *array, unsigned int index)
     {
         if (index < array->InlineSize())
         {
@@ -87,7 +86,7 @@ template <class A> class IndexedPointerMemberLookup<A *>
   public:
     ECBase::ECString *GetMemberName(A *object, unsigned int index);
 
-    static void *FindMemberPolicy(A **p, unsigned int index)
+    static IAttribute *FindMemberPolicy(A **p, unsigned int index)
     {
         A *obj = *p;
         if (obj != 0)

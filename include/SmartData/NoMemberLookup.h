@@ -1,18 +1,13 @@
 #pragma once
-namespace ECBase
-{
-class ECString;
-}
+#include "SmartData/NullAttribute.h"
 extern ECBase::ECString g_emptyString;
 namespace SmartData
 {
-class NullAttribute;
-extern NullAttribute g_nullAttribute;
 
 template <class T> class NoMemberLookup
 {
   public:
-    static void *FindMemberPolicy(T *, unsigned int)
+    static IAttribute *FindMemberPolicy(T *, unsigned int)
     {
         return &g_nullAttribute;
     }

@@ -6,7 +6,7 @@
 template <class T> class ObjectIDMemberLookup
 {
   public:
-    static void *FindMemberPolicy(T *value, unsigned int token)
+    static SmartData::IAttribute *FindMemberPolicy(T *value, unsigned int token)
     {
         CCObject *object = Resolve(value);
         if (object != 0)

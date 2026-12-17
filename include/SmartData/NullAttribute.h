@@ -6,7 +6,7 @@ namespace SmartData
 class NullAttribute : public IAttribute
 {
   public:
-    virtual void *FindMember(unsigned int token);
+    virtual IAttribute *FindMember(unsigned int token);
     virtual ~NullAttribute();
     virtual bool HasMember(unsigned int id);
     virtual void AddMember(unsigned int key, SmartData::IAttribute *value);

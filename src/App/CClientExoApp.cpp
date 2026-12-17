@@ -1265,7 +1265,7 @@ ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &dis
 
 // FUNCTION: 0x005D6F90 ModuleInfo::~ModuleInfo
 
-template <class T> inline void *ExplicitObjectIDMemberLookup<T>::FindMemberPolicy(T *, unsigned int id)
+template <class T> inline SmartData::IAttribute *ExplicitObjectIDMemberLookup<T>::FindMemberPolicy(T *, unsigned int id)
 {
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)

@@ -96,7 +96,7 @@ TlkString *Attribute<TlkString, L, S, N>::GetValueAddress()
 template <> TlkString *Attribute<TlkString, NoMemberLookup, InternalStorage, ObserverNotification>::GetValueAddress();
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<TlkString, L, S, N>::FindMember(unsigned int id)
+IAttribute *Attribute<TlkString, L, S, N>::FindMember(unsigned int id)
 {
     return L<TlkString>::FindMemberPolicy(this->StoragePtr(), id);
 }

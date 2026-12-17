@@ -45,7 +45,7 @@ template <> struct AttributeArg<TlkString, true>
     typedef const LocString &Type;
 };
 #define DAO_SMARTDATA_ATTRIBUTE_SLOTS                                                                                  \
-    virtual void *FindMember(unsigned int);                                                                            \
+    virtual IAttribute *FindMember(unsigned int);                                                                      \
     virtual ~Attribute();                                                                                              \
     virtual bool HasMember(unsigned int);                                                                              \
     virtual void AddMember(unsigned int, SmartData::IAttribute *);                                                     \
@@ -161,7 +161,7 @@ class Attribute<ECBase::ECString, L, S, N>
     // NoMemberLookup, ExternalStorage> 0x00696760 SetFromText, 0x00696800
     // GetTextInto)
     ECBase::ECString *Get() const;
-    virtual void *FindMember(unsigned int);
+    virtual IAttribute *FindMember(unsigned int);
     virtual ~Attribute();
     virtual bool HasMember(unsigned int);
     virtual void AddMember(unsigned int, SmartData::IAttribute *);
@@ -247,7 +247,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
         }
         return false;
     }
-    virtual void *FindMember(unsigned int);
+    virtual IAttribute *FindMember(unsigned int);
     virtual ~Attribute();
     virtual void AddMember(unsigned int, SmartData::IAttribute *);
     virtual void RemoveMember(unsigned int);
@@ -647,7 +647,7 @@ Attribute<T, L, S, N> &Attribute<T, L, S, N>::operator+=(T amount)
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void *Attribute<T, L, S, N>::FindMember(unsigned int id)
+IAttribute *Attribute<T, L, S, N>::FindMember(unsigned int id)
 {
     return L<T>::FindMemberPolicy(GetValueAddress(), id);
 }
@@ -842,7 +842,7 @@ ECBase::ECDynArray<E> *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetValueAddres
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECDynArray<E>, L, S, N>::FindMember(unsigned int id)
+IAttribute *Attribute<ECBase::ECDynArray<E>, L, S, N>::FindMember(unsigned int id)
 {
     return L<T>::FindMemberPolicy(GetValueAddress(), id);
 }
@@ -1010,7 +1010,7 @@ ECBase::ECString *Attribute<ECBase::ECString, L, S, N>::Get() const
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECString, L, S, N>::FindMember(unsigned int id)
+IAttribute *Attribute<ECBase::ECString, L, S, N>::FindMember(unsigned int id)
 {
     return L<ECBase::ECString>::FindMemberPolicy(this->StoragePtr(), id);
 }

@@ -3,8 +3,8 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
-#include "GUI/ComposeMorphTask.h"
 #include "GUI/GUIPaperdoll.h"
+#include "GUI/ComposeMorphTask.h"
 #include <new>
 #include <tinyxml.h>
 #include <windows.h>

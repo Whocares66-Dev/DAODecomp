@@ -15,7 +15,7 @@ class MemberIteratorImpl;
 class IAttribute
 {
   public:
-    virtual void *FindMember(unsigned int token) = 0;
+    virtual IAttribute *FindMember(unsigned int token) = 0;
     virtual ~IAttribute()
     {
     }
@@ -54,7 +54,7 @@ class IAttribute
     }
     // Non-virtual tail-call thunk to vftable slot 0 (0x006796E0: mov eax,[ecx]; mov eax,[eax]; jmp eax),
     // defined in IAttribute.cpp: every caller calls it out of line.
-    void *CallVirtualSlot0(unsigned int token);
+    IAttribute *CallVirtualSlot0(unsigned int token);
     bool HasMemberByName(const ECBase::ECString &name)
     {
         return HasMember(GetMemberId(&name));
@@ -64,7 +64,7 @@ class IAttribute
     // 0x005E1370, +0xD3..+0xEA, on a tab's IAttribute base).
     IAttribute *FindMemberByName(const ECBase::ECString &name)
     {
-        return static_cast<IAttribute *>(CallVirtualSlot0(GetMemberId(&name)));
+        return CallVirtualSlot0(GetMemberId(&name));
     }
 };
 

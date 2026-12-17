@@ -1,4 +1,5 @@
 #pragma once
+#include "SmartData/NullAttribute.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
@@ -12,25 +13,20 @@
 // GetMemberName (0x00631990, one body for the unsigned int array): thiscall on
 // the lookup (Attribute::GetMemberName 0x00631A10 loads ecx = the attribute +
 // 0xC before the call), the array unused, the index as text.
-namespace SmartData
-{
-class NullAttribute;
-extern NullAttribute g_nullAttribute;
-} // namespace SmartData
 
 template <class T> class ObjectIDArrayMemberLookup
 {
   public:
     ECBase::ECString *GetMemberName(T *array, unsigned int index);
 
-    static void *FindMemberPolicy(T *array, unsigned int token)
+    static SmartData::IAttribute *FindMemberPolicy(T *array, unsigned int token)
     {
         if (token < array->InlineSize())
         {
             CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
             if (obj)
             {
-                return static_cast<SmartData::IAttribute *>(obj);
+                return obj;
             }
         }
         return &SmartData::g_nullAttribute;

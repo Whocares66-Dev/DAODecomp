@@ -246,3 +246,10 @@
 #   objects; expanded in ConnectionStateMachine's destructor 0x00435250) flipped 0x004365F0 (window after: k = 8-17
 #   40-42 --at top): matched again without Fesl/ChunkService.h, which ConnectionManagerImpl.cpp does not use (window
 #   then k = 0-1 31-40 63: one declaration of margin on either side).
+# 2026-12-17. SmartData::IAttribute::FindMember returning IAttribute * (NullAttribute.h now included by the four
+# member lookup headers) flipped two ties; both brought back in their own units, nothing registered:
+# 0x007F3740 ReadPortraitRow  the tie is g_TagPlayer's own index (declarations added right above it move it, any
+#   added below never do): the two tag strings now follow the unit's declarations and helpers, right above its first
+#   function (window before: k = 20-47 at top; now 0-21 58-63).
+# 0x007C0480 ForScript_PreloadCharGen  the symbols are in GUI/ComposeMorphTask.h itself: it is now included after
+#   GUI/GUIPaperdoll.h (window before: k = 8-45 at top, includes never; now 0-26 53-63).

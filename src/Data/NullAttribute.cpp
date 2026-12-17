@@ -92,7 +92,7 @@ void SmartData::NullAttribute::SetMemberName(const ECBase::ECString *, unsigned 
 }
 
 // folded in the exe with SmartData::IAttribute::FindMember (0x004AA9F0)
-void *SmartData::NullAttribute::FindMember(unsigned int)
+SmartData::IAttribute *SmartData::NullAttribute::FindMember(unsigned int)
 {
     return &SmartData::g_nullAttribute;
 }

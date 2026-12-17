@@ -56,7 +56,7 @@ void SmartData::TokenManager::RemoveRoot(unsigned int key)
 // FUNCTION: 0x005C5F90
 SmartData::IAttribute *SmartData::TokenManager::FindRoot(unsigned int key)
 {
-    return static_cast<IAttribute *>(static_cast<IAttribute &>(tokens).CallVirtualSlot0(key));
+    return static_cast<IAttribute &>(tokens).CallVirtualSlot0(key);
 }
 
 // FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
@@ -191,7 +191,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
         for (unsigned int i = 0; i < lookups.InlineSize(); ++i)
         {
             unsigned int key = path.hashes[0];
-            current = static_cast<IAttribute *>(lookups[i]->CallVirtualSlot0(key));
+            current = lookups[i]->CallVirtualSlot0(key);
             if (current && current != &g_nullAttribute)
                 break;
         }
@@ -207,7 +207,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
                 {
                     const unsigned int *keys = path.hashes;
                     unsigned int key = keys[i];
-                    current = static_cast<IAttribute *>(current->CallVirtualSlot0(key));
+                    current = current->CallVirtualSlot0(key);
                 }
                 else
                 {

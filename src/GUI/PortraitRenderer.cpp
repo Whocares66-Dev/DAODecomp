@@ -21,10 +21,6 @@
 #include <dao_x87.h>
 #include "Game/ScriptConstants.h"
 
-ECBase::ECString g_TagPaperdoll(L"paperdoll");
-
-ECBase::ECString g_TagPlayer(L"player");
-
 extern CRules *g_rules;
 
 static const int kPortraitTable = 7;
@@ -61,6 +57,10 @@ static inline const wchar_t *CharacterFolder(const CClientExoApp *app)
     const SaveGame &save = *app->saveGame;
     return save.characterFolderName.c_str();
 }
+
+ECBase::ECString g_TagPaperdoll(L"paperdoll");
+
+ECBase::ECString g_TagPlayer(L"player");
 
 // FUNCTION: 0x007F3120
 void PortraitRenderer::UpdateGraphicsObject()

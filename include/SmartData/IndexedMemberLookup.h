@@ -1,4 +1,5 @@
 #pragma once
+#include "SmartData/NullAttribute.h"
 #include "ECBase/ECString.h"
 #include "SmartData/MemberIteratorImpl.h"
 // The member lookup of array attributes (Attribute<ECDynArray<T>,
@@ -9,8 +10,6 @@
 // 0x005DFEC0 and 0x005E06E0 pass the lookup at this+0xC in ecx).
 namespace SmartData
 {
-class NullAttribute;
-extern NullAttribute g_nullAttribute;
 
 template <class T> class ArrayMemberIteratorImpl : public MemberIteratorImpl
 {
@@ -37,11 +36,11 @@ template <class A> class IndexedMemberLookup
   public:
     ECBase::ECString *GetMemberName(A *array, int index);
 
-    static void *FindMemberPolicy(A *array, unsigned int index)
+    static IAttribute *FindMemberPolicy(A *array, unsigned int index)
     {
         if (array->size() > index)
         {
-            return static_cast<void *>(&(*array)[index]);
+            return &(*array)[index];
         }
         return &g_nullAttribute;
     }

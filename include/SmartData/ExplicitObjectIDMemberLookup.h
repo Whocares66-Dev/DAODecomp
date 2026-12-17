@@ -9,7 +9,7 @@ template <class T> class ExplicitObjectIDMemberLookup
   public:
     ECBase::ECString *GetMemberName(T *, T index);
 
-    static void *FindMemberPolicy(T *, unsigned int id);
+    static SmartData::IAttribute *FindMemberPolicy(T *, unsigned int id);
     static bool HasMemberPolicy(T *, unsigned int id);
     static void AddMemberPolicy(T *, unsigned int, SmartData::IAttribute *)
     {
