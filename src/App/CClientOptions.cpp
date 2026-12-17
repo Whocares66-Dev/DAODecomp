@@ -1017,50 +1017,7 @@ bool CClientOptions::HandleMessage(const CommitOptionsMessage &)
     return true;
 }
 
-// FUNCTION: 0x005E7440
-CClientOptions::CClientOptions(const CClientOptions &other)
-    : SmartData::SmartObject(other), iniVersion(other.iniVersion), difficultyLevel(other.difficultyLevel),
-      subtitlesLevel(other.subtitlesLevel), showGore(other.showGore), showTutorials(other.showTutorials),
-      plotAssist(other.plotAssist), autoPauseCombat(other.autoPauseCombat), autoSave(other.autoSave),
-      showPartyDamageNumbers(other.showPartyDamageNumbers), showHostileDamageNumbers(other.showHostileDamageNumbers),
-      showSpecialMoveFloaties(other.showSpecialMoveFloaties), attr108(other.attr108), locale(other.locale),
-      voLanguage(other.voLanguage), lastCampaign(other.lastCampaign),
-      achievementDisplayTime(other.achievementDisplayTime), lastPlayedGame(other.lastPlayedGame),
-      completedTraining(other.completedTraining), lootShimmer(other.lootShimmer),
-      skipWelcomeMessage(other.skipWelcomeMessage), screenEdgePanning(other.screenEdgePanning),
-      nucleusOnlineLoginAuthenticationToken(other.nucleusOnlineLoginAuthenticationToken),
-      enableOnlineAutoLogin(other.enableOnlineAutoLogin),
-      enableOneTimeOnlineAutoLogin(other.enableOneTimeOnlineAutoLogin),
-      enableOnlineFeatures(other.enableOnlineFeatures), enableOnlineTelemetry(other.enableOnlineTelemetry),
-      enableOnlineStats(other.enableOnlineStats), autoDownloadOffers(other.autoDownloadOffers),
-      installPromptInGame(other.installPromptInGame), autoDownloadOldEntitlements(other.autoDownloadOldEntitlements),
-      autoScreenshots(other.autoScreenshots), autoUploadScreenshot(other.autoUploadScreenshot),
-      autoUploadAchievements(other.autoUploadAchievements), autoUploadProfile(other.autoUploadProfile),
-      autoUploadStats(other.autoUploadStats), autoScreenshotsNotification(other.autoScreenshotsNotification),
-      screenshotFilterOption(other.screenshotFilterOption), shownServerClosed(other.shownServerClosed),
-      invertXAxis(other.invertXAxis), invertYAxis(other.invertYAxis), swapMouseButtons(other.swapMouseButtons),
-      mouseSensitivity(other.mouseSensitivity), mouseZoomSensitivity(other.mouseZoomSensitivity),
-      soundDisabled(other.soundDisabled), soundFXVolume(other.soundFXVolume), sFXDisabled(other.sFXDisabled),
-      musicVolume(other.musicVolume), musicDisabled(other.musicDisabled),
-      musicSystemDisabled(other.musicSystemDisabled), dialogVolume(other.dialogVolume),
-      dialogDisabled(other.dialogDisabled), useStereoSound(other.useStereoSound), fullScreen(other.fullScreen),
-      resolutionWidth(other.resolutionWidth), resolutionHeight(other.resolutionHeight), refreshRate(other.refreshRate),
-      useVSync(other.useVSync), useTrilinearFiltering(other.useTrilinearFiltering),
-      useTripleBuffering(other.useTripleBuffering), useDesktopGamma(other.useDesktopGamma), gamma(other.gamma),
-      texturePack(other.texturePack), enableShadows(other.enableShadows),
-      enableFrameBufferEffects(other.enableFrameBufferEffects), antialiasingLevel(other.antialiasingLevel),
-      anisotropicFilteringLevel(other.anisotropicFilteringLevel), graphicsDetailLevel(other.graphicsDetailLevel),
-      forceLowSettings(other.forceLowSettings), disableMRT(other.disableMRT),
-      disableAspectRatioCorrection(other.disableAspectRatioCorrection), disableIntroMovies(other.disableIntroMovies),
-      firstRun(other.firstRun), settingsDirectory(other.settingsDirectory), tabs(other.tabs),
-      debugOptions(other.debugOptions), groupOptionNames(other.groupOptionNames), startupMovies(other.startupMovies),
-      resolutions(other.resolutions), screenResList(other.screenResList), screenResIndex(other.screenResIndex),
-      refreshRates(other.refreshRates), refreshRateIndex(other.refreshRateIndex), antialiasList(other.antialiasList),
-      antialiasIndex(other.antialiasIndex), anisotropicLevels(other.anisotropicLevels),
-      anisotropicIndex(other.anisotropicIndex)
-{
-    videoSettingsLoaded = other.videoSettingsLoaded;
-}
+// FUNCTION: 0x005E7440 CClientOptions::CClientOptions(const CClientOptions &)
 
 // FUNCTION: 0x005E7BF0 MessageRegistry::RegisterHandler<CClientOptions,CommitOptionsMessage,{CClientOptions::HandleMessage,0}>
 

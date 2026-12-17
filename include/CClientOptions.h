@@ -28,7 +28,6 @@ class CClientOptions : public SmartData::SmartObject
 {
   public:
     CClientOptions();                            // 0x005E7DD0
-    CClientOptions(const CClientOptions &other); // 0x005E7440
     virtual Messages::ClassInfo *GetClassInfo(); // 0x005E52A0
     virtual SmartData::SmartObject *Clone();     // 0x005E7C70
     virtual void RegisterClass();                // 0x005E7DB0
