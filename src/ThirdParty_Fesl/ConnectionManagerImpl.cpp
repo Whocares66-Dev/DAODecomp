@@ -2413,9 +2413,8 @@ void DefaultConnectionManager::FUN_00434FD0()
 // FUNCTION: 0x00435070
 Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
 {
-    void *memory = FUN_0041E210(sizeof(CountryTable));
-    countries = memory ? new (memory) CountryTable : 0;
-    memory = FUN_0041E210(sizeof(TextList));
+    countries = new CountryTable;
+    void *memory = FUN_0041E210(sizeof(TextList));
     list04 = memory ? new (memory) TextList : 0;
     memory = FUN_0041E210(sizeof(TextList));
     list08 = memory ? new (memory) TextList : 0;

@@ -41,6 +41,11 @@ class CountryTable : public CountryTableInterface, public CountryStore
 
     Entry *FindByCode(const char *code); // 0x00431B50
 
+    static void *operator new(size_t size)
+    {
+        return FUN_0041E210(size);
+    }
+
     static void operator delete(void *p, unsigned int size)
     {
         FESL::Free(p, size);
