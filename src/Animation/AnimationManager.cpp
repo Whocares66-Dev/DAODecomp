@@ -20,10 +20,6 @@
 #include "XMLParser2/IXMLParser.h"
 #include <limits>
 
-// GOG calls push_back (0x0054B3E0), the event cursor constructor (0x005389F0) and
-// size (0x007B51E0) out of line.
-template __declspec(noinline) std::list<AnimationEvent *>::size_type std::list<AnimationEvent *>::size() const;
-
 // The AnimationTree and ModelAnimation caches share these helper bodies in GOG.
 // FUNCTION: 0x0080E140 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::const_iterator::operator==
 // FUNCTION: 0x0080E170 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Rrotate
@@ -162,8 +158,8 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
         *b += subB;
     }
 
-    *a += listA0.size() * sizeof(AnimationEvent *);
-    *a += listB0.size() * sizeof(AnimationEvent *);
+    *a += listA0.GetSize() * sizeof(AnimationEvent *);
+    *a += listB0.GetSize() * sizeof(AnimationEvent *);
 }
 
 // FUNCTION: 0x0080E8C0

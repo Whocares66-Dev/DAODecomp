@@ -87,9 +87,8 @@ extern const int g_invalidTeamId;
 extern const unsigned char DAT_00B59407;
 extern unsigned char g_objectGlowEnabled;
 
-// VC8 calls these list members out of line in PopFront.
+// VC8 calls this list member out of line in PopFront.
 template __declspec(noinline) void std::list<unsigned int>::pop_front();
-template __declspec(noinline) std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 
 // SaveToStruct needs the command cursor constructor body here.
 
@@ -2118,7 +2117,7 @@ void CCObject::RemoveAttachedObject(unsigned int objectId)
 template <> unsigned int Core::ListQueue<unsigned int>::PopFront()
 {
     unsigned int result = 0xffffffff;
-    if (this->size() > 0)
+    if (this->GetSize() > 0)
     {
         result = this->front();
         this->pop_front();

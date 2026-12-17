@@ -180,9 +180,6 @@ extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsign
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-extern template std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size()
-    const;
-
 namespace ECFileAccess
 {
 bool FindFiles(const ECBase::ECString &directory, const ECBase::ECString &pattern, DirectoryList &files, bool sort);
@@ -1895,7 +1892,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const LoadSeededCharactersMessage &message
         ECFileAccess::FindFiles(directory, "*.chr", files, true);
         DirectoryList::Cursor cursor;
         files.GetFirst(&cursor);
-        const unsigned int count = files.size();
+        const unsigned int count = files.GetSize();
         AddSeededSource(L"SEEDEDCHARACTERS:");
         for (unsigned int i = 0; i < count; ++i)
         {

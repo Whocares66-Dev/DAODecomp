@@ -21,8 +21,6 @@ unsigned int g_graphicsThreadId;
 // The exe calls these list and cursor members out of line.
 typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;
 
-extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const; // 0x007B51E0
-
 // FUNCTION: 0x00679670
 CProjectile *CProjectileManager::NewProjectile()
 {
@@ -225,7 +223,7 @@ CProjectileManager::CProjectileManager() : hitHooks(0), missHooks(0), result4Hoo
 void CProjectileManager::Update(float dt)
 {
     ECBase::ECDynArray<unsigned int> doomed(0);
-    doomed.ReserveIfAboveSize(active.size());
+    doomed.ReserveIfAboveSize(active.GetSize());
     ActiveCursor r;
     unsigned int id = *active.GetFirst(&r);
     while (r.second)

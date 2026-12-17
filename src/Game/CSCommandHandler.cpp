@@ -39,9 +39,6 @@ extern template Command *ChunkPool<Command>::AcquireAndInit();
 extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
 extern template void ChunkPool<SubAction>::Release(SubAction **);
 
-template __declspec(noinline) std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
-extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
-
 extern CRules *g_rules;
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Math::VectorUA4f &position);
@@ -1330,7 +1327,7 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
     target->GetStructListField(&list, Gff4::FieldId::SavegameSubactionList);
     if (list.block != 0)
     {
-        unsigned int count = subActions.size();
+        unsigned int count = subActions.GetSize();
         list.ResizeList(count);
         if (!subActions.empty())
         {
@@ -1628,13 +1625,13 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
     lookAt->shotLoaded = 0;
     Core::ListQueue<unsigned int> *queue = creature->GetProjectileQueue();
     unsigned int i = 0;
-    unsigned int n = queue->size();
+    unsigned int n = queue->GetSize();
     while (i < n)
     {
         unsigned int id = queue->PopFront();
         g_clientExoApp->projectileManager->ReleaseProjectile(id);
         i = i + 1;
-        n = queue->size();
+        n = queue->GetSize();
     }
 }
 

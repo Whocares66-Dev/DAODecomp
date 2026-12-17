@@ -36,6 +36,7 @@ template <class T> class ECList : public std::list<T>
     }
 
   public:
+    unsigned int GetSize() const;      // 0x007B51E0 (folded Stub::GetDword_0x8)
     void Clear();                      // 0x00645A50 for DirectoryEntry, ECString and IniSectionEntry
     T &ValueOrDefault(Cursor *cursor); // 0x004CEEA0 for DirectoryEntry
     T *GetNext(Cursor *cursor);        // 0x00406030
@@ -76,6 +77,11 @@ template <class T> void ECList<T>::push_back(const T &value)
 template <class T> void ECList<T>::push_front(const T &value)
 {
     std::list<T>::push_front(value);
+}
+
+template <class T> unsigned int ECList<T>::GetSize() const
+{
+    return this->size();
 }
 
 template <class T> void ECList<T>::Clear()

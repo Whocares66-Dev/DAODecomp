@@ -9,8 +9,6 @@
 #include "SoundProjectMap.h"
 #include "Destroyer.h"
 
-class Command;
-
 // FUNCTION: 0x004D1F80
 template <> void Core::ListQueue<Destroyer::DestroyerHelperBase *>::ExecuteAndDeleteAll()
 {
@@ -59,12 +57,6 @@ void GameModeController::PreUpdate()
 bool CClientExoApp::InitGraphicsDriver()
 {
     return true;
-}
-
-// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
-template <> unsigned int Core::ListQueue<Command *>::GetSize() const
-{
-    return this->size();
 }
 
 void EngineServices::InitHooks()

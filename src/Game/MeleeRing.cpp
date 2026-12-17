@@ -20,8 +20,6 @@
 #include <vector>
 #include <new>
 
-extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
-
 // MeleeRing tuning constant in .rdata (0x00B230F4; s_placesPerRing and s_ringTableIds follow it at 0x00B230F8 and
 // 0x00B230FC; the 1e-6f at 0x00B23120 that ClampRadius and MarkPerceivedBody load is Math::EPSILON).
 extern const float kMeleeRingRadiusPad = 0.1f; // 0x00B230F4
@@ -526,7 +524,7 @@ void MeleeRings::BuildEdgeDistanceKeys(FixedArray<EdgeDistanceKey> *keys, const 
 // FUNCTION: 0x007CBDD0
 void MeleeRing::Clear()
 {
-    if (claimants.size() > 0)
+    if (claimants.GetSize() > 0)
         return;
     if (updateAlways)
         return;

@@ -19,8 +19,6 @@ typedef Map<unsigned int, C2DASource *> TableMap;
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
 
-template __declspec(noinline) std::list<EntryPtr>::size_type std::list<EntryPtr>::size() const;
-
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)
 {
@@ -268,7 +266,7 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
         return e;
     }
     Entry *entry;
-    if (entryList.size() >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
+    if (entryList.GetSize() >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
     {
         entry = entryList.PopFront();
         entryMap.erase(entry->key);
@@ -299,7 +297,7 @@ void TwoDimArrayCache::ReleaseReference(int key)
     Entry *e = *entryMap.Find(key);
     if (e != 0 && e->referenceCount > 0 && --e->referenceCount == 0)
     {
-        if (entryList.size() > entryLimit)
+        if (entryList.GetSize() > entryLimit)
         {
             entryList.ListRemoveValue(&e);
             entryMap.erase(e->key);

@@ -50,9 +50,6 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
 } // namespace ECFileAccess
 
-template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
-    ECFileAccess::DirectoryEntry>::size() const;
-
 extern template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
 
@@ -1134,7 +1131,7 @@ void GUI::GUICommunityFeatures::RefreshData()
     {
         const wchar_t *folder = ScreenshotFolderOf(category);
         ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(folder), L"*.jpg", lists[category], true);
-        screenshotCount += lists[category].size();
+        screenshotCount += lists[category].GetSize();
     }
     ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = screenshotInfo.GetValueAddress();
     screenshots->ReserveIfAboveSize(screenshotCount.Get());

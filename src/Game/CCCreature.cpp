@@ -176,7 +176,6 @@
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 extern template void std::vector<int>::push_back(const int &);
 
 // CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
@@ -6591,7 +6590,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             UpdateMeleeRingCentre(i);
     }
     MeleeRing *ring = meleeRings.At(index);
-    bool refresh = ring->claimants.size() > 0 || static_cast<MeleeRing *volatile &>(ring)->updateAlways;
+    bool refresh = ring->claimants.GetSize() > 0 || static_cast<MeleeRing *volatile &>(ring)->updateAlways;
     if (refresh)
     {
         float facing = Vector3::SignedAngleBetween(&orientation.x, &Vector3::UnitY()->x);

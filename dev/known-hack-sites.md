@@ -34,10 +34,9 @@ weight"). Each remaining construct stands for one of two things and goes when th
   differently. Weights quoted below use the scale of that tips section.
 
 Engine list members. `ECBase/ECList.h` has the list's cursor (a class whose constructor is defined below it, 0x005389F0)
-and `push_back` / `push_front` members defined below the class (0x00698C30, 0x0054B3E0, 0x004C68E0, 0x004C93E0,
-0x00A42A10; 0x0073CCD0, 0x004DFE00), so the units call them without list instantiations. The new declarations move
-the declaration count of TreeInstanceArray::Resize 0x00A289C0 (6 bytes, IRoomLayout.cpp). The `std::list<T>::size`
-instantiations the directories below name as "engine list members" remain (an engine size member, 0x007B51E0).
+and `push_back` / `push_front` / `GetSize` members defined below the class (0x00698C30, 0x0054B3E0, 0x004C68E0,
+0x004C93E0, 0x00A42A10; 0x0073CCD0, 0x004DFE00; the size 0x007B51E0, folded `mov eax,[ecx+8]; ret`), so the units call
+them without list instantiations.
 
 `ECDynArray<T>::Resize`. An out-of-line one-argument `resize` on an `ECDynArray` is `ECDynArray<T>::Resize`, which the
 header defines out of the class without `inline`; its body is the vector's `resize(n)` forwarding to `resize(n, T())`.
@@ -247,7 +246,15 @@ Shared header or class:
 ## src/Game
 
 Engine list members:
-- CProjectileManager.cpp `extern template list<unsigned int>::size` (instantiated in CCObject.cpp; the call at 0x00679D61 goes to 0x007B51E0).
+- CCObject.cpp `noinline list<unsigned int>::pop_front` for ListQueue<unsigned int>::PopFront 0x00698460 (weight 1/2;
+  the stock member is expanded there). An `ECList<T>::pop_front()` defined below the class, forwarding to the std
+  member, compiles PopFront to the exe's bytes and its own body to the 24 bytes at 0x00698400 (named
+  `std::list<unsigned int>::pop_front`; the only caller); the generic ListQueue::PopFront 0x005671E0 and
+  CNetLayerIdQueue::PopFront 0x00A42010 expand the std member, so they would call `std::list<T>::pop_front()` by
+  name. Its two declarations move five declaration-count ties (--at top, with the member: TreeInstanceArray::Resize
+  0x00A289C0 matches at k = 52-58, IAreaLayout::Load 0x005D1290 at 10-59, ReadPortraitRow 0x007F3740 at 31-58;
+  BuildPrimitiveBlueprint 0x00557590 and DragonAgeGUISystem::UpdateSharedMapCreatures 0x00610D50 differ too), so the
+  member waits for those units' own fixes.
 - CCCreature.cpp `noinline pair()` (multiset; the list cursors are the engine list's): GetMoveToLocationTarget, TurnToAngle, SteerDrive,
   MoveToLocation, OnGroupChanged, UpdatePerception, FindPerceptionNewcomers, UpdateAbilityEffectStatus change by 100
   to 400 bytes each.
@@ -640,8 +647,6 @@ Not explained:
   them gives the same.
 
 ## src/Resources
-
-Engine list members: GdaStore.cpp `list<Entry *>::size` (GetEntry 0x004E1140, ReleaseReference 0x004E1210).
 
 Shared header or class:
 - File.cpp `template <> inline __declspec(noinline) Map<unsigned int, Gff4::Block *>::Begin` 0x004D9840: out of line in the exe

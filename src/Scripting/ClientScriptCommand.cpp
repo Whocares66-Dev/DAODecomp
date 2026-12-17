@@ -118,8 +118,6 @@
 #include "CVirtualMachineCmdImplementer.h"
 #include "TickCount.h"
 
-extern template std::list<Command *>::size_type std::list<Command *>::size() const;
-
 // ScriptCommand.cpp owns the command pool allocation (0x00674A90).
 extern template Command *ChunkPool<Command>::AcquireAndInit();
 
@@ -3451,7 +3449,7 @@ int CClientVirtualMachineCommands::GETCOMMANDQUEUESIZE(int commandId, int argume
     CCObject *target = g_clientExoApp->GetObjectById(objectId);
     if (target != 0)
     {
-        count = target->commandQueue.size();
+        count = target->commandQueue.GetSize();
     }
     return g_VirtualMachine->StackPushInteger(count) ? 0 : VMError::StackOverflow;
 }

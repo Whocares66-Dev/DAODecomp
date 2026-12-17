@@ -48,8 +48,7 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // 0x00749590 (<TwoDimArrayCache::Entry*>): destroys every entry through its virtual destructor, then clears the
     // list; ecx is TwoDimArrayCache::entryList (~TwoDimArrayCache 0x00749D10).
     void DeleteEntries();
-    void ExecuteAndDeleteAll();   // 0x004D1F80
-    unsigned int GetSize() const; // 0x007B51E0 (folded Stub::GetDword_0x8)
+    void ExecuteAndDeleteAll(); // 0x004D1F80
 };
 
 // 0x00698460: the front of a projectile queue (0xFFFFFFFF when empty), popped
