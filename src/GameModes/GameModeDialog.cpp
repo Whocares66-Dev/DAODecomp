@@ -481,7 +481,7 @@ void GameModeDialog::PlaceDialogueCamera()
     {
         CCArea *area = g_clientExoApp->GetControlledCreatureArea();
         if (area && area->chunkManager)
-            area->chunkManager->streamPoint.v = position.v;
+            area->chunkManager->streamPoint = position;
     }
     static float s_nudgeScale = DialogueNudgeScale();
     look.x += planar.x * s_nudgeScale + planar.y * 0.034899496f;

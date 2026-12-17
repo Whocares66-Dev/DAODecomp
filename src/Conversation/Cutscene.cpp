@@ -2917,14 +2917,14 @@ void CutscenePlayer::UpdateLodPositions(float t)
         {
             Math::Vector4f p;
             SampleLodPosition(&p.x, t);
-            cm->streamPoint.v = p.v;
+            cm->streamPoint = p;
             double time = t + 1.0;
             if (!(runTime > time))
             {
                 time = runTime;
             }
             SampleLodPosition(&p.x, time);
-            cm->lodPosition.v = p.v;
+            cm->lodPosition = p;
         }
     }
 }

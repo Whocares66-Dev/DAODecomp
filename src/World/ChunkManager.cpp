@@ -588,7 +588,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     viewers.ReserveIfAboveSize(3);
     activeViewers.ReserveIfAboveSize(2);
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-    _mm_store_ps(&field520.x, zero.v);
+    field520 = zero;
     layoutPolicy = 0;
     this->scene->SetLayout(this);
     int type = layoutType;
@@ -798,8 +798,7 @@ void EC::ChunkManager::Update()
 
     if (!useLodPosition)
     {
-        const Math::Vector4f *point = &streamPoint;
-        Math::Vector4f previousPosition(point->x, point->y, point->z);
+        Pathfinding::Vector4f previousPosition(streamPoint);
         if (useViewers)
         {
             ChunkViewer **list = viewers.Begin();
@@ -808,7 +807,7 @@ void EC::ChunkManager::Update()
             {
                 if (list[i]->active)
                 {
-                    streamPoint.v = list[i]->position.v;
+                    streamPoint = list[i]->position;
                     break;
                 }
             }
@@ -933,7 +932,7 @@ void EC::ChunkManager::LoadStatic(const Math::Vector4f &viewPoint)
                 }
             }
         }
-        streamPoint.v = viewPoint.v;
+        streamPoint = viewPoint;
         Update();
     }
 }
