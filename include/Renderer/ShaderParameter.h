@@ -27,8 +27,6 @@ class ShaderParameter
         }
     };
     // The string and screenshot save arguments are passed by value.
-    ShaderParameter(ECBase::ECString name, int imageFormat, int captureMode, int cropX, int cropY, int cropWidth,
-                    int cropHeight, int imageInfo, bool saveAsynchronously, int a15); // 0x005279D0, ret 0x40
     ShaderParameter(ECBase::ECString name, int imageFormat, int captureMode, Vec4I crop,
                     ECFileAccess::ImageTextInfo *imageInfo, bool saveAsynchronously,
                     int a15); // 0x005279D0, ret 0x40
