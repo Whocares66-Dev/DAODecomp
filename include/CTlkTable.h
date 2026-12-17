@@ -34,7 +34,6 @@ class CTlkTable : public Messages::MessageObserver
     static Messages::ClassInfo s_classInfo;
     static Messages::ClassInfo *StaticClassInfo();
     CTlkTable();
-    CTlkTable(const CTlkTable &);
     virtual Messages::ClassInfo *GetClassInfo();
     virtual Messages::MessageObserver *Clone();
     virtual void RegisterClass();

@@ -329,11 +329,7 @@ void CTlkTable::SetGender(bool female)
     }
 }
 
-// FUNCTION: 0x004E5EF0
-CTlkTable::CTlkTable(const CTlkTable &other)
-    : Messages::MessageObserver(other), tlkFlag(other.tlkFlag), reserved20(other.reserved20), entries(other.entries)
-{
-}
+// FUNCTION: 0x004E5EF0 CTlkTable::CTlkTable(const CTlkTable &)
 
 // FUNCTION: 0x004E5F70
 Messages::MessageObserver *CTlkTable::Clone()
