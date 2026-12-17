@@ -783,6 +783,9 @@ Not explained:
   `const SessionSettings *` local, `(&session->settings)->mode`, `session->settings.mode` on a `ConnectionSession *`
   local: 102 bytes against 104. FUN_00431A10 (vf31) keeps `add eax,0x10` followed by a null test of the sum, so the
   exe forms `&session->settings` as a pointer value there too.
+  Layout: `SessionSettings` has no vftable and starts with `mode`; the 16 bytes before it in the session are four
+  pointers (countries, two text lists, account), so a second-base layout would need a first base holding those four
+  words; nothing in the exe names such a base.
 - ConnectionManagerImpl.cpp FUN_00431FA0 `MemberCallback *volatile callback`: models the multiple-inheritance
   member-pointer call. Writing it as a member-pointer call through an existing multiple-inheritance class gives 30
   bytes against 26.
@@ -842,6 +845,11 @@ Helpers the exe expands:
   the helper's parameters are references), `CopyHitPoint`, `CopyHitNormal`, `WriteObjectList`,
   `LoadTrigger`, `Query::Visit`: plain `inline` is not expanded (the callers shrink by 25 to 930 bytes); calling
   SpatialQueryNode directly instead of Query::Visit gives 507 against 461.
+  All six `static __forceinline` helpers made plain `static inline` together: LineOfSight 0x0067C3F0 291 bytes against
+  316, Combat::LineOfSight 438 against 503, LoadPathfindExport 271 against 351, WriteToSave 1847 against 2779,
+  RaycastAllSegmentWalk 541 against 593, ReadTriggerList 691 against 1023. `CopyHitPoint` / `CopyHitNormal` (five and
+  three call sites), `WriteObjectList` (six) and `LoadTrigger` (two, with different `gff` / `handle` arguments) are
+  helpers the exe expands at every site and stay.
 - CCModule.cpp `__forceinline SavePlacementString` constructors, `ReadAreaList`: WriteToSave is 458 bytes against 1029,
   ReadCifAreaLists 1292 against 1397 without them.
 - CRoom.cpp `__forceinline TakeObject`, `CopyRoomList`: TakeInObjects 237 bytes against 430, LoadRml 1603 against 1887.
@@ -851,6 +859,9 @@ Helpers the exe expands:
 Not explained:
 - CCArea.cpp `static_cast<volatile float &>(height)` in WalkSegment 0x00685790: 392 to 394 bytes against 396 for five
   rewrites of the height additions; `continue` / `while` for the `goto retry` give 377.
+  `const double raise = height` (before or after `startZ`), `double raise` with `pos.z + raise` and `target.z + raise +
+  raise`, and a named `lift = raise + raise`: 392 or 394 bytes; the exe loads `height` once onto the x87 stack,
+  duplicates it for the two additions and uses `fadd st0,st0` for the doubling.
 
 ## include (headers)
 
