@@ -323,19 +323,19 @@ ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
 }
 
 // FUNCTION: 0x004B9140
-bool __cdecl ECMemory::Statistics(unsigned int *a, unsigned int *b, const wchar_t **c, int poolId)
+bool __cdecl ECMemory::Statistics(unsigned int *used, unsigned int *size, const wchar_t **name, int poolId)
 {
     bool result = false;
-    *a = 0;
-    *b = 0;
+    *used = 0;
+    *size = 0;
     if (poolId == -1)
     {
         for (unsigned i = 0; i < 4; ++i)
         {
             if (g_memoryManager->poolSlots[i] != 0 && g_memoryManager->poolSlots[i]->arena != 0)
             {
-                *b += g_memoryManager->poolSlots[i]->arenaSize;
-                *a += g_memoryManager->poolSlots[i]->GetUsedBytes();
+                *size += g_memoryManager->poolSlots[i]->arenaSize;
+                *used += g_memoryManager->poolSlots[i]->GetUsedBytes();
                 result = true;
             }
         }
@@ -345,11 +345,11 @@ bool __cdecl ECMemory::Statistics(unsigned int *a, unsigned int *b, const wchar_
     {
         if (g_memoryManager->poolSlots[poolId] != 0 && g_memoryManager->poolSlots[poolId]->arena != 0)
         {
-            *b = g_memoryManager->poolSlots[poolId]->arenaSize;
-            *a += g_memoryManager->poolSlots[poolId]->GetUsedBytes();
-            if (c != 0)
+            *size = g_memoryManager->poolSlots[poolId]->arenaSize;
+            *used += g_memoryManager->poolSlots[poolId]->GetUsedBytes();
+            if (name != 0)
             {
-                *c = g_memoryManager->poolSlots[poolId]->name;
+                *name = g_memoryManager->poolSlots[poolId]->name;
             }
             result = true;
         }
