@@ -313,7 +313,7 @@ void JointPrototype::CopyCommonFieldsTo(JointPrototype *d)
     d->maxForce = maxForce;
     d->maxTorque = maxTorque;
     d->collisionEnabled = collisionEnabled;
-    CopyJointString(d->name, name);
+    d->name = name;
 }
 
 // FUNCTION: 0x00832CD0
@@ -808,11 +808,6 @@ static inline void WriteJointFootprint(int *size, int *other, int bytes)
 {
     *size = bytes;
     *other = 0;
-}
-
-static inline void CopyJointString(ECBase::ECString &dst, const ECBase::ECString &src)
-{
-    dst = src;
 }
 
 } // namespace Physics

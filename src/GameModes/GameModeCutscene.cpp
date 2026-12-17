@@ -71,14 +71,6 @@ static inline void CopyCameraXYZ(float *dst, const Math::Vector4f &src)
     dst[2] = src.z;
 }
 
-static inline void CopyCameraOrientation(Quaternion &dst, const Quaternion &src)
-{
-    dst.x = src.x;
-    dst.y = src.y;
-    dst.z = src.z;
-    dst.w = src.w;
-}
-
 // FUNCTION: 0x00691CF0
 ECBase::ECString CutscenePlayer::GetEndScript()
 {
@@ -156,7 +148,7 @@ void GameModeCutscene::MarkFinished()
     pos.y = rig->finalPosition.y;
     pos.z = rig->finalPosition.z;
     Quaternion q;
-    CopyCameraOrientation(q, rig->orientation);
+    q = rig->orientation;
     float fov = rig->fieldOfViewDegrees;
     rig->SetPosition(&pos, 0.0f, 0);
     cameraRig->SetOrientation(&q, 0.0f, 0);
@@ -324,7 +316,7 @@ void GameModeCutscene::Enter()
         creature->movementController.HardStop();
     }
     CopyCameraXYZ(savedCameraPosition, cameraRig->finalPosition);
-    CopyCameraOrientation(savedCameraOrientation, cameraRig->orientation);
+    savedCameraOrientation = cameraRig->orientation;
     float fov = cameraRig->fieldOfViewDegrees;
     savedCameraFov = fov;
     if (CutscenePlayer *activePlayer = player)
