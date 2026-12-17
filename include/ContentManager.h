@@ -51,7 +51,6 @@ class ContentManager : public SmartData::SmartObject
     bool ClearPurchaseList();                                            // 0x004B07B0
     bool ConfirmPurchase();                                              // 0x004B0690
     ContentManager();                                                    // 0x004AE9B0
-    ContentManager(const ContentManager &other);                         // 0x004AF720
     bool CopyAddInItemToDownloadingContent(const ECBase::ECString &contentId,
                                            PRCDownloadingContent *content); // 0x004AAD80
     int FindDownloadingContent(ECBase::ECString *contentId);                // 0x004AACF0
@@ -124,6 +123,5 @@ class ContentManager : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         journalEnabledListVisible;        // +0x1DC
     char installPopupPending;             // +0x1EC
-    char pad_01ED[0x3];                   // +0x1ED nothing proves a field here
     ECBase::ECDynArray<int> purchaseList; // +0x1F0
 };

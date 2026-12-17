@@ -943,21 +943,7 @@ void ContentManager::RegisterClass()
 
 // FUNCTION: 0x004AF6A0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x004AF720
-ContentManager::ContentManager(const ContentManager &other)
-    : SmartData::SmartObject(other), dirtyOfferCount(other.dirtyOfferCount),
-      dirtyProgressCount(other.dirtyProgressCount), dirtyStatusCount(other.dirtyStatusCount),
-      installedContentList(other.installedContentList), downloadingContentList(other.downloadingContentList),
-      offersList(other.offersList), purchaseOfferId(other.purchaseOfferId),
-      purchaseOfferTitle(other.purchaseOfferTitle), purchaseOfferImage(other.purchaseOfferImage),
-      purchaseOfferDescription(other.purchaseOfferDescription), purchaseAlreadyOwn(other.purchaseAlreadyOwn),
-      walletBalance(other.walletBalance), purchasePrice(other.purchasePrice),
-      entitlementQueryActive(other.entitlementQueryActive), journalOfferListVisible(other.journalOfferListVisible),
-      journalProgressListVisible(other.journalProgressListVisible),
-      journalEnabledListVisible(other.journalEnabledListVisible), installPopupPending(other.installPopupPending),
-      purchaseList(other.purchaseList)
-{
-}
+// FUNCTION: 0x004AF720 ContentManager::ContentManager(const ContentManager &)
 
 // FUNCTION: 0x004AF900
 ContentManager::~ContentManager()
