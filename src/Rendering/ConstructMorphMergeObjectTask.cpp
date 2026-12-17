@@ -92,9 +92,6 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 // FUNCTION: 0x00ACFA80 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default''
 // FUNCTION: 0x00AD5FC0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default''
 
-// WStringMap<Gff4::FlatRef> is destroyed out of line.
-extern template WStringMap<Gff4::FlatRef>::~WStringMap();
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_emptyString;
