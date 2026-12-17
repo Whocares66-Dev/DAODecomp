@@ -967,13 +967,6 @@ Not explained:
   out of line (711 bytes differ).
 - CCObject.h `__forceinline DeliverNamedEvent` (ECString by value; six call sites in four units, all expanded in the
   exe): kept as a helper.
-- ECFileAccess/Aliases.h `__forceinline Entry()` and `noinline AliasNode()`: the node as two strings (name, path) with
-  `AliasNode()` defined out of line in Aliases.cpp matches Aliases.cpp, and the constructor body equals the exe's
-  0x005B6E30 (`std::pair<ECString, ECString>::pair`, with which it folds), but the header's declaration count drops
-  and FloatyLayer::Update 0x0063E5B0, ForScript_PreloadCharGen 0x007C0480 and BuildPrimitiveBlueprint 0x00557590 flip
-  (4 bytes each). Keeping `Entry` with a plain constructor and the node constructor out of line: PreloadCharGen still
-  flips, and the node constructor calls `Entry()` (8 bytes differ at 0x005B6E30). `std::pair` as the entry: the node
-  constructor calls the pair constructor instead of being it.
 - OC3Ent/Face/FxQuat.h `__forceinline operator*`, `operator*=`, `Normalize` (FacialAnimationPlayer::ApplyPose
   0x0084F550, registered NONMATCHING at 416 bytes): each one alone as plain `inline` is called and ApplyPose differs
   in 2716, 2954 and 2991 bytes. FxSquare's `(float)` cast is needed too (2291 bytes without it).

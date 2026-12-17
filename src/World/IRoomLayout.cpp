@@ -2,6 +2,7 @@
 
 #include "IRoomLayout.h"
 #include "EC/ModelPlacement.h"
+#include "Renderer/FrameBufferEffects.h"
 #include "TreeInstance.h"
 #include "TreeInstanceArray.h"
 #include "ECBase/ECDynArray.h"
@@ -15,7 +16,6 @@
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
-#include "Renderer/FrameBufferEffects.h"
 #include "CRoom.h"
 #include "IAreaLayout.h"
 #include "RoomMask.h"

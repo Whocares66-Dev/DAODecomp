@@ -253,3 +253,12 @@
 #   function (window before: k = 20-47 at top; now 0-21 58-63).
 # 0x007C0480 ForScript_PreloadCharGen  the symbols are in GUI/ComposeMorphTask.h itself: it is now included after
 #   GUI/GUIPaperdoll.h (window before: k = 8-45 at top, includes never; now 0-26 53-63).
+# 2026-12-17. ECFileAccess::AliasNode as two strings with an out-of-line constructor (its body equals 0x005B6E30)
+# lowers the declaration count of every includer of ECFileAccess/Aliases.h (Resources.h includes it, using nothing
+# from it) by about 12. Alone it flips five ties: 0x00557590 BuildPrimitiveBlueprint (k = 4-26 at top and after the
+# includes), 0x00815FB0 ModelAnimation::Load (k = 4-59; Animation/ModelAnimationNode.h after Clip.h brings it back),
+# 0x007F3740 ReadPortraitRow (k = 13-40; the tag strings right above PlaceCamera: now k = 0-24 61-63),
+# 0x007C0480 ForScript_PreloadCharGen (k = 8-45; GUI/ComposeMorphTask.h back in front of GUI/GUIPaperdoll.h) and
+# 0x00A289C0 TreeInstanceArray::Resize (k = 14-20; Renderer/FrameBufferEffects.h right after EC/ModelPlacement.h).
+# BuildPrimitiveBlueprint has no proper repair alone: every include the unit can drop weighs 0, every file-scope
+# declaration above CreateCapsuleMesh is used there, the globals below it are exe-placed data.

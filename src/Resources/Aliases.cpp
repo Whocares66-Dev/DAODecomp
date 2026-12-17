@@ -11,13 +11,18 @@
 
 extern ECBase::ECString g_emptyString;
 
+// Folded in the exe with std::pair<ECString, ECString>'s default constructor (0x005B6E30).
+ECFileAccess::AliasNode::AliasNode()
+{
+}
+
 static inline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBase::ECString &prefix, ECBase::ECString &result)
 {
     for (; node; node = node->next)
     {
-        if (node->entry.first == prefix)
+        if (node->name == prefix)
         {
-            result = node->entry.second;
+            result = node->path;
             return true;
         }
     }
@@ -501,13 +506,13 @@ bool ECFileAccess::Aliases::Add(const ECBase::ECString &name, const ECBase::ECSt
         bool found = false;
         while (cur != 0 && !found)
         {
-            if (cur->entry.first == name)
+            if (cur->name == name)
             {
                 found = true;
             }
             else
             {
-                if (cur->entry.first > name)
+                if (cur->name > name)
                 {
                     break;
                 }
@@ -518,8 +523,8 @@ bool ECFileAccess::Aliases::Add(const ECBase::ECString &name, const ECBase::ECSt
         if (!found)
         {
             AliasNode *node = new AliasNode;
-            node->entry.first = name;
-            node->entry.second = path;
+            node->name = name;
+            node->path = path;
             node->next = cur;
             if (prev != 0)
             {
@@ -545,7 +550,7 @@ bool ECFileAccess::Aliases::Remove(const ECBase::ECString &name)
         AliasNode *node = head;
         while (node != 0)
         {
-            if (node->entry.first == name)
+            if (node->name == name)
             {
                 if (prev != 0)
                 {
@@ -600,9 +605,9 @@ const ECBase::ECString &ECFileAccess::Aliases::Find(const ECBase::ECString &name
     {
         for (AliasNode *node = head; node != 0; node = node->next)
         {
-            if (node->entry.first == name)
+            if (node->name == name)
             {
-                return node->entry.second;
+                return node->path;
             }
         }
     }

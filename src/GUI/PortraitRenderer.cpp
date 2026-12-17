@@ -58,10 +58,6 @@ static inline const wchar_t *CharacterFolder(const CClientExoApp *app)
     return save.characterFolderName.c_str();
 }
 
-ECBase::ECString g_TagPaperdoll(L"paperdoll");
-
-ECBase::ECString g_TagPlayer(L"player");
-
 // FUNCTION: 0x007F3120
 void PortraitRenderer::UpdateGraphicsObject()
 {
@@ -79,6 +75,10 @@ static inline Vector3f Cartesian(const Math::Vector4f &point)
     const float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
     return Scaled(point, inverseW);
 }
+
+ECBase::ECString g_TagPaperdoll(L"paperdoll");
+
+ECBase::ECString g_TagPlayer(L"player");
 
 // FUNCTION: 0x007F3130
 void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, float verticalOffset,

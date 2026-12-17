@@ -9,20 +9,10 @@ namespace ECFileAccess
 // it).
 struct AliasNode
 {
-    struct Entry
-    {
-        __forceinline Entry()
-        {
-        }
-        ECBase::ECString first;
-        ECBase::ECString second;
-    };
-    // The default constructor folds with the pair constructor at 0x005B6E30.
-    __declspec(noinline) AliasNode()
-    {
-    }
-    Entry entry;     // +0x0
-    AliasNode *next; // +0x38
+    AliasNode();           // folded in the exe with std::pair<ECString, ECString>'s constructor 0x005B6E30
+    ECBase::ECString name; // +0x0
+    ECBase::ECString path; // +0x1C
+    AliasNode *next;       // +0x38
 };
 
 // sizeof 4: the list head (EngineServices holds a pointer to it at +0x18).
