@@ -137,10 +137,15 @@ Not explained:
   `{}` block, a plain `Quaternion tmp` in the `if`, assignments from `Quaternion::FromYawPitchRoll` and block locals in
   the else branch the code is the same size but the slots differ (51 bytes: the axis vectors land at 0x50 / 0x60 /
   0x70 / 0x80 in an order that does not follow declaration order). A plain `Quaternion` temporary without the block
-  grows the function by 6 bytes.
+  grows the function by 6 bytes. With `Quaternion::Multiply`, `Conjugate` and `Slerp` returning by value the
+  Multiply temporary gets its own slot (frame 0xa8 against 0x98, 1594 bytes against 1591) because `stepAxis` stays
+  alive; the tricks only dissolve if the Vector4f helpers (Normalized, Cross, GetYAxis, FromAxisAngle) change too.
 - LookAt.cpp Update 0x006CAD80, `new (&directions[1])` for the product and the forward vector: a `{}` block holding the
   product and a later `const Vector4f forward(direction->v)` takes its own slot (frame 0x10 larger), so the product and
-  the forward vector do not share. The mixed-type `VectorUA4f(const Quaternion *)` at +0x300 was left (no new operator).
+  the forward vector do not share. The mixed-type `VectorUA4f(const Quaternion *)` at +0x300 was left (no new operator). With by-value `Multiply` and
+  `RotateVector(&tmp, &Quaternion::Multiply(rotation, offset), &axis)` the array can be dropped but the frame is still
+  0x10 larger (a plain `tmp` and `forward` in any order or block); the exe keeps the product slot shared with
+  `forward`.
 
 ## src/App
 
