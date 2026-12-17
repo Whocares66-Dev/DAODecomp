@@ -64,11 +64,11 @@ void GraphicsStructures::FontBuilderXML2::CharacterData(const wchar_t *text, int
 // From
 // src/Rendering/0x0055D3A0_GraphicsStructures_FontBuilderXML2_TakeResult.cpp
 // FUNCTION: 0x0055D3A0
-void *GraphicsStructures::FontBuilderXML2::TakeResult()
+GraphicsStructures::Font *GraphicsStructures::FontBuilderXML2::TakeResult()
 {
     if (!resultReady)
         return 0;
-    void *r = font;
+    Font *r = font;
     resultReady = false;
     font = 0;
     return r;

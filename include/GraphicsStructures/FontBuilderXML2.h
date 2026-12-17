@@ -20,7 +20,7 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     virtual void EndElement(const wchar_t *name);
     virtual void CharacterData(const wchar_t *text, int count);
     virtual void ReadAttributes(const wchar_t **attrs);
-    virtual void *TakeResult();
+    virtual Font *TakeResult();
     FontBuilderXML2(XMLParser2::IXMLParser *xmlParser, Font *font);
 
     Font *font;
