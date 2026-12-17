@@ -126,6 +126,18 @@ static inline void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreatur
     attribute.Set(creature);
 }
 
+// GUIPaperdoll::UpdateCamera's framing values, in the exe's order (0x00C0FD64..0x00C0FD84): file-scope, since they lie
+// in the unit's plain .data block in front of CharGen::s_rimNames, which three CharGen functions read.
+static float g_cameraFitMargin = 1.1f;
+static float g_cameraBodyShiftScale = -0.7f;
+static float g_cameraHeadDistance = 0.65f;
+static float g_cameraHeadSideOffset = -0.19f;
+static float g_cameraHeadHeightOffset = -0.05f;
+static float g_cameraFovOutsideChargen = 40.0f;
+static float g_cameraFovChargen = 45.0f;
+static float g_cameraPitchDegrees = -10.0f;
+static float g_cameraYawDegrees = 180.0f;
+
 namespace CharGen
 {
 wchar_t *s_rimNames[2] = {L"chargen.rim", L"chargentexturepack.gpu.rim"};
@@ -977,9 +989,6 @@ void UploadCharacterInfo(bool silent)
 void GUI::GUIPaperdoll::UpdateCamera(int preset)
 {
     static float s_cameraHeightOffset = 0.0f;
-    static float s_pitchDegrees = -10.0f, s_fovChargen = 45.0f, s_fovOutsideChargen = 40.0f, s_headSideOffset = -0.19f,
-                 s_headHeightOffset = -0.05f, s_headDistance = 0.65f, s_yawDegrees = 180.0f, s_bodyShiftScale = -0.7f,
-                 s_fitMargin = 1.1f;
     static const float s_cameraFarDistance = 200.0f, s_charGenSubjectHeight = 1.9f, s_shaleSubjectHeight = 2.1f;
 
     struct CameraWorkspace
@@ -1013,20 +1022,20 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
     } work;
 
     cameraMode.Set(preset);
-    cameraPitch = s_pitchDegrees;
+    cameraPitch = g_cameraPitchDegrees;
     const float fov = g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN
-                          ? s_fovChargen
-                          : s_fovOutsideChargen;
+                          ? g_cameraFovChargen
+                          : g_cameraFovOutsideChargen;
     Math::Vector4f headRotated;
     if (preset)
     {
         if (!paperCreature.Get())
             return;
-        float sideOffset = s_headSideOffset;
+        float sideOffset = g_cameraHeadSideOffset;
         if (paperdollMode != 1)
             sideOffset = 0;
         cameraTargetOrientation =
-            *::new (&work.headRotation) Quaternion(Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0));
+            *::new (&work.headRotation) Quaternion(Quaternion::FromYawPitchRoll(g_cameraYawDegrees, cameraPitch, 0));
         work.origin.x = 0;
         work.origin.y = 0;
         work.origin.z = 0;
@@ -1034,9 +1043,9 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         paperCreature.Get()->HeadTransform(&work.origin.x);
         cameraPivot.xyzw.NormalizedW(work.origin);
         cameraTargetPosition = creaturePosition;
-        cameraTargetPosition.z = cameraPivot.z + s_headHeightOffset;
+        cameraTargetPosition.z = cameraPivot.z + g_cameraHeadHeightOffset;
         work.headDir.x = 0;
-        work.headDir.y = s_headDistance;
+        work.headDir.y = g_cameraHeadDistance;
         work.headDir.z = 0;
         {
             Math::Vector4f *rotated = Quaternion::RotateVector(&headRotated, &cameraTargetOrientation, &work.headDir);
@@ -1098,7 +1107,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         height = fov * 0.01745328f * 0.5;
         height = tan(height);
         height = work.HalfHeight() / height;
-        height = height * s_fitMargin;
+        height = height * g_cameraFitMargin;
         height = height + depth * 0.5;
         if (paperdollMode == 0 && paperCreature.Get() && paperCreature.Get()->appearance)
         {
@@ -1121,11 +1130,11 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
                 }
             }
         }
-        float shift = s_bodyShiftScale;
+        float shift = g_cameraBodyShiftScale;
         if (paperdollMode != 1)
             shift = 0;
         cameraTargetOrientation =
-            *::new (&work.bodyRotation) Quaternion(Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0));
+            *::new (&work.bodyRotation) Quaternion(Quaternion::FromYawPitchRoll(g_cameraYawDegrees, cameraPitch, 0));
         cameraTargetPosition = creaturePosition;
         const float &cameraHeightOffset = s_cameraHeightOffset;
         cameraTargetPosition.z = cameraHeightOffset + work.HalfHeight() + heightOffset + cameraTargetPosition.z;
