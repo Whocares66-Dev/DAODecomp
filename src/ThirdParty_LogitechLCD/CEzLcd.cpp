@@ -22,27 +22,6 @@ inline void *operator new(unsigned int, CEzLcdPage *ptr)
     return ptr;
 }
 
-namespace
-{
-typedef CEzLcd StdLayoutClass0;
-typedef char StdOffset0_lcdHeight[offsetof(StdLayoutClass0, lcdHeight) == 0x8 ? 1 : -1];
-typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0xC ? 1 : -1];
-typedef char StdOffset0_lcdOutput[offsetof(StdLayoutClass0, lcdOutput) == 0x214 ? 1 : -1];
-typedef char StdOffset0_page[offsetof(StdLayoutClass0, page) == 0x2E4 ? 1 : -1];
-typedef char StdOffset0_pages[offsetof(StdLayoutClass0, pages) == 0x2E8 ? 1 : -1];
-typedef char StdOffset0_pageCount[offsetof(StdLayoutClass0, pageCount) == 0x2F8 ? 1 : -1];
-typedef char StdOffset0_currentPageIndex[offsetof(StdLayoutClass0, currentPageIndex) == 0x2FC ? 1 : -1];
-typedef char StdOffset0_initNeeded[offsetof(StdLayoutClass0, initNeeded) == 0x300 ? 1 : -1];
-typedef char StdOffset0_initSucceeded[offsetof(StdLayoutClass0, initSucceeded) == 0x304 ? 1 : -1];
-typedef char StdOffset0_buttonState[offsetof(StdLayoutClass0, buttonState) == 0x308 ? 1 : -1];
-typedef char StdOffset0_previousButtonState[offsetof(StdLayoutClass0, previousButtonState) == 0x318 ? 1 : -1];
-typedef char StdOffset0_configureContext[offsetof(StdLayoutClass0, configureContext) == 0x328 ? 1 : -1];
-typedef char StdOffset0_isPersistent[offsetof(StdLayoutClass0, isPersistent) == 0x32C ? 1 : -1];
-typedef char StdOffset0_isAutostartable[offsetof(StdLayoutClass0, isAutostartable) == 0x330 ? 1 : -1];
-typedef char StdOffset0_currentDeviceFamily[offsetof(StdLayoutClass0, currentDeviceFamily) == 0x334 ? 1 : -1];
-typedef char StdOffset0_wantedDeviceFamily[offsetof(StdLayoutClass0, wantedDeviceFamily) == 0x338 ? 1 : -1];
-} // namespace
-
 // FUNCTION: 0x00897440
 int CEzLcd::SetText(int visible, const wchar_t *flags)
 {

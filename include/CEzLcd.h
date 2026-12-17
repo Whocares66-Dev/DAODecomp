@@ -38,14 +38,14 @@ class CEzLcd
     virtual void vfunction2(unsigned);
     // Initialize 0x00897C80 stores its last two arguments here; CKeyboardLCD::Initialize 0x006C97F0 passes
     // 160 and 43, the lgLcdBitmap160x43x1 screen size.
-    int lcdWidth;  // +0x4
-    int lcdHeight; // +0x8
-    wchar_t name[260];
-    CLCDOutput lcdOutput;
-    CEzLcdPage *page;
-    std::vector<CEzLcdPage *> pages;
-    int pageCount;
-    int currentPageIndex;       // +0x2FC: ShowPage 0x008978D0 stores its index
+    int lcdWidth;                    // +0x4
+    int lcdHeight;                   // +0x8
+    wchar_t name[260];               // +0xC
+    CLCDOutput lcdOutput;            // +0x214 (0xD0 bytes)
+    CEzLcdPage *page;                // +0x2E4
+    std::vector<CEzLcdPage *> pages; // +0x2E8
+    int pageCount;                   // +0x2F8
+    int currentPageIndex;            // +0x2FC: ShowPage 0x008978D0 stores its index
     int initNeeded;             // +0x300: Initialize sets it, Update 0x00897960 connects while it is set and clears it
     int initSucceeded;          // +0x304: the connect result (Update: result >= 0)
     int buttonState[4];         // +0x308: vfunction1 / vfunction2 set and clear one per button bit (1, 2, 4, 8)
