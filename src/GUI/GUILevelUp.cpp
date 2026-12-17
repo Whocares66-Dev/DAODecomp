@@ -141,10 +141,7 @@ Messages::ClassInfo *GUICharGenBase::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00733CB0
-GUILevelUp::GUILevelUp(const GUILevelUp &src) : GUICharGenBase(src)
-{
-}
+// FUNCTION: 0x00733CB0 GUI::GUILevelUp::GUILevelUp(const GUI::GUILevelUp &)
 
 // FUNCTION: 0x00733D10
 bool GUILevelUp::HandleMessage(const ::CharGenStartMessage &message)

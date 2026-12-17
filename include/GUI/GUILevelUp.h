@@ -18,7 +18,6 @@ class GUILevelUp : public GUI::GUICharGenBase
     virtual void RegisterClass();                // override slot 2, 0x00734110
     virtual void RegisterMessageHandlers();      // override slot 3, 0x007340F0
     virtual ~GUILevelUp();                       // override slot 4, 0x00733940
-    GUILevelUp(const GUILevelUp &src);           // 0x00733CB0
     GUILevelUp();                                // 0x00734230
 
     // Overloads the handler templates are named by
