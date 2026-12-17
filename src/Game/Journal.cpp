@@ -1528,10 +1528,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                     CCParty *party = g_clientExoApp->GetParty();
                     if (party != 0)
                     {
-                        if (!locked)
-                        {
-                            goto normalAlert;
-                        }
+                        if (locked)
                         {
                             ECBase::ECString copy(*entry->resRef.GetValueAddress());
                             ECBase::ECString::size_type pos;
@@ -1546,7 +1543,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                                                                                              sub, 0);
                             }
                         }
-                        if (uber)
+                        if (locked && uber)
                         {
                             party = g_clientExoApp->GetParty();
                             LocString *ls = entry->name.GetValueAddress();
@@ -1555,7 +1552,6 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                         }
                         else
                         {
-                        normalAlert:
                             party = g_clientExoApp->GetParty();
                             party->notifications.AddCodexAlert(resref, 0);
                         }
