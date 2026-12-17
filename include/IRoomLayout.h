@@ -94,24 +94,24 @@ class IRoomLayout
     virtual void Load(int index, IAreaLayout *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
-                          int unused) = 0;                     // slot 7 (CRoom 0x005D31D0)
-    virtual void Unload(IAreaLayout *layout, int coarseOnly) = 0;// slot 8 (CRoom 0x005D30E0)
-    virtual int GetIndex() = 0;                                // slot 9 (CRoom 0x005D33D0)
-    virtual EC::ModelPlacementArray *GetModelPlacements() = 0; // slot 10 (CRoom 0x005D33F0)
-    virtual int GetModelPlacementCount() = 0;                  // slot 11 (CRoom 0x005D3400)
-    Vector3f GetLayoutBoundsCenter();                          // 0x006C5280 (copies +0xF0, folded getter)
-    virtual void *GetName();                                   // slot 12, 0x00423E70
-    virtual float GetFogMaxDistance();                         // slot 13, 0x005CE2F0
-    virtual float GetFogMinDistance();                         // slot 14, 0x005CE300
-    virtual float GetFogMaxIntensity();                        // slot 15, 0x005CE310
-    virtual void SetFogColor(const Math::Vector4f &value);     // slot 16, folded set vector4 0x50 0x005CE3A0
-    virtual void SetFogMaxDistance(float);                     // slot 17, 0x005CE320
-    virtual void SetFogMinDistance(float);                     // slot 18, 0x005CE330
-    virtual void SetFogMaxIntensity(float);                    // slot 19, 0x005CE340
-    virtual int GetState();                                    // slot 20, 0x005D33B0
-    virtual bool CanSeeRoom(int roomNumber) = 0;               // slot 21 (CRoom 0x005D22E0)
-    virtual void SetSeen(int state, bool immediate);           // slot 22, 0x00A29220 (two arguments:
-                                                               // CRoom::SetSeen 0x005D2210 overrides it)
+                          int unused) = 0;                        // slot 7 (CRoom 0x005D31D0)
+    virtual void Unload(IAreaLayout *layout, int coarseOnly) = 0; // slot 8 (CRoom 0x005D30E0)
+    virtual int GetIndex() = 0;                                   // slot 9 (CRoom 0x005D33D0)
+    virtual EC::ModelPlacementArray *GetModelPlacements() = 0;    // slot 10 (CRoom 0x005D33F0)
+    virtual int GetModelPlacementCount() = 0;                     // slot 11 (CRoom 0x005D3400)
+    Vector3f GetLayoutBoundsCenter();                             // 0x006C5280 (copies +0xF0, folded getter)
+    virtual Math::Vector4f *GetName();                            // slot 12, 0x00423E70: &fogColor
+    virtual float GetFogMaxDistance();                            // slot 13, 0x005CE2F0
+    virtual float GetFogMinDistance();                            // slot 14, 0x005CE300
+    virtual float GetFogMaxIntensity();                           // slot 15, 0x005CE310
+    virtual void SetFogColor(const Math::Vector4f &value);        // slot 16, folded set vector4 0x50 0x005CE3A0
+    virtual void SetFogMaxDistance(float);                        // slot 17, 0x005CE320
+    virtual void SetFogMinDistance(float);                        // slot 18, 0x005CE330
+    virtual void SetFogMaxIntensity(float);                       // slot 19, 0x005CE340
+    virtual int GetState();                                       // slot 20, 0x005D33B0
+    virtual bool CanSeeRoom(int roomNumber) = 0;                  // slot 21 (CRoom 0x005D22E0)
+    virtual void SetSeen(int state, bool immediate);              // slot 22, 0x00A29220 (two arguments:
+                                                                  // CRoom::SetSeen 0x005D2210 overrides it)
     virtual void UpdateDarkness(float seconds); // slot 23, folded no-op (ret 4) 0x00455850 (CRoom 0x005D2DF0)
     virtual void Update(float seconds,
                         IAreaLayout *layout); // slot 24, folded no op 8 0x00738C90 (CRoom 0x005D2E60)
