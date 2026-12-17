@@ -114,7 +114,7 @@ static inline LockerFile *FUN_00A1C8F0(LockerApiRef *api, int id, int *pIndex)
 // Parses the LOCKER XML root tag and extracts the error attribute into
 // api->error, optionally returning the LOCKER node pointer via ppXml.
 // FUNCTION: 0x00A1C930
-static int FUN_00A1C930(LockerApiRef *api, const char **ppXml)
+static inline int ReadLockerError(LockerApiRef *api, const char **ppXml)
 {
     const char *xml = XmlFind(api->xmlBuf, "LOCKER");
     if (xml == 0)
@@ -175,7 +175,7 @@ static int FUN_00A1C980(LockerApiRef *api)
             {
                 api->xmlBuf[capacity - 1] = 0;
             }
-            return FUN_00A1C930(api, 0) != 0 ? -1 : 4;
+            return ReadLockerError(api, 0) != 0 ? -1 : 4;
         }
         return 0;
     }
@@ -186,7 +186,7 @@ static int FUN_00A1C980(LockerApiRef *api)
 // Parses a LOCKER.FILE XML node's attributes into a LockerFile entry and
 // assigns its index id.
 // FUNCTION: 0x00A1CAA0
-static void FUN_00A1CAA0(LockerFile *file, const char *xml, int idx)
+static void ParseLockerFile(LockerFile *file, const char *xml, int idx)
 {
     file->id = idx;
     file->date = XmlAttribGetInteger(xml, "date", 0);
@@ -204,26 +204,8 @@ static void FUN_00A1CAA0(LockerFile *file, const char *xml, int idx)
 
 // Parses the LOCKER directory XML response and all LOCKER.FILE entries into
 // dir.
-static inline int ReadLockerError(LockerApiRef *api, const char **ppXml)
-{
-    const char *xml = XmlFind(api->xmlBuf, "LOCKER");
-    if (xml == 0)
-    {
-        api->error = 1;
-        return 1;
-    }
-    if (ppXml != 0)
-    {
-        *ppXml = xml;
-    }
-    api->error = XmlAttribGetInteger(xml, "error", 1);
-    return api->error;
-}
-
-// Parses the LOCKER directory XML response and all LOCKER.FILE entries into
-// dir.
 // FUNCTION: 0x00A1CBA0
-static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
+static int ParseLockerDirectory(LockerDirectory *dir, LockerApiRef *api)
 {
     char gameBuf[32];
     char persBuf[32];
@@ -258,7 +240,7 @@ static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
         int i;
         for (i = 0; i < numFiles; ++i)
         {
-            FUN_00A1CAA0(&dir->files[i], fileXml, i);
+            ParseLockerFile(&dir->files[i], fileXml, i);
             fileXml = XmlNext(fileXml);
             if (fileXml == 0)
             {
@@ -277,14 +259,14 @@ static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
 // Receives HTTP response and parses the Locker directory XML; clears directory
 // on parse failure.
 // FUNCTION: 0x00A1CD40
-static int FUN_00A1CD40(LockerApiRef *api)
+static int LockerApiUpdateDir(LockerApiRef *api)
 {
     int res = FUN_00A1C980(api);
     if (res <= 0)
     {
         return res;
     }
-    if (FUN_00A1CBA0(&api->directory, api) < 0)
+    if (ParseLockerDirectory(&api->directory, api) < 0)
     {
         memset(&api->directory, 0, sizeof(api->directory));
         return -1;
@@ -295,7 +277,7 @@ static int FUN_00A1CD40(LockerApiRef *api)
 // Formats and sends the HTTP POST "nfo" request to update file metadata in the
 // locker.
 // FUNCTION: 0x00A1CD80
-static int FUN_00A1CD80(LockerApiRef *api)
+static int LockerApiSendNfo(LockerApiRef *api)
 {
     char url[1024];
     int attr = api->curAttr;
@@ -324,7 +306,7 @@ static int FUN_00A1CD80(LockerApiRef *api)
 }
 
 // FUNCTION: 0x00A1CEE0
-static int FUN_00A1CEE0(LockerApiRef *api)
+static int LockerApiSendPut(LockerApiRef *api)
 {
     char url[3072];
     ds_snzprintf(url, sizeof(url), "%s?site=easo&cmd=%s&lkey=%s", api->url, "put", api->lkey);
@@ -358,7 +340,7 @@ static int FUN_00A1CEE0(LockerApiRef *api)
 // Polls the profanity filter request, masks the description if flagged, and
 // dispatches nfo or put POST.
 // FUNCTION: 0x00A1D0B0
-static int FUN_00A1D0B0(LockerApiRef *api)
+static int LockerApiUpdateFilter(LockerApiRef *api)
 {
     int res = FUN_00A1E0B0(api->filter, api->filterReqId);
     if (res != -3)
@@ -371,11 +353,11 @@ static int FUN_00A1D0B0(LockerApiRef *api)
             }
             if (api->state == 3)
             {
-                return FUN_00A1CD80(api);
+                return LockerApiSendNfo(api);
             }
             if (api->state == 6)
             {
-                return FUN_00A1CEE0(api);
+                return LockerApiSendPut(api);
             }
         }
         else
@@ -403,7 +385,7 @@ static int FUN_00A1D120(LockerApiRef *api)
         {
             LockerFile *file = FUN_00A1C8F0(api, api->curFileId, 0);
             int prevLocs = file->info.localSize;
-            FUN_00A1CAA0(file, xml, api->curFileId);
+            ParseLockerFile(file, xml, api->curFileId);
             if (file->info.localSize != prevLocs)
             {
                 res = 1;
@@ -486,12 +468,12 @@ static int FUN_00A1D2B0(LockerApiRef *api)
     if (res == 4 && strcmp(api->curPers, api->directory.pers) == 0)
     {
         const char *xml = 0;
-        FUN_00A1C930(api, &xml);
+        ReadLockerError(api, &xml);
         const char *fileXml = XmlFind(xml, "LOCKER.FILE");
         if (fileXml != 0)
         {
             LockerFile file;
-            FUN_00A1CAA0(&file, fileXml, api->directory.numFiles);
+            ParseLockerFile(&file, fileXml, api->directory.numFiles);
             int i;
             for (i = 0; i < api->directory.numFiles; ++i)
             {
@@ -523,7 +505,7 @@ static int FUN_00A1D2B0(LockerApiRef *api)
 // Completes a delete request, removing the deleted file entry from the
 // directory and reindexing.
 // FUNCTION: 0x00A1D510
-static int FUN_00A1D510(LockerApiRef *api)
+static int LockerApiUpdateDel(LockerApiRef *api)
 {
     int index = 0;
     int res = FUN_00A1C980(api);
@@ -554,7 +536,7 @@ static int FUN_00A1D5B0(LockerApiRef *api)
     {
         return res;
     }
-    if (FUN_00A1CBA0(&api->metaDirectory, api) < 0)
+    if (ParseLockerDirectory(&api->metaDirectory, api) < 0)
     {
         memset(&api->metaDirectory, 0, sizeof(api->metaDirectory));
         return -1;
@@ -577,14 +559,14 @@ void __cdecl LockerApiUpdate(void *context, unsigned int)
             switch (api->state)
             {
             case 1:
-                event = FUN_00A1CD40(api);
+                event = LockerApiUpdateDir(api);
                 break;
             case 2:
                 event = FUN_00A1D120(api);
                 break;
             case 3:
             case 6:
-                event = FUN_00A1D0B0(api);
+                event = LockerApiUpdateFilter(api);
                 break;
             case 4:
                 event = FUN_00A1D1C0(api);
@@ -593,7 +575,7 @@ void __cdecl LockerApiUpdate(void *context, unsigned int)
                 event = FUN_00A1D2B0(api);
                 break;
             case 7:
-                event = FUN_00A1D510(api);
+                event = LockerApiUpdateDel(api);
                 break;
             case 8:
                 event = FUN_00A1D5B0(api);
@@ -634,7 +616,7 @@ void __cdecl LockerApiUpdate(void *context, unsigned int)
 
 // Allocates and initializes the DirtySDK state and registers its idle callback.
 // FUNCTION: 0x00A1D750
-LockerApiRef *FUN_00A1D750(const char *name, LockerApiCallback callback, void *context)
+LockerApiRef *LockerApiCreate(const char *name, LockerApiCallback callback, void *context)
 {
     int group = DirtySDK::DirtyMemGroupQuery();
     if (!name)
@@ -677,7 +659,7 @@ LockerApiRef *FUN_00A1D750(const char *name, LockerApiCallback callback, void *c
 }
 
 // FUNCTION: 0x00A1D850
-void FUN_00A1D850(LockerApiRef *ref)
+void LockerApiDestroy(LockerApiRef *ref)
 {
     DirtySDK::NetConnIdleDel(LockerApiUpdate, ref);
     DirtySDK::ProtoHttpDestroy(ref->http);
@@ -686,7 +668,7 @@ void FUN_00A1D850(LockerApiRef *ref)
 }
 
 // FUNCTION: 0x00A1D890
-void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second)
+void LockerApiSetCredentials(LockerApiRef *record, const char *first, const char *second)
 {
     DirtySDK::ds_strnzcpy(record->lkey, first, sizeof(record->lkey));
     DirtySDK::ds_strnzcpy(record->pers, second, sizeof(record->pers));
@@ -694,7 +676,7 @@ void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second)
 
 // Starts a directory request using the given persona and optional game.
 // FUNCTION: 0x00A1D8D0
-void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game)
+void LockerApiRequestDirectory(LockerApiRef *p, const char *persona, const char *game)
 {
     char url[256];
     if (p->state == 0)
@@ -803,7 +785,7 @@ void __cdecl LockerApiStartUpload(LockerApiRef *api, const DirectoryEntry *file,
         api->overwrite = overwrite;
         if (api->curFile.info.description[0] == '\0')
         {
-            FUN_00A1CEE0(api);
+            LockerApiSendPut(api);
         }
         else
         {
@@ -832,7 +814,7 @@ int LockerApiWrite(LockerApiRef *api, const void *data)
 
 // Finds a record by ID and posts a deletion request.
 // FUNCTION: 0x00A1DD60
-void FUN_00A1DD60(LockerApiRef *p, int id)
+void LockerApiDeleteFile(LockerApiRef *p, int id)
 {
     char buf[512];
     if (p->state == 0)

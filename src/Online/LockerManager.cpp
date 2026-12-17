@@ -167,7 +167,7 @@ void LockerManager::DeleteFileById(int id)
                 ECBase::ECString s(obj->files[i].info.identifier);
                 if (s.WideToLongSigned() == id)
                 {
-                    DirtySDK::FUN_00A1DD60(transfer.api, i);
+                    DirtySDK::LockerApiDeleteFile(transfer.api, i);
                     break;
                 }
             }
@@ -856,7 +856,7 @@ void LockerManager::Disconnect()
     ClearQueues();
     if (transfer.api != 0)
     {
-        DirtySDK::FUN_00A1D850(transfer.api);
+        DirtySDK::LockerApiDestroy(transfer.api);
         transfer.api = 0;
     }
     if (urlRequest != 0)
@@ -1277,13 +1277,13 @@ bool LockerManager::Connect()
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.userName, name, 0x40);
     ATL::CW2AEX<128> conv(lockerUrl.c_str());
-    DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &transfer);
+    DirtySDK::LockerApiRef *h = DirtySDK::LockerApiCreate(conv.m_psz, StaticLockerCallback, &transfer);
     transfer.api = h;
     transfer.currentFile = -1;
-    DirtySDK::FUN_00A1D890(h, transfer.host64, transfer.userName);
+    DirtySDK::LockerApiSetCredentials(h, transfer.host64, transfer.userName);
     deleteQueue.Clear(false);
     directoryReceived = false;
     cleanupQueued = false;
-    DirtySDK::FUN_00A1D8D0(transfer.api, transfer.userName, buf);
+    DirtySDK::LockerApiRequestDirectory(transfer.api, transfer.userName, buf);
     return true;
 }
