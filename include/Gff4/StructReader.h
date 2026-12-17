@@ -82,8 +82,7 @@ class StructReader
     void GetStructField(StructReader *out, Field *field);
     GenericRef GetValueRefById(unsigned int fieldId);
     // 0x00456370
-    __declspec(noalias) inline __declspec(noinline) const wchar_t *ReadStringPtr(Field *field,
-                                                                                 const wchar_t **defaultValue) const
+    inline __declspec(noinline) const wchar_t *ReadStringPtr(Field *field, const wchar_t **defaultValue) const
     {
         if (field != 0)
         {
@@ -177,7 +176,7 @@ template <class V> V StructReader::ReadFloatVector4ById(unsigned int id, const V
 } // namespace Gff4
 
 // The field with an id in the reader's template.
-__forceinline Gff4::Field *FindField(const Gff4::StructReader &reader, unsigned int id)
+inline Gff4::Field *FindField(const Gff4::StructReader &reader, unsigned int id)
 {
     Gff4::TemplateView view;
     return reader.GetTemplateView(&view)->FindFieldById(id);
