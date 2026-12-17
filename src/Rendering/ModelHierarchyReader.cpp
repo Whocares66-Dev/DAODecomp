@@ -95,10 +95,10 @@ static inline Graphics::IBaseObject *CreateParticleModel(GraphicsStructures::Gra
 }
 
 // FUNCTION: 0x0058C1A0
-bool GraphicsStructures::ModelHierarchyReader::VisitChildNodeAndFinish(GraphicsStructures::ObjectNodeBlueprint *node)
+bool GraphicsStructures::ModelHierarchyReader::VisitChildNodeAndFinish(ObjectNodeEmitterBlueprint *emitterNode)
 {
-    VisitNodeChildren(node);
-    static_cast<ObjectNodeEmitterBlueprint *>(node)->FinishLoading();
+    VisitNodeChildren(emitterNode);
+    emitterNode->FinishLoading();
     return true;
 }
 

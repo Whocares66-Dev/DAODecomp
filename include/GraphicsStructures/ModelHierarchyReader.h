@@ -115,7 +115,7 @@ class ModelHierarchyReader
     bool FinishOwnBlueprint();                                                       // 0x00596820
     bool VisitNodeChildren(ObjectNodeBlueprint *node);                               // 0x0058CBD0
     bool VisitChildNode(ObjectNodeBlueprint *node);                                  // 0x0058C1C0
-    bool VisitChildNodeAndFinish(GraphicsStructures::ObjectNodeBlueprint *node);     // 0x0058C1A0
+    bool VisitChildNodeAndFinish(ObjectNodeEmitterBlueprint *emitterNode);           // 0x0058C1A0
     bool VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode);              // 0x0058C940
     bool VisitMeshNode(ObjectNodeMeshBlueprint *meshNode);                           // 0x0058C850
 
