@@ -1006,20 +1006,7 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
 
 // FUNCTION: 0x0061CB60 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0061CBE0
-GUI::GUILogin::GUILogin(const GUILogin &other)
-    : GUIScene(other), loginTitle(other.loginTitle), loginDescription(other.loginDescription), email(other.email),
-      password(other.password), password2(other.password2), dobDay(other.dobDay), dobMonth(other.dobMonth),
-      dobYear(other.dobYear), language(other.language), countryIndex(other.countryIndex),
-      languageIndex(other.languageIndex), localeLanguageIndex(other.localeLanguageIndex), bwContact(other.bwContact),
-      contact(other.contact), tosText(other.tosText), tosAgree(other.tosAgree), tosRead(other.tosRead),
-      tosLoaded(other.tosLoaded), customLanguageSelected(other.customLanguageSelected), loginReason(other.loginReason),
-      countryList(other.countryList), languageList(other.languageList), forwardingPurchaseId(other.forwardingPurchaseId)
-{
-    accountCreationFlow = other.accountCreationFlow;
-    tosAcceptanceSent = other.tosAcceptanceSent;
-    flag30a = other.flag30a;
-}
+// FUNCTION: 0x0061CBE0 GUI::GUILogin::GUILogin(const GUI::GUILogin &)
 
 // FUNCTION: 0x0061CE40
 SmartData::SmartObject *GUI::GUILogin::Clone()

@@ -66,7 +66,6 @@ class GUILogin : public GUI::GUIScene
     void ClearLanguageList();                      // 0x0061C4F0
     void FillLanguageList();                       // 0x0061D750
     GUILogin();                                    // 0x0061E950
-    GUILogin(const GUILogin &other);               // 0x0061CBE0
     bool HandleLoginState(int status);             // 0x0061CEB0
     void ResetAccountCreationChoices();            // 0x006194E0
     void ResetTOSText();                           // 0x00619430
