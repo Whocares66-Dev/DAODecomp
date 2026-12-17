@@ -1233,31 +1233,11 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
 
 // FUNCTION: 0x005CED70 ECBase::ECHashMap<ECBase::ECString,Math::VectorUA4f,ECBase::ECHashParams<ECBase::ECString> >::ECHashMap(const ECBase::ECHashMap<ECBase::ECString,Math::VectorUA4f,ECBase::ECHashParams<ECBase::ECString> > &)
 
-// FUNCTION: 0x005CEDD0
-EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &other)
-{
-    position = other.position;
-    orientation = other.orientation;
-    scale = other.scale;
-    defaultAnimation = other.defaultAnimation;
-    blendTreeName = other.blendTreeName;
-    overrides = other.overrides;
-    objectParams = other.objectParams;
-    cutAwayOverride = other.cutAwayOverride;
-    isProp = other.isProp;
-    return *this;
-}
+// FUNCTION: 0x005CEDD0 EC::ModelPlacement::operator=
 
 // From
 // src/World/0x005CEE60_EC_ModelPlacement_ModelPlacement_constEC_ModelPlacement.cpp
-// FUNCTION: 0x005CEE60
-EC::ModelPlacement::ModelPlacement(const ModelPlacement &src)
-    : position(src.position), orientation(src.orientation), scale(src.scale), defaultAnimation(src.defaultAnimation),
-      blendTreeName(src.blendTreeName), overrides(src.overrides), objectParams(src.objectParams)
-{
-    cutAwayOverride = src.cutAwayOverride;
-    isProp = src.isProp;
-}
+// FUNCTION: 0x005CEE60 EC::ModelPlacement::ModelPlacement(const EC::ModelPlacement &)
 
 // FUNCTION: 0x005CEF40
 void EC::ModelPlacementArray::SetCapacity(unsigned int newCapacity)
