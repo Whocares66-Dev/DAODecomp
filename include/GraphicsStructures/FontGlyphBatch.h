@@ -54,11 +54,12 @@ class FontGlyphBatch
     unsigned int atlasHeight;                   // +0x34
     float glyphRects[128][4];                   // +0x38
     unsigned int leftOffset;                    // +0x838
-    int unk83C;                                 // +0x83C
-    int unk840;                                 // +0x840
-    Graphics::GraphicsDriver *driver;           // +0x844
-    int lineHeight;                             // +0x848
-    Vertex *lockedVertices;                     // +0x84C
+    int viewportHeight; // +0x83C: the constructor's height argument (Font's, from the back buffer's GetHeight in
+                        // Renderer::Renderer 0x0045AB20; Font::GetViewportHeight returns it)
+    int viewportWidth;  // +0x840: the back buffer's GetWidth, likewise
+    Graphics::GraphicsDriver *driver; // +0x844
+    int lineHeight;                   // +0x848
+    Vertex *lockedVertices;           // +0x84C
 };
 
 } // namespace GraphicsStructures

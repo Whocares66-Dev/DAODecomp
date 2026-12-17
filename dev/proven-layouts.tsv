@@ -38394,8 +38394,8 @@ GraphicsStructures::FontGlyphBatch	0x838	4	unsigned int	unk838	3	2	src/Rendering
 GraphicsStructures::FontGlyphBatch	0x838	4	unsigned	unk838	1	1	src/Rendering/0x0055CC40_GraphicsStructures_FontGlyphBatch_AddText.cpp	own
 GraphicsStructures::FontGlyphBatch	0x83C	4	int	unk83c	1	1	src/Rendering/0x0055D090_GraphicsStructures_FontGlyphBatch_FontGlyphBatch.cpp	own
 GraphicsStructures::FontGlyphBatch	0x83C	4	?	unk83c	1	0	src/Rendering/0x0055CC40_GraphicsStructures_FontGlyphBatch_AddText.cpp	own
-GraphicsStructures::FontGlyphBatch	0x840	4	int	unk840	1	1	src/Rendering/0x0055D090_GraphicsStructures_FontGlyphBatch_FontGlyphBatch.cpp	own
-GraphicsStructures::FontGlyphBatch	0x840	4	int unk83c,	unk840	1	0	src/Rendering/0x0055CC40_GraphicsStructures_FontGlyphBatch_AddText.cpp	own
+GraphicsStructures::FontGlyphBatch	0x840	4	int	viewportWidth	1	1	src/Rendering/0x0055D090_GraphicsStructures_FontGlyphBatch_FontGlyphBatch.cpp	own
+GraphicsStructures::FontGlyphBatch	0x840	4	int unk83c,	viewportWidth	1	0	src/Rendering/0x0055CC40_GraphicsStructures_FontGlyphBatch_AddText.cpp	own
 GraphicsStructures::FontGlyphBatch	0x844	4	int	unk844	1	1	src/Rendering/0x0055CAC0_GraphicsStructures_FontGlyphBatch_FontGlyphBatch.cpp	own
 GraphicsStructures::FontGlyphBatch	0x844	4	Graphics::GraphicsDriver*	unk844	1	1	src/Rendering/0x0055CC40_GraphicsStructures_FontGlyphBatch_AddText.cpp	own
 GraphicsStructures::FontGlyphBatch	0x844	4	SubmitDriver*	unk844	1	1	src/Rendering/0x0055D090_GraphicsStructures_FontGlyphBatch_FontGlyphBatch.cpp	own

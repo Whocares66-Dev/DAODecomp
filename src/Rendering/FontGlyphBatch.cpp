@@ -151,12 +151,12 @@ bool GraphicsStructures::FontGlyphBatch::AddText(const ECBase::ECString &text, i
 
 // FUNCTION: 0x0055D090
 GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name, Graphics::GraphicsDriver *driver,
-                                                   int sizeA, int sizeB, int flags)
+                                                   int height, int width, int flags)
     : name(name)
 {
     this->driver = driver;
-    unk83C = sizeA;
-    unk840 = sizeB;
+    viewportHeight = height;
+    viewportWidth = width;
     unk1C = flags;
     leftOffset = 0;
     const unsigned bufferBytes = VertexCapacity * sizeof(Vertex);
