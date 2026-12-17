@@ -645,7 +645,7 @@ void CameraControllerExplore::SnapToTarget()
     CCCreature *creature = FindCreature(targetId);
     if (creature != 0)
     {
-        focus.v = creature->position.v;
+        focus = creature->position;
     }
     ClearPan();
     EC::ChunkManager *chunkManager = Camera::GetCurrentAreaChunkManager(this);
@@ -684,7 +684,7 @@ void CameraControllerExplore::SyncZoomToScene()
     CCObject *target = FindCreature(targetId);
     if (target != 0)
     {
-        targetLastPosition.v = target->position.v;
+        targetLastPosition = target->position;
     }
     EC::ChunkManager *cm = Camera::GetCurrentAreaChunkManager(this);
     if (cm != 0)
@@ -1034,7 +1034,7 @@ void CameraControllerExplore::OnTargetChanged(CCObject *target, CCObject *previo
         {
             BeginFocusEase(target, previous);
         }
-        targetLastPosition.v = target->position.v;
+        targetLastPosition = target->position;
     }
 }
 
@@ -1130,7 +1130,7 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
     delta.z = 0.0f;
     if (LengthSquaredXYZ(delta) < LengthSquaredXYZ(panOffset))
     {
-        panOffset.v = delta.v;
+        panOffset = delta;
     }
 }
 
@@ -1299,7 +1299,7 @@ void CameraControllerExplore::UpdateFocus(float dt)
     extra.z = scaledZ;
     _mm_store_ps(&focus.x, _mm_add_ps(extra.v, base.v));
     viewer.position.v = focus.v;
-    targetLastPosition.v = target->position.v;
+    targetLastPosition = target->position;
 }
 
 // FUNCTION: 0x007714B0
