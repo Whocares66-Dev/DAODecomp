@@ -67,7 +67,18 @@ extern const float kSubActionEpsilon;
 extern const float kMovementTurnDoneDegrees;
 
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
+// The handler's tuning values lie in the unit's plain .data block (0x00C0F69C..0x00C0F6C8) in this order, not in their
+// readers' order (ReactToCreatureInTheWay's before Fly's, Fly's around s_flyMaxDistance), so they are file-scope.
+static int g_reactBaseChance = 50;         // 0x00C0F6A0 (ReactToCreatureInTheWay)
+static int g_reactChancePerCreature = 20;  // 0x00C0F6A4
+static float g_flyTurnMaxDistance = 15.0f; // 0x00C0F6A8 (Fly)
 float CSSubActionHandler::s_flyMaxDistance = 30.0f;
+static float g_flyDefaultEventFraction = 0.7f;    // 0x00C0F6B0 (Fly)
+static float g_flySmallTurnMaxDegrees = 45.0f;    // 0x00C0F6B4
+static float g_flyMediumTurnMaxDegrees = 120.0f;  // 0x00C0F6B8
+static float g_approachRepathNearRange = 4.0f;    // 0x00C0F6BC (ApproachGoalMoved)
+static float g_approachRepathFarTolerance = 1.5f; // 0x00C0F6C0
+static bool g_reactToBlockersInCombat = true;     // 0x00C0F6C4 (MoveUpdate)
 int CSSubActionHandler::s_standingLimitMs = 1000;
 
 static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -650,10 +661,6 @@ bool CSSubActionHandler::MoveBlockedByHoldPosition(CCCreature *creature)
 // FUNCTION: 0x007A2B60
 int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
 {
-    static float s_flyTurnMaxDistance = 15.0f;
-    static float s_flyDefaultEventFraction = 0.7f;
-    static float s_flySmallTurnMaxDegrees = 45.0f;
-    static float s_flyMediumTurnMaxDegrees = 120.0f;
     CCCreature *creature = owner->GetCreature();
     if (creature)
     {
@@ -701,14 +708,14 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                 return -4;
         }
         int anim = 0xfc;
-        if (distance < s_flyTurnMaxDistance)
+        if (distance < g_flyTurnMaxDistance)
         {
             anim = 0xfb;
             if (distance < creature->PersonalSpace())
             {
                 if (turnAngle > 0)
                 {
-                    if (turnAngle < s_flySmallTurnMaxDegrees)
+                    if (turnAngle < g_flySmallTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x171))
                         {
@@ -716,7 +723,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle += 30.0f;
                         }
                     }
-                    else if (turnAngle >= s_flySmallTurnMaxDegrees && turnAngle <= s_flyMediumTurnMaxDegrees)
+                    else if (turnAngle >= g_flySmallTurnMaxDegrees && turnAngle <= g_flyMediumTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x120))
                         {
@@ -724,7 +731,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle += 90.0f;
                         }
                     }
-                    else if (turnAngle > s_flyMediumTurnMaxDegrees && creature->HasAnimation(0x16f))
+                    else if (turnAngle > g_flyMediumTurnMaxDegrees && creature->HasAnimation(0x16f))
                     {
                         anim = 0x16f;
                         angle += 180.0f;
@@ -732,7 +739,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                 }
                 else
                 {
-                    if (turnAngle > -s_flySmallTurnMaxDegrees)
+                    if (turnAngle > -g_flySmallTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x172))
                         {
@@ -740,7 +747,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle -= 30.0f;
                         }
                     }
-                    else if (turnAngle <= -s_flySmallTurnMaxDegrees && turnAngle >= -s_flyMediumTurnMaxDegrees)
+                    else if (turnAngle <= -g_flySmallTurnMaxDegrees && turnAngle >= -g_flyMediumTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x121))
                         {
@@ -748,7 +755,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle -= 90.0f;
                         }
                     }
-                    else if (turnAngle < -s_flyMediumTurnMaxDegrees && creature->HasAnimation(0x170))
+                    else if (turnAngle < -g_flyMediumTurnMaxDegrees && creature->HasAnimation(0x170))
                     {
                         anim = 0x170;
                         angle -= 180.0f;
@@ -759,7 +766,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         AnimBase::ClipEventsEntry *entry = creature->GetAnimation()->FindNodeByAnimationId(anim);
         if (!entry || entry->GetEventTimeMs(0x23) == -1)
             creature->DisableControllerCollision();
-        float fraction = s_flyDefaultEventFraction;
+        float fraction = g_flyDefaultEventFraction;
         if (entry)
         {
             int eventMs = entry->GetEventTimeMs(0x24);
@@ -1079,8 +1086,6 @@ int __cdecl CSSubActionHandler::HandleCreaturesInTheWay(CDataArrays *data, CCCre
 // FUNCTION: 0x007A3A20
 void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, CreatureList *list)
 {
-    static int s_reactBaseChance = 50;
-    static int s_reactChancePerCreature = 20;
     MovementPath *mp = creature->Movement();
     if (creature->ghost == 0 && mp != 0 && mp->inTheWayState != 3)
     {
@@ -1125,7 +1130,7 @@ void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, C
                         else
                         {
                             int roll = RandomBelow(100);
-                            if (roll <= s_reactBaseChance - (count - 1) * s_reactChancePerCreature)
+                            if (roll <= g_reactBaseChance - (count - 1) * g_reactChancePerCreature)
                             {
                                 mp->inTheWayState = 2;
                                 return;
@@ -1734,8 +1739,6 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
 // FUNCTION: 0x007A50F0
 bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *subAction, MovementController *controller)
 {
-    static float s_approachRepathNearRange = 4.0f;
-    static float s_approachRepathFarTolerance = 1.5f;
     const Vector3f *v = subAction->GetVector(3);
     Math::Vector4f local(v->x, v->y, v->z);
     Math::Vector4f d;
@@ -1747,9 +1750,9 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
     if (kSubActionEpsilon < diff)
     {
         float tol = 0.0f;
-        if (s_approachRepathNearRange < diff)
+        if (g_approachRepathNearRange < diff)
         {
-            tol = s_approachRepathFarTolerance;
+            tol = g_approachRepathFarTolerance;
         }
         bool ok = SubActions::WithinBand(&local, &subAction->GetVector(0)->xyzw, tol, 0.0f) != 0;
         if (!ok)
@@ -3193,7 +3196,6 @@ static inline int GetMoveTargetId(const MovementController &controller)
 int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, float radius, int flags)
 {
     static const double s_stalledMoveDistanceSquared = 0.00039999998989515007;
-    static bool s_reactToBlockersInCombat = true;
     MovementPath *path = creature->Movement();
     CCArea *area = creature->Area();
     if (!path || !area)
@@ -3238,7 +3240,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
             path->Free();
             path->Reset();
             creature->StopMovement(!moving);
-            if (s_reactToBlockersInCombat)
+            if (g_reactToBlockersInCombat)
             {
                 path->inTheWayState = 3;
                 path->inTheWayTimerMs = 200;
@@ -3330,7 +3332,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
         delta.v = _mm_sub_ps(point->v, creature->position.v);
         if (creature->IsInCombat())
         {
-            if (s_reactToBlockersInCombat)
+            if (g_reactToBlockersInCombat)
                 CreaturesInTheWayInCombat(creature, &delta);
         }
         else
