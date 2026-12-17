@@ -55,11 +55,6 @@ extern template void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned
 extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
                                                                           GraphicsStructures::ModelExport);
 
-// out of line in the exe (0x0058E340)
-template __declspec(noinline) void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
-// out of line in the exe (0x0058E290)
-template __declspec(noinline) void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
-template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 extern const unsigned int DAT_00AF046C;
@@ -435,12 +430,12 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
 // FUNCTION: 0x0058E170 std::vector<GraphicsStructures::ClothAttachment>::push_back
 
 // FUNCTION: 0x0058E220 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::ECDynArray
-// FUNCTION: 0x0058E290 std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int)
+// FUNCTION: 0x0058E290 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::Resize(unsigned int)
 // FUNCTION: 0x0058E2B0 ECBase::ECDynArray<unsigned int>::Assign(unsigned int *,unsigned int)
 // FUNCTION: 0x0058E2D0 ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray
 
-// FUNCTION: 0x0058E340 std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int)
-// FUNCTION: 0x0058E370 std::vector<GraphicsStructures::ModelExport>::resize(unsigned int)
+// FUNCTION: 0x0058E340 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::Resize(unsigned int)
+// FUNCTION: 0x0058E370 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Resize(unsigned int)
 
 // FUNCTION: 0x0058E3A0
 GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh() : verts(0), normals(0), tris(0)
@@ -549,7 +544,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     unsigned int value = 0;
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeAgeMapCount);
     unsigned int keyCount = reader->ReadDword(field, &value);
-    ages->resize(keyCount);
+    ages->Resize(keyCount);
 
     Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned int entryCount = list.Count();
@@ -704,7 +699,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *re
         {
             ECBase::ECDynArray<ModelExport> &exports = nodeBlueprint->exportValues;
             unsigned int count = exports.size();
-            exports.resize(count + 1);
+            exports.Resize(count + 1);
             ModelExport &entry = exports.Back();
             entry.variableType = type;
             entry.name = reader->ReadWStringById(Gff4::FieldId::MMHExportExportName, ECBase::ECString());
@@ -716,7 +711,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *re
         else
         {
             unsigned int count = blueprint.Get()->exports.InlineSize();
-            blueprint.Get()->exports.resize(count + 1);
+            blueprint.Get()->exports.Resize(count + 1);
             ModelExport &entry = blueprint.Get()->exports.Back();
             entry.variableType = type;
             entry.name = reader->ReadWStringById(Gff4::FieldId::MMHExportExportName, ECBase::ECString());
@@ -739,7 +734,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
     if (isTriangles)
     {
         unsigned int triangleCount = count / 3;
-        mesh->tris.resize(triangleCount);
+        mesh->tris.Resize(triangleCount);
         reader->MakeListReader(&list, FindField(*reader, Gff4::FieldId::Uint16List));
         if (triangleCount > 0)
         {

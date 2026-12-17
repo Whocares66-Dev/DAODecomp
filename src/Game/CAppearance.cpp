@@ -32,8 +32,6 @@ namespace GraphicsStructures
 Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(const ECBase::ECString *name);
 }
 
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
-
 static inline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
 {
     appearance->SetMorphName(&name);
@@ -1344,7 +1342,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
 {
     using ECBase::ECString;
     if (fixed)
-        names->resize(6);
+        names->Resize(6);
 
     ECString model;
     bool helmet = false;

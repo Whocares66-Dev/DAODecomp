@@ -38,9 +38,6 @@ const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
 
 extern const unsigned int DAT_00AF046C;
 
-template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(size_type);
-extern template void std::vector<ECBase::ECString>::resize(size_type);
-
 namespace
 {
 struct CharGenMorphUserData
@@ -2252,9 +2249,9 @@ static inline const ECBase::ECString &ConfigTattooAt(const GUI::CharGenMorphConf
 }
 
 // FUNCTION: 0x00804390
-void GUI::GUIPaperdoll::BuildTattooList(std::vector<TattooEntry> *list)
+void GUI::GUIPaperdoll::BuildTattooList(ECBase::ECDynArray<TattooEntry> *list)
 {
-    list->resize(0);
+    list->Resize(0);
     list->push_back(std::make_pair(L"", 0));
     if (sourceCreature)
     {
@@ -2806,8 +2803,8 @@ void GUI::GUIPaperdoll::ResetMorphEditor()
         delete morphRecipe;
     }
     morphRecipe = new HeadPreset();
-    morphRecipe->names.resize(6);
-    morphRecipe->names2.resize(12);
+    morphRecipe->names.Resize(6);
+    morphRecipe->names2.Resize(12);
     memset(&sliderValues, 0, sizeof(sliderValues));
     sliderValues.eyeShadowIntensity = 1.0f;
     sliderValues.blushIntensity = 1.0f;

@@ -12,8 +12,6 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "GraphicsStructures/TriangleIndices16.h"
 
-extern template void std::vector<ECBase::ECDynArray<unsigned int> >::resize(size_type); // 0x0053B720
-
 extern const int DAT_00AF7EA0;
 
 // FUNCTION: 0x00ACF870 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::s_default''
@@ -505,7 +503,7 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
     Array<Vector3f> faceNormals(0);
     ECBase::ECDynArray<ECBase::ECDynArray<unsigned> > adjacency(0);
     faceNormals.SetSize(triangles);
-    adjacency.resize(vertices);
+    adjacency.Resize(vertices);
 
     for (unsigned i = 0; i < triangles; ++i)
     {

@@ -222,25 +222,8 @@ namespace GraphicsStructures
 typedef ECBase::ECDynArray<ObjectNodeCrust *> CrustNodes;
 
 } // namespace GraphicsStructures
-template __declspec(noinline) void std::vector<Animation::TrackCursor>::resize(size_type newSize);
-
-template __declspec(noinline) void std::vector<GraphicsStructures::ExportValue>::resize(size_type newSize);
-
-template __declspec(noinline) void std::vector<Animation::BlendNode>::resize(size_type newSize);
-
-template __declspec(noinline) void std::vector<Animation::ClipContribution>::resize(size_type newSize);
-
 template __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::push_back(
     GraphicsStructures::ObjectNode *const &value);
-
-#pragma inline_depth(0)
-static inline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
-{
-    q.clear();
-}
-
-#pragma inline_depth()
-template __declspec(noinline) bool std::vector<MeshLightmapRecord>::empty() const; // out of line (0x00543F80)
 
 static inline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
 {
@@ -1051,7 +1034,7 @@ unsigned int GraphicsStructures::Object::vf20()
     return unk34;
 }
 
-// FUNCTION: 0x00543F80 std::vector<MeshLightmapRecord>::empty
+// FUNCTION: 0x00543F80 ECBase::ECDynArray<MeshLightmapRecord>::IsEmpty
 
 // FUNCTION: 0x00543FC0
 float GraphicsStructures::ExportValue::AccumulateOverrideVector3(Vector3f *out, ::Animation::ClipContribution *entries,
@@ -2864,7 +2847,7 @@ void GraphicsStructures::Object::ReloadEmitterParameters()
     }
 }
 
-// FUNCTION: 0x005484B0 std::list<GraphicsStructures::ObjectNode *>::clear
+// FUNCTION: 0x005484B0 ECBase::ECList<GraphicsStructures::ObjectNode *>::Clear
 
 // FUNCTION: 0x005484F0 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::Begin
 
@@ -2961,7 +2944,7 @@ bool GraphicsStructures::Object::PlayAnimationNodes(ECBase::ECString *treeName,
 // FUNCTION: 0x00548860
 void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<MeshLightmapRecord> *records)
 {
-    if (records->empty())
+    if (records->IsEmpty())
         return;
     unsigned count = renderableNodes.InlineSize();
     unsigned idx = 0;
@@ -3802,7 +3785,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
     ObjectNode *mouth = 0;
     if (head)
     {
-        ClearObjectNodeQueue(queue);
+        queue.Clear();
         queue.push_back(head);
         while ((node = queue.PopFront()) != 0)
         {
@@ -3817,7 +3800,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
         }
         if (mouth)
         {
-            ClearObjectNodeQueue(queue);
+            queue.Clear();
             queue.push_back(mouth);
             while ((node = queue.PopFront()) != 0)
             {
@@ -3854,30 +3837,30 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
 
 // FUNCTION: 0x0054C810 ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray<Animation::TrackCursor>
 
-// FUNCTION: 0x0054C880 std::vector<Animation::TrackCursor>::resize
+// FUNCTION: 0x0054C880 ECBase::ECDynArray<Animation::TrackCursor>::Resize
 
 // FUNCTION: 0x0054C8A0 ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray<GraphicsStructures::ExportValue>
 
-// FUNCTION: 0x0054C920 std::vector<GraphicsStructures::ExportValue>::resize
+// FUNCTION: 0x0054C920 ECBase::ECDynArray<GraphicsStructures::ExportValue>::Resize
 
 // FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray<GraphicsStructures::Object::ExportCopy>
 
 // FUNCTION: 0x0054C9E0 ECBase::ECDynArray<Animation::BlendNode>::ECDynArray<Animation::BlendNode>
 
-// FUNCTION: 0x0054CA70 std::vector<Animation::BlendNode>::resize(unsigned int)
+// FUNCTION: 0x0054CA70 ECBase::ECDynArray<Animation::BlendNode>::Resize(unsigned int)
 
 // FUNCTION: 0x0054CAB0 ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray<Animation::ClipContribution>
 
-// FUNCTION: 0x0054CB20 std::vector<Animation::ClipContribution>::resize(unsigned int)
+// FUNCTION: 0x0054CB20 ECBase::ECDynArray<Animation::ClipContribution>::Resize(unsigned int)
 
 // FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
 
 // FUNCTION: 0x0054CC40
 void GraphicsStructures::Object::ClearAnimationArrays()
 {
-    clipKeyCursors.resize(0);
+    clipKeyCursors.Resize(0);
     trackRowsInUse.Resize(0);
-    exportValues.resize(0);
+    exportValues.Resize(0);
     controllers.DeleteAll(false);
     dependencies.DeleteAll(false);
     boundingShapeObjects.DeleteAll(false);
@@ -4039,7 +4022,7 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
         {
             idx = trackRowsInUse.InlineSize();
             trackRowsInUse.Resize(trackRowsInUse.InlineSize() + 1);
-            clipKeyCursors.resize(clipKeyCursors.InlineSize() + count);
+            clipKeyCursors.Resize(clipKeyCursors.InlineSize() + count);
         }
         trackRowsInUse[idx] = 1; // the row is in use (the static default is the
                                  // library's ECDynArray<int>::s_default 0x00C2A8D4)
@@ -4060,9 +4043,9 @@ void GraphicsStructures::Object::BuildClipLists(double)
 {
     if (HasAnimationTrees() == true)
     {
-        blendNodes.resize(0);
-        additiveClips.resize(0);
-        overrideClips.resize(0);
+        blendNodes.Resize(0);
+        additiveClips.Resize(0);
+        overrideClips.Resize(0);
         unsigned i;
         for (i = 0; i < animationTrees.InlineSize(); ++i)
             animationTrees[i]->CollectActiveClips(&blendNodes, &overrideClips, &additiveClips, &animationScale);
@@ -4076,7 +4059,7 @@ void GraphicsStructures::Object::BuildClipLists(double)
         }
         if (count > 1)
         {
-            blendNodes.resize(blendNodes.InlineSize() + 1);
+            blendNodes.Resize(blendNodes.InlineSize() + 1);
             Animation::BlendNode &node = blendNodes.Back();
             node.weight = 1.0f;
             node.firstChild = start;
@@ -4301,13 +4284,6 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject
     }
 }
 
-#pragma inline_depth(0)
-static inline unsigned int OutOfLineVectorSize(const std::vector<Animation::ModelAnimationTree *> &v)
-{
-    return v.size();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x0054E180
 void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, bool copyMaterials)
 {
@@ -4339,7 +4315,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
 
     animationTrees.DeleteAll(false);
     animationTrees.Resize(source->animationTrees.InlineSize());
-    for (unsigned int i = 0; i < OutOfLineVectorSize(source->animationTrees); ++i)
+    for (unsigned int i = 0; i < source->animationTrees.GetSize(); ++i)
     {
         Animation::ModelAnimationTree *tree = source->animationTrees[i];
         tree->ClearClipIds();
@@ -4348,7 +4324,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     }
     source->animationTrees.Resize(0);
     source->trackRowsInUse.Resize(0);
-    source->clipKeyCursors.resize(0);
+    source->clipKeyCursors.Resize(0);
 
     source->ReleaseDependents();
     dependents = source->dependents;
@@ -4599,7 +4575,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *pres
     }
     if (head)
     {
-        ClearObjectNodeQueue(queue);
+        queue.Clear();
         for (ObjectNode **i = head->children.Begin(); i != head->children.End(); ++i)
             queue.push_back(*i);
         while ((node = queue.PopFront()) != 0)

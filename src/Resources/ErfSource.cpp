@@ -17,8 +17,6 @@ extern const int DAT_00AF0464;
 
 extern const unsigned char DAT_00AF0460;
 
-template __declspec(noinline) bool std::vector<Resource>::empty() const;
-
 static inline void SetLength(Resource *r, unsigned int n)
 {
     r->length = n;
@@ -420,7 +418,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
 bool ECResMan::ErfSource::LoadDirectory()
 {
     bool result = false;
-    if (resources.empty())
+    if (resources.IsEmpty())
     {
         unsigned int count = 0;
         unsigned int unused = 0;

@@ -474,8 +474,6 @@ int SlotItemLocation::GetItemCount()
 
 // FUNCTION: 0x00798AD0 std::vector<EquipmentSet>::resize(unsigned int, EquipmentSet)
 
-template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
-
 static inline unsigned int OwnerIdOf(CCCreature *o)
 {
     unsigned int id = o->CGameObject_data.Get();
@@ -484,7 +482,7 @@ static inline unsigned int OwnerIdOf(CCCreature *o)
 
 // FUNCTION: 0x00798BC0 ECBase::ECDynArray<EquipmentSet>::ECDynArray(unsigned int)
 
-// FUNCTION: 0x00798C30 std::vector<EquipmentSet>::resize(unsigned int)
+// FUNCTION: 0x00798C30 ECBase::ECDynArray<EquipmentSet>::Resize(unsigned int)
 
 // FUNCTION: 0x00798C60
 Equipment::Equipment(CCCreature *ownerObj)
@@ -494,7 +492,7 @@ Equipment::Equipment(CCCreature *ownerObj)
     SmartData::Attribute<unsigned int> *attr = &ownerObj->CGameObject_data;
     for (unsigned int i = 0; i < 20; ++i)
         slots.AddSlot(i);
-    weaponSets.std::vector<EquipmentSet>::resize(2);
+    weaponSets.Resize(2);
     for (int j = 0; j < 2; ++j)
     {
         unsigned int id = attr->Get();

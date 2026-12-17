@@ -16,8 +16,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 typedef Map<unsigned int, GUI::ScaleformTokenObserver *>::Tree ObserverMap;
 
-template __declspec(noinline) void std::vector<GFxValue>::resize(size_type);
-
 extern Multithreading::Mutex g_observerMutex;
 
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
@@ -302,7 +300,7 @@ bool GuiMovie::HasTokenObserver(ECBase::ECString *label)
 
 // FUNCTION: 0x005199B0 ECBase::ECDynArray<GFxValue>::ECDynArray(unsigned int)
 
-// FUNCTION: 0x00519A20 std::vector<GFxValue>::resize
+// FUNCTION: 0x00519A20 ECBase::ECDynArray<GFxValue>::Resize
 
 // FUNCTION: 0x00519AA0
 void GuiMovie::QueueTokenValue(unsigned int id, const ECBase::ECString &value)
@@ -479,7 +477,7 @@ void GuiMovie::ProcessAddTokenObserverBatch()
     unsigned count = GetMovieView()->GetVariableArraySize("TokenManager.AddTokenObserverBatchData") / 3;
     if (count > 0)
     {
-        tokenObserverAddBatch.resize(count * 3);
+        tokenObserverAddBatch.Resize(count * 3);
         GetMovieView()->GetVariableArray(GFxMovie::SA_Value, "TokenManager.AddTokenObserverBatchData", 0,
                                          tokenObserverAddBatch.Begin(), tokenObserverAddBatch.size());
         for (unsigned i = 0; i < count; ++i)

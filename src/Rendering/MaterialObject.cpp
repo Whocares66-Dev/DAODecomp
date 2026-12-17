@@ -527,8 +527,6 @@ static ECBase::ECString s_missingMaterialTag(L"Missing");
 // FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
 // FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
 
-extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
-
 // folded in the exe with 0x0042F940
 Graphics::MaterialSemantic *Graphics::MaterialObject::GetSemantic()
 {
@@ -613,14 +611,14 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                     VectorParameterArray *values = vectorParam->GetValuePointer();
                     if (values->size() >= vectorParam->count)
                     {
-                        values->resize(vectorParam->count);
+                        values->Resize(vectorParam->count);
                         SetVector4ArrayParameter(name, values);
                     }
                     else
                     {
                         VectorParameterArray defaults(0);
                         unsigned int count = vectorParam->count;
-                        defaults.resize(count);
+                        defaults.Resize(count);
                         SetVector4ArrayParameter(name, &defaults);
                     }
                 }

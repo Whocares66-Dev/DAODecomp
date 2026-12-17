@@ -105,15 +105,6 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, 
 
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
 
-// Actor::~Actor calls std::vector<ClipRecord>::~vector (0x007D55B0), while
-// ECDynArray<ClipRecord>::Clear expands it. Limit the inline depth only here.
-#pragma inline_depth(0)
-template <> inline ECBase::ECDynArray<ClipRecord>::~ECDynArray()
-{
-}
-
-#pragma inline_depth()
-
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
 
 namespace
@@ -3615,7 +3606,7 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
 
 // FUNCTION: 0x007D53B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Insert
 
-// FUNCTION: 0x007D55B0 std::vector<EC::Cutscene::Actor::ClipRecord>::~vector
+// FUNCTION: 0x007D55B0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray
 
 // FUNCTION: 0x007D55F0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::RemoveAt
 

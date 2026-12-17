@@ -584,14 +584,13 @@ void Renderer::LightState::SetShaderControlBooleans(Graphics::MaterialObjectInst
 // FUNCTION: 0x0046C090 std::vector<Math::Float4>::_Insert_n
 // FUNCTION: 0x0046C2F0 std::vector<Math::Float4>::resize(unsigned int,Math::Float4)
 // FUNCTION: 0x0046C3B0 ECBase::ECDynArray<Math::Float4>::ECDynArray
-// FUNCTION: 0x0046C420 std::vector<Math::Float4>::resize(unsigned int)
-template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned int);
+// FUNCTION: 0x0046C420 ECBase::ECDynArray<Math::Float4>::Resize(unsigned int)
 
 // FUNCTION: 0x0046C440
 Renderer::LightStateOwner::LightStateOwner() : lightsStamp(0), layoutStamp(0), frameStamp(0), useOwnerBounds(false)
 {
     if (g_lightStateVec4Array13.size() != 13)
-        g_lightStateVec4Array13.resize(13);
+        g_lightStateVec4Array13.Resize(13);
     if (g_lightStateVec4Array14.size() != 14)
-        g_lightStateVec4Array14.resize(14);
+        g_lightStateVec4Array14.Resize(14);
 }

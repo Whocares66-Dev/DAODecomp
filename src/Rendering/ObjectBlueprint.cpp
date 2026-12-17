@@ -27,7 +27,6 @@ extern template void ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>
 
 // Object.cpp instantiates erase (0x0057A680) and resize (0x0054C920).
 extern template std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator, iterator);
-extern template void std::vector<GraphicsStructures::ExportValue>::resize(size_type);
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
@@ -234,7 +233,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
     }
     unsigned treeSize = rootNodeBlueprint->GetTreeSize(crustTarget);
     char *cursor = static_cast<char *>(::operator new(treeSize));
-    object->exportValues.resize(exportValueCount);
+    object->exportValues.Resize(exportValueCount);
     unsigned count = 0;
     object->rootNode = rootNodeBlueprint->Instantiate(&cursor, &count, object, crustTarget, this, driver);
     object->boundsMin.v = NormalizedW(boxMin).v;
@@ -302,7 +301,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
         bytes += parts[i].Get()->rootNodeBlueprint->GetFilteredTreeSize();
 
     char *cursor = static_cast<char *>(::operator new(bytes));
-    object->exportValues.resize(exportValueCount);
+    object->exportValues.Resize(exportValueCount);
     unsigned int nodeIndex = 0;
     object->rootNode = rootNodeBlueprint->Instantiate(&cursor, &nodeIndex, object, 0, this, driver);
     for (unsigned int j = 0; j < parts.size(); ++j)

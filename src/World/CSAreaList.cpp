@@ -15,8 +15,6 @@
 #include "ECResMan/ResMan.h"
 #include <string.h>
 
-template __declspec(noinline) void std::vector<CSAreaList::Entry>::resize(size_type);
-
 extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
@@ -397,7 +395,7 @@ CSAreaList::~CSAreaList()
             delete area;
         }
     }
-    entries.resize(0);
+    entries.Resize(0);
 }
 
 // FUNCTION: 0x006FBFF0
@@ -413,7 +411,7 @@ int CSAreaList::ReadAreas(int)
     std::vector<Entry> &e = entries;
     if (!e.empty())
     {
-        e.resize(0);
+        entries.Resize(0);
     }
 
     int isLoaded = loaded;

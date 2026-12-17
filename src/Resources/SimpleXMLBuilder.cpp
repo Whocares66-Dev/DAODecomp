@@ -7,7 +7,6 @@
 #include <vector>
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-extern template bool std::vector<ECBase::ECString>::empty() const;
 extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
 extern const unsigned int DAT_00AF046C;
@@ -83,7 +82,7 @@ XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
 void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
 {
     XMLBuilderBase::EndElement(name);
-    if (!stack.empty())
+    if (!stack.IsEmpty())
     {
         if (stack.Back() == name)
         {

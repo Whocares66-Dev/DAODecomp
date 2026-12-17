@@ -148,8 +148,7 @@ void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, EC
     std::sort(out->begin(), out->end(), ShaderConstantByRegister());
 }
 
-// FUNCTION: 0x0087B420 std::vector<D3DDriver::ShaderParameter>::resize(unsigned int)
-template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
+// FUNCTION: 0x0087B420 ECBase::ECDynArray<D3DDriver::ShaderParameter>::Resize(unsigned int)
 
 // FUNCTION: 0x0087B450
 bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
@@ -158,7 +157,7 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
     if (FAILED(table->GetDesc(&desc)))
         return false;
 
-    parameters.resize(desc.Constants);
+    parameters.Resize(desc.Constants);
     for (unsigned int i = 0; i < desc.Constants; ++i)
     {
         ShaderParameter *param = &parameters[i];

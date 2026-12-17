@@ -70,8 +70,7 @@ typedef GraphicsStructures::ObjectNodeCloth::VertexRange RangePair;
 typedef ECBase::ECDynArray<RangePair> RangeVec;
 
 // FUNCTION: 0x00564E30 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCloth::VertexRange>::ECDynArray
-// FUNCTION: 0x00564E90 std::vector<GraphicsStructures::ObjectNodeCloth::VertexRange>::resize(unsigned int)
-template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
+// FUNCTION: 0x00564E90 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCloth::VertexRange>::Resize(unsigned int)
 
 static inline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {
@@ -700,7 +699,7 @@ Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
     }
 
     vertexStride = GetVertexStride(vertexDeclaration);
-    uvRanges.resize(0);
+    uvRanges.Resize(0);
     {
         int collectedOffset;
         CollectVertexRanges(vertexDeclaration, &collectedOffset, &uvRanges);

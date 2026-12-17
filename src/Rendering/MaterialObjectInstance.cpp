@@ -55,10 +55,6 @@ inline MaterialInstance::ParameterAccessByValue<VectorParameterArray>::Parameter
 {
 }
 
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type);
-
-template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
-
 // Built at startup (0x00ACEEA0..0x00ACEF00; atexit destructors 0x00AD58E0..0x00AD5910).
 static ECBase::ECString s_transparentMaterialTag(L"Transparent");
 static ECBase::ECString s_staticMaterialTag(L"Static");
@@ -313,7 +309,7 @@ void MaterialInstance::ParameterValueProvider<
 // FUNCTION: 0x004F2990
 bool Graphics::MaterialObjectInstance::HasTextureParameters()
 {
-    return !materialObject.Get()->GetDeclaredTextures()->empty();
+    return !materialObject.Get()->GetDeclaredTextures()->IsEmpty();
 }
 
 // FUNCTION: 0x004F29B0
@@ -818,7 +814,7 @@ void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::EC
         if (defaultSize > valueSize && !byReference)
         {
             VectorParameterArray *destination = provider->Get();
-            destination->resize(defaultSize);
+            destination->Resize(defaultSize);
             for (unsigned int i = valueSize; i < defaultSize; ++i)
             {
                 (*destination)[i] = (*defaults)[i];

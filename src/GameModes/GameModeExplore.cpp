@@ -158,7 +158,6 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
 // PickUnderCursor calls the shared array lookup at 0x005C1770.
 extern template unsigned int *ECBase::ECDynArray<unsigned int>::At(unsigned int);
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 extern CClientOptions *g_ClientOptions;
@@ -1532,7 +1531,7 @@ void GameModeExplore::RefreshObjectGlow()
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        for (unsigned int i = 0; i < area->objectIds.size(); ++i)
+        for (unsigned int i = 0; i < area->objectIds.GetSize(); ++i)
         {
             CCObject *obj = g_clientExoApp->GetObjectById(area->objectIds[i]);
             if (obj != 0 && obj->CanGlow())
@@ -1584,7 +1583,7 @@ void GameModeExplore::ClearAllGlow()
         CCArea *area = obj->Area();
         if (area != 0)
         {
-            for (unsigned int i = 0; i < area->objectIds.size(); ++i)
+            for (unsigned int i = 0; i < area->objectIds.GetSize(); ++i)
             {
                 CCObject *other = g_clientExoApp->GetObjectById(*ClearGlowAt(&area->objectIds, i));
                 if (other != 0)

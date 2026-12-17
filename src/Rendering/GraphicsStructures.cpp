@@ -27,8 +27,6 @@
 #include <stddef.h>
 #include <string.h>
 
-extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
-
 namespace Physics
 {
 RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
@@ -1079,7 +1077,7 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
     if (!colours)
     {
         values = new ECBase::ECDynArray<unsigned>(0);
-        values->resize(count);
+        values->Resize(count);
         for (unsigned i = 0; i < count; ++i)
         {
             (*values)[i] = D3DCOLOR_ARGB(DAO_FloatToInt(255.0f), DAO_FloatToInt(255.0f), DAO_FloatToInt(255.0f),

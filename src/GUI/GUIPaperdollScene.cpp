@@ -197,18 +197,6 @@ static inline void AddSeededSource(const ECBase::ECString &name)
 
 extern CClientOptions *g_ClientOptions;
 
-template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
-
-template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();
-
-template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialValue>::~vector();
-
-template inline ECBase::ECDynArray<GUI::HeadPreset::Texture>::~ECDynArray();
-
-template inline ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::~ECDynArray();
-
-template inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArray();
-
 static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
@@ -1571,7 +1559,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
     {
         appearance->HeadModels(&names, false, true);
         if (names.size() < 6)
-            names.resize(6);
+            names.Resize(6);
         morphRecipe->names = names;
     }
 

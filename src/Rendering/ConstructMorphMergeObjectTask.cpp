@@ -99,8 +99,6 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 // WStringMap<Gff4::FlatRef> is destroyed out of line.
 extern template WStringMap<Gff4::FlatRef>::~WStringMap();
 
-extern template bool std::vector<MeshLightmapRecord>::empty() const;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern template GraphicsStructures::Array<Math::Point4f>::~Array() throw();
@@ -330,7 +328,7 @@ namespace GraphicsStructures
 void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, ECBase::ECDynArray<MeshLightmapRecord> *lightmaps,
                                     ECBase::ECString *variant)
 {
-    if (lightmaps && !lightmaps->empty())
+    if (lightmaps && !lightmaps->IsEmpty())
     {
         object->ApplyLightmapRecords(lightmaps);
         return;

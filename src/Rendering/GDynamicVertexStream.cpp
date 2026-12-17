@@ -18,9 +18,6 @@
 #include <string.h>
 #include <vector>
 
-// Instantiated by BinkVideo.cpp (0x004D7340).
-extern template void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
-
 namespace
 {
 // Layout 1 in Initialize binds two FLOAT2 elements and one UBYTE4N color.
@@ -622,7 +619,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     vertexStream = driver->CreateVertexStream(0, vertexBufferSize, usage, 1, false, false);
     indexStream = driver->CreateIndexStream(0, indexBufferSize, usage, Graphics::IndexFormat16);
     ECBase::ECDynArray<VertexStreamEntry> streams(0);
-    streams.resize(1);
+    streams.Resize(1);
     streams[0].byteOffset = 0;
     streams[0].number = 0;
     streams[0].stream = vertexStream;

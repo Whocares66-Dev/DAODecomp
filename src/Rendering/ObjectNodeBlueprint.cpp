@@ -35,8 +35,6 @@ extern template void std::vector<GraphicsStructures::Object::ExportCopy>::resize
 extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
                                                                           GraphicsStructures::ModelExport);
 
-template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
-
 // FUNCTION: 0x00571500
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetBindMatrix()
 {
@@ -425,7 +423,7 @@ void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, vo
     ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
     if (count == copies.capacity())
         copies.Reserve(count + 4);
-    copies.resize(count + 1);
+    copies.Resize(count + 1);
     ExportCopy &copy = copies[count];
     copy.size = size;
     copy.source = source;

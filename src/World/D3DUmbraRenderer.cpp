@@ -5,8 +5,6 @@
 #include <cstring>
 #include <d3dx9math.h>
 
-template __declspec(noinline) bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
-
 // The unit's first COMDAT: its constructor and destructor unwind into it.
 // FUNCTION: 0x00877270
 inline Renderer::IUmbraRenderer::~IUmbraRenderer()
@@ -121,7 +119,7 @@ D3DDriver::D3DUmbraRenderer::~D3DUmbraRenderer()
 // FUNCTION: 0x008784E0
 void D3DDriver::D3DUmbraRenderer::FlushLines()
 {
-    if (!debugLines.empty())
+    if (!debugLines.IsEmpty())
     {
         driver->SetRenderState(Graphics::DS_ZENABLE, Graphics::ZBUFFERENABLE_TRUE);
         driver->SetRenderState(Graphics::DS_COLORWRITEMASK, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |

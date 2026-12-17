@@ -217,8 +217,6 @@ Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-extern template void std::vector<float>::resize(size_type);
-
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
 extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
@@ -3445,7 +3443,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     if (s_creatureIds.size() < count)
     {
         s_creatureIds.Resize(count);
-        s_creaturePositions.resize(count * 3);
+        s_creaturePositions.Resize(count * 3);
         s_creatureFlags.Resize(count);
     }
     float y = GameModeExplore::s_cameraPivotPositionY.Get();

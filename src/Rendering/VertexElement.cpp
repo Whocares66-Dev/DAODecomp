@@ -11,8 +11,6 @@ typedef ECBase::ECDynArray<unsigned int> StreamIndices;
 // VC8 emits the vector cleanup and resize as separate functions for this
 // element type.
 
-template __declspec(noinline) void std::vector<StreamIndices>::resize(size_type);
-
 // FUNCTION: 0x0053AF00
 GraphicsStructures::VertexElement::VertexElement()
 {
@@ -141,7 +139,7 @@ unsigned int __cdecl GraphicsStructures::GetVertexStride(VertexElement *elements
 
 // FUNCTION: 0x0053B5C0 std::vector<ECBase::ECDynArray<unsigned int> >::resize(unsigned int,ECBase::ECDynArray<unsigned int>)
 // FUNCTION: 0x0053B6B0 ECBase::ECDynArray<ECBase::ECDynArray<unsigned int> >::ECDynArray
-// FUNCTION: 0x0053B720 std::vector<ECBase::ECDynArray<unsigned int> >::resize(unsigned int)
+// FUNCTION: 0x0053B720 ECBase::ECDynArray<ECBase::ECDynArray<unsigned int> >::Resize(unsigned int)
 
 // FUNCTION: 0x0053B750
 GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElementsByStream(VertexElement *elements,
@@ -154,7 +152,7 @@ GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElemen
         unsigned int sz = groups.size();
         if (elements[i].stream >= sz)
         {
-            groups.resize(elements[i].stream + 1);
+            groups.Resize(elements[i].stream + 1);
         }
         groups[elements[i].stream].push_back(i);
     }

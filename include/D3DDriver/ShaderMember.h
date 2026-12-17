@@ -16,6 +16,6 @@ namespace ECBase
 {
 template <> inline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
 {
-    v.resize(n);
+    static_cast<ECDynArray<D3DDriver::ShaderMember> &>(v).Resize(n);
 }
 } // namespace ECBase

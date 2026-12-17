@@ -40,8 +40,7 @@ AnimWeightRequests::~AnimWeightRequests()
 
 // FUNCTION: 0x007F4C50 ECBase::ECDynArray<AnimWeightRequests::Request>::ECDynArray
 
-// FUNCTION: 0x007F4CC0 std::vector<AnimWeightRequests::Request>::resize(unsigned int)
-template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);
+// FUNCTION: 0x007F4CC0 ECBase::ECDynArray<AnimWeightRequests::Request>::Resize(unsigned int)
 
 // FUNCTION: 0x007F4CE0
 AnimWeightRequests::AnimWeightRequests(AnimBase *owner, unsigned int animId)
@@ -54,9 +53,8 @@ void AnimWeightRequests::SetRequest(unsigned int slot, int mode, float weight, f
 {
     ECBase::ECDynArray<Request> *v = &requests;
     if (!(slot < v->size()))
-        v->resize(slot + 1);
+        v->Resize(slot + 1);
     (*v)[slot].weight = weight;
     (*v)[slot].kind = mode;
     Apply(blendTime);
 }
-

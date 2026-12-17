@@ -15,7 +15,6 @@
 // The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
 
 // Console::Update calls the ECString specialization emitted by GuiFSCommand (0x0051D2C0).
-extern template bool std::vector<ECBase::ECString>::empty() const;
 
 static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
 {
@@ -671,7 +670,7 @@ void Console::Console::Update()
     lock.Lock(-1);
     if (disabled == 0)
     {
-        if (queuedLines.empty() && treeA.entries.size() == 0 && treeB.entries.size() == 0)
+        if (queuedLines.IsEmpty() && treeA.entries.size() == 0 && treeB.entries.size() == 0)
         {
             if (messages.IsEmpty() && isOpen == 0)
                 return;

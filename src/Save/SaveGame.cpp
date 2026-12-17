@@ -1524,7 +1524,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     }
 }
 
-// FUNCTION: 0x00647250 std::vector<SaveGame::AddInNames>::resize(unsigned int)
+// FUNCTION: 0x00647250 ECBase::ECDynArray<SaveGame::AddInNames>::Resize(unsigned int)
 
 // FUNCTION: 0x00647280
 bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
@@ -1566,7 +1566,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                 if (list.base)
                 {
                     unsigned int count = Gff4::ListCount(list);
-                    addIns->resize(count);
+                    addIns->Resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
                         addIns->At(i)->first = list.GetStructElement(i).ReadWStringById(
@@ -1587,7 +1587,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                 if (oldList.data && oldList.offset != ~0u)
                 {
                     unsigned int count = Gff4::StructReader::ListPointer::ReadCount(oldList.data, oldList.offset);
-                    addIns->resize(count);
+                    addIns->Resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
                         addIns->At(i)->second = oldList.GetElement(i);

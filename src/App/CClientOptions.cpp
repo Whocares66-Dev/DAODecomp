@@ -68,8 +68,6 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level); // 0x00459060
 
-template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
-
 template <class T, class V> static inline void SetOptionDefault(SmartData::Attribute<T> &dest, V value)
 {
     *dest.GetValueAddress() = value;
@@ -1102,7 +1100,7 @@ void CClientOptions::RegisterMessageHandlers()
 
 // FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >
 
-// FUNCTION: 0x005E7D80 std::vector<ECBase::ECDynArray<ECBase::ECString>>::resize
+// FUNCTION: 0x005E7D80 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::Resize
 
 // This override leaves the return register as set by its last call.
 // FUNCTION: 0x005E7DB0
@@ -1127,7 +1125,7 @@ CClientOptions::CClientOptions()
     }
 
     tabs.Resize(6);
-    groupOptionNames.resize(6);
+    groupOptionNames.Resize(6);
     for (int i = 0; i < 6; ++i)
     {
         tabs[i] = new SmartData::SmartObject();

@@ -283,8 +283,7 @@ void D3DDriver::D3DPixelShader::SetParameterMatrix(ShaderParameter *parameter, c
 // FUNCTION: 0x00872710 std::_Destroy_range<D3DDriver::ShaderParameter,std::allocator<D3DDriver::ShaderParameter>>
 // FUNCTION: 0x00872760 ECBase::ECDynArray<unsigned char>::operator=
 // FUNCTION: 0x00872780 ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=
-// FUNCTION: 0x008727A0 std::vector<D3DDriver::ShaderMember>::resize(unsigned int)
-template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
+// FUNCTION: 0x008727A0 ECBase::ECDynArray<D3DDriver::ShaderMember>::Resize(unsigned int)
 
 // FUNCTION: 0x00872820
 void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)

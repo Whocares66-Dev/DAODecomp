@@ -186,10 +186,6 @@ float g_debugSpeedTreeWorldTime;
 
 using namespace SpeedTree;
 
-// VC8 calls resize out of line.
-template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
-extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
-
 // LoadWinds instantiates the narrow streambuf. Its vftable at 0x00AF100C has underflow at +0x10.
 // FUNCTION: 0x004E13D0 std::basic_streambuf<char,std::char_traits<char>>::underflow
 // FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
@@ -3513,7 +3509,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00534AA0 ECBase::ECDynArray<float>::ECDynArray
-// FUNCTION: 0x00534B10 std::vector<float>::resize(unsigned int)
+// FUNCTION: 0x00534B10 ECBase::ECDynArray<float>::Resize(unsigned int)
 
 // FUNCTION: 0x00534B30 ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll
 
@@ -3590,7 +3586,7 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
     if (instance->ownedBuffer)
     {
         static ECBase::ECDynArray<VectorUA4f> s_windMatrices(0);
-        s_windMatrices.resize(28);
+        s_windMatrices.Resize(28);
         int count = instance->ownedBuffer->GetNumWindMatrices();
         for (int i = 0; i < count; ++i)
         {
@@ -3709,7 +3705,7 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary
     leafCardDiffuseScale = Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f);
     leafLightingAdjust = 0.0f;
     s_instanceCount = s_instanceCount + 1;
-    irradianceParams.resize(0xc);
+    irradianceParams.Resize(0xc);
 }
 
 namespace GraphicsStructures
@@ -4069,15 +4065,15 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
 {
     flags = 1;
     CSpeedTreeRT::SetTextureFlip(true);
-    windPhases.resize(5);
-    billboardTexCoords.resize(0x78);
+    windPhases.Resize(5);
+    billboardTexCoords.Resize(0x78);
     billboardTexCoordCount = 0;
     for (unsigned int i = 0; i < 5; ++i)
     {
         windSwayTime[i] = 0.0f;
         windSway[i] = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
-        leafAngles[i].resize(0x14);
-        windMatrices[i].resize(0x1c);
+        leafAngles[i].Resize(0x14);
+        windMatrices[i].Resize(0x1c);
         windPhases[i] = i * 0.2f;
         for (unsigned int j = 0; j < 7; ++j)
         {
@@ -4114,9 +4110,9 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(const WindSettings *windSet
     {
         CSpeedWind *wind = &winds[i];
         wind->Load(&ss.str()[0], len);
-        windMatrices[i].resize(0x1c);
-        rustleAngles[i].resize(0x14);
-        rockAngles[i].resize(0x14);
+        windMatrices[i].Resize(0x1c);
+        rustleAngles[i].Resize(0x14);
+        rockAngles[i].Resize(0x14);
         wind->SetWindStrengthAndDirection(settings.strength, settings.direction.x, settings.direction.y,
                                           settings.direction.z);
         float maxDuration =

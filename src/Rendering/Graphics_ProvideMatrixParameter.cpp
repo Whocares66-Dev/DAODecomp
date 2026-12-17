@@ -34,8 +34,6 @@
 
 extern float g_sceneFocalPlane;
 
-extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
-
 // FUNCTION: 0x004F85D0
 bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderContext *renderContext,
                                               Graphics::MaterialParam *parameter,
@@ -406,7 +404,7 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
             invertFresnel = 0.0f;
     }
 
-    s_constants.resize(2);
+    s_constants.Resize(2);
 
     s_constants[0].x = tint.x * variation.x;
     s_constants[0].y = tint.y * variation.y;

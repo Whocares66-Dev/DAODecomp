@@ -29,13 +29,10 @@
 extern const unsigned int DAT_00AF046C;
 extern const unsigned int DAT_00AF0468;
 
-template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array, unsigned int element)
+template <class T> __forceinline void GrowArrayForElement(ECBase::ECDynArray<T> &array, unsigned int element)
 {
-#pragma inline_depth(0)
-    const size_t size = array.size();
-    if (element >= size)
-        array.resize(element + 1);
-#pragma inline_depth()
+    if (element >= array.GetSize())
+        array.Resize(element + 1);
 }
 
 // GOG calls the linker-folded sp getter at 0x004621C0.

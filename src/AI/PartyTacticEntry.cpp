@@ -54,8 +54,6 @@ static inline IntAttr &PresetIdAt(PresetIds &ids, unsigned int i)
 
 extern CRules *g_rules;
 
-template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
-
 // FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem *>::At
 
 extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
@@ -1647,7 +1645,7 @@ PartyTactics::PartyTactics(unsigned int ownerId)
     AddNamedMember(L"PresetIndex", &presetIndex);
     AddNamedMember(L"PresetType", &presetType);
     AddNamedMember(L"Dirty", &dirty);
-    customPresets.resize(numCustomSlots.Get());
+    customPresets.Resize(numCustomSlots.Get());
     SetNumTactics(4);
 }
 

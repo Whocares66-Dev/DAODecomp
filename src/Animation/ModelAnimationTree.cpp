@@ -11,9 +11,6 @@
 #include "GraphicsStructures/Object.h"
 using namespace Animation;
 
-extern template void std::vector<Animation::ClipContribution>::resize(unsigned);
-extern template void std::vector<Animation::BlendNode>::resize(unsigned);
-
 // FUNCTION: 0x00813630
 float ModelAnimationTree::GetWeightByName(const wchar_t *name)
 {
@@ -555,7 +552,7 @@ static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution
     float weight = entry.tween.currentWeight;
     if (weight > 0)
     {
-        layers.resize(layers.GetSize() + 1);
+        layers.Resize(layers.GetSize() + 1);
         ClipContribution &out = layers.Back();
         out.time = entry.GetPlayhead();
         out.weight = weight;
@@ -657,7 +654,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
                     continue;
             }
             activeNodeIndices.push_back(i);
-            normal->resize(normal->GetSize() + 1);
+            normal->Resize(normal->GetSize() + 1);
             BlendNode &out = normal->Back();
             out.time = entry.GetPlayhead();
             out.weight = entry.tween.currentWeight;
@@ -671,7 +668,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
         {
             cachedRoot = normal->Back();
             cachedRoot.weight = maximumWeight;
-            normal->resize(normal->size() - 1);
+            normal->Resize(normal->size() - 1);
             activeNodeIndices.Resize(0);
             return;
         }

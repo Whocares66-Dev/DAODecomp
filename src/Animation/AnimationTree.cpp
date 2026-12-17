@@ -15,7 +15,6 @@
 using namespace Animation;
 
 // The exe calls vector<const wchar_t*>::resize(count) out of line (0x005AE960).
-extern template void std::vector<const wchar_t *>::resize(unsigned int);
 
 // FUNCTION: 0x00811BD0
 unsigned short Animation::ModelAnimationTree::Entry::GetPlayhead()
@@ -220,7 +219,7 @@ unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<con
 // FUNCTION: 0x008128E0
 bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> *outVector)
 {
-    outVector->resize(nodeCount);
+    outVector->Resize(nodeCount);
     for (unsigned int index = 0; index < nodeCount; ++index)
     {
         (*outVector)[index] = GetNodeName(index);

@@ -225,12 +225,6 @@ template <> inline void ECDynArrayResize(std::vector<CreatureTreeEntry> &v, unsi
 typedef Math::CollisionOutputParameter GroundHit;
 extern template Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int);
 
-template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
-
-template <> inline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
-{
-}
-
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
 extern const bool DAT_00B59409;
@@ -2559,7 +2553,7 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
 template ECBase::ECDynArray<unsigned int>
     **ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::Find(const ECBase::ECString &);
 
-// FUNCTION: 0x00680070 std::vector<AreaEntry>::~vector
+// FUNCTION: 0x00680070 ECBase::ECDynArray<AreaEntry>::~ECDynArray
 
 // FUNCTION: 0x006800B0 std::vector<std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >::clear
 

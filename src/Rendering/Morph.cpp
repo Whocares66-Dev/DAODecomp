@@ -49,9 +49,6 @@
 
 typedef Map<unsigned int, TexManager::TextureManager::TexturePtr> TextureParameterMap;
 
-// MaterialObjectInstance emits the vector size used at both loop guards in WriteXML.
-extern template unsigned int std::vector<Math::VectorUA4f>::size() const;
-
 // Keep the per-element byte stride alongside the bounds index. VC8 emits three LEAs
 // for w, z and y and a direct add for x when the first pointer is read by reference.
 static inline const Math::VectorUA4f &CheckedMorphVector(VectorParameterArray &values, unsigned int index,
@@ -502,7 +499,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                         VectorParameterArray &value = it.valid ? *arrays.ValuePtr(it) : arrays.defaultValue;
                         (*stream << "\t<vector4farray Name=\"").ResetWideStringStream(key) << "\" value=\"";
                         unsigned int i = 0;
-                        if (value.size() > 0)
+                        if (value.GetSize() > 0)
                         {
                             unsigned int byteOffset = 0;
                             do
@@ -514,7 +511,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                 *stream << elemX.x << " " << elemY.y << " " << elemZ.z << " " << elemW.w << " ";
                                 ++i;
                                 byteOffset += sizeof(Math::VectorUA4f);
-                            } while (i < value.size());
+                            } while (i < value.GetSize());
                         }
                         *stream << "\"/>\n";
                     }

@@ -45,7 +45,6 @@ float g_binkTargetWidth;
 float g_binkTargetHeight;
 
 // out of line in this unit (0x004D7340)
-template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 
 struct BinkVertex
 {
@@ -360,7 +359,7 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     g_binkQuadVertexBuffer =
         device->CreateVertexStream(0, 96, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
-    streams.resize(1);
+    streams.Resize(1);
     streams[0].byteOffset = 0;
     streams[0].number = 0;
     streams[0].stride = 24;

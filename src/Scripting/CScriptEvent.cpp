@@ -26,8 +26,7 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
     unsigned int index);
 
 // FUNCTION: 0x0069C960 std::vector<CScriptEvent::ResourceName>::resize(unsigned int, CScriptEvent::ResourceName)
-// FUNCTION: 0x0069CC70 std::vector<CScriptEvent::ResourceName>::resize(unsigned int)
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
+// FUNCTION: 0x0069CC70 ECBase::ECDynArray<CScriptEvent::ResourceName>::Resize(unsigned int)
 
 // FUNCTION: 0x0069BAA0
 void CScriptEvent::InitStaticOnce()
@@ -234,7 +233,7 @@ int CScriptEvent::ReadFromSave(Gff4::BlockRef *reader)
         if (count > 0)
         {
             resourceNames = new ECBase::ECDynArray<ResourceName>(0);
-            resourceNames->resize(count);
+            resourceNames->Resize(count);
             for (unsigned int index = 0; index < count; ++index)
                 (*resourceNames)[index] = list.GetListElementString(index);
         }
@@ -252,7 +251,7 @@ void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECStri
     if (resourceNames != 0)
     {
         if (index >= resourceNames->InlineSize())
-            resourceNames->resize(index + 1);
+            resourceNames->Resize(index + 1);
         ResourceName *name = resourceNames->GetOrDefault(index);
         *name = *value;
     }

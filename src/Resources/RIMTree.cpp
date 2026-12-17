@@ -16,7 +16,6 @@
 #include "Gff4/ImageView.h"
 
 // The executable calls the out-of-line resize at 0x00616F20.
-extern template void std::vector<ECBase::ECString>::resize(unsigned int);
 
 // FUNCTION: 0x00A58300
 ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetRimNames()
@@ -382,7 +381,7 @@ void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, co
     if (names.data && names.offset != 0xffffffffu)
     {
         const unsigned int count = Gff4::StructReader::ListPointer::ReadCount(names.data, names.offset);
-        rimNames.resize(count);
+        rimNames.Resize(count);
         const int offset = names.offset;
         for (unsigned int i = 0; i < count; ++i)
             rimNames[i] = ECBase::ECString(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4));

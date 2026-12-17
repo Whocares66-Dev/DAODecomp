@@ -56,7 +56,6 @@ extern AddInsManager g_addInsManager;
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 // out of line in the exe (0x0051D2C0; ListMemberNames)
-template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
 inline unsigned int Hash(const ECBase::ECString &s)
@@ -614,7 +613,7 @@ void GuiExternal::AbilityExists(GuiMovie *movie, const GFxValue *args, unsigned 
 
 // FUNCTION: 0x0051D200 std::basic_string<char,std::char_traits<char>,ECMemory::StringAllocator<char> >::find(const char *, unsigned int, unsigned int)
 
-// FUNCTION: 0x0051D2C0 std::vector<ECBase::ECString>::empty
+// FUNCTION: 0x0051D2C0 ECBase::ECDynArray<ECBase::ECString>::IsEmpty
 
 // FUNCTION: 0x0051D300
 void GuiFSCommand::PlaySound(GuiMovie *, const char *name)
@@ -1057,7 +1056,7 @@ void GuiFSCommand::ListMemberNames(GuiMovie *movie, const char *name)
             }
         }
     }
-    if (!names.empty())
+    if (!names.IsEmpty())
     {
         ptrs.Resize(names.size());
         for (unsigned i = 0; i < names.size(); ++i)

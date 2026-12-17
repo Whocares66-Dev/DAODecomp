@@ -31,8 +31,6 @@ static inline bool HasBit(unsigned int flags, unsigned int bit)
     return ((flags >> bit) & 1) ? true : false;
 }
 
-template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
-
 // FUNCTION: 0x00648B10
 World::RaycastHit::RaycastHit()
 {
@@ -162,7 +160,7 @@ void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float 
     {
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
         scene->RaycastAllSegment(&hits, from, to, mask, 0, false);
-        if (!hits.empty())
+        if (!hits.IsEmpty())
         {
             ECBase::ECDynArray<unsigned int> *result = ids;
             for (unsigned int i = 0; i < hits.InlineSize(); ++i)

@@ -127,11 +127,11 @@ void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
             // GOG calls the inferred unsigned max at 0x0050E632 to clear the stage, then empty() at 0x0050E652.
 #pragma inline_depth(0)
             samplerStage = (std::numeric_limits<unsigned int>::max)();
+#pragma inline_depth()
             samplerName.Assign(L"");
         }
         elementStack.pop_back();
-        if (elementStack.empty() == true)
-#pragma inline_depth()
+        if (elementStack.IsEmpty() == true)
         {
             synch.Get()->Finalize();
             hasResult = true;

@@ -48,16 +48,11 @@ header defines out of the class without `inline`; its body is the vector's `resi
 0x0063D330 is the folded copy for pointer and `unsigned int` arrays. 0x005AE960 is a second folded copy, called for
 the `int` and `Graphics::IBaseObject *` arrays in CRoom. Each `ChunkPool<T>::Grow` calls
 `records.Resize(used + n)`. The `unsigned int` and `int` arrays call `Resize` in every unit that held an
-`extern template` or a `noinline` for their one-argument `resize`. Two exceptions remain: the `float` arrays, whose
-forwarder 0x00534B10 is named `std::vector<float>::resize` (src/Game, src/GUI, src/Rendering), and
-GraphicsStructures.cpp's `extern template` (src/Rendering).
+`extern template` or a `noinline` for their one-argument `resize`, and so do the other element types whose forwarder
+the exe calls (the address library names each `ECBase::ECDynArray<T>::Resize`). FloatyLayer.cpp's six instantiations
+remain (src/GUI).
 
 ## src/AI
-
-Names:
-- PartyTacticEntry.cpp `noinline std::vector<TacticArray>::resize`, the preset list's resize 0x007B10F0 (named
-  `std::vector<std::vector<?>>::resize`). The body is expected to be `ECDynArray::Resize`, as for CClientOptions
-  0x005E35C0, which is already named that way; unconfirmed.
 
 Engine list members: ClientAIMaster.cpp (`list<unsigned int>::push_back` 0x00698C30, `list<CAIEvent *>` pair,
 `push_back`, `push_front`).
@@ -102,7 +97,6 @@ Not explained:
 ## src/Animation
 
 Names:
-- AnimWeightRequests.cpp `noinline vector<Request>::resize` 0x007F4CC0: SetRequest 0x007F4D10 changes without it.
 - AnimationManager.cpp `noinline` list `push_back` / pair / `size` (engine list members): AddEvent 0x0080EFF0,
   TakeEventsFor and GetMemoryFootprint change without them.
 
@@ -148,13 +142,6 @@ Not explained:
   `forward`.
 
 ## src/App
-
-Names:
-- CClientOptions.cpp `noinline vector<ECDynArray<ECString>>::resize` 0x005E7D80. `groupOptionNames.Resize(6)` in
-  CClientOptions::CClientOptions 0x005E7DD0 gives 0 differing bytes; the target is named
-  `std::vector<std::vector<std::wstring>>::resize`.
-- Console.cpp `extern template vector<ECString>::empty()` (instantiated in GuiFSCommand.cpp): Update calls it out of
-  line.
 
 Engine list members: CClientExoApp.cpp (cursor `pair()`), EclipseGame_Main.cpp (cursor `pair()`, `list<ISceneInstance *>::push_back`).
 
@@ -271,13 +258,6 @@ Shared header or class:
   the body, not a weight.
 
 ## src/Game
-
-Names:
-- Equipment.cpp `noinline vector<EquipmentSet>::resize` 0x00798C30.
-- CAppearance.cpp `noinline vector<ECString>::resize`: CAppearance::HeadModels 0x0074B010 is 1807 bytes against the
-  registered size without the instantiation.
-- CDataArrays.cpp keeps `extern template vector<float>::resize` (forwarder 0x00534B10, named
-  `std::vector<float>::resize`).
 
 Engine list members:
 - CProjectileManager.cpp `list<unsigned int>::push_back` 0x00698C30, the cursor `pair()` 0x005389F0, and
@@ -400,7 +380,10 @@ Not explained:
 - CCParty.cpp UpdateSurvival 0x00631F30, `#pragma inline_depth(0)` around `survivalSet.set.clear()` (the exe calls
   0x006318E0, named `std::set<unsigned int>::clear`): with the party loop written as a `while` instead of the `for`
   (so the `for` weight is not carried past the loop) the clear is still expanded and the prologue moves `push ebp`
-  (850 bytes against 787).
+  (850 bytes against 787). A `DefaultSet<T>::Clear()` member defined below the class (`set.clear()`) matches all three
+  callers of 0x006318E0 (UpdateSurvival, CCCreature::FindPerceptionNewcomers, ForScript_ClearPerceptionList) without
+  the pragma and CCCreature.cpp's `noinline _Tree::clear`, but its two declarations in DefaultSet.h move
+  PortraitRenderer::ReadPortraitRow 0x007F3740 past its declaration-count window (4 bytes).
 - CCParty.cpp MoveGroupTo 0x006389F0, `CCCreature *__restrict orient`: 11 bytes differ without it.
 - EffectsManager.cpp EffectsManager::AddEffect 0x007A1920, `goto add`: `if (invalid == 0) { if (ApplyEffect(..) == 1)
   SetInvalidWord(1); } else if (invalid == 1) SetInvalidWord(1);` swaps ebx / esi / edi and loads the list before
@@ -423,8 +406,7 @@ Names:
   bytes against 1095 without it.
 
 Engine list members:
-- GameModeExplore.cpp `noinline vector<unsigned>::size`: RefreshObjectGlow 0x0070D2B0 and ClearAllGlow 0x0070D410
-  change; `pair<list<Command *>::iterator, bool>::pair`: GetHostileTargetOfCreature 0x0070F2F0 (292 against 261);
+- GameModeExplore.cpp `pair<list<Command *>::iterator, bool>::pair`: GetHostileTargetOfCreature 0x0070F2F0 (292 against 261);
   `noinline ECDynArray<CCCreature *>::operator[]`: PerformActionOnTarget 0x00712830 (1540 against 1452).
 
 Helpers the exe expands:
@@ -454,10 +436,6 @@ Names:
   FloatyLayer::Update 0x0063E5B0 through a declaration-count tie: two stack loads swap at +0x190.
   `tools/declcount_probe.py` shows that Update matches at k = 1 3 5 7-12 15-16 18-61 extra declarations there, but not
   at 0.
-- GuiMovie.cpp `noinline vector<GFxValue>::resize` 0x00519A20 (`ProcessAddTokenObserverBatch` 0x0051A8B0).
-- GUIPaperdoll.cpp `noinline vector<TattooEntry>::resize` (`BuildTattooList` 0x00804390).
-- DragonAgeGUISystem.cpp keeps `extern template vector<float>::resize` for the shared map creature positions (forwarder
-  0x00534B10, named `std::vector<float>::resize`).
 - PortraitRenderer.cpp PortraitRenderer::Setup 0x007F3E20, `_ReadWriteBarrier()` before `s_counter++`: the exe loads the
   name prefix 0x00C11C48 after the store of `scene`, i.e. it treats the prefix as a variable the store through `this`
   could change: a variable with external linkage. With `const wchar_t *s_namePrefix = L"portrait_";` at namespace
@@ -469,8 +447,7 @@ Names:
   prefix load.
 
 Engine list members:
-- GUIPaperdollScene.cpp `pair<list<DirectoryEntry>::iterator, bool>` (`HandleMessage` 0x007BB090) and the three
-  `HeadPreset` vector destructors (`~HeadPreset` 0x007BC080); GUIScreenshots.cpp the same pair (`RefreshData`
+- GUIPaperdollScene.cpp `pair<list<DirectoryEntry>::iterator, bool>` (`HandleMessage` 0x007BB090); GUIScreenshots.cpp the same pair (`RefreshData`
   0x00721C30); ScaleformManager.cpp the set-insert pair for
   seven functions from `SetRunning` 0x005118C0 and the string-list pair for `LoadAtlasDescriptors` 0x00515A70;
   ScaleformRenderer.cpp `PoolCharString::assign` for `LoadShaders` 0x00A21860.
@@ -581,29 +558,10 @@ Not explained:
 ## src/Rendering
 
 Names (the exe calls the resize; the body is the vector's `resize(n)`, expected to be `ECDynArray::Resize`):
-- LightState.cpp `noinline vector<Float4>::resize` 0x0046C420.
-- ShaderConstantTable.cpp `noinline vector<ShaderParameter>::resize` 0x0087B420.
-- D3DPixelShader.cpp `noinline vector<ShaderMember>::resize` 0x008727A0.
-- ObjectNodeCloth.cpp `noinline vector<RangePair>::resize` 0x00564E90.
-- VertexElement.cpp `noinline vector<StreamIndices>::resize` 0x0053B720: `groups.Resize(n)` in
-  GroupVertexElementsByStream 0x0053B750 gives 0 differing bytes; the target is named
-  `std::vector<std::vector<?>>::resize(unsigned int)`.
-- SpeedTreeForest.cpp `noinline vector<float>::resize` 0x00534B10 (named `std::vector<float>::resize`).
-- GraphicsStructures.cpp `extern template vector<unsigned int>::resize` (0x0063D330): BuildPrimitiveBlueprint
-  0x00557590 flips (dev/decl-count-flaky.txt) when it is removed.
-- ModelHierarchyReader.cpp `noinline vector<AgeMapKey>::resize`, `<TriangleIndices16>`, `<ModelExport>` (0x0058E340,
-  0x0058E290, 0x0058E370): `Resize` at the four sites gives 0 bytes differing in ReadNodeAgeMaps 0x0058EB90, ReadExport
-  0x0058F690 and ReadSpawnVolumeMeshData 0x0058F8E0; the targets are named `std::vector<...>::resize`.
-- MaterialObjectInstance.cpp `noinline vector<VectorUA4f>::resize` and `vector<MaterialTextureDeclaration>::empty()`:
-  `Resize` and `IsEmpty` give 0 bytes differing in SetVector4ArrayParameter 0x004F4780 and HasTextureParameters
-  0x004F2990; the targets 0x0046C420 and 0x00648C30 are named `std::vector<Math::Float4>::resize(unsigned int)` and
-  `std::vector<Math::CollisionOutputParameter>::empty`.
-- ISceneInstance.cpp `#pragma inline_depth(0)` around ClearObjectList: `objects.Clear()` (`ECList::Clear`) gives 0 bytes
-  differing in DetachAllObjects 0x00538C00; the target 0x005484B0 is named `std::list<?>::clear`. A plain
-  `objects.clear()` after the detach loop is expanded (128 bytes against 89).
-- MaterialStateBuilderXML2.cpp `#pragma inline_depth(0)` in EndElement 0x0050E4F0: the exe calls Stub::ReturnMinusOne
-  0x004E13D0 for the sampler stage reset and `std::vector<ECBase::ECString>::empty` 0x0051D2C0 (the folded
-  `IsEmpty`) for the stack test.
+- MaterialStateBuilderXML2.cpp `#pragma inline_depth(0)` around the sampler stage reset in EndElement 0x0050E4F0: the
+  exe calls the four-byte `or eax,-1; ret` at 0x004E13D0 (Stub::ReturnMinusOne, its only caller) where
+  `numeric_limits<unsigned int>::max()` is expanded; the engine function returning -1 is not identified. The stack
+  test is `elementStack.IsEmpty()` (0x0051D2C0).
 - IGraphicsInternal.cpp `__pragma(inline_depth(0))` before the DefaultSet iterator pairs in Find 0x00528A30, Erase
   0x005293D0 and MarkMixGuiMoviesDirty 0x0052BBA0: the pair's default constructor is called out of line (the cursor
   blocker under "Engine list members").
@@ -638,15 +596,7 @@ Not explained:
 - Graphics_ProvideMatrixParameter.cpp ProvideTextureParameter 0x004F8CE0 and IGenericMeshFrustumCuller.cpp
   CShadowCasterCuller::TestNode 0x00A24E80, `goto`: a `return` in place of each `goto` changes both (227 bytes against
   162; 732 against 715).
-- Object.cpp `noinline` `vector<TrackCursor>::resize` 0x0054C880 and `vector<ExportValue>::resize` 0x0054C920 (named
-  `std::vector<?>::resize`), `vector<ClipContribution>::resize` 0x0054B2A0 (named
-  `std::vector<Animation::ClipContribution>::resize`) and `vector<MeshLightmapRecord>::empty` 0x00543F80 (named
-  `std::vector<?>::empty`); `vector<BlendNode>::resize` and `list<ObjectNode *>::push_back` were not measured.
-- Object.cpp `ClearObjectNodeQueue` (`#pragma inline_depth(0)` around `q.clear()`): `queue.Clear()` (`ECList::Clear`)
-  is byte-identical in SetFacialAnimationPlayer 0x0054BCC0 and AddMorphTargets 0x0054EE40, but its target 0x005484B0 is
-  named `std::list<?>::clear`.
-- Object.cpp `OutOfLineVectorSize` (`#pragma inline_depth(0)` around `v.size()`): `animationTrees.GetSize()` is
-  byte-identical in TakeOverFrom 0x0054E180; its target 0x0067D390 is named `std::vector<unsigned int>::size`.
+- Object.cpp `noinline` `list<ObjectNode *>::push_back` (engine list append).
 
 Helpers the exe expands (as plain `inline` each is called out of line):
 - RenderCommandProcessorTask.cpp `template <class T> __forceinline Read` (PlayCommand 0x00A1EDA0, 3008 bytes against
@@ -734,10 +684,6 @@ Not explained:
 
 ## src/Resources
 
-Names:
-- ErfSource.cpp `noinline vector<Resource>::empty()`: ErfSource::LoadDirectory 0x004D16B0 compiles byte-identically with
-  `resources.IsEmpty()`, but the target 0x00648C30 is named `std::vector<Math::CollisionOutputParameter>::empty`.
-
 Engine list members (each removal measured): FileAccess.cpp `list<DirectoryEntry>::push_back` (FindFiles 0x004C97C0),
 GdaStore.cpp the `ECString` cursor `pair()` (LoadEnvironmentTables 0x004E0EA0), the `Entry *` cursor `pair()` (the
 unannotated `ECList<Entry *>::front` 0x00697BF0, 21 bytes), `list<Entry *>::push_back` and `size` (GetEntry
@@ -797,21 +743,9 @@ Not explained:
 
 ## src/Scripting
 
-Names:
-- CScriptEvent.cpp `noinline vector<ResourceName>::resize` 0x0069CC70: ForScript_SetEventResource and ReadFromSave inline
-  the resize the exe calls. The call is `ECDynArray<ResourceName>::Resize` (0 bytes differ with it), but the address
-  library names 0x0069CC70 `std::vector<CScriptEvent::ResourceName>::resize` with no fold for the engine member.
-
 Shared header or class:
 - CScriptEvent.cpp `noinline ECDynArray<ResourceName>::GetOrDefault`: GetResource 0x0069C0F0 and
   ForScript_SetEventResource 0x0069CF90 inline it without it (the exe calls 0x0069BD60).
-- CVirtualMachine.cpp `__forceinline GrowArrayForElement` under `#pragma inline_depth(0)` for the six typed writes in
-  `CVirtualMachineStack::WriteArrayElement` 0x00A2EC20: all six call `size()` at 0x0067D390 and use the
-  single-argument `resize` when growing. Without the inline-depth limit VC8 calls the two-argument overload. The
-  switch itself matches directly in WriteArrayElement. With the engine members (`if (element >= array.GetSize())
-  array.Resize(element + 1);`, no pragma) the body has 0 differing bytes, but 0x0067D390 is named
-  `std::vector<unsigned int>::size` and the float array's target 0x00534B10 `std::vector<float>::resize`; as plain
-  `inline` that helper is called.
 
 Helpers the exe expands:
 - ScriptCommand.cpp `static __forceinline DescribeName`, `EffectObjectId`, `DescribeNumericFields`,
@@ -1006,28 +940,7 @@ Shared header or class:
 - GFxTextField.cpp `__forceinline RestoreLinkText` (one call): written in place, ApplyLinkStyle 0x00925E10 is 980 bytes
   against 972 (`ebx` and `ebp` swap roles: the zero register is set up before the `switch` instead of after).
 
-## src/Video
-
-Names:
-- BinkVideo.cpp `noinline vector<VertexStreamEntry>::resize`: `streams.Resize(1)` in BinkVideo::CreateDrawResources
-  0x004D7540 gives 0 differing bytes, but the target 0x004D7340 is named
-  `std::vector<D3DDriver::D3DStateChange>::resize`.
-
 ## src/World
-
-Names:
-- CCArea.cpp `noinline vector<StageEntry>::~vector` 0x00680070: ~CCArea 0x0068A7E0 is 1911 bytes against 1869 without
-  it. The call is the engine's `~ECDynArray<StageEntry>`: without the instantiation and the inline `~ECDynArray`
-  specialization the bytes match, but the address library names 0x00680070 `std::vector<CCArea::StageEntry>::~vector`.
-- CSAreaList.cpp `noinline vector<Entry>::resize` 0x006FBE10: ~CSAreaList and ReadAreas change without it. Both calls
-  are `entries.Resize(0)` (0 bytes differ), blocked by the address library's name
-  `std::vector<CSAreaList::Entry>::resize`.
-- D3DUmbraRenderer.cpp `noinline vector<DebugLine>::empty() const`: FlushLines 0x008784E0 is 623 bytes against 595
-  without it. The call is `debugLines.IsEmpty()` (0 bytes differ), blocked by the address library's name
-  `std::vector<?>::empty` at 0x008777D0.
-- World.cpp `noinline vector<CollisionOutputParameter>::empty() const`: RaycastObjectIds 0x00648FC0 is 240 bytes against
-  234. The call is `hits.IsEmpty()` (0 bytes differ), blocked by the name `std::vector<Math::CollisionOutputParameter>::empty`
-  at 0x00648C30.
 
 Shared header or class:
 - CCArea.cpp `inline __declspec(noinline) Vector3::Dot3`: without the definition GetNearestObjects 0x006849C0 is 1041

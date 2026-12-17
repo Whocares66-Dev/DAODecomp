@@ -54,17 +54,9 @@ extern template void Multithreading::SynchSafePointer<Animation::AnimationTree>:
     const Multithreading::SynchSafePointer<Animation::AnimationTree> &);
 
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
-extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
 
 template __declspec(noinline) void std::list<GraphicsStructures::Object *>::push_back(
     GraphicsStructures::Object *const &value);
-
-#pragma inline_depth(0)
-static inline void ClearObjectList(ECBase::ECList<GraphicsStructures::Object *> &list)
-{
-    list.clear();
-}
-#pragma inline_depth()
 
 // The executable calls these iterator-pair constructors out of line.
 template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
@@ -494,7 +486,7 @@ void Graphics::ISceneInstance::DetachAllObjects()
         object->SetScene(0);
         object = *objects.GetNext_0xC(&cursor);
     }
-    ClearObjectList(this->objects);
+    this->objects.Clear();
 }
 
 // FUNCTION: 0x00538C90
@@ -854,9 +846,9 @@ Graphics::ISceneInstance::ISceneInstance(bool deferring)
       forceSeparateAlphaBlend(0), objects(0), field_0xA0(0), updateObjects(0), camera(0), physicsWorld(0),
       physicsScene(0), simple(0), umbraScene(0), animManager(0), lightManager(0), emitterManager(0), pendingObjects(0)
 {
-    fogParameters.resize(2);
-    skyParameters.resize(9);
-    cloudParameters.resize(3);
+    fogParameters.Resize(2);
+    skyParameters.Resize(9);
+    cloudParameters.Resize(3);
     simple = deferring;
     if (!deferring)
     {

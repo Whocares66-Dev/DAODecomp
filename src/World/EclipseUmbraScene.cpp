@@ -42,8 +42,6 @@ template GraphicsStructures::TriangleIndices16 ECBase::ECDynArray<GraphicsStruct
 // These template members are called out of line in the executable.
 extern template std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
 
-extern template bool std::vector<Graphics::IRenderableNode *>::empty() const;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 unsigned char g_rendererSceneEnabled = 1;
@@ -885,7 +883,7 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
     else
     {
         RenderableNodes *nodes = object->GetRenderableNodes();
-        if (nodes->empty())
+        if (nodes->IsEmpty())
         {
             object->SetFlagBits(0x20);
             return;
