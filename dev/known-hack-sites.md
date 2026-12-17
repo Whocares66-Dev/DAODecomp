@@ -466,7 +466,9 @@ Not explained:
   0x0047BF60: the exe builds two empty-string temporaries in one stack slot with no /GS cookie. Named block locals add
   a cookie (567 bytes against 543); `&ECBase::ECString(L"")` temporaries get two slots (535); an inline helper is not
   inlined, a `__forceinline` one with a named local adds the cookie.
-- ContentManager.cpp gotos in RefreshPurchaseState 0x004AB470: `&&` and nested ifs give 839 bytes against 838.
+- ContentManager.cpp gotos in RefreshPurchaseState 0x004AB470: `&&` and nested ifs give 839 bytes against 838 (the exe
+  pushes ebp after the two guards and pops it before the downloads loop; ours pushes it before the guards). The add-in
+  loop as `for` with the purchase id fetched before it: 830 (the exe fetches it after the count test).
 
 ## src/Physics
 
