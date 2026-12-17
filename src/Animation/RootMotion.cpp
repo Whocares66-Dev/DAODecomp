@@ -33,7 +33,7 @@ void RootMotion::Start(AnimClip *clip, const Math::Vector4f &pos, Quaternion *or
     {
         this->clip = 0;
     }
-    position.v = pos.v;
+    position = pos;
     baseOrientation = Quaternion::FromYawPitchRoll(Quaternion::Yaw(orientation), 0.0f, 0.0f);
     currentOrientation = baseOrientation;
     playRate = rate;
@@ -44,7 +44,7 @@ void RootMotion::Start(AnimClip *clip, const Math::Vector4f &pos, Quaternion *or
 // FUNCTION: 0x00A65C80
 void RootMotion::Init(const Math::Vector4f *src, const Math::Vector4f *orientation)
 {
-    position.v = src->v;
+    position = *src;
     baseOrientation = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*orientation), 0.0f, 0.0f);
     currentOrientation = baseOrientation;
 }
