@@ -61,16 +61,9 @@ int ItemLocation::GetItemCount()
 }
 
 // FUNCTION: 0x00761230
-int ItemLocation::ContainsItemOrFalse(CCItem *item)
+bool ItemLocation::ContainsItemOrFalse(CCItem *item)
 {
-    if (item != 0)
-    {
-        if (ContainsItem(item))
-        {
-            return 1;
-        }
-    }
-    return 0;
+    return item != 0 && ContainsItem(item);
 }
 
 // FUNCTION: 0x00761260

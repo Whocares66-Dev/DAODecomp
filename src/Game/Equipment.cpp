@@ -246,11 +246,11 @@ void Equipment::AddAt(CCItem *item, const ItemLocationKey &location)
 // FUNCTION: 0x00797B80
 unsigned char Equipment::ContainsItem(CCItem *item)
 {
-    if ((unsigned char)slots.ContainsItemOrFalse(item))
+    if (slots.ContainsItemOrFalse(item))
         return true;
     for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i)
     {
-        if ((unsigned char)weaponSets.GetOrDefault(i)->ContainsItemOrFalse(item))
+        if (weaponSets.GetOrDefault(i)->ContainsItemOrFalse(item))
             return true;
     }
     return false;

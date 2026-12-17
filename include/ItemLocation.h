@@ -78,7 +78,7 @@ class ItemLocation
                        const ItemLocationKey &location);                  // 0x007611A0
     bool CanRemoveChecked(CCItem *item);                                  // 0x007611E0
     CCItem *GetItemAt(const ItemLocationKey &location);                   // 0x00761260: slot 18
-    int ContainsItemOrFalse(CCItem *item);                                // 0x00761230
+    bool ContainsItemOrFalse(CCItem *item);                               // 0x00761230
     SmartData::IAttribute *GetItemAttributeByIndex(int index);            // 0x00761280
     ItemLocationKey FindItemLocationOrInvalid(CCItem *item);              // 0x007612E0
     ItemLocationKey FindLocationForOrInvalid(CCItem *item);               // 0x00761340

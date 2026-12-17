@@ -171,7 +171,7 @@ unsigned char ListItemLocation::ContainsItem(CCItem *item)
 ItemLocationKey ListItemLocation::FindItemLocation(CCItem *item)
 {
     ItemLocationKey result((UninitializedItemLocationKey()));
-    if (static_cast<unsigned char>(ContainsItemOrFalse(item)))
+    if (ContainsItemOrFalse(item))
     {
         CCItem *target = item;
         int idx = items.IndexOf(target);
