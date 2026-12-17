@@ -361,13 +361,7 @@ inline void ArmyControl::RegisterClass()
 
 // FUNCTION: 0x006FD8E0 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x006FD960
-ArmyControl::ArmyControl(const ArmyControl &other)
-    : SmartData::SmartObject(other), armyInfos(other.armyInfos), armies(other.armies), actionSet(other.actionSet),
-      enabled(other.enabled), newActionSet(other.newActionSet)
-{
-    defaultArmyInfo = other.defaultArmyInfo;
-}
+// FUNCTION: 0x006FD960 ArmyControl::ArmyControl(const ArmyControl &)
 
 // FUNCTION: 0x006FDA30
 void ArmyControl::LoadArmyInfosFromGda()

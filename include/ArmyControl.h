@@ -24,7 +24,6 @@ class ArmyControl : public SmartData::SmartObject
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x006FC3C0
 
     ArmyControl();                               // 0x006FD580
-    ArmyControl(const ArmyControl &other);       // 0x006FD960
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x006FD8B0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x006FDF60
     virtual void RegisterClass();                // override slot 2, 0x006FD8C0
@@ -35,7 +34,7 @@ class ArmyControl : public SmartData::SmartObject
     int UpdateCooldowns(float dt);                    // 0x006FC7B0
     ArmyInfo *FindArmyInfoById(unsigned int id);      // 0x006FCA50
     ArmyInfo *LookupArmyInfo(unsigned int id);        // 0x006FCAD0
-    void WriteToSave(Gff4::BlockRef *saveStruct);               // 0x006FCAE0
+    void WriteToSave(Gff4::BlockRef *saveStruct);     // 0x006FCAE0
     void ForScript_SetPlotActionsEnabled(bool value); // 0x006FC450
     void ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int eventType, int sourceId, int targetId,
                                          ECBase::ECString str); // 0x006FCF40
