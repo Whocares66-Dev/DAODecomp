@@ -186,26 +186,9 @@ WStringMap<unsigned char>::WStringMap(const WStringMap &other)
 
 // FUNCTION: 0x0088F9A0 WStringMap<unsigned char>::WStringMap(unsigned char)
 
-// FUNCTION: 0x0088FA20
-InputModeGroup &InputModeGroup::operator=(const InputModeGroup &other)
-{
-    barUnlistedText = other.barUnlistedText;
-    barUnlistedInputs = other.barUnlistedInputs;
-    allowedInputs = other.allowedInputs;
-    barredInputs = other.barredInputs;
-    allowAllText = other.allowAllText;
-    allowedText = other.allowedText;
-    barredText = other.barredText;
-    return *this;
-}
+// FUNCTION: 0x0088FA20 InputModeGroup::operator=
 
-// FUNCTION: 0x0088FB30
-InputModeGroup::InputModeGroup(const InputModeGroup &other)
-    : barUnlistedText(other.barUnlistedText), barUnlistedInputs(other.barUnlistedInputs),
-      allowedInputs(other.allowedInputs), barredInputs(other.barredInputs), allowAllText(other.allowAllText),
-      allowedText(other.allowedText), barredText(other.barredText)
-{
-}
+// FUNCTION: 0x0088FB30 InputModeGroup::InputModeGroup(const InputModeGroup &)
 
 // FUNCTION: 0x0088FBF0
 InputModeGroup::InputModeGroup()

@@ -32,8 +32,6 @@ class InputModeGroup
     void BarInput(const int &);   // 0x0088F7B0
     void Allow(const ECBase::ECString &);
     void Bar(const ECBase::ECString &);
-    InputModeGroup &operator=(const InputModeGroup &);
-    InputModeGroup(const InputModeGroup &);
     InputModeGroup();
     ~InputModeGroup();
 };
