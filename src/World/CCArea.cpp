@@ -285,16 +285,11 @@ unsigned int __cdecl MakeWPT1Template(Gff4::RootedFile *a);
 unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 } // namespace SaveSchema
-static inline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
-{
-    return static_cast<const KDCreatureNode *>(node)->creature->position;
-}
-
 struct CompareByX
 {
     bool operator()(const IKDNode *a, const IKDNode *b) const
     {
-        return CreatureNodePosition(a).x < CreatureNodePosition(b).x;
+        return static_cast<const KDCreatureNode *>(a)->creature->position.x < static_cast<const KDCreatureNode *>(b)->creature->position.x;
     }
 };
 
@@ -302,7 +297,7 @@ struct CompareByY
 {
     bool operator()(const IKDNode *a, const IKDNode *b) const
     {
-        return CreatureNodePosition(a).y < CreatureNodePosition(b).y;
+        return static_cast<const KDCreatureNode *>(a)->creature->position.y < static_cast<const KDCreatureNode *>(b)->creature->position.y;
     }
 };
 
@@ -4225,11 +4220,6 @@ bool CCArea::WalkRoomsForSight(IRoomLayout *room, IRoomLayout *origin, unsigned 
     return false;
 }
 
-static inline KDCreatureNode *SortedCreatureLeaf(ECBase::ECDynArray<IKDNode *> &leaves, unsigned int index)
-{
-    return static_cast<KDCreatureNode *>(*leaves.GetOrDefault(index));
-}
-
 // FUNCTION: 0x00686C10
 void CCArea::RebuildCreatureTree()
 {
@@ -4262,13 +4252,13 @@ void CCArea::RebuildCreatureTree()
         IKDNode **py = treeLeavesByY.Begin();
         KDCreatureNode::LinkSorted(py, treeLeavesByY.InlineSize(), 0);
         KDCreatureList y;
-        y.head = SortedCreatureLeaf(treeLeavesByY, 0);
-        y.node = SortedCreatureLeaf(treeLeavesByY, treeLeavesByY.InlineSize() - 1);
+        y.head = static_cast<KDCreatureNode *>(*treeLeavesByY.GetOrDefault(0));
+        y.node = static_cast<KDCreatureNode *>(*treeLeavesByY.GetOrDefault((treeLeavesByY.InlineSize() - 1)));
         unsigned ny = treeLeavesByY.InlineSize();
         y.count = ny;
         KDCreatureList x;
-        x.head = SortedCreatureLeaf(treeLeavesByX, 0);
-        x.node = SortedCreatureLeaf(treeLeavesByX, treeLeavesByX.InlineSize() - 1);
+        x.head = static_cast<KDCreatureNode *>(*treeLeavesByX.GetOrDefault(0));
+        x.node = static_cast<KDCreatureNode *>(*treeLeavesByX.GetOrDefault((treeLeavesByX.InlineSize() - 1)));
         unsigned nx = treeLeavesByX.InlineSize();
         x.count = nx;
         creatureTree = BuildCreatureTreeNode(this, &y, &x, 0);
