@@ -3753,27 +3753,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
 
 // FUNCTION: 0x007D7080 CutscenePlayer::BindRecord::BindRecord
 
-// FUNCTION: 0x007D7100
-CutscenePlayer::BindRecord &CutscenePlayer::BindRecord::operator=(const BindRecord &src)
-{
-    objectId = src.objectId;
-    position.x = src.position.x;
-    position.y = src.position.y;
-    position.z = src.position.z;
-    facing.x = src.facing.x;
-    facing.y = src.facing.y;
-    facing.z = src.facing.z;
-    finalPos.x = src.finalPos.x;
-    finalPos.y = src.finalPos.y;
-    finalPos.z = src.finalPos.z;
-    finalOri.x = src.finalOri.x;
-    finalOri.y = src.finalOri.y;
-    finalOri.z = src.finalOri.z;
-    finalOri.w = src.finalOri.w;
-    putBack = src.putBack;
-    animationTreeNames = src.animationTreeNames;
-    return *this;
-}
+// FUNCTION: 0x007D7100 CutscenePlayer::BindRecord::operator=
 
 // FUNCTION: 0x007D7180
 void EC::Cutscene::Actor::CollectDependencies(Core::ListQueue<Actor *> &list)

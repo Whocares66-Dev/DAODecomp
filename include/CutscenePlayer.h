@@ -74,7 +74,6 @@ class CutscenePlayer
         BindRecord() : finalOri(0.0f, 0.0f, 0.0f, 1.0f)
         {
         }
-        BindRecord &operator=(const BindRecord &src);            // 0x007D7100
         unsigned int objectId;                                   // +0x00
         Float3 position;                                         // +0x04
         Float3 facing;                                           // +0x10
