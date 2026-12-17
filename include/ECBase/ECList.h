@@ -47,7 +47,7 @@ template <class T> class ECList : public std::list<T>
     using std::list<T>::erase;
     Cursor erase(Cursor *position); // 0x0062ABC0
     T *GetNext_0xC(Cursor *cursor); // 0x0071C190
-    bool Contains(void *value);     // 0x00538ED0
+    bool Contains(const T *value);  // 0x00538ED0
     // CAIEvent * and ECResMan::ResourceSource * share this body. Insert before
     // a valid position or append, then return the new element's position.
     Cursor Insert(const T &value, const Cursor &position); // 0x00649DB0
@@ -183,13 +183,13 @@ template <class T> typename ECList<T>::Cursor ECList<T>::Insert(const T &value, 
     return result;
 }
 
-template <class T> bool ECList<T>::Contains(void *value)
+template <class T> bool ECList<T>::Contains(const T *value)
 {
     if (this->empty())
     {
         return false;
     }
-    return std::find(this->begin(), this->end(), *static_cast<const T *>(value)) != this->end();
+    return std::find(this->begin(), this->end(), *value) != this->end();
 }
 
 } // namespace ECBase
