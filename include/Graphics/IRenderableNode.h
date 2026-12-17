@@ -48,7 +48,7 @@ class IRenderableNode
     virtual void Render(Renderer::RenderContext *context) = 0;           // 0x14
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance() = 0; // 0x0055B440 (slot 0x18)
     virtual int GetKind() = 0;                                           // 0x1C
-    virtual unsigned char slot08();                                      // 0x20, base: ReturnFalse
+    virtual unsigned char GetCastRuntimeShadow();                        // 0x20, base: ReturnFalse
     virtual bool SetTintColor(Math::VectorUA4f *color);                  // 0x24
     virtual void SetClearColor(const void *)
     {

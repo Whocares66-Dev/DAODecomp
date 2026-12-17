@@ -657,7 +657,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
             if (allowAsync != 0)
             {
                 bool isGraphicsThread = (::GetCurrentThreadId() == g_graphicsThreadId);
-                bool loadingScreen = g_graphics->GetByte_0x16C();
+                bool loadingScreen = g_graphics->IsLoadingScreenOn();
                 bool inMenu =
                     g_clientExoApp != 0 && (g_clientExoApp->GetGameMode() == 0 || g_clientExoApp->GetGameMode() == 1);
                 if (asyncLoadsAllowed != 0 && g_asyncLoadingEnabled && isGraphicsThread && (loadingScreen || inMenu) &&

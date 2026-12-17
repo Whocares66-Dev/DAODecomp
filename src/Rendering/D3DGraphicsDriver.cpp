@@ -512,7 +512,7 @@ void D3DDriver::D3DGraphicsDriver::SetVertexShader(Graphics::Shader *obj)
 // FUNCTION: 0x00868D30
 void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader)
 {
-    if (shader->vf04() == 1)
+    if (shader->GetShaderType() == 1)
         delete static_cast<D3DPixelShader *>(shader);
     else
         delete shader;

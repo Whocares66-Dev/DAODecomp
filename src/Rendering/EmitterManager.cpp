@@ -101,11 +101,11 @@ void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, ICam
             for (unsigned int i = 0; i < contacts.InlineSize(); ++i)
             {
                 GraphicsStructures::PhysicsSpriteParticle *p = 0;
-                if (contacts[i].ownerA && contacts[i].ownerA->GetUnk48() == 6)
+                if (contacts[i].ownerA && contacts[i].ownerA->GetActorGroup() == 6)
                 {
                     p = static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerA)->GetOwner();
                 }
-                else if (contacts[i].ownerB && contacts[i].ownerB->GetUnk48() == 6)
+                else if (contacts[i].ownerB && contacts[i].ownerB->GetActorGroup() == 6)
                 {
                     p = static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerB)->GetOwner();
                 }

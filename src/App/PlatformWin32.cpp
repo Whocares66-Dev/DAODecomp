@@ -141,7 +141,7 @@ bool Eclipse::PlatformWin32::GetCursorEdge(int *out)
             }
             else
             {
-                int n = g_graphics->vf40() - 1;
+                int n = g_graphics->GetWindowWidth() - 1;
                 out[0] = (pt.x >= n);
             }
             if (pt.y <= 0)
@@ -150,7 +150,7 @@ bool Eclipse::PlatformWin32::GetCursorEdge(int *out)
             }
             else
             {
-                int n = g_graphics->GetFrequency() - 1;
+                int n = g_graphics->GetWindowHeight() - 1;
                 out[1] = (pt.y >= n);
             }
             return true;
@@ -1052,7 +1052,7 @@ Eclipse::PlatformWin32::~PlatformWin32()
 }
 
 // folded in the exe with Stub::GetDword_0x48 (0x0081F0F0)
-HWND Eclipse::PlatformWin32::vf10()
+HWND Eclipse::PlatformWin32::GetMainWindow()
 {
     return mainWindow;
 }

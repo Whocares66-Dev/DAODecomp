@@ -175,7 +175,7 @@ int Renderer::SOFBEffectEventTrigger::Get()
 // FUNCTION: 0x0046E650
 bool Renderer::ADNoShadowCastAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    return !node->slot08();
+    return !node->GetCastRuntimeShadow();
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

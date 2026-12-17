@@ -76,7 +76,7 @@ class PhysicsActor : public IPhysicsActor
     virtual bool HasGroupsMaskBits(unsigned int mask);                         // 23 0x0081E520
     virtual void SetGroupsMask(unsigned int mask);                             // 24 0x0081E5F0
     virtual unsigned int GetGroupsMask();                                      // 25 0x0081E6C0
-    virtual int GetUnk48();                                                    // 26 folded getter of +0x48 (0x0081F0F0)
+    virtual int GetActorGroup();                                               // 26 folded getter of +0x48 (0x0081F0F0)
     virtual Vector3f *GetRandomPointInside(Vector3f *out);                     // 27 0x0081E970
     virtual NxActor *GetNxActor(unsigned int index);                           // 28 0x0081E920
     virtual void ReleaseOwner();                                               // 29 0x0081CD70

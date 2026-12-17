@@ -57,7 +57,7 @@ void Messages::Observer::StopObservingAll()
     Multithreading::ScopedLock lock(&g_observerMutex, false);
     if (g_graphics != 0)
     {
-        if (g_graphics->GetByte_0x16C())
+        if (g_graphics->IsLoadingScreenOn())
         {
             lock.Lock(-1);
         }

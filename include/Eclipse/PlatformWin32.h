@@ -17,14 +17,14 @@ class PlatformWin32 : public IPlatform
 {
   public:
     PlatformWin32(HINSTANCE__ *hInstance, HICON__ *icon, int nCmdShow); // 0x004168F0
-    virtual ~PlatformWin32();                                 // 0x004169B0
-    virtual bool IsWindowActive()                             // 0x004169A0
+    virtual ~PlatformWin32();                                           // 0x004169B0
+    virtual bool IsWindowActive()                                       // 0x004169A0
     {
         return windowActive;
     }
     virtual bool CreateMainWindow();  // 0x00416760
     virtual bool DestroyMainWindow(); // 0x00413A70
-    virtual HWND__ *vf10();
+    virtual HWND__ *GetMainWindow();
     virtual void CreateSplashScreen();                               // 0x00413EF0
     virtual bool PumpSplashScreenMessages();                         // 0x00413AA0
     virtual void DestroySplashScreen();                              // 0x00413B00
@@ -39,7 +39,7 @@ class PlatformWin32 : public IPlatform
     virtual bool GetCursorEdge(int *out);                            // 0x004139C0
     virtual void SetCursorClientPosition(POINT point);               // 0x00414750
     virtual void ApplyPendingDisplayMode();                          // 0x00413CB0
-    virtual Rect GetClientRect();                                     // 0x00413DD0
+    virtual Rect GetClientRect();                                    // 0x00413DD0
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed); // 0x00413D70
     virtual bool IsSSESupported();                                   // 0x00413E10
     virtual bool InitializePhysics();                                // 0x00413E20
@@ -55,23 +55,23 @@ class PlatformWin32 : public IPlatform
     static long __stdcall WindowProc(HWND hwnd, UINT msg, WPARAM wParam,
                                      LPARAM lParam); // 0x00415260
 
-    WNDCLASSEXW wc;             // +0x04
-    RECT clipRect;              // +0x34
-    HINSTANCE instanceHandle;   // +0x44
-    HWND mainWindow;            // +0x48
-    HICON windowIcon;           // +0x4C
-    int displayWidth;           // +0x50
-    int displayHeight;          // +0x54
-    int showCommand;            // +0x58
-    bool windowClassRegistered; // +0x5C
-    bool cursorClipped;         // +0x5D
-    bool cursorHeld;            // +0x5E
-    bool fullscreen;            // +0x5F
-    bool displayModePending;    // +0x60
-    bool windowActive;          // +0x61
+    WNDCLASSEXW wc;                // +0x04
+    RECT clipRect;                 // +0x34
+    HINSTANCE instanceHandle;      // +0x44
+    HWND mainWindow;               // +0x48
+    HICON windowIcon;              // +0x4C
+    int displayWidth;              // +0x50
+    int displayHeight;             // +0x54
+    int showCommand;               // +0x58
+    bool windowClassRegistered;    // +0x5C
+    bool cursorClipped;            // +0x5D
+    bool cursorHeld;               // +0x5E
+    bool fullscreen;               // +0x5F
+    bool displayModePending;       // +0x60
+    bool windowActive;             // +0x61
     WStringMap<HICON__ *> cursors; // +0x64
     HICON__ *currentCursor;        // +0x90
     POINT lastMousePosition;       // +0x94
-    bool cursorInside;          // +0x9C
+    bool cursorInside;             // +0x9C
 };
 } // namespace Eclipse

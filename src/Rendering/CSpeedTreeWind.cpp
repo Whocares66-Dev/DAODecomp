@@ -126,7 +126,7 @@ void GraphicsStructures::CSpeedTreeWind::SetGustDurationMinMax(float minDuration
 }
 
 // FUNCTION: 0x00A55D60
-void GraphicsStructures::CSpeedTreeWind::SetFloat_0x20(float f)
+void GraphicsStructures::CSpeedTreeWind::SetGustFrequency(float f)
 {
     gustFrequency = f;
 }
@@ -816,7 +816,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
             Gff4::ReadFloatId(reader, Gff4::FieldId::LvlWindSptGustFrequency, s_defaultGustFrequency) / 60.0;
         SetFloatPair_0x10(minStrength, maxStrength);
         SetGustDurationMinMax(duration.minimum, duration.maximum);
-        SetFloat_0x20(frequency);
+        SetGustFrequency(frequency);
         unsigned char defaultCount = 0;
         char windMatrices = Gff4::ReadByteId(reader, Gff4::FieldId::WndTreeNumWindMatrices, &defaultCount);
         defaultCount = 0;

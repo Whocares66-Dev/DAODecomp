@@ -1113,7 +1113,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             {
                 Graphics::IRenderableNode *current = *it;
                 Graphics::IRenderableNode::Head *data = &current->data;
-                if (!current->slot08() || ((*it)->flags & 0x400) != 0)
+                if (!current->GetCastRuntimeShadow() || ((*it)->flags & 0x400) != 0)
                 {
                     ShadowMaps::GetFrameStamp(data);
                 }
@@ -1173,7 +1173,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
     {
         if (!(n->flags & 0x400))
         {
-            if (n->slot08())
+            if (n->GetCastRuntimeShadow())
             {
                 if (data->frameStamp != mark.frameStamp)
                 {

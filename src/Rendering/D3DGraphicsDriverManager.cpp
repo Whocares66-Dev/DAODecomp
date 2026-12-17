@@ -1358,7 +1358,7 @@ D3DGraphicsDriverManager *D3DGraphicsDriverManager::Get()
 }
 
 } // namespace D3DDriver
-unsigned int D3DDriver::D3DGraphicsDriverManager::vf24()
+unsigned int D3DDriver::D3DGraphicsDriverManager::GetVideoMemoryMiB()
 {
     return videoMemoryMiB;
 }
@@ -1370,7 +1370,7 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriverManager::vf04()
 }
 
 // folded in the exe with 0x004431A0
-Graphics::GraphicsCapabilitiesDriverManager *D3DDriver::D3DGraphicsDriverManager::vf14()
+Graphics::GraphicsCapabilitiesDriverManager *D3DDriver::D3DGraphicsDriverManager::GetCapabilitiesManager()
 {
     return capabilitiesManager;
 }

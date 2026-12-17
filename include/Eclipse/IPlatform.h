@@ -14,8 +14,8 @@ class IPlatform
     virtual bool IsWindowActive();
     virtual bool CreateMainWindow();
     virtual bool DestroyMainWindow();
-    virtual HWND__ *vf10(); // slot 4: the main window handle (HWND;
-                          // CTlkTable::CreateGlobal passes it to SetWindowTextW)
+    virtual HWND__ *GetMainWindow(); // slot 4: the main window handle (HWND;
+                                     // CTlkTable::CreateGlobal passes it to SetWindowTextW)
     virtual void CreateSplashScreen();
     virtual bool PumpSplashScreenMessages();
     virtual void DestroySplashScreen();

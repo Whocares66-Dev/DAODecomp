@@ -32,8 +32,8 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *a, int *b);               // 0x0057CD50
     virtual ObjectNode *Instantiate(char **cursor, unsigned int *aux, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *blueprint,
-                                    Graphics::GraphicsDriver *driver);           // 0x0057D010
-    virtual unsigned GetNodeSize();                                              // 0x0057CEB0
+                                    Graphics::GraphicsDriver *driver);                 // 0x0057D010
+    virtual unsigned GetNodeSize();                                                    // 0x0057CEB0
     virtual void AttachToObject(Object *object, GraphicsStructures::ObjectNode *node); // 0x0057CC30
     virtual void ApplyMorph(const Multithreading::SynchSafePointer<Morph> *morphHandle, const ModelWeights *weights,
                             char apply);                                              // 0x0057D940
@@ -53,9 +53,9 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
         return this;
     }
 
-    virtual unsigned char GetByte_0x1A4(); // 0x0057CED0, vftable +0xA4
-    virtual unsigned char GetByte_0x1A8(); // 0x0057CEE0, vftable +0xA8
-    virtual unsigned char GetByte_0x1A9(); // 0x0057CEF0, vftable +0xAC
+    virtual unsigned char GetCastRuntimeShadow(); // 0x0057CED0, vftable +0xA4
+    virtual unsigned char GetCutAway();           // 0x0057CEE0, vftable +0xA8
+    virtual unsigned char GetPunchThrough();      // 0x0057CEF0, vftable +0xAC
 
     ECBase::ECString meshName;                                        // +0x130
     MeshChunk *boundingShape;                                         // +0x14C

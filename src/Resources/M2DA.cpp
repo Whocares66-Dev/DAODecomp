@@ -384,7 +384,7 @@ void M2DA::Clear()
     ownedParts.DeleteAllVirtual(1);
 }
 
-// Folded with ObjectNodeMesh::slot08 at 0x0055B450 (a byte member returned as it is).
+// Folded with ObjectNodeMesh::GetCastRuntimeShadow at 0x0055B450 (a byte member returned as it is).
 bool M2DA::IsLoaded()
 {
     return isLoaded;

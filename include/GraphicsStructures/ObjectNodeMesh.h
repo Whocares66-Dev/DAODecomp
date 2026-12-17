@@ -74,7 +74,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual Math::Matrix4x4f *GetWorldMatrix();      // 0x0055B430
     virtual Math::Matrix4x4f *GetModelWorldMatrix(); // 0x005B0EE0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance(); // 0x0055B440
-    virtual unsigned char slot08();                                  // 0x0055B450 (castRuntimeShadow)
+    virtual unsigned char GetCastRuntimeShadow();                    // 0x0055B450 (castRuntimeShadow)
     virtual bool IsMultiPass();                                      // 0x004137C0
     virtual bool SetVector4ArrayParameter(ECBase::ECString *name,
                                           ECBase::ECDynArray<Math::VectorUA4f> *array);        // 0x00559F20

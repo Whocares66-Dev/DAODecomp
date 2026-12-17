@@ -202,7 +202,7 @@ void EclipseUmbraScene::BuildSceneDatabase()
     } commander;
 
     Eclipse::IGraphicsInternal *graphics = g_graphics;
-    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
+    camera->setParameters(graphics->GetWindowWidth(), g_graphics->GetWindowHeight(), 3, 1.0f, 1.0f);
     camera->resolveVisibility(&commander, 1, 0.0f);
 }
 
@@ -297,7 +297,7 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
     if (g_rendererSceneEnabled)
         flags = 3;
     Eclipse::IGraphicsInternal *graphics = g_graphics;
-    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), flags, 1.0f, 1.0f);
+    camera->setParameters(graphics->GetWindowWidth(), g_graphics->GetWindowHeight(), flags, 1.0f, 1.0f);
 }
 
 // FUNCTION: 0x00466EB0
@@ -698,7 +698,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             Math::Matrix4x4f transposed;
             Umbra::Matrix4x4 transform = ToUmbraMatrix(*world.Transpose(&transposed));
             object->setObjectToCellMatrix(transform);
-            if (mesh->slot08() && !mesh->IsWorldPlacementBaked() &&
+            if (mesh->GetCastRuntimeShadow() && !mesh->IsWorldPlacementBaked() &&
                 (AsObject(node->GetOwnerRenderable())->GetFlags() & 0x10000))
             {
                 secondary = Umbra::Object::create(model);

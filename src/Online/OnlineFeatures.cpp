@@ -3127,7 +3127,7 @@ void OnlineFeatures::SendHardwareTelemetry()
                 }
             }
         }
-        unsigned long gpu = D3DDriver::D3DGraphicsDriverManager::Get()->vf24();
+        unsigned long gpu = D3DDriver::D3DGraphicsDriverManager::Get()->GetVideoMemoryMiB();
         if (gpu > 0)
         {
             ECBase::ECString text(gpu, 0);

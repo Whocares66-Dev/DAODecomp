@@ -41,7 +41,7 @@ inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 // FUNCTION: 0x00A23F50
 bool Renderer::CShadowCasterCuller::IsCasterCandidate(GraphicsStructures::ObjectNodeMesh *node)
 {
-    if (node->slot08())
+    if (node->GetCastRuntimeShadow())
     {
         if (!node->GetByte1C9())
         {

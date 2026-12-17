@@ -197,7 +197,7 @@ static inline wchar_t CommandLineCharAt(const ECBase::ECString &s, unsigned p)
 
 static inline void SetCameraViewport(Graphics::ICamera *camera, Eclipse::IGraphicsInternal *graphics)
 {
-    camera->SetViewport(0, 0, graphics->vf40(), graphics->GetFrequency());
+    camera->SetViewport(0, 0, graphics->GetWindowWidth(), graphics->GetWindowHeight());
 }
 
 static inline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
@@ -906,7 +906,7 @@ bool EclipseGame::InitializeSound()
 {
     if (!g_ClientOptions->soundDisabled.Get())
     {
-        HWND window = platform->vf10();
+        HWND window = platform->GetMainWindow();
         bool stereo = g_ClientOptions->useStereoSound.Get();
         if (SoundManager::Get()->Initialize(false, stereo, window))
         {
@@ -1603,8 +1603,8 @@ bool EclipseGame::InitializeGraphics()
     if (platform->CreateMainWindow() == true)
     {
         g_graphics->EnableGameRendering();
-        g_graphics->GetFrequency();
-        g_graphics->vf40();
+        g_graphics->GetWindowHeight();
+        g_graphics->GetWindowWidth();
         g_graphics->IsFullScreen();
         bool useHAL = !EngineServices::Get()->GetByte_0xE4();
         CClientOptions *opts = g_ClientOptions;
@@ -1640,7 +1640,7 @@ bool EclipseGame::InitializeGraphics()
         ECBase::ECString submissionQueue(*opts->debugOptions.defaultSubmissionQueue.GetValueAddress());
         g_graphics->SetString_0xD0(submissionQueue);
         Eclipse::IGraphicsInternal *gfx = g_graphics;
-        HWND window = platform->vf10();
+        HWND window = platform->GetMainWindow();
         bool started = gfx->StartRenderer(window, width, height, fullscreen, useHAL, 0);
         Renderer::ClearColor clearColor;
         if (blueScreen != 0)

@@ -31,7 +31,7 @@ class VertexShader : public Shader
     virtual ~VertexShader()
     {
     }
-    virtual int vf04();
+    virtual int GetShaderType();
     virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual ECBase::ECDynArray<D3DDriver::ShaderConstant> *GetConstants() = 0;
 };

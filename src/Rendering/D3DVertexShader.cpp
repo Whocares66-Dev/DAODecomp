@@ -196,7 +196,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const DWORD *bytecode, IDirect3DDevi
 }
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-int Graphics::VertexShader::vf04()
+int Graphics::VertexShader::GetShaderType()
 {
     return shaderType;
 }

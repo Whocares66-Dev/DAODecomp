@@ -70,7 +70,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     static GraphicsStructures::CSpeedTreeWind *Create(int);
     bool LoadWnd(ECBase::ECString *);
     void SetFloatPair_0x10(float, float);
-    void SetFloat_0x20(float);
+    void SetGustFrequency(float);
     void SetFloat2_0x24(float, float);
     float maxBendAngle, response, limit, gustStrengthMin, gustStrengthMax, gustDurationMin, gustDurationMax,
         gustFrequency, bendExponent, leafExponent;

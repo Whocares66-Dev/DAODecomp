@@ -392,7 +392,7 @@ void GuiMovie::Reset()
 {
     RemoveFromRenderer();
     Multithreading::ScopedLock lock(&g_observerMutex, false);
-    if (g_graphics && g_graphics->GetByte_0x16C())
+    if (g_graphics && g_graphics->IsLoadingScreenOn())
         lock.Lock(-1);
     observersByLabel.clear();
     observersById.DeleteValues();

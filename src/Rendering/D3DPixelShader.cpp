@@ -423,13 +423,13 @@ IDirect3DPixelShader9 *D3DDriver::D3DPixelShader::GetD3DPixelShader()
 }
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-int D3DDriver::D3DPixelShader::vf04()
+int D3DDriver::D3DPixelShader::GetShaderType()
 {
     return shaderType;
 }
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-int Graphics::PixelShader::vf04()
+int Graphics::PixelShader::GetShaderType()
 {
     return shaderType;
 }

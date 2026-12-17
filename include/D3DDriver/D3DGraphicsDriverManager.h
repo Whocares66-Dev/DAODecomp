@@ -27,16 +27,17 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
     virtual D3DGraphicsDriver *AcquireGraphicsDriver(HWND hwnd, unsigned int *width, unsigned int *height,
                                                      unsigned char samples, bool windowed, bool depth,
                                                      unsigned char stencil, bool useHAL, int p9,
-                                                     int p10); // slot 1, 0x00865860
-    virtual void ReleaseDriver();                              // slot 2, 0x00865410
-    virtual bool Initialize();                                 // slot 3, 0x008653C0
-    virtual void Shutdown();                                   // slot 4, 0x00865370
-    virtual Graphics::GraphicsCapabilitiesDriverManager *vf14();                                        // slot 5, 0x004431A0 (capabilitiesManager)
-    virtual void DestroyDriver();                              // slot 6, 0x00865830
-    virtual Graphics::GraphicsDriver *GetCurrentDriver();      // slot 7, 0x008653B0 (jmp to Graphics::GetCurrentDriver
-                                                               // 0x005278C0)
+                                                     int p10);                     // slot 1, 0x00865860
+    virtual void ReleaseDriver();                                                  // slot 2, 0x00865410
+    virtual bool Initialize();                                                     // slot 3, 0x008653C0
+    virtual void Shutdown();                                                       // slot 4, 0x00865370
+    virtual Graphics::GraphicsCapabilitiesDriverManager *GetCapabilitiesManager(); // slot 5, 0x004431A0
+                                                                                   // (capabilitiesManager)
+    virtual void DestroyDriver();                                                  // slot 6, 0x00865830
+    virtual Graphics::GraphicsDriver *GetCurrentDriver(); // slot 7, 0x008653B0 (jmp to Graphics::GetCurrentDriver
+                                                          // 0x005278C0)
     virtual Graphics::ExternalDeviceCaps *BuildExternalDeviceCaps(); // slot 8, 0x008678E0
-    virtual unsigned int vf24();                                     // slot 9, returns videoMemoryMiB (folded with a
+    virtual unsigned int GetVideoMemoryMiB();                        // slot 9, returns videoMemoryMiB (folded with a
                                                                      // stub returning the dword at +0x8C)
     virtual CD3DEnumeration *GetEnumeration(bool rebuild);           // slot 10, 0x00865B00
     virtual bool ApplyCreationParameterDefaults(CreationParameters *defaults, const CreationParameters *request,
@@ -45,16 +46,16 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
                                       int *options); // slot 12, 0x008667D0
     virtual float ScoreModeAgainstRequest(D3DDeviceCombo *combo, const CreationParameters *request,
                                           D3DDISPLAYMODE *mode); // slot 13, 0x00866410
-    virtual bool FitCreationParametersToMode(CreationParameters *output, D3DDeviceCombo *combo, const CreationParameters *request,
-                                             int *options,
+    virtual bool FitCreationParametersToMode(CreationParameters *output, D3DDeviceCombo *combo,
+                                             const CreationParameters *request, int *options,
                                              HWND hwnd); // slot 14, 0x00866E00 (ret 0x14; FindBestCreationParameters
                                                          // 0x00865F20 passes its result block first)
     virtual IDirect3DDevice9 *ResetDevice(HWND hwnd, CreationParameters *parameters, D3DGraphicsDriver *driver,
                                           bool test); // slot 15, 0x00865B40
     virtual bool FindClosestDisplayResolution(D3DDeviceCombo *combo, D3DDISPLAYMODE wanted,
                                               D3DDISPLAYMODE *out); // slot 16, 0x00866250
-    virtual bool FindBestCreationParameters(CreationParameters *output, const CreationParameters *request, int *options, HWND hwnd,
-                                            D3DGraphicsDriver *device,
+    virtual bool FindBestCreationParameters(CreationParameters *output, const CreationParameters *request, int *options,
+                                            HWND hwnd, D3DGraphicsDriver *device,
                                             bool test); // slot 17, 0x00865F20
     void QueryVideoMemory();                            // 0x00865660
     static D3DGraphicsDriverManager *Get();             // 0x00867E30

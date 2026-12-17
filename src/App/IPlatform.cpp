@@ -114,7 +114,7 @@ Eclipse::IPlatform::~IPlatform()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-HWND__ *Eclipse::IPlatform::vf10()
+HWND__ *Eclipse::IPlatform::GetMainWindow()
 {
     return 0;
 }

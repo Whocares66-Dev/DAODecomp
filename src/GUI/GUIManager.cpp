@@ -17,8 +17,8 @@ extern CRules *g_rules;
 
 static inline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal *graphics)
 {
-    int height = graphics->GetFrequency();
-    int width = graphics->vf40();
+    int height = graphics->GetWindowHeight();
+    int width = graphics->GetWindowWidth();
     GUI::ScreenRect rect;
     rect.bottom = height;
     rect.right = width;

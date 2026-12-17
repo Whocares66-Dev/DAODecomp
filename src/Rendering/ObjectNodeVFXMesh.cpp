@@ -758,7 +758,7 @@ static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver
 }
 
 // FUNCTION: 0x0055B450
-unsigned char GraphicsStructures::ObjectNodeMesh::slot08()
+unsigned char GraphicsStructures::ObjectNodeMesh::GetCastRuntimeShadow()
 {
     return castRuntimeShadow;
 }
@@ -861,9 +861,9 @@ GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(Object *owner, GraphicsStruct
       lightState1BC(0), sp1C0(0)
 {
     ObjectNodeMeshBlueprint *meshBlueprint = MeshBlueprint(blueprint);
-    castRuntimeShadow = meshBlueprint->GetByte_0x1A4();
-    cutAway = meshBlueprint->GetByte_0x1A8();
-    punchThrough = meshBlueprint->GetByte_0x1A9();
+    castRuntimeShadow = meshBlueprint->GetCastRuntimeShadow();
+    cutAway = meshBlueprint->GetCutAway();
+    punchThrough = meshBlueprint->GetPunchThrough();
     if (cutAway == 1)
     {
         owner->SetFlagBits(8);

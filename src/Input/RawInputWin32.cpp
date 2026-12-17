@@ -579,7 +579,7 @@ ECInput::RawInputWin32::RawInputWin32()
     }
     if (directInputInitialized)
     {
-        HWND__ *hwnd = GameWindow(EclipseGame::Get())->vf10();
+        HWND__ *hwnd = GameWindow(EclipseGame::Get())->GetMainWindow();
         if (keyboard->SetCooperativeLevel(hwnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) < 0)
         {
             directInputInitialized = false;
@@ -599,7 +599,7 @@ ECInput::RawInputWin32::RawInputWin32()
     }
     if (directInputInitialized)
     {
-        HWND__ *hwnd = GameWindow(EclipseGame::Get())->vf10();
+        HWND__ *hwnd = GameWindow(EclipseGame::Get())->GetMainWindow();
         if (mouse->SetCooperativeLevel(hwnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) < 0)
         {
             directInputInitialized = false;

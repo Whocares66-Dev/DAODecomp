@@ -299,7 +299,7 @@ void Graphics::IRenderableNode::UpdateBonePalette()
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-unsigned char Graphics::IRenderableNode::slot08()
+unsigned char Graphics::IRenderableNode::GetCastRuntimeShadow()
 {
     return 0;
 }

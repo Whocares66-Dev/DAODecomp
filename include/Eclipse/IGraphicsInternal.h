@@ -91,8 +91,8 @@ class IGraphicsInternal : public IGraphics
     virtual void vf30(Graphics::ICamera *object);
     virtual Graphics::ISceneInstance *CreateScene();
     virtual void DestroyScene(Graphics::ISceneInstance *scene);
-    virtual int GetFrequency();
-    virtual int vf40();
+    virtual int GetWindowHeight();
+    virtual int GetWindowWidth();
     virtual void SetWindowSize(int width, int height);
     virtual bool IsFullScreen();
     virtual void RequestRendererReload();
@@ -143,7 +143,7 @@ class IGraphicsInternal : public IGraphics
     virtual void AddEndFrameTask(IGameRenderOperation *task);
     virtual void RemoveEndFrameTask(IGameRenderOperation *task);
     virtual void SetLoadingScreenRendering(bool on);
-    virtual bool GetByte_0x16C();
+    virtual bool IsLoadingScreenOn();
     virtual bool IsGameRenderingEnabled();
     virtual void BeginPillarbox();
     virtual void EndPillarbox();

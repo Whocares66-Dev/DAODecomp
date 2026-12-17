@@ -31,7 +31,7 @@ class PixelShader : public Shader
     virtual ~PixelShader()
     {
     }
-    virtual int vf04();
+    virtual int GetShaderType();
     virtual int GetParameterRegisterByName(const ECBase::PoolCharString &) = 0;
     virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual ECBase::ECDynArray<D3DDriver::ShaderConstant> *GetConstants() = 0;
@@ -46,7 +46,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
                    D3DGraphicsDriver *);
     D3DPixelShader(const DWORD *, IDirect3DDevice9 *, D3DGraphicsDriver *);
     virtual ~D3DPixelShader();
-    virtual int vf04();
+    virtual int GetShaderType();
     virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);
     virtual void SetParameterData(ShaderParameter *, const void *, unsigned int);
     virtual void SetParameterBool(ShaderParameter *, bool);

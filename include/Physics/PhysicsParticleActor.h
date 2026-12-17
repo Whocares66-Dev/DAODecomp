@@ -55,7 +55,7 @@ class PhysicsParticleActor : public IPhysicsActor
     virtual bool HasGroupsMaskBits(unsigned int mask);                               // 23 0x00819AC0
     virtual void SetGroupsMask(unsigned int mask);                                   // 24 0x00819AF0
     virtual unsigned int GetGroupsMask();                                            // 25 0x00819B30
-    virtual int GetUnk48();                                // 26 0x0041F050 (Stub::GetDword_0x10)
+    virtual int GetActorGroup();                           // 26 0x0041F050 (Stub::GetDword_0x10)
     virtual Vector3f *GetRandomPointInside(Vector3f *out); // 27 0x0081A850
     virtual NxActor *GetNxActor(unsigned int index);       // 28 0x008197B0
     virtual void ReleaseOwner();                           // 29 0x005BDCF0 (Stub::NoOp)

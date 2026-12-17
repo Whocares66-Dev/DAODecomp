@@ -47,7 +47,7 @@ class IPhysicsActor : public Graphics::IMemoryFootprint
     virtual bool HasGroupsMaskBits(unsigned int mask) = 0;                                               // 23
     virtual void SetGroupsMask(unsigned int mask) = 0;                                                   // 24
     virtual unsigned int GetGroupsMask() = 0;                                                            // 25
-    virtual int GetUnk48() = 0;                                                                          // 26
+    virtual int GetActorGroup() = 0;                                                                     // 26
     virtual Vector3f *GetRandomPointInside(Vector3f *out) = 0;                                           // 27
     virtual NxActor *GetNxActor(unsigned int index) = 0;                                                 // 28
     virtual void ReleaseOwner() = 0;                                                                     // 29

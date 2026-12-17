@@ -62,16 +62,16 @@ static inline double ScaleViewportPixel(int pixel, unsigned extent)
 void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight)
 {
     const int x0 = topLeft[0];
-    const float left = ScaleViewportPixel(x0, g_graphics->vf40()) - 1.0;
+    const float left = ScaleViewportPixel(x0, g_graphics->GetWindowWidth()) - 1.0;
     Eclipse::IGraphicsInternal *graphics = g_graphics;
     const int y0 = topLeft[1];
-    const float top = -(ScaleViewportPixel(y0, graphics->GetFrequency()) - 1.0);
+    const float top = -(ScaleViewportPixel(y0, graphics->GetWindowHeight()) - 1.0);
 
     const int x1 = bottomRight[0];
-    const float right = ScaleViewportPixel(x1, g_graphics->vf40()) - 1.0;
+    const float right = ScaleViewportPixel(x1, g_graphics->GetWindowWidth()) - 1.0;
     graphics = g_graphics;
     const int y1 = bottomRight[1];
-    const float bottom = -(ScaleViewportPixel(y1, graphics->GetFrequency()) - 1.0);
+    const float bottom = -(ScaleViewportPixel(y1, graphics->GetWindowHeight()) - 1.0);
 
     vertices[0].position.x = left;
     vertices[0].position.y = top;

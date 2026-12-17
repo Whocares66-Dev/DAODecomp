@@ -203,7 +203,7 @@ void __cdecl Renderer::AutoDetectVideoSettings()
         if (g->videoSettingsLoaded)
             apply = false;
         bool fx = true;
-        unsigned int mem = D3DDriver::D3DGraphicsDriverManager::Get()->vf24();
+        unsigned int mem = D3DDriver::D3DGraphicsDriverManager::Get()->GetVideoMemoryMiB();
         int level;
         int detail;
         if (mem > 0x100)

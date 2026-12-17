@@ -121,19 +121,19 @@ unsigned ObjectNodeMeshBlueprint::GetNodeSize()
 }
 
 // FUNCTION: 0x0057CED0
-unsigned char ObjectNodeMeshBlueprint::GetByte_0x1A4()
+unsigned char ObjectNodeMeshBlueprint::GetCastRuntimeShadow()
 {
     return castRuntimeShadow;
 }
 
 // FUNCTION: 0x0057CEE0
-unsigned char ObjectNodeMeshBlueprint::GetByte_0x1A8()
+unsigned char ObjectNodeMeshBlueprint::GetCutAway()
 {
     return cutAway;
 }
 
 // FUNCTION: 0x0057CEF0
-unsigned char ObjectNodeMeshBlueprint::GetByte_0x1A9()
+unsigned char ObjectNodeMeshBlueprint::GetPunchThrough()
 {
     return punchThrough;
 }

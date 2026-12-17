@@ -2,7 +2,7 @@
 #include "Graphics/GraphicsDriverManager.h"
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-unsigned int Graphics::GraphicsDriverManager::vf24()
+unsigned int Graphics::GraphicsDriverManager::GetVideoMemoryMiB()
 {
     return 0;
 }

@@ -757,12 +757,12 @@ inline bool Physics::PhysicsActor::IsStatic()
 }
 
 // FUNCTION: 0x0081F0F0
-inline int Physics::PhysicsActor::GetUnk48()
+inline int Physics::PhysicsActor::GetActorGroup()
 {
     return actorGroup;
 }
 
-// Folded with Physics::PhysicsActor::GetUnk48 (0x0081F0F0).
+// Folded with Physics::PhysicsActor::GetActorGroup (0x0081F0F0).
 int D3DDriver::D3DTexture2D::GetHeight()
 {
     return height;

@@ -671,8 +671,8 @@ void CClientOptions::BuildResolutionChoices()
             resolutions.push_back(resolution);
     }
 
-    int width = g_graphics->vf40();
-    int height = g_graphics->GetFrequency();
+    int width = g_graphics->GetWindowWidth();
+    int height = g_graphics->GetWindowHeight();
     {
         Resolution current(width, height);
         if (resolutions.IndexOf(current) == -1)

@@ -25,17 +25,17 @@ class GraphicsDriverManager
     virtual void ReleaseDriver() = 0;
     virtual bool Initialize() = 0;
     virtual void Shutdown();
-    virtual GraphicsCapabilitiesDriverManager *vf14() = 0;
+    virtual GraphicsCapabilitiesDriverManager *GetCapabilitiesManager() = 0;
     virtual void DestroyDriver() = 0;
     virtual GraphicsDriver *GetCurrentDriver() = 0; // slot 7 (0x1C): D3D's 0x008653B0 is a jmp to
                                                     // Graphics::GetCurrentDriver 0x005278C0, which
                                                     // returns the GraphicsDriver*
     virtual ExternalDeviceCaps *BuildExternalDeviceCaps();
-    virtual unsigned int vf24(); // slot 9 (0x24): base 0x004137B0 returns 0; D3D returns the video
-                                 // memory MiB at +0x8C, compared unsigned by AutoDetectVideoSettings
-                                 // 0x004590B0
+    virtual unsigned int GetVideoMemoryMiB(); // slot 9 (0x24): base 0x004137B0 returns 0; D3D returns the video
+                                              // memory MiB at +0x8C, compared unsigned by AutoDetectVideoSettings
+                                              // 0x004590B0
     ExternalDeviceCaps caps;
-    IDirect3D9 * direct3D9;
+    IDirect3D9 *direct3D9;
     GraphicsCapabilitiesDriverManager *capabilitiesManager;
 };
 } // namespace Graphics

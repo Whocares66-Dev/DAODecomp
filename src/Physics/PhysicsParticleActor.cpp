@@ -596,7 +596,7 @@ Physics::ISimulatableNode *Physics::PhysicsParticleActor::GetSimulatableNode()
     return 0;
 }
 
-int Physics::PhysicsParticleActor::GetUnk48()
+int Physics::PhysicsParticleActor::GetActorGroup()
 {
     return actorGroup;
 }

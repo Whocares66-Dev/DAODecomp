@@ -896,7 +896,7 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
 int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
 {
     Multithreading::Sleep(0x42);
-    if (g_graphics->GetByte_0x16C())
+    if (g_graphics->IsLoadingScreenOn())
     {
         if (g_clientExoApp != 0)
         {
@@ -917,7 +917,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
         s->EndScene();
         if (s->Present())
         {
-            if (g_graphics->GetByte_0x16C())
+            if (g_graphics->IsLoadingScreenOn())
             {
                 return 2;
             }
@@ -1152,9 +1152,9 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
     GraphicsStructures::VertexElement *elems = new GraphicsStructures::VertexElement[3];
     elems[2].stream = -1;
     SetScreenVertexElements(elems);
-    unsigned w = vf40();
+    unsigned w = GetWindowWidth();
     float hx = 0.5f / w;
-    unsigned h = GetFrequency();
+    unsigned h = GetWindowHeight();
     float hy = 0.5f / h;
 
     ScreenQuadVertex vertices[4];
@@ -1370,8 +1370,8 @@ void Eclipse::IGraphicsInternal::TickScene(Graphics::ISceneInstance *scene, bool
 void Eclipse::IGraphicsInternal::ResetDevice()
 {
     WaitForRenderThread();
-    int a = vf40();
-    int b = GetFrequency();
+    int a = GetWindowWidth();
+    int b = GetWindowHeight();
     renderThreadDriver->SetDisplayMode(&a, &b, isFullScreen == 0);
     if (scaleformRenderer != 0)
         scaleformRenderer->OnDeviceReset();
@@ -1659,7 +1659,7 @@ inline void Eclipse::IGraphicsInternal::RemoveEndFrameTask(IGameRenderOperation 
 
 bool Eclipse::IGraphicsInternal::s_worldVisible = true;
 
-inline int Eclipse::IGraphicsInternal::vf40()
+inline int Eclipse::IGraphicsInternal::GetWindowWidth()
 {
     return windowWidth;
 }
@@ -1671,7 +1671,7 @@ inline Renderer::Renderer *Eclipse::IGraphicsInternal::GetRenderer()
 }
 
 // folded in the exe with GraphicsStructures::StreamDataXMLBuilder::GetFrequency (0x00587390)
-inline int Eclipse::IGraphicsInternal::GetFrequency()
+inline int Eclipse::IGraphicsInternal::GetWindowHeight()
 {
     return windowHeight;
 }
@@ -1695,7 +1695,7 @@ inline void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation *ta
 }
 
 // folded in the exe with D3DDriver::D3DGraphicsDriver::GetResetFailed (0x0086B4C0)
-inline bool Eclipse::IGraphicsInternal::GetByte_0x16C()
+inline bool Eclipse::IGraphicsInternal::IsLoadingScreenOn()
 {
     return loadingScreenOn;
 }

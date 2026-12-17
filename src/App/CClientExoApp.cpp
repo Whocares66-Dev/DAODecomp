@@ -1018,7 +1018,7 @@ void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
             if (s.EnsureResolved() != 0)
             {
                 const wchar_t *lp = s.GetText()->c_str();
-                SetWindowTextW(obj->vf10(), lp);
+                SetWindowTextW(obj->GetMainWindow(), lp);
             }
         }
     }
