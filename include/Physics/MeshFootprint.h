@@ -14,7 +14,7 @@ struct MeshFootprint
     unsigned int verticesNormalByteStride;
     unsigned int maxVertices;
     unsigned int *numVerticesPtr;
-    void *indicesBegin;
+    unsigned int *indicesBegin;
     unsigned int indicesByteStride;
     unsigned int maxIndices;
     unsigned int *numIndicesPtr;
