@@ -108,7 +108,7 @@ bool LodManager::UpdateOrigin()
         EC::ChunkManager *chunks = area->chunkManager;
         if (chunks != 0)
         {
-            origin.v = chunks->streamPoint.v;
+            origin = chunks->streamPoint;
             result = true;
         }
     }
