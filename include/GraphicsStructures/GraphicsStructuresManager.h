@@ -116,8 +116,9 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                                            const ECBase::ECString *objectName, int limit, int pool,
                                                            int objectId, int actorObjectId,
                                                            int groupsMask); // slot 12, 0x0057B5A0 (ret 0x1C)
-    virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString *objectName, int objectId,
-                                             int actorObjectId, int groupsMask); // slot 13, 0x00575170 (ret 0x14)
+    virtual Graphics::IBaseObject *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString *objectName,
+                                                              int objectId, int actorObjectId,
+                                                              int groupsMask); // slot 13, 0x00575170 (ret 0x14)
     virtual void ApplyLightmapToExistingModel(Graphics::IBaseObject *object, ObjectParams *params, int limit,
                                               int pool); // slot 14, 0x00573880 (ret 0x10)
     virtual Multithreading::SynchSafePointer<Morph> GetMorph(

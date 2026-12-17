@@ -494,10 +494,8 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
 }
 
 // FUNCTION: 0x00575170
-void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(ECBase::ECString *name,
-                                                                                ECBase::ECString *objectName,
-                                                                                int objectId, int actorObjectId,
-                                                                                int groupsMask)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(
+    ECBase::ECString *name, ECBase::ECString *objectName, int objectId, int actorObjectId, int groupsMask)
 {
     if (name->empty())
     {
