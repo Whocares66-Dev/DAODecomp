@@ -20,7 +20,7 @@ class MaterialTechnique : public IMemoryFootprint
     void AddPass(MaterialPass *);
     ECBase::ECString name;
     bool isValid;
-    unsigned char passesLoaded, canBatch, unk23;
+    unsigned char passesLoaded, canBatch;
     VertexStreamMask pr;
     ECBase::ECDynArray<MaterialPass *> passes;
 };
