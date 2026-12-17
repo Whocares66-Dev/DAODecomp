@@ -817,7 +817,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
 }
 
 // folded in the exe with Stub::ReturnFalse_4 (0x0091FC50)
-bool VfxManager::OnAnimationEvent8(void *)
+bool VfxManager::OnAnimationEvent8(AnimationEvent *)
 {
     return false;
 }
