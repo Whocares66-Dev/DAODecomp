@@ -37,7 +37,7 @@ template <class T> class ECList : public std::list<T>
     T *GetPrev(Cursor *cursor);        // 0x006AD400
     // Sets the cursor to the first position (0x004DF670; 0x005D7080 for ECFileAccess::DirectoryEntry).
     T *GetFirst(Cursor *cursor);
-    T &front();                        // 0x00697BF0 (<unsigned int>)
+    T &front(); // 0x00697BF0 (<unsigned int>)
     using std::list<T>::erase;
     Cursor erase(Cursor *position); // 0x0062ABC0
     T *GetNext_0xC(Cursor *cursor); // 0x0071C190
@@ -81,7 +81,7 @@ template <class T> inline T *ECList<T>::GetNext(Cursor *cursor)
     return &this->defaultValue;
 }
 
-template <class T> __declspec(noinline) T *ECList<T>::GetFirst(Cursor *cursor)
+template <class T> T *ECList<T>::GetFirst(Cursor *cursor)
 {
     if (this->empty())
     {
@@ -93,7 +93,7 @@ template <class T> __declspec(noinline) T *ECList<T>::GetFirst(Cursor *cursor)
     return &*cursor->first;
 }
 
-template <class T> __declspec(noinline) T *ECList<T>::GetNext_0xC(Cursor *cursor)
+template <class T> T *ECList<T>::GetNext_0xC(Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -110,7 +110,7 @@ template <class T> __declspec(noinline) T *ECList<T>::GetNext_0xC(Cursor *cursor
     return &this->defaultValue;
 }
 
-template <class T> __declspec(noinline) T *ECList<T>::GetPrev(Cursor *cursor)
+template <class T> T *ECList<T>::GetPrev(Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -126,7 +126,7 @@ template <class T> __declspec(noinline) T *ECList<T>::GetPrev(Cursor *cursor)
     return &this->defaultValue;
 }
 
-template <class T> __declspec(noinline) typename ECList<T>::Cursor ECList<T>::erase(Cursor *position)
+template <class T> typename ECList<T>::Cursor ECList<T>::erase(Cursor *position)
 {
     Cursor result;
     if (position->second)
@@ -158,7 +158,7 @@ template <class T> typename ECList<T>::Cursor ECList<T>::Insert(const T &value, 
     return result;
 }
 
-template <class T> __declspec(noinline) bool ECList<T>::Contains(void *value)
+template <class T> bool ECList<T>::Contains(void *value)
 {
     if (this->empty())
     {
