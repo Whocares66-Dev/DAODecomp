@@ -63,7 +63,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                                       int count, int primitive, int, int firstVertex,
                                                       GraphicsStructures::VertexElement *elements,
                                                       int); // 0x00A21F80
-    virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00A224C0
+    virtual void DestroyBatch(Graphics::Batch *batch);      // 0x00A224C0
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                            Graphics::IndexRenderStream *p5); // 0x00A22BF0
     virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5,
@@ -111,14 +111,15 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     {
     } // 0x00738C90 (folded NoOp_8)
     virtual void CopyBackBufferToSurface(Graphics::RenderTarget *target, int index); // 0x00A23170
-    virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int);   // 0x00A22120
+    virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int);    // 0x00A22120
     virtual Graphics::RenderTarget *CreateTextureRenderTarget(Graphics::TextureInternal *texture, int depthMode,
                                                               int formatIndex); // 0x00A22130
     virtual void DestroyRenderTarget(Graphics::RenderTarget *target);           // 0x00A22670
     virtual void UnbindRenderTarget(unsigned int index);                        // 0x00A23200
     virtual void StretchRect(Graphics::RenderTarget *src, Graphics::RenderTarget *dst, const tagRECT *srcRect,
                              const tagRECT *dstRect, int filter); // 0x00A23270
-    virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int sizeA, int sizeB,
+    virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int height,
+                                                                     int width,
                                                                      int flags);   // 0x00A22070
     virtual void DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch); // 0x00A22700
     virtual unsigned int PackColor(const float *color);                            // 0x00A22080

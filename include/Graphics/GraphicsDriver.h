@@ -114,7 +114,7 @@ class GraphicsDriver
     virtual Batch *CreateBatchWithPrimitive(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams, int count,
                                             int primitive, int, int firstVertex,
                                             GraphicsStructures::VertexElement *elements, int) = 0; // 0x68
-    virtual void DestroyBatch(Batch *batch) = 0;                                                      // 0x6C
+    virtual void DestroyBatch(Batch *batch) = 0;                                                   // 0x6C
     virtual void DrawBatch(Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                            IndexRenderStream *p5) = 0; // 0x70
     virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6,
@@ -164,7 +164,8 @@ class GraphicsDriver
     virtual void UnbindRenderTarget(unsigned int index) = 0;              // 0xDC
     virtual void StretchRect(RenderTarget *src, RenderTarget *dst, const tagRECT *srcRect, const tagRECT *dstRect,
                              int filter) = 0; // 0xE0
-    virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int sizeA, int sizeB,
+    virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int height,
+                                                                     int width,
                                                                      int flags);   // 0xE4 (0x0053A970)
     virtual void DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch); // 0xE8 (0x0053AC50)
     virtual unsigned int PackColor(const float *color) = 0;                        // 0xEC

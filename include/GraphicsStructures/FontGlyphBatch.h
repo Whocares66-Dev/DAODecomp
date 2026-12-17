@@ -26,8 +26,9 @@ class FontGlyphBatch
     void SetGlyphRects(float *rects);        // 0x0055CBF0
     void SetLeftOffset(unsigned int offset); // 0x0055CC30
     bool AddText(const ECBase::ECString &text, int x, int y,
-                 const float *color);                                                                    // 0x0055CC40
-    FontGlyphBatch(const ECBase::ECString &name, Graphics::GraphicsDriver *driver, int a, int b, int c); // 0x0055D090
+                 const float *color); // 0x0055CC40
+    FontGlyphBatch(const ECBase::ECString &name, Graphics::GraphicsDriver *driver, int height, int width,
+                   int flags); // 0x0055D090
 
     struct Vertex
     {

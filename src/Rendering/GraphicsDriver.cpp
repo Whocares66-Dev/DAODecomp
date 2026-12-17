@@ -120,9 +120,9 @@ void Graphics::GraphicsDriver::LockTexture(Texture2D *texture, int level, const 
 
 // FUNCTION: 0x0053A970
 GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBatch(const ECBase::ECString *name,
-                                                                                   int sizeA, int sizeB, int flags)
+                                                                                   int height, int width, int flags)
 {
-    return new GraphicsStructures::FontGlyphBatch(*name, this, sizeA, sizeB, flags);
+    return new GraphicsStructures::FontGlyphBatch(*name, this, height, width, flags);
 }
 
 // FUNCTION: 0x0053AA00

@@ -178,9 +178,9 @@ HWND__ * ::Renderer::ThreadedGraphicsDriver::GetWindowHandle()
 
 // FUNCTION: 0x00A22070
 GraphicsStructures::FontGlyphBatch * ::Renderer::ThreadedGraphicsDriver::CreateFontGlyphBatch(
-    const ECBase::ECString *name, int sizeA, int sizeB, int flags)
+    const ECBase::ECString *name, int height, int width, int flags)
 {
-    return wrappedDriver->CreateFontGlyphBatch(name, sizeA, sizeB, flags);
+    return wrappedDriver->CreateFontGlyphBatch(name, height, width, flags);
 }
 
 // FUNCTION: 0x00A22080
