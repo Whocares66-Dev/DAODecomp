@@ -349,3 +349,7 @@
 # length and gave windows that did not hold for the real unit here).
 # 2026-12-17. SyncAlign.h's SyncRecord without its padding short: on top of the CResRef and atmosphere assignments
 # every function in its reach matches without a repair (FloatyLayer::Update included).
+# 2026-12-17. GetValueAddressForChange of Attribute<ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> declared as an
+# explicit specialization in SmartData/ObjectIDArrayMemberLookup.h (one declaration more) flipped 0x007ED830
+# Store::Store again; brought back by including Store.h right after GamePCH.h (window before: k = 11-12 15-16 25 28-30
+# 54-59 at top; Store.h in front of BuyItemMessage.h, CClientExoApp.h or CCModule.h, or after the last include, match).

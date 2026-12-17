@@ -50,9 +50,6 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
 } // namespace ECFileAccess
 
-extern template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
-
 // Folded constant-true filter predicate (Stub::ReturnTrue at 0x004137C0).
 bool __cdecl IsAnyShot(GUI::GUIScreenshotInfo *)
 {

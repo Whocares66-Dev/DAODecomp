@@ -5,6 +5,7 @@
 #include "GUI/GUIScreenshotInfo.h"
 #include "ECBase/ECHashMap.h"
 #include "TlkString.h"
+#include "SmartData/ObjectIDArrayMemberLookup.h"
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > AttributeMembers;
 typedef SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup> AttributeTable;
@@ -43,8 +44,19 @@ AttributeMembers *AttributeTable::GetValueAddressForChange()
     return &value;
 }
 
-template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
+template <>
+ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange()
+{
+    return &this->value;
+}
+
+template <>
+ECBase::ECDynArray<unsigned int> *SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                                                       ObjectIDArrayMemberLookup>::GetValueAddressForChange()
+{
+    return &this->value;
+}
 
 template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress()
 {

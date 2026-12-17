@@ -107,9 +107,6 @@ extern template Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPo
 extern template ItemRepository **SmartData::Attribute<ItemRepository *,
                                                       SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
-extern template ECBase::ECDynArray<unsigned int> *SmartData::Attribute<
-    ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetValueAddressForChange();
-
 extern LodManager g_lodManager;
 
 extern CRules *g_rules;

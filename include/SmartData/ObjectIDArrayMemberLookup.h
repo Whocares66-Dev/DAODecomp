@@ -65,3 +65,8 @@ template <class T> class ObjectIDArrayMemberLookup
         return 0;
     }
 };
+
+// Out of line in the exe (folded at 0x00403C70); callers do not see the body.
+template <>
+ECBase::ECDynArray<unsigned int> *SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                                                       ObjectIDArrayMemberLookup>::GetValueAddressForChange();

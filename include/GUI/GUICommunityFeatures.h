@@ -129,3 +129,8 @@ class GUICommunityFeatures : public GUI::GUIScene
     bool HandleMessage(const ::UploadSelectedScreenshotsMessage &message);
 };
 } // namespace GUI
+
+// Out of line in the exe (folded at 0x00403C70); callers do not see the body.
+template <>
+ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
