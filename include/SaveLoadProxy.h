@@ -46,9 +46,8 @@ class SaveLoadProxy : public SmartData::SmartObject
     class SaveEntry
     {
       public:
-        SaveEntry();                       // 0x006CB380, plain ret
-        ~SaveEntry();                      // 0x006CB3D0, plain ret
-        SaveEntry(const SaveEntry &other); // 0x006CB4F0, ret 4
+        SaveEntry();  // 0x006CB380, plain ret
+        ~SaveEntry(); // 0x006CB3D0, plain ret
 
         ECBase::ECString characterFolder; // +0x00
         unsigned int slot;                // +0x1C

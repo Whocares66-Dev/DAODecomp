@@ -125,12 +125,7 @@ Messages::ClassInfo *SelectHeroMessage::GetType() const
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x006CB4F0
-SaveLoadProxy::SaveEntry::SaveEntry(const SaveEntry &other)
-    : characterFolder(other.characterFolder), slot(other.slot), kind(other.kind), timestamp(other.timestamp),
-      savePath(other.savePath)
-{
-}
+// FUNCTION: 0x006CB4F0 SaveLoadProxy::SaveEntry::SaveEntry(const SaveLoadProxy::SaveEntry &)
 
 // FUNCTION: 0x006CB690
 inline Messages::ClassInfo *SaveLoadProxy::StaticClassInfo()
