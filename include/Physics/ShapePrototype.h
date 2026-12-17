@@ -22,7 +22,6 @@ class ShapePrototype : public Graphics::IMemoryFootprint
     void CopyCommonFieldsTo(ShapePrototype *dest);
     int kind;
     ECBase::ECString name8; // shape name
-    int pad1[3];
     // The shape's placement (constructor 0x0052D160; a capsule's position is its centre offset along z,
     // SetShapeRadius 0x005AF750) and the pose SetPose 0x0081B3D0 stores; GetLocalPose 0x0081B420 caches
     // pose * placement in localPose. Positions copy as Math::Vector4f (memcpy behind a self check),
