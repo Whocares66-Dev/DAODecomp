@@ -12,9 +12,7 @@ C_ASSERT(sizeof(CLCDOutput) == 0xd0);
 
 C_ASSERT(sizeof(lgLcdDeviceDescExW) == 0x224);
 
-
 LONG g_lcdInitRefCount; // the LCD library's initialization count
-
 
 // FUNCTION: 0x00898570
 void CLCDOutput::OnLCDButtonDown(int button)
@@ -65,7 +63,7 @@ void CLCDOutput::SetDeviceFamily(int family, int reserved)
         lgLcdClose(m_hDevice);
         m_hDevice = -1;
     }
-    FUN_00908FF7(m_hConnection, m_deviceFamily, m_reserved);
+    lgLcdSetDeviceFamiliesToUse(m_hConnection, m_deviceFamily, m_reserved);
 }
 
 // FUNCTION: 0x00898660
@@ -167,7 +165,7 @@ BOOL CLCDOutput::IsDeviceFamilySupported(int family, int reserved)
         m_hConnection = m_lcdConnectCtx.connection;
         m_hDevice = -1;
     }
-    FUN_00908FF7(m_hConnection, family, reserved);
+    lgLcdSetDeviceFamiliesToUse(m_hConnection, family, reserved);
     lgLcdDeviceDescExW description;
     memset(&description, 0, sizeof(description));
     DWORD result = lgLcdEnumerateExW(m_hConnection, 0, &description);
@@ -179,10 +177,10 @@ BOOL CLCDOutput::IsDeviceFamilySupported(int family, int reserved)
             OnDisconnecting(m_hConnection);
             return FALSE;
         }
-        FUN_00908FF7(m_hConnection, m_deviceFamily, m_reserved);
+        lgLcdSetDeviceFamiliesToUse(m_hConnection, m_deviceFamily, m_reserved);
         return FALSE;
     }
-    FUN_00908FF7(m_hConnection, m_deviceFamily, m_reserved);
+    lgLcdSetDeviceFamiliesToUse(m_hConnection, m_deviceFamily, m_reserved);
     return TRUE;
 }
 
@@ -202,7 +200,7 @@ void CLCDOutput::EnumerateDevices()
         m_hDevice = -1;
     }
 
-    FUN_00908FF7(m_hConnection, m_deviceFamily, m_reserved);
+    lgLcdSetDeviceFamiliesToUse(m_hConnection, m_deviceFamily, m_reserved);
     lgLcdDeviceDescExW description;
     memset(&description, 0, sizeof(description));
     DWORD result = lgLcdEnumerateExW(m_hConnection, 0, &description);
@@ -269,7 +267,7 @@ HRESULT CLCDOutput::Initialize(lgLcdConnectContextW *context, BOOL)
     for (std::vector<CLCDManager *>::iterator it = m_LCDMgrList.begin(); it != m_LCDMgrList.end(); ++it)
         (*it)->Initialize();
 
-    if (InterlockedIncrement(&g_lcdInitRefCount) == 1 && FUN_00908F6F())
+    if (InterlockedIncrement(&g_lcdInitRefCount) == 1 && lgLcdInit())
     {
         InterlockedDecrement(&g_lcdInitRefCount);
         return E_FAIL;
@@ -301,7 +299,7 @@ HRESULT CLCDOutput::Initialize(const lgLcdConnectContextExW *context, BOOL)
     for (std::vector<CLCDManager *>::iterator it = m_LCDMgrList.begin(); it != m_LCDMgrList.end(); ++it)
         (*it)->Initialize();
 
-    if (InterlockedIncrement(&g_lcdInitRefCount) == 1 && FUN_00908F6F())
+    if (InterlockedIncrement(&g_lcdInitRefCount) == 1 && lgLcdInit())
     {
         InterlockedDecrement(&g_lcdInitRefCount);
         return E_FAIL;

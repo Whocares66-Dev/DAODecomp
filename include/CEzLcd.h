@@ -25,7 +25,7 @@ class CEzLcdPage : public CLCDManager
     int SetText(int, const wchar_t *);
     int SetVisible(int, int);  // 0x00898520
     CLCDBase *GetObjectW(int); // 0x00898360
-    int FUN_008983D0(int, const wchar_t *, int);
+    int SetText(int, const wchar_t *, int);
     int SetBitmap(int, HBITMAP);
     int SetOrigin(int, int, int);
 };

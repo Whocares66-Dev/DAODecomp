@@ -149,7 +149,7 @@ CLCDBase *CEzLcdPage::GetObjectW(int handle)
 
 // Sets the text of a page object when its type supports text.
 // FUNCTION: 0x008983D0
-int CEzLcdPage::FUN_008983D0(int id, const wchar_t *text, int reset)
+int CEzLcdPage::SetText(int id, const wchar_t *text, int reset)
 {
     CLCDBase *obj = GetObjectW(id);
     if (obj && (obj->GetObjectType() == LG_STATIC_TEXT || obj->GetObjectType() == LG_SCROLLING_TEXT))
@@ -213,7 +213,7 @@ int CEzLcdPage::SetVisible(int handle, int visible)
 // FUNCTION: 0x00898550
 int CEzLcdPage::SetText(int handle, const wchar_t *text)
 {
-    return FUN_008983D0(handle, text, 0);
+    return SetText(handle, text, 0);
 }
 
 void CEzLcdPage::OnLCDButtonDown(int button)

@@ -40,7 +40,7 @@ const char *g_lcdServerBinaryRegKey = "SOFTWARE\\Classes\\CLSID\\{FE750200-B72E-
 #pragma optimize("s", on)
 // Releases the loaded library and clears its associated state.
 // FUNCTION: 0x00908EB5
-int FUN_00908EB5()
+int UnloadLcdServerBinary()
 {
     if (g_lcdServerModule)
     {
@@ -55,7 +55,7 @@ int FUN_00908EB5()
 #pragma optimize("y", off)
 // Opens the registered library and retrieves its interface.
 // FUNCTION: 0x00908ED7
-int FUN_00908ED7()
+int LoadLcdServerBinary()
 {
     HKEY key;
     DWORD type, size;
@@ -73,7 +73,7 @@ int FUN_00908ED7()
                 result = g_lcdFunctions != 0;
             }
             if (!result)
-                FUN_00908EB5();
+                UnloadLcdServerBinary();
         }
         RegCloseKey(key);
     }
@@ -84,11 +84,11 @@ int FUN_00908ED7()
 #pragma optimize("s", on)
 // Initializes the LCD interface when available.
 // FUNCTION: 0x00908F6F
-int FUN_00908F6F()
+int lgLcdInit()
 {
     if (g_lcdInitialized)
         return 0x4df;
-    if (FUN_00908ED7())
+    if (LoadLcdServerBinary())
     {
         g_lcdInitialized = 1;
         int (*f)() = g_lcdFunctions->init;
@@ -105,7 +105,7 @@ unsigned long __stdcall lgLcdDeInit()
     if (!g_lcdInitialized)
         return 0;
     unsigned long result = g_lcdFunctions->deInit();
-    FUN_00908EB5();
+    UnloadLcdServerBinary();
     g_lcdInitialized = 0;
     return result;
 }
@@ -136,7 +136,7 @@ unsigned long __stdcall lgLcdDisconnect(int connection)
 // Returns an error when uninitialized, otherwise forwards the request through
 // slot 24.
 // FUNCTION: 0x00908FF7
-unsigned long __stdcall FUN_00908FF7(int a, int b, int c)
+unsigned long __stdcall lgLcdSetDeviceFamiliesToUse(int a, int b, int c)
 {
     if (!g_lcdInitialized)
         return 0x426;

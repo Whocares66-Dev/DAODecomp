@@ -8,7 +8,7 @@ struct lgLcdOpenContext;
 
 unsigned long __stdcall lgLcdConnectExW(::lgLcdConnectContextExW *);
 
-unsigned long __stdcall FUN_00908FF7(int, int, int);
+unsigned long __stdcall lgLcdSetDeviceFamiliesToUse(int, int, int);
 
 unsigned long __stdcall lgLcdEnumerateExW(int, int, ::lgLcdDeviceDescExW *);
 
@@ -18,7 +18,7 @@ unsigned long __stdcall lgLcdClose(int);
 
 unsigned long __stdcall lgLcdSetAsLCDForegroundApp(int, int);
 
-int FUN_00908F6F();
+int lgLcdInit();
 
 unsigned long __stdcall lgLcdDeInit();
 
