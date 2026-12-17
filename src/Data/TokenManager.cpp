@@ -185,7 +185,7 @@ void SmartData::TokenManager::SetPlaceholderObject(unsigned int key)
 SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &path, std::vector<IAttribute *> *trail)
 {
     IAttribute *current = 0;
-    if ((int)path.count > 0)
+    if (path.count > 0)
     {
         for (unsigned int i = 0; i < lookups.InlineSize(); ++i)
         {
@@ -196,7 +196,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
         }
         if (current && current != &g_nullAttribute)
         {
-            for (int i = 1; i < (int)path.count; ++i)
+            for (int i = 1; i < path.count; ++i)
             {
                 if (!current || current == &g_nullAttribute)
                     break;

@@ -3,8 +3,7 @@
 #include "ECBase/ECString.h"
 
 // FUNCTION: 0x005C8070
-void SmartData::TokenPath::SplitText(const ECBase::ECString &source, wchar_t sep, Segment *segments,
-                                     unsigned int &count)
+void SmartData::TokenPath::SplitText(const ECBase::ECString &source, wchar_t sep, Segment *segments, int &count)
 {
     unsigned pos = 0;
     unsigned found = source.find(sep, 0);
@@ -41,7 +40,7 @@ SmartData::TokenPath::TokenPath(const ECBase::ECString &path, int separatorMode)
 {
     count = 0;
     SplitText(text, static_cast<wchar_t>(separatorMode), segs, count);
-    for (int i = 0; i < static_cast<int>(count); ++i)
+    for (int i = 0; i < count; ++i)
     {
         unsigned start = segs[i].offset;
         const wchar_t *data;
