@@ -139,10 +139,7 @@ GUI::GUILoading::~GUILoading()
 
 // FUNCTION: 0x00728650 GUI::GUILoading::RegisterClass
 
-// FUNCTION: 0x00728690
-GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), loadingText(other.loadingText)
-{
-}
+// FUNCTION: 0x00728690 GUI::GUILoading::GUILoading(const GUI::GUILoading &)
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void FadeCompleteMessage::vf28(int)

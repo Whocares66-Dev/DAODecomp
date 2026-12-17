@@ -43,7 +43,6 @@ class GUILoading : public GUIScene
     void ForScript_SetLoadHint(LocString *hint); // 0x00652730: SETLOADHINT 0x00660EE0 passes a LocString
                                                  // (LocString::LocString(unsigned) 0x004D1C70) on scene
                                                  // 0xE (ShowLoading 0x00610840)
-    GUILoading(const GUILoading &other);         // 0x00728690
     GUILoading();                                // 0x007289F0
 
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
