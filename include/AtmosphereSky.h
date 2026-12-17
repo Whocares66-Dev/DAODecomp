@@ -19,8 +19,9 @@ class ISceneInstance;
 class AtmosphereSky
 {
   public:
-    AtmosphereSky(Graphics::ISceneInstance *owner); // 0x00538370
-    void SetDefaults(int preset);                   // 0x0055C910
+    AtmosphereSky(Graphics::ISceneInstance *owner);        // 0x00538370
+    AtmosphereSky &operator=(const AtmosphereSky &source); // 0x00538490
+    void SetDefaults(int preset);                          // 0x0055C910
     void Recompute(EC::ChunkManager *layout, float fogBlend, float airIndex, float molecularDensity,
                    float scatteringParameter); // 0x0055BFA0
 
@@ -29,14 +30,6 @@ class AtmosphereSky
     {
         float r, g, b;
 
-        // Component by component: AtmosphereSky's assignment 0x00538490 copies each colour through x87.
-        Rgb &operator=(const Rgb &other)
-        {
-            r = other.r;
-            g = other.g;
-            b = other.b;
-            return *this;
-        }
         void Set(const float *rgb)
         {
             r = rgb[0];
@@ -75,6 +68,7 @@ class AtmosphereSky
     float moonCloudAlpha;        // +0x80
     int dirty;                   // +0x84
     float lastFogBlend;          // +0x88
+    int pad8c;                   // +0x8C
     // The shader constants Recompute (0x0055BFA0) derives, each (0, 0, 0, 1) from the constructor 0x00538370.
     Math::Point4f phaseParameters;   // +0x90: 1 + g^2, 2g (g: phaseEccentricity), earthReflectance, distanceMultiplier
     Math::Point4f extinction;        // +0xA0: Rayleigh + Mie scattering coefficients; w = sun red
