@@ -55,10 +55,10 @@ class CCPlayer : public SmartData::SmartObject
     int playerId;              // +0x60
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attrFloat64; // +0x64
+        mapZoom; // +0x64
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attrBool74;    // +0x74
+        legendVisible; // +0x74
     int playTime;      // +0x84
     int secondsPlayed; // +0x88 (accumulated seconds played)
 };

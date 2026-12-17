@@ -33,8 +33,8 @@ CCParty *CCPlayer::CreateParty(unsigned int arg)
     party = p;
     party->RegisterWithTokenManager();
     party->EnsurePlotManager();
-    attrFloat64.Set(1.0f);
-    attrBool74.Set(false);
+    mapZoom.Set(1.0f);
+    legendVisible.Set(false);
     return party;
 }
 
@@ -112,8 +112,8 @@ void CCPlayer::WriteToSave()
             }
             if (playerRecord.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
-                playerRecord.SetFloat(Gff4::FieldId::SavegamePlayerMapZoom, attrFloat64.Get());
-                playerRecord.SetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, attrBool74.Get());
+                playerRecord.SetFloat(Gff4::FieldId::SavegamePlayerMapZoom, mapZoom.Get());
+                playerRecord.SetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, legendVisible.Get());
             }
             playerRecord.SetInt32(Gff4::FieldId::SavegamePlayerTimePlayed, ForScript_GetPlayTime());
         }
@@ -159,12 +159,12 @@ void CCPlayer::SetControlled(CCObject *creature)
 }
 
 // FUNCTION: 0x0069D600
-CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), attrFloat64(1.0f), attrBool74(false)
+CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), mapZoom(1.0f), legendVisible(false)
 {
     playTime = 0;
     secondsPlayed = 0;
-    AddNamedMember(L"MapZoom", &attrFloat64);
-    AddNamedMember(L"LegendVisible", &attrBool74);
+    AddNamedMember(L"MapZoom", &mapZoom);
+    AddNamedMember(L"LegendVisible", &legendVisible);
 }
 
 // FUNCTION: 0x0069D790
@@ -280,9 +280,9 @@ int CCPlayer::LoadFromSavegame(bool async)
                 heroId = creatureRecord.GetUInt32(Gff4::FieldId::ObjectID, heroId);
             if (playerRecord.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
-                attrFloat64.Set(playerRecord.GetFloat(Gff4::FieldId::SavegamePlayerMapZoom, attrFloat64.Get()));
-                const unsigned char legendVisible = attrBool74.Get();
-                attrBool74.Set(playerRecord.GetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, legendVisible) != 0);
+                mapZoom.Set(playerRecord.GetFloat(Gff4::FieldId::SavegamePlayerMapZoom, mapZoom.Get()));
+                const unsigned char wasVisible = legendVisible.Get();
+                legendVisible.Set(playerRecord.GetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, wasVisible) != 0);
             }
             if (!playerRecord.IsFieldUnset(Gff4::FieldId::SavegamePlayerTimePlayed))
                 secondsPlayed = playerRecord.GetUInt32(Gff4::FieldId::SavegamePlayerTimePlayed, 0);
