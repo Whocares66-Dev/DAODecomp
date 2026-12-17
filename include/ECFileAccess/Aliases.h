@@ -41,8 +41,7 @@ class Aliases
     // 0x004CA910: whether the name has a three-letter extension (a '.' four
     // characters from the end); __thiscall on Aliases::Get()'s result, the body
     // never reads ecx (CCItem::LoadTemplate 0x00755820, CResGFF::CResGFF 0x00A37AB0);
-    // it sets all of eax, both callers test only al
-    int HasExtensionOfThree(const ECBase::ECString *name);
+    bool HasExtensionOfThree(const ECBase::ECString *name);
 
     AliasNode *head; // +0x0
 };

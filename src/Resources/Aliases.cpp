@@ -610,15 +610,9 @@ const ECBase::ECString &ECFileAccess::Aliases::Find(const ECBase::ECString &name
 }
 
 // FUNCTION: 0x004CA910
-int ECFileAccess::Aliases::HasExtensionOfThree(const ECBase::ECString *name)
+bool ECFileAccess::Aliases::HasExtensionOfThree(const ECBase::ECString *name)
 {
-    if (name->GetLength() > 4)
-    {
-        unsigned idx = name->GetLength() - 4;
-        if (name->CharAt(idx) == L'.')
-            return 1;
-    }
-    return 0;
+    return name->GetLength() > 4 && name->CharAt(name->GetLength() - 4) == L'.';
 }
 
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
