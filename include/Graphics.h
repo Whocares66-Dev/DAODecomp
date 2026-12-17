@@ -62,9 +62,6 @@ bool __cdecl ProvideVector4Parameter(int usageId, Renderer::RenderContext *rende
 bool __cdecl ProvideRemoteMaterialParams(int usageId, Renderer::RenderContext *renderContext,
                                          Graphics::MaterialParam *parameter,
                                          Graphics::MaterialParameterBlock *passBlock);
-unsigned int __stdcall ParseDeviceStateValue(void *value);
-int __stdcall ParseSamplerStateName(void *name);
-unsigned int __stdcall ParseSamplerStateValue(void *value);
 bool GetMaterialGlobalFlag();
 class GraphicsDriver;
 GraphicsDriver *GetDirectDriver(void);
