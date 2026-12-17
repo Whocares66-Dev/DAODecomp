@@ -9,6 +9,7 @@
 #include "Quaternion.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 #include <stddef.h>
 #include <vector>
 namespace Graphics
@@ -74,7 +75,6 @@ class GameModePartyPicker : public GameMode
     void ApplyPartyChanges();                                      // 0x00766C10
     CCCreature *CreateStageClone(CCCreature *sourceCreature);      // 0x007662A0
     void DeselectEntry(StageEntry *entry);                         // 0x007661B0
-    GameModePartyPicker(const GameModePartyPicker &other);         // 0x0076B8A0
     GameModePartyPicker(GameModeController *a, CameraRig *b);      // 0x0076BAB0
     void GatherStageMarks();                                       // 0x0076CC90
     StageEntry *PickEntryUnderCursor();                            // 0x007675B0
@@ -96,7 +96,7 @@ class GameModePartyPicker : public GameMode
     bool showing;                                 // +0xA0
     bool leaving;                                 // +0xA1
     short chosenCount;                            // +0xA2
-    Math::Vector4f savedCameraPosition;           // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
+    Vector3f savedCameraPosition;                 // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
     Quaternion savedCameraOrientation;            // +0xC0
     float savedCameraFov;                         // +0xD0
     float phaseTimer;                             // +0xD4

@@ -1129,25 +1129,7 @@ template <> ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(unsi
 
 // FUNCTION: 0x0076B830 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
-static inline const Quaternion &CopySavedCamera(Math::Vector4f &position, const GameModePartyPicker &source)
-{
-    position.x = source.savedCameraPosition.x;
-    position.y = source.savedCameraPosition.y;
-    position.z = source.savedCameraPosition.z;
-    return source.savedCameraOrientation;
-}
-
-// FUNCTION: 0x0076B8A0
-GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
-    : GameMode(other), stageScene(other.stageScene), entries(other.entries), finished(other.finished),
-      hoveredEntry(other.hoveredEntry), showing(other.showing), leaving(other.leaving), chosenCount(other.chosenCount),
-      savedCameraOrientation(CopySavedCamera(savedCameraPosition, other)), savedCameraFov(other.savedCameraFov),
-      phaseTimer(other.phaseTimer), lastSoundTime(other.lastSoundTime), scratchWaypoint(other.scratchWaypoint),
-      shortMarks(other.shortMarks), mediumMarks(other.mediumMarks), tallMarks(other.tallMarks),
-      namedMarks(other.namedMarks), selectedPartyMember(other.selectedPartyMember), mouseOverName(other.mouseOverName),
-      mouseOverDescription(other.mouseOverDescription), lockedPartyMembers(other.lockedPartyMembers)
-{
-}
+// FUNCTION: 0x0076B8A0 GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &)
 
 // FUNCTION: 0x0076BAB0
 GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
@@ -1195,7 +1177,7 @@ void GameModePartyPicker::Leave(int arg)
     lockedPartyMembers.GetValueAddress()->Clear(0);
     lockedPartyMembers.NotifyObservers();
     cameraRig->ClearBehaviours();
-    cameraRig->SetPosition(&savedCameraPosition, 0.0f, 0);
+    cameraRig->SetPosition(&savedCameraPosition.xyzw, 0.0f, 0);
     cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
     cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
     CCModule *mod = g_clientExoApp->GetModule();
@@ -1451,7 +1433,7 @@ void GameModePartyPicker::Enter()
 
     stageScene = g_clientExoApp->GetModule()->overrideArea->scene;
     GatherStageMarks();
-    _mm_store_ps(&savedCameraPosition.x, cameraRig->finalPosition.v);
+    savedCameraPosition = Vector3f(cameraRig->finalPosition.v);
     savedCameraOrientation = cameraRig->GetOrientation();
     savedCameraFov = cameraRig->GetFOV();
     g_clientExoApp->GetGUISystem()->ShowScene(ScriptConst::GUI_FADETOBLACK_LOADING);
