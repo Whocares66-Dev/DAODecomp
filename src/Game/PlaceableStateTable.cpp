@@ -111,23 +111,9 @@ unsigned short PlaceableStateTable::GetActionResult(int state, unsigned int acti
     return result;
 }
 
-// FUNCTION: 0x00A3BB80
-PooledListNode *Container12::GetFrontNode()
-{
-    return data->head;
-}
-
-// FUNCTION: 0x00A3BB90
-void *Container12::StepForward(PooledListNode **iterator)
-{
-    return data->StepForward(iterator);
-}
-
-// FUNCTION: 0x00A3BBA0
-void *Container12::RemoveNode(PooledListNode *node)
-{
-    return data->RemoveNode(node);
-}
+// FUNCTION: 0x00A3BB80 Container12<PlaceableStateTable>::GetFrontNode
+// FUNCTION: 0x00A3BB90 Container12<PlaceableStateTable>::StepForward
+// FUNCTION: 0x00A3BBA0 Container12<PlaceableStateTable>::RemoveNode
 
 // FUNCTION: 0x00A3BBB0
 PlaceableStateTable::PlaceableStateTable(const ECBase::ECString &tableName) : name(tableName)
@@ -190,7 +176,7 @@ PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *t
     PlaceableStateTable *t = 0;
     while (node != 0)
     {
-        t = static_cast<PlaceableStateTable *>(GetNodeValue(node));
+        t = GetNodeValue(node);
         if (t != 0 && *tableName == t->name)
         {
             return FinishAcquire(t);
@@ -219,7 +205,7 @@ void PlaceableStateTableCache::PurgeUnused()
     PooledListNode *node = GetFrontNode();
     while (node != 0)
     {
-        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(GetNodeValue(node));
+        PlaceableStateTable *t = GetNodeValue(node);
         if (t == 0 || t->useCount != 0)
         {
             StepForward(&node);
@@ -239,7 +225,7 @@ PlaceableStateTableCache::~PlaceableStateTableCache()
     PooledListNode *node = GetFrontNode();
     while (node != 0)
     {
-        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(GetNodeValue(node));
+        PlaceableStateTable *t = GetNodeValue(node);
         if (t != 0)
         {
             delete t;

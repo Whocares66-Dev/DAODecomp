@@ -114,16 +114,7 @@ float CRules::GetGlobalFloat(unsigned int row, unsigned int columnHash, float de
     return defaultValue;
 }
 
-// FUNCTION: 0x00A2CDA0
-Container12::~Container12()
-{
-    PooledList *p = data;
-    if (p != 0)
-    {
-        p->Clear();
-        delete p;
-    }
-}
+// FUNCTION: 0x00A2CDA0 Container12<PlaceableStateTable>::~Container12
 
 // FUNCTION: 0x00A2CDC0
 CRules::CRules()

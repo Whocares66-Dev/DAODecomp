@@ -63,76 +63,17 @@ void AIMaster::DeleteEventData(int type, void *data)
     }
 }
 
-// FUNCTION: 0x0064A580
-void Container12::PushFront(void *value)
-{
-    data->PushFront(value);
-}
-
-// FUNCTION: 0x0064A590
-void Container12::PushBack(void *value)
-{
-    data->PushBack(value);
-}
-
-// FUNCTION: 0x0064A5A0
-PooledListNode *Container12::InsertAfter(void *value, PooledListNode *afterNode)
-{
-    return data->InsertAfter(value, afterNode);
-}
-
-// FUNCTION: 0x0064A5B0
-PooledListNode *Container12::InsertBefore(void *value, PooledListNode *beforeNode)
-{
-    return data->InsertBefore(value, beforeNode);
-}
-
-// FUNCTION: 0x0064A5C0
-int Container12::GetCount()
-{
-    return data->count;
-}
-
-// FUNCTION: 0x0064A5D0
-void *Container12::GetNodeValue(PooledListNode *node)
-{
-    return data->GetNodeValue(node);
-}
-
-// FUNCTION: 0x0064A5E0
-void *Container12::GetFrontValue()
-{
-    PooledList *list = data;
-    if (list->head == 0)
-    {
-        return 0;
-    }
-    return list->head->value;
-}
-
-// FUNCTION: 0x0064A5F0
-void *Container12::StepBack(PooledListNode **iterator)
-{
-    return data->StepBack(iterator);
-}
-
-// FUNCTION: 0x0064A600
-inline __declspec(noinline) PooledListNode *Container12::GetBackNode()
-{
-    return data->tail;
-}
-
-// FUNCTION: 0x0064A610
-inline __declspec(noinline) int Container12::IsEmpty()
-{
-    return data->head == 0;
-}
-
-// FUNCTION: 0x0064A620
-void *Container12::PopFront()
-{
-    return data->PopFront();
-}
+// FUNCTION: 0x0064A580 Container12<CAIEvent>::PushFront
+// FUNCTION: 0x0064A590 Container12<CAIEvent>::PushBack
+// FUNCTION: 0x0064A5A0 Container12<CAIEvent>::InsertAfter
+// FUNCTION: 0x0064A5B0 Container12<CAIEvent>::InsertBefore
+// FUNCTION: 0x0064A5C0 Container12<CAIEvent>::GetCount
+// FUNCTION: 0x0064A5D0 Container12<CAIEvent>::GetNodeValue
+// FUNCTION: 0x0064A5E0 Container12<CAIEvent>::GetFrontValue
+// FUNCTION: 0x0064A5F0 Container12<CAIEvent>::StepBack
+// FUNCTION: 0x0064A600 Container12<CAIEvent>::GetBackNode
+// FUNCTION: 0x0064A610 Container12<CAIEvent>::IsEmpty
+// FUNCTION: 0x0064A620 Container12<CAIEvent>::PopFront
 
 // FUNCTION: 0x0064A630
 int AIMaster::AddEventNow(int day, int ms, int caller, int target, int kind, void *data)
@@ -144,7 +85,7 @@ int AIMaster::AddEventNow(int day, int ms, int caller, int target, int kind, voi
     PooledListNode *it = eventQueue.GetFrontNode();
     while (it != 0 && !inserted)
     {
-        CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetNodeValue(it));
+        CAIEvent *queued = eventQueue.GetNodeValue(it);
         if (AIEventQueue::CompareTime(queued, day, ms) == 1)
         {
             eventQueue.InsertBefore(node, it);
@@ -170,7 +111,7 @@ int AIMaster::AddEventLater(int day, int ms, int caller, int target, int kind, v
     PooledListNode *back = eventQueue.GetBackNode();
     while (back != 0 && !inserted)
     {
-        CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetNodeValue(back));
+        CAIEvent *queued = eventQueue.GetNodeValue(back);
         if (AIEventQueue::CompareTime(queued, day, ms) == -1)
         {
             eventQueue.InsertAfter(node, back);
@@ -193,7 +134,7 @@ int AIMaster::EventPending(int day, int ms)
     {
         return 0;
     }
-    CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetFrontValue());
+    CAIEvent *queued = eventQueue.GetFrontValue();
     return AIEventQueue::CompareTime(queued, day, ms) <= 0;
 }
 
@@ -204,7 +145,7 @@ CAIEvent *AIMaster::PopEvent()
     {
         return 0;
     }
-    return static_cast<CAIEvent *>(eventQueue.PopFront());
+    return eventQueue.PopFront();
 }
 
 // FUNCTION: 0x0064A8C0
@@ -265,7 +206,7 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
     Gff4::GenericBlockRef elem;
     if (list.block != 0)
     {
-        Container12 *q = &eventQueue;
+        Container12<CAIEvent> *q = &eventQueue;
         rec.block = 0;
         rec.blockOffset = 0;
         rec.offset = 0;
@@ -274,7 +215,7 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
         node = q->GetFrontNode();
         while (node != 0)
         {
-            CAIEvent *ev = static_cast<CAIEvent *>(q->GetNodeValue(node));
+            CAIEvent *ev = q->GetNodeValue(node);
             elem = list.GetGenericListElement(index);
             if (elem.block != 0)
             {
@@ -361,10 +302,10 @@ CCObject *AIMaster::LevelList::NextObject()
 // FUNCTION: 0x0064AC80
 void AIMaster::ClearEvents()
 {
-    Container12 *q = &eventQueue;
+    Container12<CAIEvent> *q = &eventQueue;
     while (!q->IsEmpty())
     {
-        CAIEvent *e = static_cast<CAIEvent *>(q->PopFront());
+        CAIEvent *e = q->PopFront();
         int type = e->kind;
         CAIEvent *ev = e;
         if (type == 0xb)

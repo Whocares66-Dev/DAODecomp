@@ -71,7 +71,7 @@ class AIMaster
     void AppendCommaText(const ECBase::ECString &text);         // 0x006705F0
 
     LevelList levelLists[5];              // +0x0: __ehvec_ctor 0x0064B31A
-    Container12 eventQueue;               // +0x64: 0x0064B32A
+    Container12<CAIEvent> eventQueue;     // +0x64: 0x0064B32A
     EffectsManager *effectsManager;       // +0x68: 0x0064B371
     CSCommandHandler *commandHandler;     // +0x6C: 0x0064B39E
     CSSubActionHandler *subActionHandler; // +0x70: 0x0064B3D3

@@ -63,6 +63,7 @@ class CCPlayer;
 class MovementPath;
 class OnMinimapScaleChangedMessage;
 class CScriptEvent;
+struct ExpansionEntry;
 struct CreatureTreeEntry
 {
     class CCCreature *creature; // +0x00
@@ -357,7 +358,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECString tag;                                       // +0x180
     IdInfo *idInfo;                                             // +0x19C
     ECBase::ECString layoutName;                                // +0x1A0 (CCArea::LoadLayout 0x0067F290)
-    Container12 expansions;                                     // +0x1BC
+    Container12<ExpansionEntry> expansions;                     // +0x1BC
     ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds; // +0x1C0:
                                                                 // GetAreasOfEffectAffecting 0x0073EFE0 walks
                                                                 // +0x1C4..+0x1C8, CCTrigger::SetLocation

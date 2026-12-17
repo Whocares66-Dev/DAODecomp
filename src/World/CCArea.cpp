@@ -609,11 +609,7 @@ CCTrigger *CCTrigger::Create(int type)
     }
 }
 
-// FUNCTION: 0x0067A850
-Container12::Container12()
-{
-    data = new PooledList();
-}
+// FUNCTION: 0x0067A850 Container12<ExpansionEntry>::Container12
 
 // FUNCTION: 0x0067A880
 Messages::Message *OnMinimapScaleChangedMessage::Create()
@@ -3317,13 +3313,13 @@ void CCArea::DestroyContents()
     DestroyAllMobileObjects();
     UnregisterFromWorld();
 
-    Container12 *events = &expansions;
+    Container12<ExpansionEntry> *events = &expansions;
     int empty;
     if (!events->IsEmpty())
     {
         do
         {
-            ExpansionEntry *entry = static_cast<ExpansionEntry *>(events->PopFront());
+            ExpansionEntry *entry = events->PopFront();
             delete entry;
             empty = events->IsEmpty();
         } while (empty == 0);

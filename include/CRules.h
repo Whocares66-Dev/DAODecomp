@@ -10,7 +10,7 @@ namespace ECBase
 {
 class ECString;
 }
-class PlaceableStateTableCache : public Container12
+class PlaceableStateTableCache : public Container12<PlaceableStateTable>
 {
   public:
     PlaceableStateTableCache()
