@@ -145,7 +145,7 @@ static bool IsOnline()
 
 static bool IsUserId(__int64 id, const Fesl::UserInfo *user)
 {
-    return id == user->GetUnk88();
+    return id == user->GetUserId();
 }
 
 static bool MatchesCurrentOwner(Fesl::AchievementAward *self)
@@ -153,7 +153,7 @@ static bool MatchesCurrentOwner(Fesl::AchievementAward *self)
     Fesl::UserManager *users = DAT_00C1D9E4->GetManager5();
     Fesl::UserInfo *obj = users->GetCurrentUser();
     __int64 value = self->owner.id;
-    return value == obj->GetUnk88();
+    return value == obj->GetUserId();
 }
 
 static void AssignText(char (&text)[32], const char *source)
@@ -303,7 +303,7 @@ void AchievementGroup::vf14()
         TxnPacket request(buffer, sizeof(buffer));
         const char *group = name;
         AchievementService::Owner owner;
-        owner.id = DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUnk88();
+        owner.id = DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUserId();
         owner.type = 1;
         Fesl::GetAchievementService()->EvalAchievementsByGroup(&request, &owner, &group, 1);
         AchievementService *service = Fesl::GetAchievementService();
@@ -1047,7 +1047,7 @@ void Fesl::AchievementGroup::vf18(AchievementService::DateRange *range)
     const char *names = name;
     AchievementService::Owner owner;
     UserManager *users = DAT_00C1D9E4->GetManager5();
-    owner.id = users->GetCurrentUser()->GetUnk88();
+    owner.id = users->GetCurrentUser()->GetUserId();
     owner.type = 1;
     Fesl::GetAchievementService()->GetAchievementHistoriesByGroup(&request, &owner, &names, 1, range, 0);
     TransactorImpl *dispatcher = Fesl::GetAchievementService()->vf00();
@@ -1454,7 +1454,7 @@ void AchievementManagerImpl::FUN_0043B390()
             if (Fesl::IsOnline())
             {
                 UserManager *users = DAT_00C1D9E4->GetManager5();
-                data.owner = AchievementService::Owner(users->GetCurrentUser()->GetUnk88());
+                data.owner = AchievementService::Owner(users->GetCurrentUser()->GetUserId());
             }
             data.SetDate(&entry->second.date);
             granted.values.push_back(data);
@@ -1484,7 +1484,7 @@ Fesl::AchievementGrant *Fesl::AchievementManagerImpl::FindGrantByName(const char
     if (FUN_00436E80())
     {
         UserManager *users = DAT_00C1D9E4->GetManager5();
-        AchievementService::Owner owner(users->GetCurrentUser()->GetUnk88());
+        AchievementService::Owner owner(users->GetCurrentUser()->GetUserId());
         award->SetOwner(&owner);
     }
     return award;
@@ -1514,7 +1514,7 @@ void AchievementManagerImpl::FUN_0043B6F0()
                 strncpy(award.name, name, sizeof(award.name));
             UserManager *users = DAT_00C1D9E4->GetManager5();
             UserInfo *user = users->GetCurrentUser();
-            award.owner = AchievementService::Owner(user->GetUnk88());
+            award.owner = AchievementService::Owner(user->GetUserId());
             SetAwardIndex(award, award.vf0C());
             awards.values.push_back(award);
         }
@@ -3037,7 +3037,7 @@ AchievementGrantList *AchievementGroup::vf0C()
         AssignText(award.name, it->second.key);
         award.count = it->second.count;
         if (Fesl::IsOnline())
-            award.owner = AchievementService::Owner(DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUnk88());
+            award.owner = AchievementService::Owner(DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUserId());
         award.SetDate(&it->second.date);
         awards.values.push_back(award);
         ++it;
@@ -3192,7 +3192,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
         TxnPacket request;
         AchievementService::Owner owner;
         UserManager *users = DAT_00C1D9E4->GetManager5();
-        owner.id = users->GetCurrentUser()->GetUnk88();
+        owner.id = users->GetCurrentUser()->GetUserId();
         owner.type = 1;
         AchievementService *service = Fesl::GetAchievementService();
         service->GetOwnerAchievementsByGroup(&request, &owner, 1, requestedNames, count, 0);
@@ -3360,7 +3360,7 @@ void Fesl::AchievementManagerImpl::vf10()
         {
             TxnPacket fields;
             AchievementService::Owner key;
-            key.id = DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUnk88();
+            key.id = DAT_00C1D9E4->GetManager5()->GetCurrentUser()->GetUserId();
             key.type = 1;
             AchievementService *service = Fesl::GetAchievementService();
             service->SynchAchievements(&fields, &key, data, length);

@@ -3433,7 +3433,7 @@ bool Fesl::TheaterTransactionTransportV2::vf1C(const Fesl::TxnPacket *fields)
 namespace Fesl
 {
 // FUNCTION: 0x00420B10
-void UserInfoImpl::SetSessionId(__int64 id)
+void UserInfoImpl::SetMasterUserId(__int64 id)
 {
     if (!sessionId)
         sessionId = id;
@@ -6732,7 +6732,7 @@ UserInfoImpl::UserInfoImpl()
 }
 
 // FUNCTION: 0x00425560
-unsigned __int64 UserInfoImpl::GetUnk88() const
+unsigned __int64 UserInfoImpl::GetUserId() const
 {
     return userId;
 }

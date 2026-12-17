@@ -418,7 +418,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
                         ServiceHubImpl *t2 = FUN_0041E250();
                         Fesl::UserManager *r2 = t2->GetManager5();
                         Fesl::UserInfo *s2 = r2->GetCurrentUser();
-                        local[0].id = s2->GetUnk88();
+                        local[0].id = s2->GetUserId();
                         local[0].type = 1;
                         ServiceHubImpl *t3 = FUN_0041E250();
                         Fesl::AchievementManager *r3 = t3->GetManager0();
@@ -2981,7 +2981,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             msg.ToNarrow();
             text = text.Left(0xff);
         }
-        update.owner = Fesl::StatOwner(FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk88(), 1);
+        update.owner = Fesl::StatOwner(FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUserId(), 1);
         update.count = 1;
         ATL::CW2AEX<128> narrowName(name.c_str());
         ATL::CW2AEX<128> narrowText(text.c_str());
@@ -3369,7 +3369,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         memset(buf + 1, 0, 127);
         const char *keys = buf;
         Fesl::StatOwner owner;
-        owner.persona = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk88();
+        owner.persona = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUserId();
         owner.type = 1;
         strcpy(buf, name.ToNarrow().c_str());
         FUN_0041E250()->GetService16()->GetStats(statsPacket, &owner, &keys, 1, flags, 0);

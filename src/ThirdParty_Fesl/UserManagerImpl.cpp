@@ -121,7 +121,7 @@ UserInfoImpl *UserManagerImpl::FUN_00442710(__int64 id)
     while (node && !result)
     {
         UserInfoImpl *entry = &entries.GetNext(node)->user;
-        if (entry->GetUnk88() == static_cast<unsigned __int64>(id))
+        if (entry->GetUserId() == static_cast<unsigned __int64>(id))
             result = entry;
     }
     return result;
@@ -356,7 +356,7 @@ UserInfoImpl *UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, const ch
         do
         {
             entry = entries.GetNext(node);
-            if (id > 0 && static_cast<__int64>(entry->user.GetUnk88()) == id ||
+            if (id > 0 && static_cast<__int64>(entry->user.GetUserId()) == id ||
                 strcmp(entry->user.GetUnk04(), name) == 0)
             {
                 found = true;
@@ -447,7 +447,7 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
                 {
                     UserKey key(7, 0);
                     user = FUN_00443630(&key, info.userId, info.name);
-                    user->SetSessionId(info.masterUserId);
+                    user->SetMasterUserId(info.masterUserId);
                 }
                 if (user)
                     users[used++] = user;
