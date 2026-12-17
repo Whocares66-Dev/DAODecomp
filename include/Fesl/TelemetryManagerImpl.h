@@ -70,9 +70,9 @@ class TelemetryManagerImpl : public ManagerBase, public IdleListener, public Con
     void FUN_004236F0(TxnPacket *response, int unused);
     // 0x0041E6A0: reports the connection mode (modes 0 and 1) and the session locale.
     void FUN_0041E6A0();
-    int SubmitIntEvent(int type, int key, int value);  // 0x0041E5B0
-    void FUN_0041E610(int type, int key, float value); // 0x0041E610
-    void ReportSystemInfo();                           // 0x00423840
+    int SubmitIntEvent(int type, int key, int value);      // 0x0041E5B0
+    void SubmitFloatEvent(int type, int key, float value); // 0x0041E610
+    void ReportSystemInfo();                               // 0x00423840
 
     static void *operator new(size_t size)
     {
@@ -103,4 +103,4 @@ class TelemetryManagerImpl : public ManagerBase, public IdleListener, public Con
 
 } // namespace Fesl
 
-int FUN_0041E7E0(int type, int key, int value); // 0x0041E7E0: reports a telemetry event
+int SubmitTelemetryIntEvent(int type, int key, int value); // 0x0041E7E0: reports a telemetry event

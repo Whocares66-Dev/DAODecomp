@@ -1846,7 +1846,7 @@ int TelemetryManagerImpl::SubmitIntEvent(int type, int key, int value)
 
 // Formats a floating-point value for the telemetry event.
 // FUNCTION: 0x0041E610
-void TelemetryManagerImpl::FUN_0041E610(int type, int key, float value)
+void TelemetryManagerImpl::SubmitFloatEvent(int type, int key, float value)
 {
     char text[16] = {0};
     sprintf(text, "%f", value);
@@ -1874,7 +1874,7 @@ void TelemetryManagerImpl::FUN_0041E6A0()
 } // namespace Fesl
 
 // FUNCTION: 0x0041E700
-const char *FUN_0041E700()
+const char *GetOperatingSystemName()
 {
     OSVERSIONINFOEXA info;
     const char *result = "unknown";
@@ -1901,7 +1901,7 @@ const char *FUN_0041E700()
 }
 
 // FUNCTION: 0x0041E7B0
-int FUN_0041E7B0(int type, int key, const char *text)
+int SubmitTelemetryEvent(int type, int key, const char *text)
 {
     Fesl::TelemetryManagerImpl *telemetry = g_feslServiceHub->ServiceHubImpl::GetManager7();
     if (telemetry)
@@ -1910,7 +1910,7 @@ int FUN_0041E7B0(int type, int key, const char *text)
 }
 
 // FUNCTION: 0x0041E7E0
-int FUN_0041E7E0(int type, int key, int value)
+int SubmitTelemetryIntEvent(int type, int key, int value)
 {
     Fesl::TelemetryManagerImpl *telemetry = g_feslServiceHub->ServiceHubImpl::GetManager7();
     if (telemetry)
@@ -4893,12 +4893,12 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
 // FUNCTION: 0x00423840
 void Fesl::TelemetryManagerImpl::ReportSystemInfo()
 {
-    SubmitEvent(0x48445752, 0x4f505359, FUN_0041E700());
+    SubmitEvent(0x48445752, 0x4f505359, GetOperatingSystemName());
     float availableGiB = 0.0f;
     ULARGE_INTEGER available;
     if (GetDiskFreeSpaceExA(0, &available, 0, 0))
         availableGiB = static_cast<__int64>(available.QuadPart) / 1073741824.0;
-    FUN_0041E610(0x48445752, 0x48445350, availableGiB);
+    SubmitFloatEvent(0x48445752, 0x48445350, availableGiB);
 }
 
 // FUNCTION: 0x004238B0

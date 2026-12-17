@@ -20,7 +20,7 @@ void FUN_0042C2D0();
 
 int FUN_004310B0(const ::Fesl::TitleParameters *);
 
-int FUN_0041E7B0(int, int, const char *);
+int SubmitTelemetryEvent(int, int, const char *);
 
 long long FUN_00420BC0(const void *, unsigned int);
 

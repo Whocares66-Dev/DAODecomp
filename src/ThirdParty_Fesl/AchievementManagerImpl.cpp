@@ -1570,7 +1570,7 @@ void Fesl::AchievementManagerImpl::FUN_0043B9A0(Fesl::TxnPacket *input, int unus
             } while (it.ReadNextDefinition(&a));
         }
         if (!ownedGrants.Count())
-            FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
+            SubmitTelemetryEvent(0x41434849, 0x45564e5a, 0);
         Fesl::AchievementManagerImpl *svc = Fesl::GetAchievementManager();
         int result = svc->TranslateError(0);
         callbacks.Notify1(&Fesl::AchievementManagerListener::OnAwardsRetrieved, result);
@@ -1626,7 +1626,7 @@ void Fesl::AchievementManagerImpl::FUN_0043BBD0(Fesl::TxnPacket *owner, int unus
             }
         }
         if (!ownedGrants.Count())
-            FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
+            SubmitTelemetryEvent(0x41434849, 0x45564e5a, 0);
         Fesl::AchievementManagerImpl *errors = Fesl::GetAchievementManager();
         callbacks.Notify1(&Fesl::AchievementManagerListener::OnAwardsRetrieved, errors->TranslateError(0));
     }
@@ -1845,7 +1845,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGra
 
         while (iter.ReadNextAchievement(&achievement))
             handler->Find(achievement.name)->count = achievement.count;
-        FUN_0041E7B0(0x41434849, 0x45564e52, 0);
+        SubmitTelemetryEvent(0x41434849, 0x45564e52, 0);
         unsigned code = input->GetStatus();
         AchievementManagerImpl *service = Fesl::GetAchievementManager();
         status = service->TranslateError(code);
@@ -2073,7 +2073,7 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, AchievementGrantL
                 UpsertEntry(copy);
             }
         }
-        FUN_0041E7B0('ACHI', 'EVNG', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNG', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int status = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::OnAchievementListReceived, list, status, &results);
@@ -2219,7 +2219,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
     const int addedCount = added.values.size();
     if (addedCount > 0)
     {
-        FUN_0041E7B0('ACHI', 'EVNG', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNG', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::OnAchievementListReceived, &added, code, &achievementResults);
@@ -2227,7 +2227,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
     const int removedCount = removed.values.size();
     if (removedCount > 0)
     {
-        FUN_0041E7B0('ACHI', 'EVNR', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNR', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::OnClientError, &removed, code, &achievementResults);
@@ -2235,7 +2235,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
     const int changedCount = changed.values.size();
     if (changedCount > 0)
     {
-        FUN_0041E7B0('ACHI', 'EVNP', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNP', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::vf30, &changed, code, &awardResults);
@@ -2243,7 +2243,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
     const int deletedCount = deleted.values.size();
     if (deletedCount > 0)
     {
-        FUN_0041E7B0('ACHI', 'EVND', 0);
+        SubmitTelemetryEvent('ACHI', 'EVND', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::vf34, &deleted, code, &awardResults);
@@ -2309,7 +2309,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
             ServiceHubImpl *service = g_feslServiceHub;
             GetAchievementManager(service)->UpsertEntry(record);
         }
-        FUN_0041E7B0('ACHI', 'EVNG', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNG', 0);
         AchievementManagerImpl *object = GetAchievementManager();
         result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
@@ -2359,7 +2359,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
                 --record.count;
             GetAchievementManager()->UpsertEntry(record);
         }
-        FUN_0041E7B0('ACHI', 'EVNR', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNR', 0);
         AchievementManagerImpl *object = GetAchievementManager();
         result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
@@ -2415,7 +2415,7 @@ void AchievementAward::FUN_0043E500(TxnPacket *input, int)
                 }
             }
         }
-        FUN_0041E7B0('ACHI', 'EVNP', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNP', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int result = manager->TranslateError(0);
         Notify(&AchievementManagerListener::vf04, this, result);
@@ -2460,7 +2460,7 @@ void AchievementAward::FUN_0043E640(TxnPacket *input, int)
                 }
             }
         }
-        FUN_0041E7B0('ACHI', 'EVND', 0);
+        SubmitTelemetryEvent('ACHI', 'EVND', 0);
         --index;
         AchievementManagerImpl *manager = GetAchievementManager();
         result = manager->TranslateError(0);
@@ -2557,7 +2557,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
             GetConnectionManager()->GetConnectionState() != 5 && GetConnectionManager()->GetConnectionState() != 4;
     if (offline)
     {
-        FUN_0041E7B0('ACHI', 'EVNG', 0);
+        SubmitTelemetryEvent('ACHI', 'EVNG', 0);
         GetAchievementManager()->lastStatus = 0;
         callbacks.Notify3(&AchievementManagerListener::OnAchievementListReceived, list, 0, &results);
         list->~AchievementGrantList();

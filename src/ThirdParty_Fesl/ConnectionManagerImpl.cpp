@@ -1055,7 +1055,7 @@ char *Fesl::ConnectionSession::AllocTermsOfService(int size)
 void ConnectionStateMachine::NotifyOperationError(int op, int error)
 {
     if (error == 0xa0 || error == 0xa3)
-        FUN_0041E7E0(0x41434354, 0x45525252, error);
+        SubmitTelemetryIntEvent(0x41434354, 0x45525252, error);
     if (op == 2)
     {
         GetListeners()->Notify1(&ConnectionListener::OnDisconnected, error);
@@ -1930,7 +1930,7 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
     }
     unsigned code = input->GetStatus();
     if (code == 0xa0 || code == 0xa3)
-        FUN_0041E7E0(0x41434354, 0x45525252, code);
+        SubmitTelemetryIntEvent(0x41434354, 0x45525252, code);
     Fesl::ConnectionStateMachine *machine = GetConnectionStateMachine();
     Fesl::ListenerList *target = machine->GetListeners();
     target->Notify3(&Fesl::ConnectionListener::OnAuthFailed, input->GetStatus(), count, pairs);
@@ -2041,7 +2041,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         ConnectionStateMachine *t = GetConnectionStateMachine();
         int code = input->GetStatus();
         if (code == 160 || code == 163)
-            FUN_0041E7E0(0x41434354, 0x45525252, code);
+            SubmitTelemetryIntEvent(0x41434354, 0x45525252, code);
         ListenerList *p = t->GetListeners();
         p->Notify3(&ConnectionListener::OnAuthFailed, code, 0, 0);
     }
@@ -2066,7 +2066,7 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
         ConnectionStateMachine *owner = GetConnectionStateMachine();
         unsigned code = response->GetStatus();
         if (code == 0xa0 || code == 0xa3)
-            FUN_0041E7E0(0x41434354, 0x45525252, code);
+            SubmitTelemetryIntEvent(0x41434354, 0x45525252, code);
         NotifyAuthFailed(owner, code);
     }
     else
@@ -2104,7 +2104,7 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
             ConnectionStateMachine *owner = GetConnectionStateMachine();
             unsigned code = response->GetStatus();
             if (code == 0xa0 || code == 0xa3)
-                FUN_0041E7E0(0x41434354, 0x45525252, code);
+                SubmitTelemetryIntEvent(0x41434354, 0x45525252, code);
             NotifyAuthFailed(owner, code);
         }
         break;
@@ -2112,7 +2112,7 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
             ConnectionStateMachine *owner = GetConnectionStateMachine();
             unsigned code = response->GetStatus();
             if (code == 0xa0 || code == 0xa3)
-                FUN_0041E7E0(0x41434354, 0x45525252, code);
+                SubmitTelemetryIntEvent(0x41434354, 0x45525252, code);
             owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceError, code);
         }
         break;
@@ -2178,7 +2178,7 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
     if (dispatch)
     {
         if (result == 0xa0 || result == 0xa3)
-            FUN_0041E7E0(0x41434354, 0x45525252, result);
+            SubmitTelemetryIntEvent(0x41434354, 0x45525252, result);
         NotifyLoginFailed(GetConnectionStateMachine(), result, count, pairs);
     }
     for (int i = 0; i < count; i++)
@@ -2204,7 +2204,7 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
     }
     ConnectionStateMachine *owner = GetConnectionStateMachine();
     if (code == 0xa0 || code == 0xa3)
-        FUN_0041E7E0(0x41434354, 0x45525252, code);
+        SubmitTelemetryIntEvent(0x41434354, 0x45525252, code);
     owner->GetListeners()->Notify1(&ConnectionListener::OnPersonaListFailed, code);
 }
 
@@ -2229,7 +2229,7 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
     {
         ConnectionStateMachine *owner = GetConnectionStateMachine();
         if (error == 0xa0 || error == 0xa3)
-            FUN_0041E7E0(0x41434354, 0x45525252, error);
+            SubmitTelemetryIntEvent(0x41434354, 0x45525252, error);
         owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnLoginError, error);
     }
 }
@@ -2246,7 +2246,7 @@ void Fesl::ConnectionState12::FUN_00434A70(Fesl::TxnPacket *s, int)
     }
     ConnectionStateMachine *owner = GetConnectionStateMachine();
     if (code == 0xa0 || code == 0xa3)
-        FUN_0041E7E0(0x41434354, 0x45525252, code);
+        SubmitTelemetryIntEvent(0x41434354, 0x45525252, code);
     owner->GetListeners()->Notify1(&ConnectionListener::vf34, code);
 }
 
@@ -2561,7 +2561,7 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
     }
     owner = GetConnectionStateMachine();
     if (result == 0xa0 || result == 0xa3)
-        FUN_0041E7E0(0x41434354, 0x45525252, result);
+        SubmitTelemetryIntEvent(0x41434354, 0x45525252, result);
     NotifyLoginFailed(owner, result);
 }
 
@@ -2803,7 +2803,7 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
         ConnectionStateMachine *t = GetConnectionStateMachine();
         const int error = field->GetStatus();
         if (error == 0xa0 || error == 0xa3)
-            FUN_0041E7E0(0x41434354, 0x45525252, error);
+            SubmitTelemetryIntEvent(0x41434354, 0x45525252, error);
         t->GetListeners()->Notify1(&ConnectionListener::OnTermsOfServiceError, error);
     }
 }
@@ -3012,7 +3012,7 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
         ConnectionStateMachine *machine = GetConnectionStateMachine();
         int result = input->GetStatus();
         if (result == 0xa0 || result == 0xa3)
-            FUN_0041E7E0(0x41434354, 0x45525252, result);
+            SubmitTelemetryIntEvent(0x41434354, 0x45525252, result);
         NotifyLoginFailed(machine, result);
     }
 }
