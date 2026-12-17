@@ -753,15 +753,14 @@ void CCCreature::RefreshControllerInteraction()
 // FUNCTION: 0x0069EBF0
 CastRecord &CastRecord::operator=(const CastRecord &other)
 {
-    const CastRecord *o = &other;
-    ability = o->ability;
-    targetId = o->targetId;
-    result = o->result;
-    impactCounter = o->impactCounter;
-    _mm_store_ps(&location.x, _mm_load_ps(&o->location.x));
-    eventName = o->eventName;
-    itemId = o->itemId;
-    targetHook = o->targetHook;
+    ability = other.ability;
+    targetId = other.targetId;
+    result = other.result;
+    impactCounter = other.impactCounter;
+    location.v = other.location.v;
+    eventName = other.eventName;
+    itemId = other.itemId;
+    targetHook = other.targetHook;
     return *this;
 }
 
