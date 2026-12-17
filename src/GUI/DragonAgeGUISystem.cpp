@@ -119,7 +119,7 @@
 #include "IGUISystem.h"
 #include "Input.h"
 #include "LocString.h"
-#include "MapWithDescriptor.h"
+#include "KeyTexts.h"
 #include "Math/Vector4f.h"
 #include "MessageRegistry.h"
 #include "Messages/DataStream.h"
@@ -161,6 +161,15 @@
 #include <vector>
 #include <windows.h>
 #include <xmmintrin.h>
+// KeyTexts.h: this unit's copies of the four key text maps
+// FUNCTION: 0x00AD04A0 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD04D0 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD0500 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD0530 `dynamic initializer for 'g_triggerTexts''
+// FUNCTION: 0x00AD67D0 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD67E0 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'g_triggerTexts''
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
 
@@ -3941,24 +3950,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToForumsMessage &)
     return false;
 }
 
-MapWithDescriptor DAT_00c33848((LocString()));
-
-MapWithDescriptor DAT_00c33880((LocString()));
-
-MapWithDescriptor DAT_00c338b8((LocString()));
-
-MapWithDescriptor DAT_00c338f0((LocString()));
-
 // Non-GUI COMDAT stray (the GOG copy lives in src/Game/ArmyControl.cpp):
 // FUNCTION: 0x006FDEE0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-
-// FUNCTION: 0x00AD04A0 `dynamic initializer for 'DAT_00c33848''
-
-// FUNCTION: 0x00AD04D0 `dynamic initializer for 'DAT_00c33880''
-
-// FUNCTION: 0x00AD0500 `dynamic initializer for 'DAT_00c338b8''
-
-// FUNCTION: 0x00AD0530 `dynamic initializer for 'DAT_00c338f0''
 
 // FUNCTION: 0x00AD64E0 `GUI::InvokeCallbackMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD64F0 `GUI::ShowInventoryGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
@@ -4004,11 +3997,3 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 // FUNCTION: 0x00AD67A0 `GUI::DragonAgeGUISystem::UpdateSharedMapCreatures'::`2'::`dynamic atexit destructor for 's_creatureFlags''
 // FUNCTION: 0x00AD67B0 `GUI::DragonAgeGUISystem::UpdateSharedMapCreatures'::`2'::`dynamic atexit destructor for 's_creatureIds''
 // FUNCTION: 0x00AD67C0 `GUI::DragonAgeGUISystem::UpdateSharedMapCreatures'::`2'::`dynamic atexit destructor for 's_creaturePositions''
-
-// FUNCTION: 0x00AD67D0 `dynamic atexit destructor for 'DAT_00c33848''
-
-// FUNCTION: 0x00AD67E0 `dynamic atexit destructor for 'DAT_00c33880''
-
-// FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'DAT_00c338b8''
-
-// FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''
