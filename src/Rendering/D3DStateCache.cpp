@@ -101,8 +101,7 @@ void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_regist
 // FUNCTION: 0x0086E750 ECBase::ECDynArray<D3DDriver::D3DStateChange>::Back
 // FUNCTION: 0x0086E7B0 std::vector<D3DDriver::D3DStateChange>::resize(unsigned int,D3DDriver::D3DStateChange)
 // FUNCTION: 0x0086E860 ECBase::ECDynArray<D3DDriver::D3DStateChange>::ECDynArray
-// FUNCTION: 0x0086E8E0 std::vector<D3DDriver::D3DStateChange>::resize(unsigned int)
-template __declspec(noinline) void std::vector<D3DDriver::D3DStateChange>::resize(size_type);
+// FUNCTION: 0x0086E8E0 ECBase::ECDynArray<D3DDriver::D3DStateChange>::Resize(unsigned int)
 
 // FUNCTION: 0x0086E920
 D3DDriver::D3DStateCache::D3DStateCache() : device(0), stateChanges(0)
@@ -113,7 +112,7 @@ D3DDriver::D3DStateCache::D3DStateCache() : device(0), stateChanges(0)
 
 static inline D3DDriver::D3DStateChange *AppendStateChange(ECBase::ECDynArray<D3DDriver::D3DStateChange> &changes)
 {
-    changes.resize(changes.size() + 1);
+    changes.Resize(changes.size() + 1);
     return &changes.Back();
 }
 
@@ -420,7 +419,7 @@ void D3DDriver::D3DStateCache::Flush(int unused)
         }
         ++change;
     }
-    stateChanges.resize(0);
+    stateChanges.Resize(0);
     changeCounter = 0;
 }
 

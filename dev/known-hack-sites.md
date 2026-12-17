@@ -445,7 +445,6 @@ Not explained:
 ## src/Rendering
 
 Names (the exe calls the resize; the body is the vector's `resize(n)`, expected to be `ECDynArray::Resize`):
-- D3DStateCache.cpp `noinline vector<D3DStateChange>::resize` 0x0086E8E0.
 - LightState.cpp `noinline vector<Float4>::resize` 0x0046C420.
 - ShaderConstantTable.cpp `noinline vector<ShaderParameter>::resize` 0x0087B420.
 - D3DPixelShader.cpp `noinline vector<ShaderMember>::resize` 0x008727A0.
