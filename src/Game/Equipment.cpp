@@ -345,10 +345,11 @@ inline ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
 {
     ItemLocationKey key((UninitializedItemLocationKey()));
     unsigned weaponSet;
+    unsigned slot;
+    bool found = false;
     if (owner)
     {
-        unsigned slot = 0;
-        bool found = false;
+        slot = 0;
         while (!found && slot < slots.slots.entries.size())
         {
             CCItem *equippedItem = slots.ItemIn(slot);
@@ -364,22 +365,21 @@ inline ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
             }
             ++slot;
         }
-        if (found)
-        {
-            weaponSet = activeWeaponSet.Get();
-            key.slot = slot;
-            goto done;
-        }
     }
-    // VC8 coalesces these initializations into one register store.
+    if (found)
     {
+        weaponSet = activeWeaponSet.Get();
+        key.slot = slot;
+    }
+    else
+    {
+        // VC8 coalesces these initializations into one register store.
         unsigned *field = &key.slot;
         for (int i = 0; i < 2; ++i)
             *field = 0xff;
         key.slot = 0xff;
+        weaponSet = -1;
     }
-    weaponSet = -1;
-done:
     key.set = weaponSet;
     key.index = 0;
     key.group = 0;
@@ -469,7 +469,7 @@ bool SlotItemLocation::CanAdd(CCItem *, ItemLocationKey const &)
 // the exe folds this trivial body with Stub::GetDword_0x10 (0x0041F050)
 int SlotItemLocation::GetItemCount()
 {
-    return static_cast<int>(slots.entries.size());
+    return slots.entries.size();
 }
 
 // FUNCTION: 0x00798AD0 std::vector<EquipmentSet>::resize(unsigned int, EquipmentSet)

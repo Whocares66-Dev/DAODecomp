@@ -311,6 +311,23 @@ Not explained:
   cursor is loaded first and the subtraction is `sub ecx,1` (61 bytes). The comparison in either order, no local,
   `count - 1`, an inverted test, a `static inline` size helper taking the map by reference and the whole comparison as
   one expression give the same.
+- CCCreatureStats.cpp CooldownManager::FindOrCreate 0x0071D6D0, `noinline list<CooldownEntry *>::push_back`: without it the
+  call is expanded (236 bytes against 209). Tried: the exe's else-if shape with the tail `push_back`, `missing ||
+  !Contains` as one guard with the push inside, the creation block first and then the guarded push: all expanded.
+- Equipment.cpp Equipment::FindLocationFor 0x00797EC0, `volatile item`: without it the parameter is cached in ebp and
+  the exe reloads it from its slot at the call (168 bytes against 169); `for` loop, dropping `!found` from the loop test
+  and a `found` flag declared outside the `if (owner)` scope (kept, it removed the `goto done`) do not change it.
+  Dropping the `noinline operator[]` (0x007974D0) changes OnItemAdded by 24 bytes.
+- ItemLocation.cpp ItemLocation::Remove 0x007619E0, `volatile limitStorage`: the exe keeps the limit in its frame slot
+  and the count in ebx. Plain `limit` local, `count` declared first, a conditional expression and `min(count, limit)`
+  all put the limit in ebx (3 to 9 bytes).
+- SlotItemLocation.cpp GetItemAtLocation 0x007F5170, `_ReadBarrier`: the exe loads the size first and compares the slot
+  from memory (`cmp [eax],edx`). `count > location.slot` loads the size first but compares the other way round; a
+  size local with `<`, with an early return, through `GetItemCount()` and a one-expression form give 34 to 43 bytes.
+- AtmosphereSky.cpp Recompute 0x0055BFA0, `volatile layout`: the exe loads the parameter into edi before the `dirty`
+  branch. A single assignment before the branch and a guard `if (!dirty && ...) return;` both sink the load.
+- CProjectile.cpp UpdateFlying 0x007E9170, `RemainingDistance`: written out in the `&&` expression with a local or with
+  `Length(_mm_sub_ps(...))` the frame layout moves (207 bytes, 49 bytes smaller); one call site, kept as the helper.
 - CCAreaOfEffectObject.cpp constructor 0x007E5F10, `do` / `while` pointer loop over `unk480` / `unk44C`: 255 bytes with
   an indexed `for`, signed or unsigned index.
 - CProjectile.cpp StickInTarget 0x007E79D0, `StickAttachment` struct: the frame is inverse 0x1C, offset 0x34, 12 unused

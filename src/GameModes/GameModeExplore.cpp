@@ -794,19 +794,20 @@ void GameModeExplore::BeginTargeting(int ability, int caster, int item)
 }
 
 // FUNCTION: 0x0070BB70
-void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5, ECBase::ECString a6)
+void GameModeExplore::BeginScriptTargeting(int request, float size, float unused, int arg3, int arg4, int arg5,
+                                           ECBase::ECString name)
 {
     g_abilityTargeting.ResetAbilityTargeting();
     CursorTarget *t = &g_abilityTargeting;
     t->attr.Set(1);
-    g_abilityTargeting.scriptRequest = a0;
-    g_abilityTargeting.scriptArg3 = a3;
-    g_abilityTargeting.scriptArg4 = a4;
-    g_abilityTargeting.scriptArg5 = a5;
-    g_abilityTargeting.scriptName = a6;
-    g_abilityTargeting.size = a1;
+    g_abilityTargeting.scriptRequest = request;
+    g_abilityTargeting.scriptArg3 = arg3;
+    g_abilityTargeting.scriptArg4 = arg4;
+    g_abilityTargeting.scriptArg5 = arg5;
+    g_abilityTargeting.scriptName = name;
+    g_abilityTargeting.size = size;
     g_abilityTargeting.length = 0.0f;
-    if (a1 != 0.0f)
+    if (size != 0.0f)
     {
         g_abilityTargeting.shape = 1;
     }
@@ -2818,7 +2819,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
     CCObject *object = g_clientExoApp->GetObjectById(s_guiTargetedPlayer.Get());
     if (object != 0)
     {
-        if (ValidTarget(object, (unsigned char)g_abilityTargeting.GetAimTargetType()))
+        if (ValidTarget(object, g_abilityTargeting.GetAimTargetType()))
         {
             int ability = g_abilityTargeting.ability;
             if (ability != 0)
