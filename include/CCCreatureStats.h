@@ -151,7 +151,7 @@ class CCCreatureStats : public SmartData::SmartObject
     CreatureProperties properties;                           // +0x190
     CreatureAbilities *creatureAbilities;                    // +0x1B4
     int appliedStyleCondition;                               // +0x1B8
-    int quickbarCursor;                                      // +0x1BC
+    unsigned int quickbarCursor;                             // +0x1BC
     static const unsigned char s_abilityListEnabled[4];
     static const unsigned int s_abilityListFieldIds[4];
 };

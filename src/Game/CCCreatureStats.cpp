@@ -1466,7 +1466,7 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase:
         {
             return 1;
         }
-        if (cmd->data->GetInteger(0) != static_cast<int>(ability))
+        if (cmd->data->GetInteger(0) != ability)
         {
             return 1;
         }
@@ -1592,7 +1592,7 @@ void CCCreatureStats::UpdateQuickbarUsable()
     _ReadWriteBarrier();
     unsigned int last = bar.entries.size() - 1;
     _ReadWriteBarrier();
-    if (static_cast<unsigned int>(quickbarCursor) >= last)
+    if (quickbarCursor >= last)
     {
         PublishQuickslotReasons();
         quickbarCursor = 0;
