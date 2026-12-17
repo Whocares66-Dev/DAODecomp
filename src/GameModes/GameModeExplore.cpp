@@ -1230,73 +1230,72 @@ bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &messag
 // FUNCTION: 0x0070CAD0
 int GameModeExplore::GetPrimaryActionKind(CCObject *obj)
 {
-    if (obj == 0)
-        goto noAction;
-    switch (obj->objectType)
+    if (obj != 0)
     {
-    case 6: {
-        CClientExoApp *app = g_clientExoApp;
-        CCCreature *candidate = obj->GetCreature();
-        if (app->GetControlledCreature() == candidate)
+        switch (obj->objectType)
         {
-            goto noAction;
-        }
-        CCCreature *creature = GetControlledCreature();
-        CCParty *party = g_clientExoApp->GetParty();
-        if (party != 0)
-        {
-            unsigned int id = obj->CGameObject_data.Get();
-            if (party->IsInParty(id) == 1)
+        case 6: {
+            CClientExoApp *app = g_clientExoApp;
+            CCCreature *candidate = obj->GetCreature();
+            if (app->GetControlledCreature() == candidate)
             {
-                if (creature != 0 && creature->combatData->combatState == 0)
+                break;
+            }
+            CCCreature *creature = GetControlledCreature();
+            CCParty *party = g_clientExoApp->GetParty();
+            if (party != 0)
+            {
+                unsigned int id = obj->CGameObject_data.Get();
+                if (party->IsInParty(id) == 1)
                 {
-                    return 3;
+                    if (creature != 0 && creature->combatData->combatState == 0)
+                    {
+                        return 3;
+                    }
+                    return -1;
                 }
-                return -1;
             }
-        }
-        CCCreature *target = obj->GetCreature();
-        if (target == 0)
-        {
-            goto genericAction;
-        }
-        int mode = g_clientExoApp->gameModeController->GetGameMode();
-        if (target->stealthMode == 0)
-        {
-            if (target->IsDead() == 1)
+            CCCreature *target = obj->GetCreature();
+            if (target != 0)
             {
-                return target->HasLootableBodyBag() ? 8 : 0;
+                int mode = g_clientExoApp->gameModeController->GetGameMode();
+                if (target->stealthMode == 0)
+                {
+                    if (target->IsDead() == 1)
+                    {
+                        return target->HasLootableBodyBag() ? 8 : 0;
+                    }
+                    if (target->isHostile.Get() != 0)
+                    {
+                        return 4;
+                    }
+                    if (target->dialogNotEmpty != 0 && mode != ScriptConst::GM_COMBAT)
+                        return 3;
+                }
+                break;
             }
-            if (target->isHostile.Get() != 0)
-            {
-                return 4;
-            }
-            if (target->dialogNotEmpty != 0 && mode != ScriptConst::GM_COMBAT)
-                return 3;
+            // A creature object without a creature is a generic object.
         }
-        goto noAction;
-    }
-    case 7:
-    genericAction:
-        return 7;
-    case 8:
-    case 9:
-        goto noAction;
-    case 10: {
-        CCPlaceable *p = obj->AsPlaceable();
-        if (p != 0 && p->interactive != 0)
-        {
-            short primary = p->GetAction(0);
-            short secondary = p->GetAction(1);
-            if (primary != 0 || secondary != 0)
+        case 7:
+            return 7;
+        case 8:
+        case 9:
+            return 0;
+        case 10: {
+            CCPlaceable *p = obj->AsPlaceable();
+            if (p != 0 && p->interactive != 0)
             {
-                return 8;
+                short primary = p->GetAction(0);
+                short secondary = p->GetAction(1);
+                if (primary != 0 || secondary != 0)
+                {
+                    return 8;
+                }
             }
+            break;
         }
-        break;
+        }
     }
-    }
-noAction:
     return 0;
 }
 
