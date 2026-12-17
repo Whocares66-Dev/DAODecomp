@@ -150,7 +150,7 @@ static inline bool ShowBlock(ECPrivate::Block *block, unsigned int command, int 
 }
 
 // FUNCTION: 0x004BB100
-void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3)
+void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int size, unsigned int tagA, unsigned int tagB)
 {
     wchar_t buffer[2048];
     Multithreading::ScopedLock lock(&mutex, false);
@@ -256,7 +256,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         break;
     }
     default:
-        Pool::DebugReport(command, arg1, arg2, arg3);
+        Pool::DebugReport(command, size, tagA, tagB);
         break;
     }
 }

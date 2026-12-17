@@ -597,7 +597,7 @@ static __forceinline void PrintUnmarkedBlocks(ECPrivate::Pool &pool)
 }
 
 // FUNCTION: 0x004BA270
-void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3)
+void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int size, unsigned int tagA, unsigned int tagB)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -608,8 +608,8 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
     case 2:
         for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
-            if ((command == 0 || block->flags) && block->size >= arg1 && (arg2 == 0x7fffffff || block->tagA == arg2) &&
-                (arg3 == 0x7fffffff || block->tagB == arg3))
+            if ((command == 0 || block->flags) && block->size >= size && (tagA == 0x7fffffff || block->tagA == tagA) &&
+                (tagB == 0x7fffffff || block->tagB == tagB))
             {
                 PrintBlock(block, L"Block");
                 Sleep(0);
@@ -634,7 +634,7 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
         int n = 0;
         unsigned int sum = 0;
         bool hasUsed = false, hasFree = false;
-        unsigned int step = granule > arg1 ? granule : arg1;
+        unsigned int step = granule > size ? granule : size;
         wchar_t line[83];
         for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
