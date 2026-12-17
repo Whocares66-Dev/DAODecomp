@@ -104,8 +104,7 @@ class DADM
         ECBase::ECString dadmp;
     };
 
-    DADM();                  // 0x004A69B0
-    DADM(const DADM &other); // 0x0048E840
+    DADM(); // 0x004A69B0
     // Inline, defined in OnlineFeatures' file after its out-of-line container members:
     // ~OnlineFeatures 0x0048CE60 destroys the members itself; the out-of-line copy
     // 0x00481CF0 is for OnlineFeatures' constructor unwinding.
@@ -191,7 +190,6 @@ class DADM
                                        // compares it with 2
     unsigned char offerResetRequested; // +0x20: copied as a byte (0x0048E87B)
     unsigned char isBusy;              // +0x21: 0 in the constructor
-    char pad_0022[2];                  // +0x22: copied by nothing, written by nothing
     SOCKET
     heartBeatSocket;                    // +0x24: -1 (INVALID_SOCKET) in the constructor;
                                         // bind(heartBeatSocket, ..., 16) in OpenHeartBeatSocket
@@ -205,7 +203,6 @@ class DADM
     unsigned int pendingPacketSize;     // +0x14C: 0 in the constructor; ProcessReceivedData
                                         // compares it with 0 (0x004A8E73)
     unsigned char hasPendingPacketSize; // +0x150: 0 in the constructor
-    char pad_0151[3];                   // +0x151
     PacketBuffer *packet;               // +0x154: copied as a dword; ProcessReceivedData reads
                                         // it (0x004A8E7B), PacketBuffer members called on it
     // +0x158..+0x164: bytes (constructor 0x004A69FB..0x004A6A46, copied
@@ -223,7 +220,6 @@ class DADM
     unsigned char contentOperationFailed;      // +0x162
     unsigned char addInWarningShown;           // +0x163
     unsigned char failureLimitReached;         // +0x164
-    char pad_0165[3];                          // +0x165
     ECBase::ECDeque<PacketBuffer *> queue;     // +0x168: pushed by QueueCommand5 and consumed by Update
     // The ports: the constructor reads DAUGameTCPPort / DAUGameUDPPort from
     // HKLM\SOFTWARE\BioWare\Dragon Age (0x004A6AE1 RegOpenKeyExA; 0x00AED194,

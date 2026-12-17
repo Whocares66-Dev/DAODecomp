@@ -5413,25 +5413,7 @@ Online::TextTable::TextTable(const TextTable &other)
 {
 }
 
-// FUNCTION: 0x0048E840
-DADM::DADM(const DADM &other)
-    : documentsPath(other.documentsPath), state(other.state), offerResetRequested(other.offerResetRequested),
-      isBusy(other.isBusy), heartBeatSocket(other.heartBeatSocket), address(other.address),
-      addressLen(other.addressLen),
-      controlSocket((memcpy(heartbeat, other.heartbeat, sizeof(heartbeat)), other.controlSocket)),
-      pendingPacketSize((memcpy(recvBuffer, other.recvBuffer, sizeof(recvBuffer)), other.pendingPacketSize)),
-      hasPendingPacketSize(other.hasPendingPacketSize), packet(other.packet),
-      offerXmlRequestPending(other.offerXmlRequestPending), entitlementRefreshPending(other.entitlementRefreshPending),
-      autoDownloadOffers(other.autoDownloadOffers), autoDownloadNewEntitlements(other.autoDownloadNewEntitlements),
-      autoDownloadOldEntitlements(other.autoDownloadOldEntitlements), autoInstall(other.autoInstall),
-      installPromptInGame(other.installPromptInGame), offersXmlLoaded(other.offersXmlLoaded),
-      optionsChanged(other.optionsChanged), isConfigured(other.isConfigured),
-      contentOperationFailed(other.contentOperationFailed), addInWarningShown(other.addInWarningShown),
-      failureLimitReached(other.failureLimitReached), queue(other.queue), tcpPort(other.tcpPort),
-      udpPort(other.udpPort), disconnectCount(other.disconnectCount), connectFailureCount(other.connectFailureCount),
-      contentEntries(other.contentEntries), messages(other.messages), offers(other.offers)
-{
-}
+// FUNCTION: 0x0048E840 DADM::DADM(const DADM &)
 
 // FUNCTION: 0x0048EA50 std::vector<Online::DatedRecord>::clear
 
