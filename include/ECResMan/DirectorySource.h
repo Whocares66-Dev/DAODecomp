@@ -29,9 +29,11 @@ class DirectorySource : public ResourceSource
 
     DirectorySource(const ECBase::ECString &name, unsigned char subfolders, int priority,
                     ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, unsigned char flag); // 0x004CFC40
-    static ResourceSource *__stdcall CreateLoose(const ECBase::ECString *name, int priority, void *skip, int watch,
+    static ResourceSource *__stdcall CreateLoose(const ECBase::ECString *name, int priority,
+                                                 ECBase::ECDynArray<ECBase::ECString> *skip, int watch,
                                                  int baseArg); // 0x004D00C0
-    static ResourceSource *__stdcall CreateTree(const ECBase::ECString *name, int priority, void *skip, int watch,
+    static ResourceSource *__stdcall CreateTree(const ECBase::ECString *name, int priority,
+                                                ECBase::ECDynArray<ECBase::ECString> *skip, int watch,
                                                 int baseArg); // 0x004D0150
     void Reindex(unsigned int unused);                        // 0x004CFD90
     void ReleaseChildren();                                   // 0x004CEDF0

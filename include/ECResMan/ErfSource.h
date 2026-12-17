@@ -28,7 +28,8 @@ class ErfSource : public ResourceSource
 
     ErfSource();                                                                   // 0x004CE190
     ErfSource(const ECBase::ECString *name, unsigned int priority, unsigned int flags); // 0x004D19D0
-    static ResourceSource *__stdcall Create(const ECBase::ECString *name, int priority, void *skip, int watch,
+    static ResourceSource *__stdcall Create(const ECBase::ECString *name, int priority,
+                                            ECBase::ECDynArray<ECBase::ECString> *skip, int watch,
                                             int flags); // 0x004D1B00
     bool ReadDirectory(unsigned int count,
                        ECBase::ECString *entries); // 0x004D1040

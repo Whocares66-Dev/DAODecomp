@@ -459,8 +459,8 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
 }
 
 // FUNCTION: 0x004CE370
-ECResMan::ResourceSource *__stdcall ECResMan::RIMSource::Create(const ECBase::ECString *path, int priority, void *, int,
-                                                                int flag)
+ECResMan::ResourceSource *__stdcall ECResMan::RIMSource::Create(const ECBase::ECString *path, int priority,
+                                                                ECBase::ECDynArray<ECBase::ECString> *, int, int flag)
 {
     return new RIMSource(path, priority, flag);
 }

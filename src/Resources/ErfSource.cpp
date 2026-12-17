@@ -535,8 +535,8 @@ ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int priori
 }
 
 // FUNCTION: 0x004D1B00
-ECResMan::ResourceSource *__stdcall ECResMan::ErfSource::Create(const ECBase::ECString *name, int priority, void *, int,
-                                                                int flags)
+ECResMan::ResourceSource *__stdcall ECResMan::ErfSource::Create(const ECBase::ECString *name, int priority,
+                                                                ECBase::ECDynArray<ECBase::ECString> *, int, int flags)
 {
     return new ErfSource(name, priority, flags);
 }

@@ -424,18 +424,19 @@ bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
 namespace ECResMan
 {
 // FUNCTION: 0x004D00C0
-ResourceSource *__stdcall DirectorySource::CreateLoose(const ECBase::ECString *name, int priority, void *skip,
-                                                       int watch, int baseArg)
+ResourceSource *__stdcall DirectorySource::CreateLoose(const ECBase::ECString *name, int priority,
+                                                       ECBase::ECDynArray<ECBase::ECString> *skip, int watch,
+                                                       int baseArg)
 {
     return new DirectorySource(*name, 0, priority, 0, watch, baseArg);
 }
 
 // FUNCTION: 0x004D0150
-ResourceSource *__stdcall DirectorySource::CreateTree(const ECBase::ECString *name, int priority, void *skip, int watch,
+ResourceSource *__stdcall DirectorySource::CreateTree(const ECBase::ECString *name, int priority,
+                                                      ECBase::ECDynArray<ECBase::ECString> *skip, int watch,
                                                       int baseArg)
 {
-    return new DirectorySource(*name, 1, priority, static_cast<ECBase::ECDynArray<ECBase::ECString> *>(skip), watch,
-                               baseArg);
+    return new DirectorySource(*name, 1, priority, skip, watch, baseArg);
 }
 
 // FUNCTION: 0x004D01E0

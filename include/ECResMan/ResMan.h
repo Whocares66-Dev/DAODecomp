@@ -40,7 +40,8 @@ class ResMan
 {
   public:
     typedef void(__stdcall *SourceListener)(int event, ResourceSource *source);
-    typedef ResourceSource *(__stdcall *SourceMakerFn)(const ECBase::ECString *, int, void *, int, int);
+    typedef ResourceSource *(__stdcall *SourceMakerFn)(const ECBase::ECString *, int,
+                                                       ECBase::ECDynArray<ECBase::ECString> *, int, int);
 
     ResMan();                                 // 0x004C7880
     bool Lock(char tryOnly);                  // 0x004C5390
