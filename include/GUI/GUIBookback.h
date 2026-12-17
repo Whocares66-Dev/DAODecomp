@@ -35,10 +35,9 @@ class GUIBookback : public GUIScene
     virtual void Close();                        // override slot 6, 0x00717090
     // The secondary tables reach the deleting destructor through adjustors at
     // 0x00717200 (+0x08), 0x007171E0 (+0x1C) and 0x007171F0 (+0x20).
-    GUIBookback(const GUIBookback &other); // 0x00717240
-    GUIBookback();                         // 0x007178B0
-    void SetShowBlack(bool show);          // 0x00716A00
-    void SetShowContents(bool show);       // 0x00716A20
+    GUIBookback();                   // 0x007178B0
+    void SetShowBlack(bool show);    // 0x00716A00
+    void SetShowContents(bool show); // 0x00716A20
 
     SmartData::Attribute<bool> showContents; // +0xC0
     SmartData::Attribute<bool> showBlack;    // +0xD0

@@ -231,11 +231,7 @@ Messages::ClassInfo *GUI::GUIBookback::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00717240
-GUI::GUIBookback::GUIBookback(const GUIBookback &other)
-    : GUI::GUIScene(other), showContents(other.showContents), showBlack(other.showBlack)
-{
-}
+// FUNCTION: 0x00717240 GUI::GUIBookback::GUIBookback(const GUI::GUIBookback &)
 
 // FUNCTION: 0x007172A0 MessageRegistry::RegisterHandler<GUI::GUIBookback,ShowBookContentsMessage,{GUI::GUIBookback::HandleMessage,0}>
 
