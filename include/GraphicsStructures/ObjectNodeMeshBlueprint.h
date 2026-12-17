@@ -78,9 +78,6 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     unsigned char useVariationTint;                                   // +0x1AA
     unsigned char defaultHidden;                                      // +0x1AB
     unsigned char isVFXMesh;                                          // +0x1AC
-    unsigned char unk1AD;                                             // +0x1AD
-    unsigned char unk1AE;                                             // +0x1AE
-    unsigned char unk1AF;                                             // +0x1AF
     Math::Vector4f vfxColor;                                          // +0x1B0
     ECBase::ECDynArray<unsigned int> boneIndices;                     // +0x1C0
 };
