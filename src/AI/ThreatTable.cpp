@@ -7,6 +7,10 @@
 
 extern const double DAT_00ADE210;
 
+// UpdateAndSort's proximity threat scale and range (0x00C0CA6C, 0x00C0CA70): file-scope, since they lie in the unit's
+// plain .data block in front of s_outOfRangeEntry, which several ThreatTable functions return.
+static float g_proximityMax = 100.0f;
+static float g_proximityRange = 60.0f;
 ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
 static inline float TotalThreat(const ThreatEntry &entry)
@@ -148,8 +152,6 @@ class ThreatUpdate
 // FUNCTION: 0x00741AC0
 void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
 {
-    static float s_proximityMax = 100.0f;
-    static float s_proximityRange = 60.0f;
     const ThreatUpdate update(position, amount);
     for (unsigned int i = 0; i < entries.size(); ++i)
     {
@@ -162,8 +164,8 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
         {
             const float distance =
                 update.PlanarDistanceTo(*creature) < DAT_00ADE210 ? 0.0f : update.PlanarDistanceTo(*creature);
-            if (distance < s_proximityRange)
-                proximity = ((s_proximityRange - distance) / s_proximityRange) * s_proximityMax;
+            if (distance < g_proximityRange)
+                proximity = ((g_proximityRange - distance) / g_proximityRange) * g_proximityMax;
         }
 
         ThreatEntry *entry = GetEntry(i);
