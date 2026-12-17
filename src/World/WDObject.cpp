@@ -22,8 +22,8 @@ EC::WDObject::~WDObject()
 // FUNCTION: 0x004EBA20
 void EC::WDObject::DecrementRefCount()
 {
-    if ((unsigned)refCount > 0u)
-        refCount = refCount - 1;
+    if (refCount > 0)
+        --refCount;
 }
 
 // FUNCTION: 0x004EBA30
