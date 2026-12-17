@@ -41,8 +41,7 @@ class Journal : public SmartData::SmartObject
   public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x006EAEE0
 
-    Journal();                      // 0x006F6350
-    Journal(const Journal &source); // 0x006F8320
+    Journal(); // 0x006F6350
 
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x006F6B30
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x006F8530
@@ -67,17 +66,17 @@ class Journal : public SmartData::SmartObject
                              SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
                                                   SmartData::IndexedPointerMemberLookup> &list); // 0x006EB9B0
     int FindEntryIndexByResRef(const ECBase::ECString &key,
-                               ECBase::ECDynArray<JournalEntry *> *list);                  // 0x006EBA40
-    bool IsInPlotGroups(const ECBase::ECString *resref);                                   // 0x006EBAC0
-    int GetPlotGiverCount();                                                         // 0x006EBB30
-    int GetPlotDestinationCount();                                                   // 0x006EBB50
-    bool IsInPlotList(const ECBase::ECString &resref);                               // 0x006EBB70
-    bool IsInCompletedPlots(const ECBase::ECString &resref);                         // 0x006EBBF0
-    ECBase::ECString *GetPlotGroup(const ECBase::ECString *quest);                   // 0x006EBC70
-    void RefreshCodexUpdated();                                                      // 0x006ED6C0
-    int GetCodexGroup(ECBase::ECString *entry);                                      // 0x006EE300
-    unsigned char RemovePlot(const ECBase::ECString &plotResRef);                    // 0x006EF5E0
-    PlotGroup *FindGroup(const ECBase::ECString &name); // 0x006F13B0
+                               ECBase::ECDynArray<JournalEntry *> *list); // 0x006EBA40
+    bool IsInPlotGroups(const ECBase::ECString *resref);                  // 0x006EBAC0
+    int GetPlotGiverCount();                                              // 0x006EBB30
+    int GetPlotDestinationCount();                                        // 0x006EBB50
+    bool IsInPlotList(const ECBase::ECString &resref);                    // 0x006EBB70
+    bool IsInCompletedPlots(const ECBase::ECString &resref);              // 0x006EBBF0
+    ECBase::ECString *GetPlotGroup(const ECBase::ECString *quest);        // 0x006EBC70
+    void RefreshCodexUpdated();                                           // 0x006ED6C0
+    int GetCodexGroup(ECBase::ECString *entry);                           // 0x006EE300
+    unsigned char RemovePlot(const ECBase::ECString &plotResRef);         // 0x006EF5E0
+    PlotGroup *FindGroup(const ECBase::ECString &name);                   // 0x006F13B0
     void AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                   const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
                   const ECBase::ECString &offerId); // 0x006F1CF0
@@ -133,7 +132,7 @@ class Journal : public SmartData::SmartObject
     SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup> chanterBoard; // +0xE8
     SmartData::Attribute<bool, SmartData::NoMemberLookup> codexUpdated;                // +0xF8
     ECBase::ECDynArray<unsigned int> plotGiverIds;                                     // +0x108
-    Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > plotDestinationMap;                                             // +0x118
+    Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > plotDestinationMap;   // +0x118
     SmartData::Attribute<ECBase::ECDynArray<CCObject *>,
                          SmartData::IndexedPointerMemberLookup> plotGivers; // +0x150
     SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,

@@ -2370,16 +2370,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
 
 // FUNCTION: 0x006F82B0 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::Map
 
-// FUNCTION: 0x006F8320
-Journal::Journal(const Journal &source)
-    : SmartData::SmartObject(source), plotList(source.plotList), completedPlots(source.completedPlots),
-      orphans(source.orphans), plotGroups(source.plotGroups), codexGroups(source.codexGroups),
-      activePlot(source.activePlot), chanterBoard(source.chanterBoard), codexUpdated(source.codexUpdated),
-      plotGiverIds(source.plotGiverIds), plotDestinationMap(source.plotDestinationMap), plotGivers(source.plotGivers),
-      plotDestinations(source.plotDestinations), conversations(source.conversations), storyText(source.storyText),
-      storyPlot(source.storyPlot), maxConversationRecords(source.maxConversationRecords)
-{
-}
+// FUNCTION: 0x006F8320 Journal::Journal(const Journal &)
 
 // FUNCTION: 0x006F8510 Journal::`scalar deleting destructor'
 
