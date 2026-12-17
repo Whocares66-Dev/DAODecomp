@@ -394,9 +394,9 @@ void MovementController::SetDesiredFacing(float *dir)
     {
         Math::Vector4f normalized;
         Math::Vector4f horizontal(dir[0], dir[1], 0.0f);
-        desiredFacing.v = Vector3::Normalized(&normalized, &horizontal)->v;
+        desiredFacing = *Vector3::Normalized(&normalized, &horizontal);
         float dot = Dot3(facing, facing);
-        if (dot <= kMovementFacingEpsilon || Vector3::AngleBetween(&desiredFacing, &facing) > 0.999999f)
+        if (dot <= kMovementFacingEpsilon || Vector3::AngleBetween<Math::Vector4f>(&desiredFacing, &facing) > 0.999999f)
         {
             if (state == 0 && (!visible || animationController->data.animBase->rootMotion.clip == 0))
             {
@@ -545,7 +545,7 @@ void MovementController::StepPosition(MoveUpdateFrame *frame)
     Math::Vector4f delta;
     UpdateSpeed(frame->milliseconds, -1.0f);
     float steps = StepLength(frame->milliseconds);
-    groundNormal.v = frame->ground.v;
+    groundNormal = frame->ground;
     float factor = SlopeFactor(steps, &dir->x);
     __m128 pos = frame->position.v;
     delta.x = dir->x * factor;
@@ -625,7 +625,8 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     if (movementPath->NextWaypoint() == count)
         finished = true;
 
-    Vec currentPosition, currentDirection, waypoint, delta, result;
+    Pathfinding::Vector4f currentPosition, currentDirection;
+    Vec waypoint, delta, result;
     currentPosition.x = position->x;
     currentPosition.y = position->y;
     currentPosition.z = position->z;
@@ -662,7 +663,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         float travelDistance = (step > distance) ? distance : step;
         if (path->NextWaypoint() == count - 1 && distance < path->stopRadius)
         {
-            currentPosition.v = waypoint.v;
+            currentPosition = waypoint;
             finished = true;
             AdvanceWaypoint();
             heading = currentDirection.v;
@@ -698,7 +699,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         }
         else
         {
-            currentPosition.v = waypoint.v;
+            currentPosition = waypoint;
             if (!AdvanceWaypoint())
                 finished = true;
             Vec *point = GetNextWaypoint(&result);
@@ -717,7 +718,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     waypoint.y = blend;
     waypoint.z = blend;
     __m128 blendedHeading = _mm_mul_ps(heading, waypoint.v);
-    Vector3::Scale3(&waypoint, &movementDirection, 1.0f - blend);
+    Vector3::Scale3<Math::Vector4f>(&waypoint, &movementDirection, 1.0f - blend);
     direction->v = waypoint.v;
     waypoint.v = _mm_add_ps(_mm_load_ps(&waypoint.x), blendedHeading);
     direction->v = Vector3::Normalized(&result, &waypoint)->v;
@@ -747,13 +748,13 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
     {
         Math::Vector4f position(p->position.x, p->position.y, p->position.z);
         Math::Vector4f direction(p->direction.x, p->direction.y, p->direction.z);
-        groundNormal.v = p->ground.v;
+        groundNormal = p->ground;
         step = SlopeFactor(step, &direction.x);
         const bool finished = AdvanceAlongPath(p->area, step, &position, &direction);
         p->position.v = position.v;
         {
             Math::Vector4f normalized;
-            _mm_store_ps(&movementDirection.x, Vector3::Normalized(&normalized, &direction)->v);
+            movementDirection = *Vector3::Normalized(&normalized, &direction);
         }
         if (hasMoveTarget)
         {
@@ -780,7 +781,7 @@ bool MovementController::Update(MoveUpdateFrame *p)
     {
         return false;
     }
-    _mm_store_ps(&facing.x, p->direction.v);
+    facing = p->direction;
     distanceLeft = -1.0f;
     bool moving = false;
     if (state != 0)
@@ -818,7 +819,7 @@ bool MovementController::Update(MoveUpdateFrame *p)
     else if (st2 == 4)
     {
         bool turning = !((const Vector3 *)&desiredFacing)->IsZeroXYZ() &&
-                       !(Vector3::AngleBetween(&p->direction, &desiredFacing) < 0.999999f);
+                       !(Vector3::AngleBetween<Math::Vector4f>(&p->direction, &desiredFacing) < 0.999999f);
         if (!turning)
         {
             if (!visible || animationController->data.animBase == 0 ||
