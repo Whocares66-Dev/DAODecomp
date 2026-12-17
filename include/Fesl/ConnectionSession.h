@@ -1,4 +1,5 @@
 #pragma once
+#include "Fesl/FeslAlloc.h"
 #include "Fesl/SessionSettings.h"
 #include <stddef.h>
 
@@ -13,9 +14,20 @@ class ConnectionSession
 {
   public:
     ConnectionSession(); // 0x00435070
-    void Reset();        // 0x00433A90, called when the dispatcher reports an error (0x00433B10)
+    // Expanded in ConnectionStateMachine's destructor 0x00435250: Reset, then the owned objects.
+    ~ConnectionSession();
+    void Reset(); // 0x00433A90, called when the dispatcher reports an error (0x00433B10)
     // 0x004326A0: frees the buffer at +0x92C and allocates `size` bytes for it (none when size <= 0).
     char *AllocTermsOfService(int size);
+
+    static void *operator new(size_t size)
+    {
+        return FUN_0041E210(size);
+    }
+    static void operator delete(void *p, unsigned int size)
+    {
+        FESL::Free(p, size);
+    }
 
     CountryTable *countries;  // +0x000 (vftable 0x00AE5394)
     TextList *list04;         // +0x004, 8-byte string list (vftable 0x00AE5494)

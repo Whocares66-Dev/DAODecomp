@@ -41,7 +41,6 @@
 #include "Fesl/CountryActivation.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/CoreServicesRegistration.h"
-#include "Fesl/ChunkService.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
@@ -2422,6 +2421,15 @@ Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
     termsOfService = 0;
 }
 
+inline Fesl::ConnectionSession::~ConnectionSession()
+{
+    Reset();
+    delete account;
+    delete countries;
+    delete list04;
+    delete list08;
+}
+
 // FUNCTION: 0x00435150 Fesl::TextList::`scalar deleting destructor'
 
 // FUNCTION: 0x00435190
@@ -2430,8 +2438,7 @@ Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, u
       transportConnected(0), authBypassed(0), flags12C(flags), connectionMode(0), keepNetworkUp(0)
 {
     text84First = 0;
-    void *p = FUN_0041E210(sizeof(ConnectionSession));
-    session = p ? new (p) ConnectionSession : 0;
+    session = new ConnectionSession;
     sessionText[0] = 0;
     tosVersion[0] = 0;
 }
@@ -2445,16 +2452,7 @@ Fesl::ConnectionStateMachine::~ConnectionStateMachine()
         if (it->second)
             delete it->second;
     }
-    Fesl::ConnectionSession *h = session;
-    if (h)
-    {
-        h->Reset();
-        delete h->account;
-        delete h->countries;
-        delete h->list04;
-        delete h->list08;
-        FESL::Free(h, 0x930);
-    }
+    delete session;
 }
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
