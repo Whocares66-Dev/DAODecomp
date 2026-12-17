@@ -120,16 +120,9 @@ ECBase::ECString *LocString::GetText() const
 }
 
 // FUNCTION: 0x004D1ED0
-int LocString::HasText() const
+bool LocString::HasText() const
 {
-    if (EnsureResolved())
-    {
-        if (GetText()->size() != 0)
-        {
-            return 1;
-        }
-    }
-    return 0;
+    return EnsureResolved() && GetText()->size() != 0;
 }
 
 // FUNCTION: 0x004D1F00

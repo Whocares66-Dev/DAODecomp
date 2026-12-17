@@ -1032,7 +1032,7 @@ void PlotManager::SetPlotFlag(const ECBase::ECString &guid, int flag, bool value
                 bool alerted = false;
                 bool ends = plots.GetFlagEndsPlot(entry->plotIndex, flag);
                 if (!journal->IsInPlotList(resref) && group && type != 12 && (priority == 1 || priority == 0) &&
-                    static_cast<unsigned char>(text.HasText()) && !ends)
+                    text.HasText() && !ends)
                 {
                     CCParty *party = g_clientExoApp->GetParty();
                     party->notifications.AddUberQuestAlert(&resref, name.GetText(), priority);
@@ -1040,7 +1040,7 @@ void PlotManager::SetPlotFlag(const ECBase::ECString &guid, int flag, bool value
                 }
                 if (group || journal->IsInPlotList(parent))
                 {
-                    if (static_cast<unsigned char>(text.HasText()))
+                    if (text.HasText())
                     {
                         journal->UpdateEntry(resref, name, text, parent, area, offer, L"", false, true);
                         if (!alerted && !ends && !journal->IsInCompletedPlots(resref))
@@ -1059,12 +1059,12 @@ void PlotManager::SetPlotFlag(const ECBase::ECString &guid, int flag, bool value
                         journal->CompletePlot(resref, true);
                     }
                 }
-                else if (static_cast<unsigned char>(text.HasText()))
+                else if (text.HasText())
                 {
                     journal->AddEntry(resref, name, text, parent, area, offer);
                 }
             }
-            else if (IsCodexType(type) && static_cast<unsigned char>(text.HasText()))
+            else if (IsCodexType(type) && text.HasText())
             {
                 bool notify = !IsTutorialType(type);
                 bool uber = priority == 1 || priority == 0;

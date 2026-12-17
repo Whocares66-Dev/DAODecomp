@@ -24,7 +24,7 @@ class LocString
     void Resolve() const;                                // 0x004D1D50
     unsigned char EnsureResolved() const;                // 0x004D1E90
     ECBase::ECString *GetText() const;                   // 0x004D1EB0
-    int HasText() const;                                 // 0x004D1ED0
+    bool HasText() const;                                // 0x004D1ED0
 
     // Resolving a string ID caches the lookup result without changing the ID or literal flags.
     mutable unsigned char resolved; // +0x00
