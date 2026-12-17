@@ -864,7 +864,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation(const Quat
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6DrivePosition(const Math::Vector4f &position)
 {
     if (joint)
-        GetD6Joint().drivePosition.v = position.v;
+        GetD6Joint().drivePosition = position;
 }
 
 // From

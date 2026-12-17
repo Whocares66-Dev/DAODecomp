@@ -346,7 +346,7 @@ D6JointPrototype *D6JointPrototype::Clone()
     dest->swingDrive = swingDrive;
     dest->twistDrive = twistDrive;
     dest->slerpDrive = slerpDrive;
-    dest->drivePosition.v = drivePosition.v;
+    dest->drivePosition = drivePosition;
     dest->driveOrientation.x = driveOrientation.x;
     dest->driveOrientation.y = driveOrientation.y;
     dest->driveOrientation.z = driveOrientation.z;
