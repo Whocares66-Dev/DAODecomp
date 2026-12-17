@@ -39071,7 +39071,7 @@ GraphicsStructures::ObjectNodeClothBlueprint	0x184	1	char	b184	1	0	src/Rendering
 GraphicsStructures::ObjectNodeClothBlueprint	0x188	4	ClothDescription*	unk188	1	1	src/Rendering/0x005918A0_GraphicsStructures_ReadClothBlueprint.cpp	used
 GraphicsStructures::ObjectNodeClothBlueprint	0x190	4	ClothDescription*	clothDesc	1	0	src/Rendering/0x00597B20_GraphicsStructures_ObjectNodeClothBlueprint_CookClothMesh.cpp	own
 GraphicsStructures::ObjectNodeClothBlueprint	0x194	4	ClothSimObject*	sim	1	0	src/Rendering/0x00597B20_GraphicsStructures_ObjectNodeClothBlueprint_CookClothMesh.cpp	own
-GraphicsStructures::ObjectNodeClothBlueprint	0x198	4	int	i190	1	0	src/Rendering/0x00597B20_GraphicsStructures_ObjectNodeClothBlueprint_CookClothMesh.cpp	own
+GraphicsStructures::ObjectNodeClothBlueprint	0x198	4	int	driver	1	0	src/Rendering/0x00597B20_GraphicsStructures_ObjectNodeClothBlueprint_CookClothMesh.cpp	own
 GraphicsStructures::ObjectNodeCrustBlueprint	0x130	4	int	unk130	1	1	src/Rendering/0x0058C5C0_GraphicsStructures_ObjectNodeCrustBlueprint_GetHookID.cpp	own
 GraphicsStructures::ObjectNodeCrustBlueprint	0x130	4	?	unk130	1	1	src/Rendering/0x00591460_GraphicsStructures_ReadCrustBlueprint.cpp	used
 GraphicsStructures::ObjectNodeEmitter	0x60	64	float[16]	matrix60	1	1	src/Rendering/0x0053F980_GraphicsStructures_ObjectNodeEmitter_Birth.cpp	own

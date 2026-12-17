@@ -14,7 +14,7 @@
 GraphicsStructures::ObjectNodeClothBlueprint::ObjectNodeClothBlueprint()
 {
     castRuntimeShadow = 0;
-    i190 = 0;
+    driver = 0;
 }
 
 // FUNCTION: 0x005B3650
@@ -33,9 +33,9 @@ unsigned GraphicsStructures::ObjectNodeClothBlueprint::GetNodeSize()
 // FUNCTION: 0x005B36C0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(
     char **cursor, unsigned int *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
-    Graphics::GraphicsDriver *readerWord)
+    Graphics::GraphicsDriver *graphicsDriver)
 {
-    i190 = readerWord;
+    driver = graphicsDriver;
     if (sim == 0)
     {
         return 0;
@@ -43,7 +43,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     ObjectNodeCloth *node = CreateObjectNodeCloth(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeCloth);
     bool tearable = ((clothDesc->flags >> 12) & 1) != 0;
-    if (!node->SetRestMesh(readerWord, sim, tearable))
+    if (!node->SetRestMesh(graphicsDriver, sim, tearable))
     {
         if (node != 0)
         {
@@ -70,11 +70,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     wind->Reset();
     node->blueprintFlag = castRuntimeShadow;
     node->CreateMaterialInstance(materialName);
-    InitNode(owner, context, node, i190);
+    InitNode(owner, context, node, driver);
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNode *child = children[i]->Instantiate(cursor, context, owner, target, objectBlueprint, i190);
+        ObjectNode *child = children[i]->Instantiate(cursor, context, owner, target, objectBlueprint, driver);
         if (child != 0)
         {
             node->AddChild(child);

@@ -31,8 +31,8 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
                                          // 0x005B3AD0)
     virtual ObjectNode *Instantiate(char **cursor, unsigned int *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    Graphics::GraphicsDriver *readerWord); // 0x005B36C0
-    virtual unsigned GetNodeSize();                                        // 0x005B36B0
+                                    Graphics::GraphicsDriver *graphicsDriver); // 0x005B36C0
+    virtual unsigned GetNodeSize();                                            // 0x005B36B0
 
     ECBase::ECString meshName;        // +0x130
     ECBase::ECString materialName;    // +0x14C
@@ -40,7 +40,8 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
     bool castRuntimeShadow;           // +0x184
     ClothDescription *clothDesc;      // +0x188
     MeshChunk *sim;                   // +0x18C
-    Graphics::GraphicsDriver *i190;   // +0x190
+    Graphics::GraphicsDriver *driver; // +0x190: Instantiate 0x005B36C0 stores its driver argument and passes it to
+                                      // InitNode and the children's Instantiate
     char pad_0194[0xC];               // +0x194 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
