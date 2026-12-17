@@ -5407,11 +5407,7 @@ OnlineFeatures::~OnlineFeatures()
 
 // FUNCTION: 0x0048E6D0 std::deque<DADM::PacketBuffer*>::deque
 
-// FUNCTION: 0x0048E7D0
-Online::TextTable::TextTable(const TextTable &other)
-    : entries(other.entries), reserved0C(other.reserved0C), text(other.text)
-{
-}
+// FUNCTION: 0x0048E7D0 Online::TextTable::TextTable(const Online::TextTable &)
 
 // FUNCTION: 0x0048E840 DADM::DADM(const DADM &)
 

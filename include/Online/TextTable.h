@@ -13,10 +13,9 @@ class TextTable
     TextTable() : reserved0C(0)
     {
     }
-    TextTable(ECBase::ECString s);     // ctor (named TextTable_name in address library)
-    TextTable(const TextTable &other); // 0x0048E7D0
-    ~TextTable();                      // out-of-line dtor (named std::_Tree<Elem>::~_Tree in address
-                                       // library)
+    TextTable(ECBase::ECString s); // ctor (named TextTable_name in address library)
+    ~TextTable();                  // out-of-line dtor (named std::_Tree<Elem>::~_Tree in address
+                                   // library)
 
     std::map<int, ECBase::ECString> entries; // +0x00
     unsigned int reserved0C;                 // +0x0C
