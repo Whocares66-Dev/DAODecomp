@@ -726,6 +726,10 @@ Helpers with a threshold the sites do not reach:
   the argument load (`mov ecx,[esp+4]`) after `mov eax,[eax]` (5 bytes differ). `(*slot)->string == text` in one
   expression, a dereference through `entry` after `if (!entry) entry = NullName.entry` (36), and
   `GetAsString() == text` (22) do not move the load.
+  `(*slot)->string == text` with the slot fix-up kept: the argument load comes first as in the exe, but the string
+  address is formed in edx (`mov edx,[eax]; add edx,8`) where the exe reuses eax (7 bytes differ). A named
+  `const char *argument` first, a named `const FxString &`, and `operator==(string, text)` called directly: 38
+  bytes, 5 to 7 differ.
 - FxArchive.cpp `SwapBytes` 1 to 2 (SerializeValue instances, three `if`s deep).
 - FxString::c_str 1/2 (FxArchive::Open, VisitNode, FUN_00A11620, operator==, operator<<).
 - FxList::Begin / End 1/2 (FUN_00A0A7A0 and RemoveActor 0x00A0AAF0 at 1/4; a `for` initializer and `||` guards give
@@ -748,25 +752,42 @@ Not explained:
   does from plain source where the byte indexes a table. Without the barrier VC8 loads cl in the guard and latch and
   reuses it (190 bytes), with or without a named byte, with the tests written on `*val` and with a read through
   `const unsigned char *`.
+  Also tried without the barrier: `for` instead of `while`, `const Byte c`, `unsigned c = Byte(*val)`, the tests
+  written on `*val` without a named byte, `unsigned char c = *val++` with the table reads on `c`, `rem > 0` tested
+  first: 373 to 378 bytes against 372.
 - FeslCore.cpp TxnPacket::FUN_0041FB30, `_ReadWriteBarrier` in the chunk walk: the exe compares with `last` in memory
   before and inside the loop; without the barrier `last` is loaded once into eax (75); the guard written as
   `HasChunks()`: 108 bytes against 85.
+  Also tried without the barrier: `do { next = node->next; if (next == last) {...; return;} node = next; } while
+  (next)`, the same with `break` (the call inside the loop), a `for (;;)` with an early `if (!next) return`, and a
+  guard `if (!first || first == last) return`: 86 bytes against 85 with `last` held in eax and `this` / `node`
+  swapped (ebx / esi), 95 for the `for (;;)` form.
 - FeslCore.cpp ErrorQueue::AddNewErrorCase 0x00420F30, `volatile size`: the exe copies the six callback words as
   load / store pairs through ecx / edx and loads `size` into ecx ahead of the sixth store, while eax still holds the
   destination. A plain struct assignment followed by `if (size > 16)`: the sixth store comes first and the size goes to
   eax (91 bytes); `Printf` before `length = 16`: 86. The sibling overload 0x00420FF0 copies the same six words through
   edx alone.
+  Plain `size` with `payloadCallback = callback`, with `length = size` before or after the copy, `Printf(..., size,
+  length)`, `size = 16` in the branch, and `length = size > 16 ? 16 : size`: 181 to 187 bytes against 183; the best
+  form (184) still stores the sixth word before it loads `size` and passes `size` in eax.
 - FeslCore.cpp FUN_0041FEB0 `(volatile char &)DAT_00bf1482`: without the cast the function is 687 bytes against 693,
   the six extra bytes being register renumbering (esi/edi/ebp) after the length loop. The `goto ready` / `goto found`
   flow written as nested blocks (one `while` for the key search, a shared separator append) gives 607 bytes: the exe
   repeats the separator append and the end search on both paths.
+  A goto-free form that keeps both separator appends (the `~` path and the unmatched path as separate blocks): 677
+  bytes.
 - ConnectionManagerImpl.cpp ConnectionStateHandler::FUN_00433F20, `volatile settings` reference: the exe forms the
   settings address before it reads the mode (`mov eax,[ecx+0x7c]; add eax,0x10; mov eax,[eax]`). A plain inline
   `ConnectionStateMachine::GetSessionSettings()` returning `&session->settings` is folded to `mov eax,[eax+0x10]` (91
   bytes), and its declaration flips the tie in FUN_004365F0.
+  `const SessionSettings *` local, `(&session->settings)->mode`, `session->settings.mode` on a `ConnectionSession *`
+  local: 102 bytes against 104. FUN_00431A10 (vf31) keeps `add eax,0x10` followed by a null test of the sum, so the
+  exe forms `&session->settings` as a pointer value there too.
 - ConnectionManagerImpl.cpp FUN_00431FA0 `MemberCallback *volatile callback`: models the multiple-inheritance
   member-pointer call. Writing it as a member-pointer call through an existing multiple-inheritance class gives 30
   bytes against 26.
+  A plain parameter (same body, one expression, a named `Method` local, a named adjusted receiver): 26 bytes with 17
+  differing; the exe loads both arguments before it forms the receiver.
 
 ## src/ThirdParty_Scaleform
 
@@ -814,7 +835,11 @@ Shared header or class:
   non-inline moves TakeInObjects, QueueObjectTasks and CountModelUses.
 
 Helpers the exe expands:
-- CCArea.cpp `__forceinline LoadPathfindGrid`, `MakeSideVector`, `CopyHitPoint`, `CopyHitNormal`, `WriteObjectList`,
+- CCArea.cpp `__forceinline LoadPathfindGrid` (one call site, in LoadPathfindExport 0x0067D6F0; plain `static inline`: 271 bytes
+  against 351; the body in place with `resource->GetName().c_str()` in the call: 353, with the two `Get()` locals first: 351 with
+  75 differing bytes (the exe forms the name first, then both `Get()` calls); a named `ECString` for the name: 377), `MakeSideVector` (one
+  call site, in Combat::LineOfSight 0x0067C750; in place 499 bytes against 503, the exe reloads `n` after the `dir` stores because
+  the helper's parameters are references), `CopyHitPoint`, `CopyHitNormal`, `WriteObjectList`,
   `LoadTrigger`, `Query::Visit`: plain `inline` is not expanded (the callers shrink by 25 to 930 bytes); calling
   SpatialQueryNode directly instead of Query::Visit gives 507 against 461.
 - CCModule.cpp `__forceinline SavePlacementString` constructors, `ReadAreaList`: WriteToSave is 458 bytes against 1029,
