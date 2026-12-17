@@ -25,13 +25,7 @@ ShowItemExamineMessage::ShowItemExamineMessage()
     checkRequirements = false;
 }
 
-// FUNCTION: 0x0071FDC0
-ShowItemExamineMessage::ShowItemExamineMessage(const ShowItemExamineMessage &other)
-    : Messages::Message(other), name(other.name)
-{
-    rightSide = other.rightSide;
-    checkRequirements = other.checkRequirements;
-}
+// FUNCTION: 0x0071FDC0 ShowItemExamineMessage::ShowItemExamineMessage(const ShowItemExamineMessage &)
 
 // FUNCTION: 0x0071FE30
 Messages::Message *ShowItemExamineMessage::Create()

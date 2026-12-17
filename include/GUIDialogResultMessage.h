@@ -6,7 +6,6 @@ class GUIDialogResultMessage : public Messages::Message
 {
   public:
     GUIDialogResultMessage();
-    GUIDialogResultMessage(const GUIDialogResultMessage &other);
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;

@@ -278,21 +278,14 @@ GUI::GoToQuestMessage::GoToQuestMessage()
     flag = 0;
 }
 
-// FUNCTION: 0x00605920
-GUI::GoToQuestMessage::GoToQuestMessage(const GoToQuestMessage &other)
-    : Messages::Message(other), text(other.text), flag(other.flag)
-{
-}
+// FUNCTION: 0x00605920 GUI::GoToQuestMessage::GoToQuestMessage(const GUI::GoToQuestMessage &)
 
 // FUNCTION: 0x00605990
 GUI::GoToCodexMessage::GoToCodexMessage() : Messages::Message()
 {
 }
 
-// FUNCTION: 0x006059F0
-GUI::GoToCodexMessage::GoToCodexMessage(const GoToCodexMessage &other) : Messages::Message(other), text(other.text)
-{
-}
+// FUNCTION: 0x006059F0 GUI::GoToCodexMessage::GoToCodexMessage(const GUI::GoToCodexMessage &)
 
 // From
 // src/GUI/0x00605A60_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
@@ -303,11 +296,7 @@ GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage()
 
 // From
 // src/GUI/0x00605AC0_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
-// FUNCTION: 0x00605AC0
-GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &other)
-    : Messages::Message(other), name(other.name)
-{
-}
+// FUNCTION: 0x00605AC0 GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage(const GUI::GoToJournalPRCTabMessage &)
 
 // FUNCTION: 0x00605B30
 GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage()
@@ -315,12 +304,7 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage()
     followerId = 0;
 }
 
-// FUNCTION: 0x00605B90
-GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other)
-    : Messages::Message(other), name(other.name)
-{
-    followerId = other.followerId;
-}
+// FUNCTION: 0x00605B90 GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GUI::GoToGuiWithFollowerMessage &)
 
 // FUNCTION: 0x00605C40
 Messages::ClassInfo *RotatePaperdollLeftMessage::GetType() const
@@ -408,11 +392,7 @@ void SetFullScreenGUIMessage::InitType()
 
 // From
 // src/Messaging/0x00605EB0_SetFullScreenGUIMessage_SetFullScreenGUIMessage_constSetFullScreenGUIMessage.cpp
-// FUNCTION: 0x00605EB0
-SetFullScreenGUIMessage::SetFullScreenGUIMessage(const SetFullScreenGUIMessage &other)
-    : Messages::GameMessage(other), name(other.name)
-{
-}
+// FUNCTION: 0x00605EB0 SetFullScreenGUIMessage::SetFullScreenGUIMessage(const SetFullScreenGUIMessage &)
 
 // FUNCTION: 0x00605F20
 Messages::ClassInfo *ToggleFullScreenGUIMessage::GetType() const
@@ -544,10 +524,7 @@ void SetSoundSetMessage::InitType()
 
 // From
 // src/Messaging/0x006064A0_SetSoundSetMessage_SetSoundSetMessage_constSetSoundSetMessage.cpp
-// FUNCTION: 0x006064A0
-SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &other) : Messages::GameMessage(other), name(other.name)
-{
-}
+// FUNCTION: 0x006064A0 SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &)
 
 // FUNCTION: 0x00606510
 Messages::ClassInfo *PlaySoundSetEntryMessage::GetType() const
@@ -1209,12 +1186,7 @@ ECBase::ECString *GUI::InvokeCallbackMessage::GetName()
     return &s_name;
 }
 
-// FUNCTION: 0x00608210
-GUI::InvokeCallbackMessage::InvokeCallbackMessage(const InvokeCallbackMessage &other)
-    : Messages::GameMessage(other), movieName(other.movieName), functionName(other.functionName),
-      argument(other.argument)
-{
-}
+// FUNCTION: 0x00608210 GUI::InvokeCallbackMessage::InvokeCallbackMessage(const GUI::InvokeCallbackMessage &)
 
 // FUNCTION: 0x006082A0 GUI::InvokeCallbackMessage::~InvokeCallbackMessage
 

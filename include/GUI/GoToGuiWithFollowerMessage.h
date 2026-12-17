@@ -1,14 +1,16 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class GoToGuiWithFollowerMessage : public Messages::Message
 {
   public:
     GoToGuiWithFollowerMessage();
-    GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other);
     virtual Messages::ClassInfo *GetType() const
     {
         return StaticClassInfo();

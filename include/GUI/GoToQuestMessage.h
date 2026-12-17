@@ -2,14 +2,16 @@
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class GoToQuestMessage : public Messages::Message
 {
   public:
     GoToQuestMessage();
-    GoToQuestMessage(const GoToQuestMessage &other);
     virtual Messages::ClassInfo *GetType() const
     {
         return StaticClassInfo();

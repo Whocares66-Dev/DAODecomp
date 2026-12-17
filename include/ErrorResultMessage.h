@@ -2,12 +2,14 @@
 #include "ECBase/ECString.h"
 #include "Messages/Message.h"
 #include <xstring>
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class ErrorResultMessage : public Messages::Message
 {
   public:
     ErrorResultMessage();
-    ErrorResultMessage(const ErrorResultMessage &other);
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

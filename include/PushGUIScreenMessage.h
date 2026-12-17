@@ -2,14 +2,16 @@
 #include "Messages/GameMessage.h"
 #include <xstring>
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class PushGUIScreenMessage : public Messages::GameMessage
 {
   public:
     PushGUIScreenMessage();
     PushGUIScreenMessage(const ECBase::ECString &name); // 0x0051B200: copy-constructs name (+0x04) from it
-    PushGUIScreenMessage(const PushGUIScreenMessage &);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

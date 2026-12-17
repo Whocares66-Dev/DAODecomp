@@ -30,11 +30,7 @@ GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const ECBase::ECString &te
 {
 }
 
-// FUNCTION: 0x005183E0
-GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const PrintToLogWindowMessage &other)
-    : GUI::GUIMessage(other), text4(other.text4), text20(other.text20), flag(other.flag)
-{
-}
+// FUNCTION: 0x005183E0 GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const GUI::PrintToLogWindowMessage &)
 
 // FUNCTION: 0x00518460 GUI::PrintToLogWindowMessage::~PrintToLogWindowMessage
 

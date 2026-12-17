@@ -2,13 +2,15 @@
 #include "ECBase/ECString.h"
 #include "Messages/GameMessage.h"
 #include "VC8StringOperations.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class SetSoundSetMessage : public Messages::GameMessage
 {
   public:
     ECBase::ECString name;
     SetSoundSetMessage();
-    SetSoundSetMessage(const SetSoundSetMessage &other);
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

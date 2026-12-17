@@ -6,7 +6,6 @@ class AddInStatusMessage : public Messages::Message
 {
   public:
     AddInStatusMessage();
-    AddInStatusMessage(const AddInStatusMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

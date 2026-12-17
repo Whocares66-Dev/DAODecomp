@@ -12,7 +12,6 @@ class PrintToLogWindowMessage : public GUIMessage
 {
   public:
     PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType, bool flag);
-    PrintToLogWindowMessage(const PrintToLogWindowMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

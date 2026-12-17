@@ -83,11 +83,7 @@ ErrorResultMessage::ErrorResultMessage() : errorCode(0)
 
 // From
 // src/Messaging/0x00619200_ErrorResultMessage_ErrorResultMessage_constErrorResultMessage.cpp
-// FUNCTION: 0x00619200
-ErrorResultMessage::ErrorResultMessage(const ErrorResultMessage &other)
-    : Messages::Message(other), errorCode(other.errorCode), text(other.text)
-{
-}
+// FUNCTION: 0x00619200 ErrorResultMessage::ErrorResultMessage(const ErrorResultMessage &)
 
 // From
 // src/Messaging/0x00619270_SetForwardingIdMessage_SetForwardingIdMessage.cpp
@@ -98,11 +94,7 @@ SetForwardingIdMessage::SetForwardingIdMessage() : Messages::Message()
 
 // From
 // src/Messaging/0x006192D0_SetForwardingIdMessage_SetForwardingIdMessage_constSetForwardingIdMessage.cpp
-// FUNCTION: 0x006192D0
-SetForwardingIdMessage::SetForwardingIdMessage(const SetForwardingIdMessage &other)
-    : Messages::Message(other), name(other.name)
-{
-}
+// FUNCTION: 0x006192D0 SetForwardingIdMessage::SetForwardingIdMessage(const SetForwardingIdMessage &)
 
 // FUNCTION: 0x00619340
 void GUI::GUILogin::SetEmail(ECBase::ECString email)

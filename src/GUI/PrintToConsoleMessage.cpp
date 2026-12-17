@@ -31,13 +31,7 @@ GUI::PrintToConsoleMessage::PrintToConsoleMessage(const ECBase::ECString &text, 
 
 // From
 // src/GUI/0x00525020_GUI_PrintToConsoleMessage_PrintToConsoleMessage_constPrintToConsoleMessage.cpp
-// FUNCTION: 0x00525020
-GUI::PrintToConsoleMessage::PrintToConsoleMessage(const PrintToConsoleMessage &other)
-    : GUI::GUIMessage(other), text(other.text)
-{
-    this->kind = other.kind;
-    this->seconds = other.seconds;
-}
+// FUNCTION: 0x00525020 GUI::PrintToConsoleMessage::PrintToConsoleMessage(const GUI::PrintToConsoleMessage &)
 
 // FUNCTION: 0x00525090
 GUI::PrintToLogMessage::PrintToLogMessage(const ECBase::ECString &text, short level)
@@ -47,11 +41,7 @@ GUI::PrintToLogMessage::PrintToLogMessage(const ECBase::ECString &text, short le
 
 // From
 // src/GUI/0x00525100_GUI_PrintToLogMessage_PrintToLogMessage_constPrintToLogMessage.cpp
-// FUNCTION: 0x00525100
-GUI::PrintToLogMessage::PrintToLogMessage(const PrintToLogMessage &other)
-    : GUI::GUIMessage(other), text(other.text), level(other.level)
-{
-}
+// FUNCTION: 0x00525100 GUI::PrintToLogMessage::PrintToLogMessage(const GUI::PrintToLogMessage &)
 
 // From
 // src/GUI/0x00525170_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage.cpp
@@ -62,11 +52,7 @@ GUI::RunConsoleCommandMessage::RunConsoleCommandMessage()
 
 // From
 // src/GUI/0x005251D0_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage_constRunConsoleCommandMess.cpp
-// FUNCTION: 0x005251D0
-GUI::RunConsoleCommandMessage::RunConsoleCommandMessage(const RunConsoleCommandMessage &other)
-    : GUI::GUIMessage(other), text(other.text)
-{
-}
+// FUNCTION: 0x005251D0 GUI::RunConsoleCommandMessage::RunConsoleCommandMessage(const GUI::RunConsoleCommandMessage &)
 
 // FUNCTION: 0x00525240 GUI::RunConsoleCommandMessage::~RunConsoleCommandMessage
 
@@ -77,11 +63,7 @@ GUI::RunClientScriptMessage::RunClientScriptMessage()
 
 // From
 // src/GUI/0x00525300_GUI_RunClientScriptMessage_RunClientScriptMessage_constRunClientScriptMessage.cpp
-// FUNCTION: 0x00525300
-GUI::RunClientScriptMessage::RunClientScriptMessage(const RunClientScriptMessage &other)
-    : GUI::GUIMessage(other), name(other.name)
-{
-}
+// FUNCTION: 0x00525300 GUI::RunClientScriptMessage::RunClientScriptMessage(const GUI::RunClientScriptMessage &)
 
 // FUNCTION: 0x00525370
 GUI::RunScriptMessage::RunScriptMessage()
@@ -90,10 +72,7 @@ GUI::RunScriptMessage::RunScriptMessage()
 
 // From
 // src/GUI/0x005253D0_GUI_RunScriptMessage_RunScriptMessage_constRunScriptMessage.cpp
-// FUNCTION: 0x005253D0
-GUI::RunScriptMessage::RunScriptMessage(const RunScriptMessage &other) : GUIMessage(other), scriptText(other.scriptText)
-{
-}
+// FUNCTION: 0x005253D0 GUI::RunScriptMessage::RunScriptMessage(const GUI::RunScriptMessage &)
 
 // FUNCTION: 0x00525440
 GUI::SetCursorMessage::SetCursorMessage()
@@ -102,10 +81,7 @@ GUI::SetCursorMessage::SetCursorMessage()
 
 // From
 // src/GUI/0x005254A0_GUI_SetCursorMessage_SetCursorMessage_constSetCursorMessage.cpp
-// FUNCTION: 0x005254A0
-GUI::SetCursorMessage::SetCursorMessage(const SetCursorMessage &other) : Messages::Message(other), text(other.text)
-{
-}
+// FUNCTION: 0x005254A0 GUI::SetCursorMessage::SetCursorMessage(const GUI::SetCursorMessage &)
 
 // FUNCTION: 0x00525510
 Messages::Message *GUI::PrintToConsoleMessage::Create()

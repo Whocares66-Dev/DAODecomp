@@ -6,7 +6,6 @@ class AddInDetailsMessage : public Messages::Message
 {
   public:
     AddInDetailsMessage();
-    AddInDetailsMessage(const AddInDetailsMessage &other);
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

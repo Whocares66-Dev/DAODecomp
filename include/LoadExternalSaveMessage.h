@@ -1,13 +1,15 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class LoadExternalSaveMessage : public Messages::GameMessage
 {
   public:
     LoadExternalSaveMessage();
-    LoadExternalSaveMessage(const LoadExternalSaveMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

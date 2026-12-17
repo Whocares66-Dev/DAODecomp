@@ -10,7 +10,6 @@ class ShowItemExamineMessage : public Messages::Message
 {
   public:
     ShowItemExamineMessage();
-    ShowItemExamineMessage(const ShowItemExamineMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

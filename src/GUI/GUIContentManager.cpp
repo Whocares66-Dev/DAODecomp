@@ -84,20 +84,14 @@ AddInDetailsMessage::AddInDetailsMessage()
 {
 }
 
-// FUNCTION: 0x00722900
-AddInDetailsMessage::AddInDetailsMessage(const AddInDetailsMessage &other) : Messages::Message(other), name(other.name)
-{
-}
+// FUNCTION: 0x00722900 AddInDetailsMessage::AddInDetailsMessage(const AddInDetailsMessage &)
 
 // FUNCTION: 0x007229D0
 AddInStatusMessage::AddInStatusMessage()
 {
 }
 
-// FUNCTION: 0x00722A30
-AddInStatusMessage::AddInStatusMessage(const AddInStatusMessage &other) : Messages::Message(other), name(other.name)
-{
-}
+// FUNCTION: 0x00722A30 AddInStatusMessage::AddInStatusMessage(const AddInStatusMessage &)
 
 // FUNCTION: 0x00722AA0
 GUI::GUIContentManager::~GUIContentManager()

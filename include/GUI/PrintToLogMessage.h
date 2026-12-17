@@ -13,7 +13,6 @@ class PrintToLogMessage : public GUIMessage
 {
   public:
     PrintToLogMessage(const ECBase::ECString &text, short level);
-    PrintToLogMessage(const PrintToLogMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

@@ -169,11 +169,7 @@ void SaveGameMessage::Read(Messages::DataStream *ar)
     ar->ReadString(&this->name);
 }
 
-// FUNCTION: 0x005D4250
-SaveGameMessage::SaveGameMessage(const SaveGameMessage &other)
-    : Messages::GameMessage(other), slot(other.slot), kind(other.kind), name(other.name)
-{
-}
+// FUNCTION: 0x005D4250 SaveGameMessage::SaveGameMessage(const SaveGameMessage &)
 
 // FUNCTION: 0x005D42C0
 void CClientExoApp::DestroyInstance()
@@ -220,11 +216,7 @@ void LoadExternalSaveMessage::InitType()
     }
 }
 
-// FUNCTION: 0x005D4480
-LoadExternalSaveMessage::LoadExternalSaveMessage(const LoadExternalSaveMessage &other)
-    : Messages::GameMessage(other), name(other.name)
-{
-}
+// FUNCTION: 0x005D4480 LoadExternalSaveMessage::LoadExternalSaveMessage(const LoadExternalSaveMessage &)
 
 // FUNCTION: 0x005D44F0
 bool CClientExoApp::InitializeGUISounds()
@@ -333,11 +325,7 @@ void GUIDialogResultMessage::InitType()
     StaticClassInfo();
 }
 
-// FUNCTION: 0x005D4930
-GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &other)
-    : Messages::Message(other), result(other.result), text(other.text)
-{
-}
+// FUNCTION: 0x005D4930 GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &)
 
 // FUNCTION: 0x005D4A00
 Messages::ClassInfo *LoadModuleSkipUnauthorizedMessage::GetType() const

@@ -105,10 +105,7 @@ PlayMovieMessage::PlayMovieMessage(const ECBase::ECString &text) : Messages::Mes
 
 // From
 // src/Messaging/0x0051B060_PlayMovieMessage_PlayMovieMessage_constPlayMovieMessage.cpp
-// FUNCTION: 0x0051B060
-PlayMovieMessage::PlayMovieMessage(const PlayMovieMessage &other) : Messages::Message(other), movieName(other.movieName)
-{
-}
+// FUNCTION: 0x0051B060 PlayMovieMessage::PlayMovieMessage(const PlayMovieMessage &)
 
 // FUNCTION: 0x0051B130
 StopMovieMessage::StopMovieMessage(const ECBase::ECString &source) : Messages::Message(), text(source)
@@ -117,10 +114,7 @@ StopMovieMessage::StopMovieMessage(const ECBase::ECString &source) : Messages::M
 
 // From
 // src/Messaging/0x0051B190_StopMovieMessage_StopMovieMessage_constStopMovieMessage.cpp
-// FUNCTION: 0x0051B190
-StopMovieMessage::StopMovieMessage(const StopMovieMessage &source) : Messages::Message(source), text(source.text)
-{
-}
+// FUNCTION: 0x0051B190 StopMovieMessage::StopMovieMessage(const StopMovieMessage &)
 
 // From
 // src/Messaging/0x0051B200_PushGUIScreenMessage_PushGUIScreenMessage_FromName.cpp
@@ -146,11 +140,7 @@ void PushGUIScreenMessage::InitType()
 
 // From
 // src/Messaging/0x0051B300_PushGUIScreenMessage_PushGUIScreenMessage_constPushGUIScreenMessage.cpp
-// FUNCTION: 0x0051B300
-PushGUIScreenMessage::PushGUIScreenMessage(const PushGUIScreenMessage &other)
-    : Messages::GameMessage(other), name(other.name)
-{
-}
+// FUNCTION: 0x0051B300 PushGUIScreenMessage::PushGUIScreenMessage(const PushGUIScreenMessage &)
 
 // FUNCTION: 0x0051B370
 ECBase::ECString CCModule::ForScript_GetName()

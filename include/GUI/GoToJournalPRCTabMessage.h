@@ -2,14 +2,16 @@
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class GoToJournalPRCTabMessage : public Messages::Message
 {
   public:
     GoToJournalPRCTabMessage();
-    GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &);
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

@@ -2,7 +2,10 @@
 #include "GUI/GUIMessage.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 namespace GUI
 {
@@ -10,7 +13,6 @@ class PrintToConsoleMessage : public GUIMessage
 {
   public:
     PrintToConsoleMessage(const ECBase::ECString &text, int kind, float seconds);
-    PrintToConsoleMessage(const PrintToConsoleMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

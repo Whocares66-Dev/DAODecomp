@@ -2,14 +2,16 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class RunScriptMessage : public GUIMessage
 {
   public:
     RunScriptMessage();
-    RunScriptMessage(const RunScriptMessage &other);
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

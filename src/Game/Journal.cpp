@@ -151,11 +151,7 @@ ECBase::ECString *SetActiveQuestMessage::GetName()
 
 // From
 // src/Messaging/0x006EAE70_SetActiveQuestMessage_SetActiveQuestMessage_constSetActiveQuestMessage.cpp
-// FUNCTION: 0x006EAE70
-SetActiveQuestMessage::SetActiveQuestMessage(const SetActiveQuestMessage &other)
-    : Messages::GameMessage(other), name(other.name)
-{
-}
+// FUNCTION: 0x006EAE70 SetActiveQuestMessage::SetActiveQuestMessage(const SetActiveQuestMessage &)
 
 // FUNCTION: 0x006EAEE0
 inline DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo());

@@ -11,7 +11,6 @@ class InvokeCallbackMessage : public Messages::GameMessage
 {
   public:
     InvokeCallbackMessage();
-    InvokeCallbackMessage(const InvokeCallbackMessage &other);
     InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
                           const ECBase::ECString &argument);
     virtual Messages::ClassInfo *GetType() const;
