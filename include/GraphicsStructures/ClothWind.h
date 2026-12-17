@@ -4,6 +4,7 @@
 // sampler). 0xD0 bytes, 16-aligned (its Vector4f members); no virtuals.
 #include <stddef.h>
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include "GraphicsStructures/ClothWindChannel.h"
 
 namespace Graphics
@@ -40,33 +41,33 @@ class ClothWind
     void SetGustDurationRange(float minimum, float maximum);  // 0x00A55D20
     void SetWorldWindSamplePeriod(float seconds); // 0x00795A40 folded with CreaturePropertyAttribute::SetModifier
 
-    Math::Vector4f direction;               // +0x0
-    float channelResponse;                  // +0x10
-    float channelRateLimit;                 // +0x14
-    float strength;                         // +0x18
-    float gustStrengthMin;                  // +0x1C
-    float gustStrengthMax;                  // +0x20
-    float gustDurationMin;                  // +0x24
-    float gustDurationMax;                  // +0x28
-    float gustIntervalMin;                  // +0x2C
-    float gustIntervalMax;                  // +0x30
-    float gustDirectionChange;              // +0x34
-    Math::Vector4f gustAxisRatio;           // +0x40
-    bool useWorldWindParameters;            // +0x50
-    bool useWorldWindDirection;             // +0x51
-    bool scaleStrengthByWorldWind;          // +0x52
-    float worldWindSamplePeriod;            // +0x54
-    float worldWindStrength;                // +0x58
-    float worldWindTimer;                   // +0x5C
-    float currentStrength;                  // +0x60
-    float gustStrength;                     // +0x64
-    float gustTimer;                        // +0x68
-    bool gusting;                           // +0x6C
-    Math::Vector4f gustDirectionOffset;     // +0x70
-    ClothWindChannel strengthChannel;       // +0x80
-    ClothWindChannel directionXChannel;     // +0x90
-    ClothWindChannel directionYChannel;     // +0xA0
-    ClothWindChannel directionZChannel;     // +0xB0
-    Graphics::IWindProxy *worldWindSampler; // +0xC0
+    Pathfinding::Vector4f direction;           // +0x0
+    float channelResponse;                     // +0x10
+    float channelRateLimit;                    // +0x14
+    float strength;                            // +0x18
+    float gustStrengthMin;                     // +0x1C
+    float gustStrengthMax;                     // +0x20
+    float gustDurationMin;                     // +0x24
+    float gustDurationMax;                     // +0x28
+    float gustIntervalMin;                     // +0x2C
+    float gustIntervalMax;                     // +0x30
+    float gustDirectionChange;                 // +0x34
+    Pathfinding::Vector4f gustAxisRatio;       // +0x40
+    bool useWorldWindParameters;               // +0x50
+    bool useWorldWindDirection;                // +0x51
+    bool scaleStrengthByWorldWind;             // +0x52
+    float worldWindSamplePeriod;               // +0x54
+    float worldWindStrength;                   // +0x58
+    float worldWindTimer;                      // +0x5C
+    float currentStrength;                     // +0x60
+    float gustStrength;                        // +0x64
+    float gustTimer;                           // +0x68
+    bool gusting;                              // +0x6C
+    Pathfinding::Vector4f gustDirectionOffset; // +0x70
+    ClothWindChannel strengthChannel;          // +0x80
+    ClothWindChannel directionXChannel;        // +0x90
+    ClothWindChannel directionYChannel;        // +0xA0
+    ClothWindChannel directionZChannel;        // +0xB0
+    Graphics::IWindProxy *worldWindSampler;    // +0xC0
 };
 } // namespace GraphicsStructures

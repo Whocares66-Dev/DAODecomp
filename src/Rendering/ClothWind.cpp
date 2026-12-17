@@ -159,7 +159,7 @@ void GraphicsStructures::ClothWind::Reset()
     currentStrength = strength;
     gustStrength = 0.0f;
     gustTimer = 0.0f;
-    _mm_store_ps(&gustDirectionOffset.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
+    gustDirectionOffset = Math::Vector4f(0.0f, 0.0f, 0.0f);
     worldWindTimer = 0.0f;
     strengthChannel.Reset(currentStrength);
     directionXChannel.Reset(direction.x);
@@ -170,14 +170,14 @@ void GraphicsStructures::ClothWind::Reset()
 // FUNCTION: 0x00586570
 void GraphicsStructures::ClothWind::SetDirection(const Math::Vector4f *direction)
 {
-    this->direction.v = direction->v;
+    this->direction = *direction;
 }
 
 // FUNCTION: 0x00586590
 void GraphicsStructures::ClothWind::SetGustDirectionChange(float change, const Math::Vector4f *axisRatio)
 {
     gustDirectionChange = change;
-    gustAxisRatio.v = axisRatio->v;
+    gustAxisRatio = *axisRatio;
 }
 
 // FUNCTION: 0x005865B0
@@ -227,7 +227,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(Math::Vector4f *position)
             gustIntervalMin = params->gustIntervalMin;
             gustIntervalMax = params->gustIntervalMax;
             gustDirectionChange = params->gustDirectionChange;
-            gustAxisRatio.v = params->gustAxisRatio.v;
+            gustAxisRatio = params->gustAxisRatio;
         }
         if (useWorldWindDirection)
         {
@@ -240,7 +240,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(Math::Vector4f *position)
             state->GetSmoothedOscillationValues(&wind.x);
             direction.v = _mm_add_ps(gustDirectionOffset.v, wind.v);
             Math::Vector4f out;
-            direction.v = Vector3::Normalized(&out, &direction)->v;
+            direction = *Vector3::Normalized(&out, &direction);
             directionXChannel.target = direction.x;
             directionYChannel.target = direction.y;
             directionZChannel.target = direction.z;
@@ -338,7 +338,7 @@ void GraphicsStructures::ClothWind::Update(float dt, Math::Vector4f *position)
                    SignedWindSample(seedY) * gustAxisRatio.y, SignedWindSample(seedZ) * gustAxisRatio.z);
 
             Math::Vector4f targetDirection;
-            _mm_store_ps(&gustDirectionOffset.x, Vector3::Normalized(&targetDirection, &gustDirectionOffset)->v);
+            gustDirectionOffset = *Vector3::Normalized(&targetDirection, &gustDirectionOffset);
             const float scale = gustDirectionChange;
             SetXYZ(targetDirection, scale, scale, scale);
             _mm_store_ps(&gustDirectionOffset.x, _mm_mul_ps(gustDirectionOffset.v, targetDirection.v));
