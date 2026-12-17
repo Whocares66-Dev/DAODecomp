@@ -1112,6 +1112,20 @@ Not explained:
   0x005C8650 (its unit in the exe) matches there, but MeleeRing.cpp without the inline body (it then calls the
   declaration) changes NearestUsableRing 0x007CC1A0 (278 bytes against 267) and ClaimNearest 0x007CC5B0 (284 against
   296).
+- Gff4/StructReader.h: the `noalias` on ReadDwordById, ReadFloatById, MakeListReader, GetListReaderById,
+  ReadFloatVector3ById, GetListPtrById and ReadVector4ById are each needed by their callers (e.g. without the one on
+  MakeListReader: AnimClip::GetGobRotation 0x00A38F70, CRoom::LoadRml 0x005D3750, RIMTree::ReadFromStruct 719 bytes
+  against 717; on ReadFloatById: PHYLoader::ReadPHYShape 0x00589DB0 1948 against 1382). Plain inline ReadStringPtr:
+  expanded (ConversationFile::EndPlotGuid 0x007EEF90 158 against 122); plain inline ReadDword: expanded
+  (ClipEventsEntry::GetEventTimeMs 0x00A38780 277 against 221).
+- Gff4/ReadList.h `__forceinline ReadListField` (both overloads): plain, the by-value one is called in
+  DependencyList::Load 0x005AC3D0 (410 bytes against 461), the out-parameter one in G2DA::FindColumn 0x004ED160 (186
+  against 234).
+- Math/Vector3Normalized.h: `__restrict` on Normalized's `out` is part of its mangled name (`PIA`) and of the body of
+  the out-of-line copy 0x00451A30 (6 bytes differ without it); plain inline NormalizeXYZ moves its callers (e.g.
+  SpeedTreeForest::GrowBoundsByInstance 0x00532120 979 bytes against 959).
+- Gff4/RootedFile.h `void *volatile image`: the qualifier is part of the mangled name (`RAX`), so the declaration
+  keeps it as long as RootedFile::Load's definition (File.cpp) does.
 - WorldMap.cpp `extern template __declspec(noalias) pair<list<ECString>::iterator, bool>::pair()` (the list cursor,
   0x005389F0): without `noalias` LoadMapResources 0x00701990 is 629 bytes against 631, without the line 632.
 
