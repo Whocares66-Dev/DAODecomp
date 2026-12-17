@@ -12,8 +12,9 @@ class CEzLcdPage : public CLCDManager
   public:
     // +0x70..+0x98: the constructor 0x00898220 stores the parent and the size
     // there and clears both button-state arrays.
-    CEzLcd *unk70;
-    int unk74, unk78;
+    CEzLcd *lcd;   // +0x70: OnLCDButtonDown / OnLCDButtonUp forward each button to it
+    int lcdWidth;  // +0x74: CEzLcd::AddNewPage 0x00897BC0 passes CEzLcd::lcdWidth
+    int lcdHeight; // +0x78: and CEzLcd::lcdHeight
     int buttonState[4];
     int previousButtonState[4];
     CEzLcdPage(CEzLcd *, int, int);
@@ -29,36 +30,31 @@ class CEzLcdPage : public CLCDManager
     int SetBitmap(int, HBITMAP);
     int SetOrigin(int, int, int);
 };
-struct Pair
-{
-    int a, b;
-};
 struct HBITMAP__;
 class CEzLcd
 {
   public:
     virtual void vfunction1(unsigned);
     virtual void vfunction2(unsigned);
-    int unk4, unk8;
+    // Initialize 0x00897C80 stores its last two arguments here; CKeyboardLCD::Initialize 0x006C97F0 passes
+    // 160 and 43, the lgLcdBitmap160x43x1 screen size.
+    int lcdWidth;  // +0x4
+    int lcdHeight; // +0x8
     wchar_t name[260];
     CLCDOutput lcdOutput;
     CEzLcdPage *page;
     std::vector<CEzLcdPage *> pages;
-    union {
-        int unk2F8;
-        int pageCount;
-    };
-    int unk2FC, unk300, unk304;
-    union {
-        struct
-        {
-            int unk308, unk30C, unk310, unk314;
-        };
-        int buttonState[4];
-    };
-    int unk318, unk31C, unk320, unk324;
-    Pair *unk328;
-    int unk32C, unk330, unk334, unk338;
+    int pageCount;
+    int currentPageIndex;       // +0x2FC: ShowPage 0x008978D0 stores its index
+    int initNeeded;             // +0x300: Initialize sets it, Update 0x00897960 connects while it is set and clears it
+    int initSucceeded;          // +0x304: the connect result (Update: result >= 0)
+    int buttonState[4];         // +0x308: vfunction1 / vfunction2 set and clear one per button bit (1, 2, 4, 8)
+    int previousButtonState[4]; // +0x318: Update copies buttonState here
+    lgLcdConfigureContext *configureContext; // +0x328: copied into the connect context's onConfigure
+    int isPersistent;                        // +0x32C: the connect context's isPersistent
+    int isAutostartable;                     // +0x330: the connect context's isAutostartable
+    int currentDeviceFamily;                 // +0x334: the family SelectDeviceFamily last opened
+    int wantedDeviceFamily;                  // +0x338: FUN_00897530's argument; Update retries it every 2 s
     CEzLcd();
     ~CEzLcd();
     int SetText(int, const wchar_t *);
@@ -73,7 +69,7 @@ class CEzLcd
     int FUN_00897530(int);
     void Update();
     int AddNewPage();
-    int Initialize(const wchar_t *, int, int, Pair *, int, int);
+    int Initialize(const wchar_t *, int, int, lgLcdConfigureContext *, int, int);
     // Additional operations called by CKeyboardLCD (0x008974F0, 0x00897600,
     // 0x008978D0).
     int SelectDeviceFamily(int);

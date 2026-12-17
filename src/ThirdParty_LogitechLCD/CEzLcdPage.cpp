@@ -112,9 +112,9 @@ CLCDBitmap *CLCDCollection::AddBitmap(int w, int h)
 // FUNCTION: 0x00898220
 CEzLcdPage::CEzLcdPage(CEzLcd *parent, int width, int height)
 {
-    unk70 = parent;
-    unk74 = width;
-    unk78 = height;
+    lcd = parent;
+    lcdWidth = width;
+    lcdHeight = height;
     for (int i = 0; i < 4; ++i)
     {
         buttonState[i] = 0;
@@ -235,7 +235,7 @@ void CEzLcdPage::OnLCDButtonDown(int button)
     default:
         break;
     }
-    unk70->vfunction1(button);
+    lcd->vfunction1(button);
 }
 
 void CEzLcdPage::OnLCDButtonUp(int button)
@@ -257,5 +257,5 @@ void CEzLcdPage::OnLCDButtonUp(int button)
     default:
         break;
     }
-    unk70->vfunction2(button);
+    lcd->vfunction2(button);
 }

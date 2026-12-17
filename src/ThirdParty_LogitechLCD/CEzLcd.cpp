@@ -25,28 +25,22 @@ inline void *operator new(unsigned int, CEzLcdPage *ptr)
 namespace
 {
 typedef CEzLcd StdLayoutClass0;
-typedef char StdOffset0_unk8[offsetof(StdLayoutClass0, unk8) == 0x8 ? 1 : -1];
+typedef char StdOffset0_lcdHeight[offsetof(StdLayoutClass0, lcdHeight) == 0x8 ? 1 : -1];
 typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0xC ? 1 : -1];
 typedef char StdOffset0_lcdOutput[offsetof(StdLayoutClass0, lcdOutput) == 0x214 ? 1 : -1];
 typedef char StdOffset0_page[offsetof(StdLayoutClass0, page) == 0x2E4 ? 1 : -1];
 typedef char StdOffset0_pages[offsetof(StdLayoutClass0, pages) == 0x2E8 ? 1 : -1];
-typedef char StdOffset0_unk2F8[offsetof(StdLayoutClass0, unk2F8) == 0x2F8 ? 1 : -1];
-typedef char StdOffset0_unk2FC[offsetof(StdLayoutClass0, unk2FC) == 0x2FC ? 1 : -1];
-typedef char StdOffset0_unk300[offsetof(StdLayoutClass0, unk300) == 0x300 ? 1 : -1];
-typedef char StdOffset0_unk304[offsetof(StdLayoutClass0, unk304) == 0x304 ? 1 : -1];
-typedef char StdOffset0_unk308[offsetof(StdLayoutClass0, unk308) == 0x308 ? 1 : -1];
-typedef char StdOffset0_unk30C[offsetof(StdLayoutClass0, unk30C) == 0x30C ? 1 : -1];
-typedef char StdOffset0_unk310[offsetof(StdLayoutClass0, unk310) == 0x310 ? 1 : -1];
-typedef char StdOffset0_unk314[offsetof(StdLayoutClass0, unk314) == 0x314 ? 1 : -1];
-typedef char StdOffset0_unk318[offsetof(StdLayoutClass0, unk318) == 0x318 ? 1 : -1];
-typedef char StdOffset0_unk31C[offsetof(StdLayoutClass0, unk31C) == 0x31C ? 1 : -1];
-typedef char StdOffset0_unk320[offsetof(StdLayoutClass0, unk320) == 0x320 ? 1 : -1];
-typedef char StdOffset0_unk324[offsetof(StdLayoutClass0, unk324) == 0x324 ? 1 : -1];
-typedef char StdOffset0_unk328[offsetof(StdLayoutClass0, unk328) == 0x328 ? 1 : -1];
-typedef char StdOffset0_unk32C[offsetof(StdLayoutClass0, unk32C) == 0x32C ? 1 : -1];
-typedef char StdOffset0_unk330[offsetof(StdLayoutClass0, unk330) == 0x330 ? 1 : -1];
-typedef char StdOffset0_unk334[offsetof(StdLayoutClass0, unk334) == 0x334 ? 1 : -1];
-typedef char StdOffset0_unk338[offsetof(StdLayoutClass0, unk338) == 0x338 ? 1 : -1];
+typedef char StdOffset0_pageCount[offsetof(StdLayoutClass0, pageCount) == 0x2F8 ? 1 : -1];
+typedef char StdOffset0_currentPageIndex[offsetof(StdLayoutClass0, currentPageIndex) == 0x2FC ? 1 : -1];
+typedef char StdOffset0_initNeeded[offsetof(StdLayoutClass0, initNeeded) == 0x300 ? 1 : -1];
+typedef char StdOffset0_initSucceeded[offsetof(StdLayoutClass0, initSucceeded) == 0x304 ? 1 : -1];
+typedef char StdOffset0_buttonState[offsetof(StdLayoutClass0, buttonState) == 0x308 ? 1 : -1];
+typedef char StdOffset0_previousButtonState[offsetof(StdLayoutClass0, previousButtonState) == 0x318 ? 1 : -1];
+typedef char StdOffset0_configureContext[offsetof(StdLayoutClass0, configureContext) == 0x328 ? 1 : -1];
+typedef char StdOffset0_isPersistent[offsetof(StdLayoutClass0, isPersistent) == 0x32C ? 1 : -1];
+typedef char StdOffset0_isAutostartable[offsetof(StdLayoutClass0, isAutostartable) == 0x330 ? 1 : -1];
+typedef char StdOffset0_currentDeviceFamily[offsetof(StdLayoutClass0, currentDeviceFamily) == 0x334 ? 1 : -1];
+typedef char StdOffset0_wantedDeviceFamily[offsetof(StdLayoutClass0, wantedDeviceFamily) == 0x338 ? 1 : -1];
 } // namespace
 
 // FUNCTION: 0x00897440
@@ -109,12 +103,12 @@ int CEzLcd::SelectDeviceFamily(int arg)
 // FUNCTION: 0x00897530
 int CEzLcd::FUN_00897530(int mode)
 {
-    unk338 = mode;
+    wantedDeviceFamily = mode;
     if (lcdOutput.IsDeviceFamilySupported(mode, 0))
     {
-        if (unk334 != mode && !SelectDeviceFamily(mode))
+        if (currentDeviceFamily != mode && !SelectDeviceFamily(mode))
         {
-            unk334 = mode;
+            currentDeviceFamily = mode;
             return 0;
         }
     }
@@ -122,28 +116,28 @@ int CEzLcd::FUN_00897530(int mode)
     {
         if (lcdOutput.IsDeviceFamilySupported(8, 0))
         {
-            if (unk334 != 8 && !SelectDeviceFamily(8))
-                unk334 = 8;
+            if (currentDeviceFamily != 8 && !SelectDeviceFamily(8))
+                currentDeviceFamily = 8;
         }
         else if (lcdOutput.IsDeviceFamilySupported(4, 0))
         {
-            if (unk334 != 4 && !SelectDeviceFamily(4))
-                unk334 = 4;
+            if (currentDeviceFamily != 4 && !SelectDeviceFamily(4))
+                currentDeviceFamily = 4;
         }
         else if (lcdOutput.IsDeviceFamilySupported(1, 0))
         {
-            if (unk334 != 1 && !SelectDeviceFamily(1))
-                unk334 = 1;
+            if (currentDeviceFamily != 1 && !SelectDeviceFamily(1))
+                currentDeviceFamily = 1;
         }
         else if (lcdOutput.IsDeviceFamilySupported(2, 0))
         {
-            if (unk334 != 2 && !SelectDeviceFamily(2))
-                unk334 = 2;
+            if (currentDeviceFamily != 2 && !SelectDeviceFamily(2))
+                currentDeviceFamily = 2;
         }
         else if (lcdOutput.IsDeviceFamilySupported(0x80000000, 0))
         {
-            if (unk334 != 0x80000000 && !SelectDeviceFamily(0x80000000))
-                unk334 = 0x80000000;
+            if (currentDeviceFamily != 0x80000000 && !SelectDeviceFamily(0x80000000))
+                currentDeviceFamily = 0x80000000;
         }
     }
     return 0x80004005;
@@ -155,16 +149,16 @@ void CEzLcd::vfunction1(unsigned int param)
     switch (param)
     {
     case 1:
-        unk308 = 1;
+        buttonState[0] = 1;
         return;
     case 2:
-        unk30C = 1;
+        buttonState[1] = 1;
         return;
     case 4:
-        unk310 = 1;
+        buttonState[2] = 1;
         return;
     case 8:
-        unk314 = 1;
+        buttonState[3] = 1;
         return;
     }
 }
@@ -175,16 +169,16 @@ void CEzLcd::vfunction2(unsigned value)
     switch (value)
     {
     case 1:
-        unk308 = 0;
+        buttonState[0] = 0;
         break;
     case 2:
-        unk30C = 0;
+        buttonState[1] = 0;
         break;
     case 4:
-        unk310 = 0;
+        buttonState[2] = 0;
         break;
     case 8:
-        unk314 = 0;
+        buttonState[3] = 0;
         break;
     }
 }
@@ -232,7 +226,7 @@ CEzLcd::~CEzLcd()
 // FUNCTION: 0x00897860
 int CEzLcd::ModifyControlsOnPage(int index)
 {
-    if (index >= unk2F8)
+    if (index >= pageCount)
         return 0;
     page = *(pages.begin() + index);
     return 1;
@@ -242,56 +236,57 @@ int CEzLcd::ModifyControlsOnPage(int index)
 // FUNCTION: 0x008978D0
 int CEzLcd::ShowPage(int index)
 {
-    if (index >= unk2F8)
+    if (index >= pageCount)
         return 0;
     page = *(pages.begin() + index);
     lcdOutput.UnlockScreen();
     lcdOutput.LockScreen(page);
-    unk2FC = index;
+    currentPageIndex = index;
     return 1;
 }
 
 // FUNCTION: 0x00897960
 void CEzLcd::Update()
 {
-    if (unk300)
+    if (initNeeded)
     {
         for (std::vector<CEzLcdPage *>::iterator it = pages.begin(); it != pages.end(); ++it)
             lcdOutput.AddScreen(*it);
         lcdOutput.UnlockScreen();
         lcdOutput.LockScreen(page);
-        int a, b;
-        if (unk328)
+        lgLcdOnConfigureCB configCallback;
+        void *configContext;
+        if (configureContext)
         {
-            a = unk328->a;
-            b = unk328->b;
+            configCallback = configureContext->configCallback;
+            configContext = configureContext->configContext;
         }
         else
         {
-            a = 0;
-            b = 0;
+            configCallback = 0;
+            configContext = 0;
         }
         lgLcdConnectContextW args;
         args.appFriendlyName = name;
-        args.isPersistent = unk32C;
-        args.isAutostartable = unk330;
-        args.onConfigure.configCallback = (lgLcdOnConfigureCB)a;
-        args.onConfigure.configContext = (void *)b;
+        args.isPersistent = isPersistent;
+        args.isAutostartable = isAutostartable;
+        args.onConfigure.configCallback = configCallback;
+        args.onConfigure.configContext = configContext;
         int result = lcdOutput.Initialize(&args, 0);
-        unk300 = 0;
-        unk304 = result >= 0;
+        initNeeded = 0;
+        initSucceeded = result >= 0;
     }
-    if (unk304)
+    if (initSucceeded)
     {
         for (int i = 0; i < 4; ++i)
-            (&unk318)[i] = (&unk308)[i];
-        if (unk338 != (int)0x80000000)
+            previousButtonState[i] = buttonState[i];
+        if (wantedDeviceFamily != (int)0x80000000)
         {
             static DWORD last = TimerInit();
             DWORD now = GetTickCount();
             if (now - last > 2000)
             {
-                FUN_00897530(unk338);
+                FUN_00897530(wantedDeviceFamily);
                 last = now;
             }
         }
@@ -309,40 +304,41 @@ CEzLcd::CEzLcd()
 // FUNCTION: 0x00897BC0
 int CEzLcd::AddNewPage()
 {
-    CEzLcdPage *p = new CEzLcdPage(this, unk4, unk8);
+    CEzLcdPage *p = new CEzLcdPage(this, lcdWidth, lcdHeight);
     CEzLcdPage *entry = p;
     p->Initialize();
     p->SetExpiration(-1);
     pages.push_back(entry);
     int n = pages.size();
-    unk2F8 = n;
+    pageCount = n;
     return n;
 }
 
 // FUNCTION: 0x00897C80
-int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *p4, int p5, int p6)
+int CEzLcd::Initialize(const wchar_t *nameIn, int autostartable, int persistent, lgLcdConfigureContext *configure,
+                       int width, int height)
 {
-    if (unk2F8 != 0)
+    if (pageCount != 0)
         return 0x80004005;
 
-    unk4 = p5;
-    unk8 = p6;
+    lcdWidth = width;
+    lcdHeight = height;
     wcscpy_s(name, 260, nameIn);
 
-    unk300 = 1;
-    unk304 = 0;
-    unk334 = 0x80000000;
-    unk338 = 0x80000000;
+    initNeeded = 1;
+    initSucceeded = 0;
+    currentDeviceFamily = 0x80000000;
+    wantedDeviceFamily = 0x80000000;
     for (int i = 0; i < 4; ++i)
     {
         buttonState[i] = 0;
-        (&unk318)[i] = 0;
+        previousButtonState[i] = 0;
     }
-    unk328 = p4;
-    unk32C = p3;
-    unk330 = p2;
+    configureContext = configure;
+    isPersistent = persistent;
+    isAutostartable = autostartable;
     page = 0;
-    unk2FC = 0;
+    currentPageIndex = 0;
 
     AddNewPage();
     ModifyControlsOnPage(0);
@@ -350,33 +346,34 @@ int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *p4, int p5, 
     lcdOutput.LockScreen(page);
 
     lgLcdConnectContextExW s;
-    int c, d;
-    if (unk328)
+    lgLcdOnConfigureCB configCallback;
+    void *configContext;
+    if (configureContext)
     {
-        c = unk328->a;
-        d = unk328->b;
+        configCallback = configureContext->configCallback;
+        configContext = configureContext->configContext;
     }
     else
     {
-        c = 0;
-        d = 0;
+        configCallback = 0;
+        configContext = 0;
     }
     s.appFriendlyName = name;
-    s.isPersistent = unk32C;
-    s.isAutostartable = unk330;
-    s.onConfigure.configCallback = (lgLcdOnConfigureCB)c;
-    s.onConfigure.configContext = (void *)d;
+    s.isPersistent = isPersistent;
+    s.isAutostartable = isAutostartable;
+    s.onConfigure.configCallback = configCallback;
+    s.onConfigure.configContext = configContext;
     s.dwAppletCapabilitiesSupported = 0;
     s.dwReserved1 = 0;
     s.onNotify.notificationCallback = 0;
     s.onNotify.notifyContext = 0;
     if (lcdOutput.Initialize(&s, 0) < 0)
     {
-        unk304 = 0;
+        initSucceeded = 0;
         return 0x80004005;
     }
-    unk300 = 0;
-    unk304 = 1;
+    initNeeded = 0;
+    initSucceeded = 1;
     return 0;
 }
 
