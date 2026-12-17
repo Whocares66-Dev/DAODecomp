@@ -30,7 +30,6 @@ struct SoundOptions
     bool soundOff;
     bool voiceOff;
     bool musicOff;
-    unsigned char unk03;
     float soundSlider;
     float voiceSlider;
     float musicSlider;
