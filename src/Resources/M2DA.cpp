@@ -138,7 +138,11 @@ float ReadFloat(const char *base, int fieldOffset)
     return *static_cast<const float *>(field);
 }
 
-// FUNCTION: 0x004EBD40 Gff4::ReadByte
+// FUNCTION: 0x004EBD40
+unsigned char ReadByte(const char *base, int fieldOffset)
+{
+    return base[fieldOffset];
+}
 
 } // namespace Gff4
 

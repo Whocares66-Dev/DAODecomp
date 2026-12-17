@@ -2,11 +2,6 @@
 
 #include "Gff4/StructReader.h"
 
-inline __declspec(noinline) unsigned char Gff4::ReadByte(const char *base, int fieldOffset)
-{
-    return base[fieldOffset];
-}
-
 template <class T> T Gff4::StructReader::ReadByte(Field *field, T *defaultValue) const
 {
     if (field)
