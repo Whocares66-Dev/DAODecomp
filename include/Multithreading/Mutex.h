@@ -15,6 +15,5 @@ class Mutex
     CRITICAL_SECTION criticalSection; // +0x0
     unsigned int lockCount;           // +0x18
     unsigned char recursive;          // +0x1C
-    char pad_001D[0x3];               // +0x1D to the end, unproven
 };
 } // namespace Multithreading
