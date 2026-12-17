@@ -19103,16 +19103,16 @@ CameraControllerBase	0x18	4	int	lookLatchSum	1	1	src/Camera/0x007EE9B0_CameraCon
 CameraControllerBase	0x1C	4	float	closeRadius	1	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x20	4	float	closePitch	1	0	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x24	1	unsigned char	field24	1	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
-CameraControllerBase	0x24	2	short	unk24	1	0	src/Camera/0x007EDBD0_CameraControllerBase_ApplyZoomDelta.cpp	own
-CameraControllerBase	0x24	1	unsigned char	unk24	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
+CameraControllerBase	0x24	2	short	field24	1	0	src/Camera/0x007EDBD0_CameraControllerBase_ApplyZoomDelta.cpp	own
+CameraControllerBase	0x24	1	unsigned char	field24	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
 CameraControllerBase	0x25	1	unsigned char	resetPending	2	2	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
 CameraControllerBase	0x25	3	bool	resetPending	1	1	src/GameModes/0x006C5950_GameModeLoading_Enter.cpp	used
 CameraControllerBase	0x25	3	unsigned char	resetPending	1	1	src/GameModes/0x006C60F0_GameModeLoading_BeginFade.cpp	used
 CameraControllerBase	0x26	1	unsigned char	blocked	4	3	src/Camera/0x007EDBD0_CameraControllerBase_ApplyZoomDelta.cpp	own
 CameraControllerBase	0x26	1	unsigned char	blocked	1	1	src/Camera/0x0076FAA0_CameraControllerExplore_OnZoomChanged.cpp	base-of-matched
 CameraControllerBase	0x28	4	float	field_0x28	1	1	src/Camera/0x007EE680_CameraControllerBase_OnZoomChanged.cpp	own
-CameraControllerBase	0x28	4	float	field28	1	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
-CameraControllerBase	0x28	4	float	unk28	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
+CameraControllerBase	0x28	4	float	field_0x28	1	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
+CameraControllerBase	0x28	4	float	field_0x28	1	0	src/Camera/0x007EEB70_CameraControllerBase_Update.cpp	own
 CameraControllerBase	0x2C	4	float	targetHeight	4	3	src/Camera/0x007EDC40_CameraControllerBase_GetPivotOffset.cpp	own
 CameraControllerBase	0x2C	4	float	targetHeight	1	1	src/Camera/0x0076FB60_CameraControllerExplore_StepFocusEase.cpp	base-of-matched
 CameraControllerBase	0x30	4	float	field30	2	1	src/Camera/0x007EE9B0_CameraControllerBase_CameraControllerBase.cpp	own
@@ -21804,10 +21804,10 @@ CutscenePlayer	0x24	4	?	savedShadowRangeSq	1	0	src/Conversation/0x007E3D30_Cutsc
 CutscenePlayer	0x28	4	bool	lightOcclusion	2	2	src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp	own
 CutscenePlayer	0x28	4	?	lightOcclusion	1	1	src/Conversation/0x007E3D30_CutscenePlayer_Update.cpp	own
 CutscenePlayer	0x28	4	bool	lightOcclusion	1	0	src/Conversation/0x007CF450_EC_Cutscene_Actor_SetModelPlace.cpp	used
-CutscenePlayer	0x28	4	?	unk28	1	0	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	own
+CutscenePlayer	0x28	4	?	lightOcclusion	1	0	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	own
 CutscenePlayer	0x2C	28	?	name	1	1	src/Conversation/0x007CF840_EC_Cutscene_Actor_ActionSpeakLine_Update.cpp	used
-CutscenePlayer	0x2C	28	?	unk2C	2	1	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	own
-CutscenePlayer	0x2C	28	std::wstring	unk2C	1	1	src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp	own
+CutscenePlayer	0x2C	28	?	name	2	1	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	own
+CutscenePlayer	0x2C	28	std::wstring	name	1	1	src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp	own
 CutscenePlayer	0x48	28	std::wstring	stageResRef	1	1	src/Conversation/0x007D2AA0_CutscenePlayer_SetStageByTag.cpp	own
 CutscenePlayer	0x48	40	std::wstring unk2C,	stageResRef	1	1	src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp	own
 CutscenePlayer	0x48	40	std::wstring	stageResRef	1	1	src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp	own
@@ -21827,9 +21827,9 @@ CutscenePlayer	0x94	4	int	state	7	7	src/Conversation/0x007CD0D0_CutscenePlayer_S
 CutscenePlayer	0x94	4	?	state	4	2	src/Conversation/0x007D0360_CutscenePlayer_FindActorJumpedToPlaceAt.cpp	own
 CutscenePlayer	0x94	4	int	state	1	1	src/Camera/0x006C2320_CameraRig_GetCutsceneCameraView.cpp	used
 CutscenePlayer	0x94	4	?	unk94	2	1	src/GameModes/0x006C8EF0_GameModeLoading_AreaLoadSteps.cpp	used
-CutscenePlayer	0x98	1	?	unk98	3	3	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	own
-CutscenePlayer	0x98	1	unsigned char	unk98	1	1	src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp	own
-CutscenePlayer	0x98	1	?	unk98	1	1	src/Conversation/0x007E36B0_EC_Cutscene_Actor_Bind.cpp	used
+CutscenePlayer	0x98	1	?	ownsScene	3	3	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	own
+CutscenePlayer	0x98	1	unsigned char	ownsScene	1	1	src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp	own
+CutscenePlayer	0x98	1	?	ownsScene	1	1	src/Conversation/0x007E36B0_EC_Cutscene_Actor_Bind.cpp	used
 CutscenePlayer	0x99	1	unsigned char	flags	3	3	src/Conversation/0x007CD0D0_CutscenePlayer_Start.cpp	own
 CutscenePlayer	0x99	1	unsigned char	unk99	1	1	src/Conversation/0x007CD010_CutscenePlayer_SetBlockingLoad.cpp	own
 CutscenePlayer	0x99	7	unsigned char unk98,	flags	1	1	src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp	own
