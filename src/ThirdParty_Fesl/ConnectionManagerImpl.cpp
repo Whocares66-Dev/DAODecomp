@@ -113,25 +113,25 @@ void ConnectionStateHandler::vf54()
 // FUNCTION: 0x004311F0
 LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
 {
-    const char *src = other.text04;
-    char *dst = text04;
+    const char *src = other.nuid;
+    char *dst = nuid;
     if (src == 0)
         *dst = 0;
     else
         strncpy(dst, src, 0x80);
-    src = other.text84;
-    dst = text84;
+    src = other.password;
+    dst = password;
     if (src == 0)
         *dst = 0;
     else
         strncpy(dst, src, 0x20);
-    src = other.textA4;
-    dst = textA4;
+    src = other.encryptedInfo;
+    dst = encryptedInfo;
     if (src == 0)
         *dst = 0;
     else
         strncpy(dst, src, 0x400);
-    encrypted = other.encrypted;
+    returnEncryptedInfo = other.returnEncryptedInfo;
     return *this;
 }
 
@@ -389,7 +389,7 @@ char *ConnectionManagerImpl::vf26()
 {
     if (dispatcher != 0)
     {
-        return dispatcher->text84;
+        return dispatcher->personaLkey;
     }
     return 0;
 }
@@ -475,7 +475,7 @@ static inline UserManagerImpl *GetUserManager(ServiceHubImpl *hub)
 // FUNCTION: 0x00431A30
 void Fesl::ConnectionStateMachine::SetAccountSession(const char *text, const char *name, __int64 id)
 {
-    char *dst = text84;
+    char *dst = personaLkey;
     if (!text)
         *dst = 0;
     else
@@ -756,10 +756,10 @@ void __cdecl Fesl::FUN_00431FA0(MemberCallback *volatile callback, int status, i
 Fesl::LoginCredentials::LoginCredentials(const char *a, const char *b, const char *c, char flag)
 {
     type = 2;
-    CopyTextIfSet(a ? text04 : text04, a, sizeof(text04));
-    CopyTextIfSet(b ? text84 : text84, b, sizeof(text84));
-    CopyTextIfSet(c ? textA4 : textA4, c, sizeof(textA4));
-    encrypted = flag;
+    CopyTextIfSet(a ? nuid : nuid, a, sizeof(nuid));
+    CopyTextIfSet(b ? password : password, b, sizeof(password));
+    CopyTextIfSet(c ? encryptedInfo : encryptedInfo, c, sizeof(encryptedInfo));
+    returnEncryptedInfo = flag;
 }
 
 // FUNCTION: 0x00432150
@@ -1267,7 +1267,7 @@ namespace Fesl
 void ConnectionState12::vf4C()
 {
     ConnectionStateMachine *owner = GetConnectionStateMachine();
-    TextList *personas = owner->session->list08;
+    TextList *personas = owner->session->personas;
     owner->GetListeners()->Notify1(&ConnectionListener::OnPersonaListReceived, personas);
 }
 
@@ -1278,7 +1278,7 @@ void ConnectionState12::vf4C()
 void ConnectionState13::vf4C()
 {
     ConnectionStateMachine *owner = GetConnectionStateMachine();
-    TextList *list = owner->session->list04;
+    TextList *list = owner->session->names;
     (owner->GetListeners())->Notify2(&ConnectionListener::OnPersonaNameSuggested, list, record);
 }
 
@@ -1693,15 +1693,15 @@ void Fesl::ConnectionSession::Reset()
 {
     *account = Fesl::AccountInfo();
     countries->Clear();
-    list04->Clear();
-    list08->Clear();
+    names->Clear();
+    personas->Clear();
     if (termsOfService != 0)
     {
         Fesl::Allocator::GetInstance()->vf08_Free(termsOfService, 0);
         termsOfService = 0;
     }
-    text46C[0] = 0;
-    name86C[0] = 0;
+    encryptedLoginInfo[0] = 0;
+    personaName[0] = 0;
 }
 
 namespace Fesl
@@ -1746,7 +1746,7 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
         }
         ConnectionState18::Activation event;
         event.errorCode = error;
-        text84First = 0;
+        personaLkeyFirst = 0;
         event.type = 0;
         event.operation = severity;
         event.action = 0;
@@ -1803,7 +1803,7 @@ void ConnectionState12::OnDeactivate(unsigned nextKey)
         Allocator::GetInstance()->vf08_Free(record, 0);
         record = 0;
     }
-    GetConnectionStateMachine()->session->list08->Clear();
+    GetConnectionStateMachine()->session->personas->Clear();
 }
 
 // FUNCTION: 0x00433D90
@@ -1815,7 +1815,7 @@ void ConnectionState13::OnDeactivate(unsigned nextKey)
         Allocator::GetInstance()->vf08_Free(record, 0);
         record = 0;
     }
-    GetConnectionStateMachine()->session->list04->Clear();
+    GetConnectionStateMachine()->session->names->Clear();
 }
 
 } // namespace Fesl
@@ -1996,7 +1996,8 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     {
         LoginReply msg(input);
         const char *encryptedLoginInfo = msg.encryptedLoginInfo;
-        CopyText(GetConnectionStateMachine()->session->text46C, encryptedLoginInfo, sizeof(msg.encryptedLoginInfo));
+        CopyText(GetConnectionStateMachine()->session->encryptedLoginInfo, encryptedLoginInfo,
+                 sizeof(msg.encryptedLoginInfo));
         UserManagerImpl *users = GetUserManager(GetServiceHub());
         users->SetCurrentUser(msg.nuid, msg.userId);
         const char *loginKey = msg.lkey;
@@ -2021,7 +2022,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     }
     if (input->GetStatus() == 120)
     {
-        LoginActivation out(data.text04, data.text84, data.textA4, data.encrypted);
+        LoginActivation out(data.nuid, data.password, data.encryptedInfo, data.returnEncryptedInfo);
         dispatcher->EnterState(8, &out);
         return;
     }
@@ -2071,7 +2072,7 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
     }
     else
     {
-        LoginCredentials login(data.text04, data.text84, data.textA4, data.encrypted);
+        LoginCredentials login(data.nuid, data.password, data.encryptedInfo, data.returnEncryptedInfo);
         dispatcher->EnterState(7, &login);
     }
 }
@@ -2217,7 +2218,7 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
     {
         PersonaLoginReply reply(response);
         char *src = name;
-        char *dst = GetConnectionStateMachine()->session->name86C;
+        char *dst = GetConnectionStateMachine()->session->personaName;
         if (!src)
             *dst = 0;
         else
@@ -2323,11 +2324,11 @@ void Fesl::ConnectionState15::vf0C()
         return;
     GetConnectionStateMachine()->connectionState = 5;
     dispatcher->EnterState(17, 0);
-    char *src = GetConnectionStateMachine()->session->text46C;
+    char *src = GetConnectionStateMachine()->session->encryptedLoginInfo;
     if (*src)
     {
         SessionNames e;
-        char *name = GetConnectionStateMachine()->session->name86C;
+        char *name = GetConnectionStateMachine()->session->personaName;
         strncpy(e.text, src, sizeof(e.text));
         if (name)
             strncpy(e.shortText, name, sizeof(e.shortText));
@@ -2414,11 +2415,11 @@ void DefaultConnectionManager::FUN_00434FD0()
 Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
 {
     countries = new CountryTable;
-    list04 = new TextList;
-    list08 = new TextList;
+    names = new TextList;
+    personas = new TextList;
     account = new AccountInfo;
-    text46C[0] = 0;
-    name86C[0] = 0;
+    encryptedLoginInfo[0] = 0;
+    personaName[0] = 0;
     termsOfService = 0;
 }
 
@@ -2427,8 +2428,8 @@ inline Fesl::ConnectionSession::~ConnectionSession()
     Reset();
     delete account;
     delete countries;
-    delete list04;
-    delete list08;
+    delete names;
+    delete personas;
 }
 
 // FUNCTION: 0x00435150 Fesl::TextList::`scalar deleting destructor'
@@ -2438,7 +2439,7 @@ Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, u
     : overrideListeners(0), connectionState(0), networkState(0), hub(hubArg), pendingOps(0), closing(0),
       transportConnected(0), authBypassed(0), flags12C(flags), connectionMode(0), keepNetworkUp(0)
 {
-    text84First = 0;
+    personaLkeyFirst = 0;
     session = new ConnectionSession;
     sessionText[0] = 0;
     tosVersion[0] = 0;
@@ -2502,11 +2503,11 @@ void Fesl::ConnectionState8::vf3C(const char *value)
     if (value)
     {
         TxnPacket request;
-        if (data.textA4[0])
-            GetAccountService(GetConnectionStateMachine())->NuEntitleGame(&request, 0, 0, data.textA4, value, 0);
+        if (data.encryptedInfo[0])
+            GetAccountService(GetConnectionStateMachine())->NuEntitleGame(&request, 0, 0, data.encryptedInfo, value, 0);
         else
             GetAccountService(GetConnectionStateMachine())
-                ->NuEntitleGame(&request, data.text04, data.text84, 0, value, 0);
+                ->NuEntitleGame(&request, data.nuid, data.password, 0, value, 0);
         void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::FUN_00434480;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
@@ -2768,7 +2769,7 @@ void ConnectionState7::OnActivate(const void *value)
         return;
     }
     const LoginCredentials *login = GetActivation<LoginCredentials, 2>(value);
-    NuLogin(login->text04, login->text84, login->textA4, login->encrypted,
+    NuLogin(login->nuid, login->password, login->encryptedInfo, login->returnEncryptedInfo,
             machine->tosVersion[0] ? machine->tosVersion : 0);
 }
 
@@ -2963,7 +2964,7 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
 {
     PersonaListReader tags;
     tags.Init(input);
-    TextList *list = GetConnectionStateMachine()->session->list08;
+    TextList *list = GetConnectionStateMachine()->session->personas;
     unsigned error = input->GetStatus();
     if (error)
     {
@@ -2996,7 +2997,7 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
     {
         NameListReader context;
         context.Init(input);
-        TextList *owner = GetConnectionStateMachine()->session->list04;
+        TextList *owner = GetConnectionStateMachine()->session->names;
         owner->Reserve(4);
         char buffer[256];
         while (context.ReadNext(buffer, 256))

@@ -54,8 +54,9 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     ConnectionSession *session; // +0x7C, 0x930 bytes built by 0x00435070
     ::ServiceHubImpl *hub;      // +0x80, the first constructor argument (g_feslServiceHub from 0x004310B0)
     union {
-        char text84First;  // +0x84, cleared by 0x00433B10
-        char text84[0x80]; // +0x84, filled by 0x00431A30
+        char personaLkeyFirst;  // +0x84, cleared by 0x00433B10
+        char personaLkey[0x80]; // +0x84: SetAccountSession 0x00431A30 copies the NuLoginPersona reply's "lkey"
+                                // (0x00434950)
     };
     char tosVersion[0x20];   // +0x104, cleared by the constructor 0x00435190
     int pendingOps;          // +0x124

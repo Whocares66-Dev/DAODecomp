@@ -30,14 +30,15 @@ class ConnectionSession
     }
 
     CountryTable *countries;  // +0x000 (vftable 0x00AE5394)
-    TextList *list04;         // +0x004, 8-byte string list (vftable 0x00AE5494)
-    TextList *list08;         // +0x008, 8-byte string list (vftable 0x00AE5494)
+    TextList *names;          // +0x004 (vftable 0x00AE5494): the NuSuggestPersonas reply's "names.%d" (0x004365F0)
+    TextList *personas;       // +0x008 (vftable 0x00AE5494): the NuGetPersonas reply's "personas.%d" (0x00436410)
     AccountInfo *account;     // +0x00C
     SessionSettings settings; // +0x010 (ConnectionManagerImpl::FUN_00431850 returns its address)
-    char text46C[0x400];      // +0x46C, the login text handler 15 passes to the listeners (0x00434B90)
-    char name86C[0x40];       // +0x86C, the name handler 12 stores on login (0x00434950)
-    char customText[0x80];    // +0x8AC
-    char *termsOfService;     // +0x92C, the terms text handler 10 reads (0x00434530), see FUN_004326A0
+    char encryptedLoginInfo[0x400]; // +0x46C: the NuLogin reply's "encryptedLoginInfo" (0x004341F0); handler 15
+                                    // passes it to the listeners (0x00434B90)
+    char personaName[0x40]; // +0x86C: the "name" handler 12 sent with NuLoginPersona, kept on success (0x00434950)
+    char customText[0x80];  // +0x8AC
+    char *termsOfService;   // +0x92C, the terms text handler 10 reads (0x00434530), see FUN_004326A0
 };
 
 } // namespace Fesl
