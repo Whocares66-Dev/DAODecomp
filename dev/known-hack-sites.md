@@ -62,6 +62,29 @@ Names:
 Engine list members: ClientAIMaster.cpp (`list<unsigned int>::push_back` 0x00698C30, `list<CAIEvent *>` pair,
 `push_back`, `push_front`).
 
+Not explained:
+- Grid.cpp Grid::Grid 0x00A48F00, `*(volatile float *)&tmp.w = 0.0f` (a 16-aligned `Vector4f` local): the exe stores 0 to
+  the local's w slot (`fldz; fstp [esp+0xc]; fld [esp+0xc]`) and writes that value to origin and normal. A
+  `Vector4f(0, 0, 0, 0)` local read through `w`, through `x, y, z`, or copied whole gives 78 to 99 bytes against 98.
+- GroupHostility.cpp GroupHostility::FindHostilityRow 0x0064B830, `volatile unsigned int group`: without it the compare
+  loads the group and the element in the other registers (edx / eax swapped), and the tail's element access (`GetRow`,
+  or `(*hostility)[hi]` directly) adds a `mov edx, ecx` (209 bytes against 207). `groupId >= group` swaps the compare
+  direction instead.
+- MovementController.cpp DistanceToEnd 0x00A63E80, `MoveUpdateFrame *volatile` copy of `frame`: the exe loads `frame`
+  into edi before the first test (`mov edi, [ebp+8]`) and keeps it across GetWaypoint; a plain `frame->position`, a
+  reference or pointer to the position declared first, and a copy of `frame` at the top or inside the `if` all reload it
+  after the call into ecx (177 bytes against 192). `waypoints.size()` in place of the first/last test is 13 bytes off.
+- MovementController.cpp AdvanceAlongPath 0x00A63F40, `_ReadBarrier()`: the exe loads `*position` into xmm1 and the
+  waypoint into xmm0 (`subps xmm0, xmm1`); without the barrier VC8 loads the waypoint first (`subps xmm1, xmm0`) for
+  `heading = position->v; waypoint = waypoint - heading`, `waypoint - position->v`, `position->v` first, a `Vec` copy
+  (1075 bytes) and `_mm_load_ps` (1032 bytes).
+- Pathfinder.cpp Pathfinder::Step 0x00A4E1B0, `volatile int &flag`: the exe stores the flag over the dead `holder`
+  argument slot (`mov [esp+0x24], eax`) and `push ebp` only after the first return; a plain local keeps it in ebp
+  (480 bytes against 495).
+- Pathfinder.cpp `ShouldCollapseTail` 0x00A4BA70, `IsObtuseTurn(Vector3 *...)` 0x00A4BB00, `CanCornerPass` 0x00A4C580:
+  declared `bool` they set `al` only (`xor al, al`; 3 bytes shorter); the exe returns in eax, so they stay `int` and
+  the callers test the low byte.
+
 ## src/Animation
 
 Names:
@@ -117,6 +140,8 @@ Not explained:
   static to a stack slot (`fld [0xC1D098]; fstp [esp+0xc]`) before computing `1 / frameDeltaSeconds` and reads the copy
   back; plain source uses the static directly (186 bytes against 194). An inline smoothing helper taking the static
   by value (any parameter order) or by `const float &` spills the `1 / delta` argument instead (20 bytes).
+  Locals `previous` / `instant` / `fps` in any order, or a helper taking the smoothed value by reference, load the static
+  after the division (194 bytes, the static's load and its stack copy differ) or give 192 bytes.
 
 ## src/Camera
 
@@ -129,6 +154,7 @@ Not explained:
   rate stays on the x87 stack (`fst; fmul [scale]` instead of `fstp; fld [scale]; fmul [esp+8]`) and the ClearPullIn
   tail is merged differently (384 bytes against 365). `*=`, a conditional expression and reusing the `nextPullIn`
   slot do not help.
+  The exe's `acceleration` slot is also the slot of `speed` and `nextPullIn` (`[esp+8]`).
 
 ## src/Conversation
 

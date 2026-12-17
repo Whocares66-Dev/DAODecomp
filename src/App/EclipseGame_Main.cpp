@@ -2181,7 +2181,7 @@ void __cdecl TextToInt(const ECBase::ECString &text, int *value)
 void __cdecl IntToText(int *value, ECBase::ECString *out)
 {
     std::wstringstream stream(std::ios_base::in | std::ios_base::out);
-    stream.operator<<(static_cast<long>(*value));
+    stream << *value;
     out->Assign(stream.str().c_str());
 }
 } // namespace String
