@@ -15,7 +15,6 @@ class Backpack : public ListItemLocation, public DirtyFlaggable
     virtual void OnItemRemoved(ItemMove *event);   // override slot 22, 0x0080D1A0
     // virtual ~Backpack();  // override slot 0 of the table at +72, 0x0080D1F0
     // (not declared: secondary table)
-    Backpack(unsigned int owner, unsigned int arg2,
-             unsigned int arg3);                              // 0x0080D220
+    Backpack(unsigned int owner, unsigned int, unsigned int); // 0x0080D220
     static void __cdecl SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file); // 0x0080D120
 };

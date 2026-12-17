@@ -52,7 +52,7 @@ class ResMan
     void NotifySourceListeners(int event, ResourceSource *source);                                     // 0x004C57A0
     void LoadRimTextures();                                                                            // 0x004C5AB0
     ResourceSource *MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d, int e); // 0x004C5BA0
-    Resource *FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3,
+    Resource *FindResource(const ECBase::ECString &name, int type, Multithreading::Task *continuation,
                            bool wait); // 0x004C5C80
     // Inferred name and signature. Both callers pass zero for the unused final argument.
     // The retail body returns null (folded at 0x006D27D0).

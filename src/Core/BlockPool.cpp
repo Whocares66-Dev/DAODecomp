@@ -137,20 +137,20 @@ void ECPrivate::BlockPool::Free(void *ptr)
 }
 
 // FUNCTION: 0x004BBC10
-void ECPrivate::BlockPool::DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3)
+void ECPrivate::BlockPool::DebugReport(unsigned int command, unsigned int size, unsigned int tagA, unsigned int tagB)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     LogPrintf(L"\n-----------------------------------------------\n", name);
     LogPrintf(L"\nBlockPool: %ls\n\n", name);
-    Pool::DebugReport(command, arg1, arg2, arg3);
+    Pool::DebugReport(command, size, tagA, tagB);
     LogPrintf(L"\n\n-%ls SubPools:-----------------------------\n\n", name);
     if (subPools != 0)
     {
         for (int i = 0; i < subPoolCount; ++i)
         {
             if (subPools[i].arena != 0)
-                subPools[i].DebugReport(command, arg1, arg2, arg3);
+                subPools[i].DebugReport(command, size, tagA, tagB);
         }
     }
     LogPrintf(L"\n\n-----------------------------------------------\n\n", name);

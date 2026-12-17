@@ -123,7 +123,7 @@ class BlockPool : public Pool
     virtual void *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
     virtual void *Reallocate(void *ptr, unsigned int newSize);
     virtual void Free(void *ptr);
-    virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
+    virtual void DebugReport(unsigned int command, unsigned int size, unsigned int tagA, unsigned int tagB);
     virtual bool SetSubPoolGranule(unsigned int size); // 0x004BB600
     virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA,
                               const wchar_t *name); // 0x004BB630

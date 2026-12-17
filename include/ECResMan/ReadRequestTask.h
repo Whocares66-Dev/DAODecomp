@@ -23,9 +23,9 @@ class ReadRequestTask : public Multithreading::Task
     virtual ~ReadRequestTask();    // 0x004E9B90
     virtual int Execute(float dt); // 0x004E9E20
     void Init(ECFileAccess::FileAccess *file, int priority, int accessHint, Multithreading::Task *waiter,
-              unsigned int poolId, unsigned int a5); // 0x004E9BF0
+              unsigned int poolId, unsigned int limit); // 0x004E9BF0
     void InitWithPath(const ECBase::ECString &path, int priority, int accessHint, Multithreading::Task *waiter,
-                      unsigned int poolId, unsigned int a5); // 0x004E9C20
+                      unsigned int poolId, unsigned int limit); // 0x004E9C20
     static ReadRequestTask *CreateForFile(ECFileAccess::FileAccess *file, int priority, int accessHint,
                                           Multithreading::Task *waiter); // 0x004EA310
     static Multithreading::Task *__cdecl CreateForPath(ECBase::ECString *path, int priority, int accessHint,

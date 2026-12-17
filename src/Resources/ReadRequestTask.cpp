@@ -38,25 +38,25 @@ ECResMan::ReadRequestTask::~ReadRequestTask()
 
 // FUNCTION: 0x004E9BF0
 void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int priority, int accessHint,
-                                     Multithreading::Task *waiter, unsigned int poolId, unsigned int a5)
+                                     Multithreading::Task *waiter, unsigned int poolId, unsigned int limit)
 {
     this->file = file;
     this->waiter = waiter;
     this->poolId = poolId;
-    unk40 = a5;
+    unk40 = limit;
     this->accessHint = accessHint;
     queuePriority = priority;
 }
 
 // FUNCTION: 0x004E9C20
 void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int priority, int accessHint,
-                                             Multithreading::Task *waiter, unsigned int poolId, unsigned int a5)
+                                             Multithreading::Task *waiter, unsigned int poolId, unsigned int limit)
 {
     file = 0;
     name = path;
     this->waiter = waiter;
     this->poolId = poolId;
-    unk40 = a5;
+    unk40 = limit;
     this->accessHint = accessHint;
     queuePriority = priority;
 }
