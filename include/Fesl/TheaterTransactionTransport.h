@@ -9,8 +9,8 @@ namespace Fesl
 class TheaterTransactionTransport : public TransactionTransport
 {
   public:
-    virtual void vf04(TxnPacket *request, int id);                                     // 0x004254C0
-    virtual int vf08(TxnPacket *packet);                                               // 0x00420A30
+    virtual void SetTransactionId(TxnPacket *request, int id);                         // 0x004254C0
+    virtual int GetTransactionId(TxnPacket *packet);                                   // 0x00420A30
     virtual int vf0C(const TxnPacket *packet);                                         // 0x00420A60
     virtual TxnService *vf14(::ServiceHubImpl *hub, TxnPacket *fields);                // 0x00420A70
     virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented); // 0x00420A80
@@ -21,8 +21,8 @@ class TheaterTransactionTransport : public TransactionTransport
 class TheaterTransactionTransportV2 : public TheaterTransactionTransport
 {
   public:
-    virtual void vf04(TxnPacket *request, int id);                                     // 0x004254E0
-    virtual int vf08(TxnPacket *packet);                                               // 0x00420A90
+    virtual void SetTransactionId(TxnPacket *request, int id);                         // 0x004254E0
+    virtual int GetTransactionId(TxnPacket *packet);                                   // 0x00420A90
     virtual int vf0C(const TxnPacket *packet);                                         // 0x00420AC0
     virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented); // 0x00420AE0
     virtual bool vf1C(const TxnPacket *packet);                                        // 0x00420B00

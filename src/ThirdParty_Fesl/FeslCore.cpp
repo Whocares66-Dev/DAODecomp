@@ -3342,7 +3342,7 @@ inline __declspec(noinline) void TransactorImpl::FUN_004209F0(Fesl::PendingTrans
 }
 
 // FUNCTION: 0x00420A30
-int Fesl::TheaterTransactionTransport::vf08(Fesl::TxnPacket *fields)
+int Fesl::TheaterTransactionTransport::GetTransactionId(Fesl::TxnPacket *fields)
 {
     return fields->GetNumber(DAT_00BF1490, 0);
 }
@@ -3353,7 +3353,7 @@ int Fesl::TheaterTransactionTransport::vf0C(const Fesl::TxnPacket *fields)
     return fields->GetFlags();
 }
 
-bool Fesl::TransactionTransport::vf10(TxnPacket *, char *, int)
+bool Fesl::TransactionTransport::GetLocalizedMessage(TxnPacket *, char *, int)
 {
     return false;
 }
@@ -3363,7 +3363,7 @@ bool Fesl::TransactionTransport::vf20(const TxnPacket *)
     return false;
 }
 
-int Fesl::TransactionTransport::vf24(TxnPacket *)
+int Fesl::TransactionTransport::GetDecodedSize(TxnPacket *)
 {
     return 0;
 }
@@ -3402,7 +3402,7 @@ unsigned Fesl::TheaterTransactionTransport::vf18(const Fesl::TxnPacket *, char e
 }
 
 // FUNCTION: 0x00420A90
-int Fesl::TheaterTransactionTransportV2::vf08(Fesl::TxnPacket *fields)
+int Fesl::TheaterTransactionTransportV2::GetTransactionId(Fesl::TxnPacket *fields)
 {
     return fields->GetNumber(DAT_00BF1494, 0);
 }
@@ -5701,7 +5701,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     {
         block = new Fesl::TransactionPayload;
         req->block = block;
-        block->expectedSize = transactionTransport->vf24(msg);
+        block->expectedSize = transactionTransport->GetDecodedSize(msg);
         block->data = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(block->expectedSize + 4, 1));
     }
     Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
@@ -5821,7 +5821,7 @@ void TransactorImpl::FUN_004250D0()
                 char buffer[256];
                 Fesl::TxnPacket fields(buffer, 256);
                 DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
-                transactionTransport->vf04(&fields, p->id);
+                transactionTransport->SetTransactionId(&fields, p->id);
                 fields.SetStatus(p->debugError);
                 p->Invoke(&fields);
             }
@@ -5835,13 +5835,13 @@ void TransactorImpl::FUN_004250D0()
 }
 
 // FUNCTION: 0x00425230
-void Fesl::FeslTransactionTransport::vf04(Fesl::TxnPacket *fields, int value)
+void Fesl::FeslTransactionTransport::SetTransactionId(Fesl::TxnPacket *fields, int value)
 {
     fields->SetTransactionId(value);
 }
 
 // FUNCTION: 0x00425240
-int Fesl::FeslTransactionTransport::vf08(Fesl::TxnPacket *fields)
+int Fesl::FeslTransactionTransport::GetTransactionId(Fesl::TxnPacket *fields)
 {
     return fields->GetFlags() & 0x00ffffff;
 }
@@ -5853,7 +5853,7 @@ int Fesl::FeslTransactionTransport::vf0C(const Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00425280
-bool Fesl::FeslTransactionTransport::vf10(Fesl::TxnPacket *fields, char *out, int size)
+bool Fesl::FeslTransactionTransport::GetLocalizedMessage(Fesl::TxnPacket *fields, char *out, int size)
 {
     return fields->GetString(PTR_s_localizedMessage_00bf1488, out, size);
 }
@@ -5940,7 +5940,7 @@ bool Fesl::FeslTransactionTransport::vf20(const Fesl::TxnPacket *packet)
 }
 
 // FUNCTION: 0x00425460
-int Fesl::FeslTransactionTransport::vf24(Fesl::TxnPacket *packet)
+int Fesl::FeslTransactionTransport::GetDecodedSize(Fesl::TxnPacket *packet)
 {
     return packet->GetNumber(DAT_00BF148C, 0);
 }
@@ -5954,13 +5954,13 @@ bool Fesl::FeslTransactionTransport::vf28(const Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x004254C0
-void Fesl::TheaterTransactionTransport::vf04(Fesl::TxnPacket *packet, int value)
+void Fesl::TheaterTransactionTransport::SetTransactionId(Fesl::TxnPacket *packet, int value)
 {
     packet->SetNumber(DAT_00BF1490, value);
 }
 
 // FUNCTION: 0x004254E0
-void Fesl::TheaterTransactionTransportV2::vf04(Fesl::TxnPacket *packet, int value)
+void Fesl::TheaterTransactionTransportV2::SetTransactionId(Fesl::TxnPacket *packet, int value)
 {
     packet->SetNumber(DAT_00BF1494, value);
 }
@@ -8936,7 +8936,7 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
                 char buffer[0x100];
                 Fesl::TxnPacket fields(buffer, 0x100);
                 DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Nonblock request\n", transaction->id);
-                transactionTransport->vf04(&fields, transaction->id);
+                transactionTransport->SetTransactionId(&fields, transaction->id);
                 fields.SetStatus(status);
                 transaction->Invoke(&fields);
             }
@@ -11570,7 +11570,7 @@ void TransactorImpl::SendBlocking(TxnPacket *request, TxnPacket *response, unsig
     PendingTransaction *entry = FUN_0042FC80();
     entry->response = response;
     FUN_004209F0(entry, timeout);
-    transactionTransport->vf04(request, entry->id);
+    transactionTransport->SetTransactionId(request, entry->id);
     request->SetTransactionId(entry->id);
     response->SetTransactionId(entry->id);
     entry->state = 1;
@@ -11628,7 +11628,7 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
     transaction->callback = callback;
     transaction->context = context;
     transaction->state = 1;
-    transactionTransport->vf04(request, transaction->id);
+    transactionTransport->SetTransactionId(request, transaction->id);
     request->SetTransactionId(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     transaction->debugError = Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
@@ -11651,7 +11651,7 @@ int TransactorImpl::Send(TxnPacket *request)
     if (!deadline || timeout < deadline)
         deadline = timeout;
     transaction->state = 1;
-    transactionTransport->vf04(request, transaction->id);
+    transactionTransport->SetTransactionId(request, transaction->id);
     request->SetTransactionId(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     int result = 0;
@@ -11704,7 +11704,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         memcpy(transaction->payload, payload, transaction->payloadSize);
         transaction->state = 1;
 
-        transactionTransport->vf04(request, transaction->id);
+        transactionTransport->SetTransactionId(request, transaction->id);
         request->SetTransactionId(transaction->id);
         request->SetFlags(transactionTransport->vf18(request, 1, 0));
 
@@ -11733,7 +11733,7 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
     int actual = stateNotifier->GetValue();
     if (requiredState != actual)
         return -105;
-    transactionTransport->vf04(request, request->GetTransactionId());
+    transactionTransport->SetTransactionId(request, request->GetTransactionId());
     request->SetFlags(transactionTransport->vf18(request, 0, 0));
     int result = 0;
     Fesl::NullLogger *logger = Fesl::NullLogger::GetInstance();
@@ -11781,7 +11781,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
     data.value.address = packet->fields.address;
     data.value.port = packet->fields.port;
     data.status = transactionTransport->vf0C(&data);
-    int key = transactionTransport->vf08(&data);
+    int key = transactionTransport->GetTransactionId(&data);
     data.transactionId = key;
     if (transactionTransport->vf20(&data))
     {
