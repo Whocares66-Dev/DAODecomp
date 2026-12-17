@@ -206,7 +206,7 @@ int Attribute<TlkString, L, S, N>::GetMemberCount()
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<TlkString, L, S, N>::CreateMemberIterator()
+MemberIteratorImpl *Attribute<TlkString, L, S, N>::CreateMemberIterator()
 {
     return L<TlkString>::CreateMemberIteratorPolicy(this->StoragePtr());
 }

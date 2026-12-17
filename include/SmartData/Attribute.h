@@ -62,7 +62,7 @@ template <> struct AttributeArg<TlkString, true>
     virtual const int *GetTypeTag();                                                                                   \
     virtual bool SetFromAttribute(SmartData::IAttribute *);                                                            \
     virtual int GetMemberCount();                                                                                      \
-    virtual void *CreateMemberIterator();                                                                              \
+    virtual MemberIteratorImpl *CreateMemberIterator();                                                                \
     virtual Messages::Observable *GetObservable();                                                                     \
     virtual void *GetOwner();                                                                                          \
     virtual void RefreshData();                                                                                        \
@@ -178,7 +178,7 @@ class Attribute<ECBase::ECString, L, S, N>
     virtual const int *GetTypeTag();
     virtual bool SetFromAttribute(SmartData::IAttribute *);
     virtual int GetMemberCount();
-    virtual void *CreateMemberIterator();
+    virtual MemberIteratorImpl *CreateMemberIterator();
     virtual Messages::Observable *GetObservable();
     virtual void *GetOwner();
     virtual void RefreshData();
@@ -263,7 +263,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     }
     virtual double GetNumber();
     virtual int GetMemberCount();
-    virtual void *CreateMemberIterator();
+    virtual MemberIteratorImpl *CreateMemberIterator();
     virtual Messages::Observable *GetObservable();
     // 0x00895130 copies the named member table.
     Attribute(const Attribute &other);
@@ -775,7 +775,7 @@ int Attribute<T, L, S, N>::GetMemberCount()
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void *Attribute<T, L, S, N>::CreateMemberIterator()
+MemberIteratorImpl *Attribute<T, L, S, N>::CreateMemberIterator()
 {
     return L<T>::CreateMemberIteratorPolicy(&this->value);
 }
@@ -952,7 +952,7 @@ int Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberCount()
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECDynArray<E>, L, S, N>::CreateMemberIterator()
+MemberIteratorImpl *Attribute<ECBase::ECDynArray<E>, L, S, N>::CreateMemberIterator()
 {
     return L<T>::CreateMemberIteratorPolicy(&this->value);
 }
@@ -1122,7 +1122,7 @@ int Attribute<ECBase::ECString, L, S, N>::GetMemberCount()
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECString, L, S, N>::CreateMemberIterator()
+MemberIteratorImpl *Attribute<ECBase::ECString, L, S, N>::CreateMemberIterator()
 {
     return L<ECBase::ECString>::CreateMemberIteratorPolicy(this->StoragePtr());
 }
@@ -1192,7 +1192,8 @@ unsigned int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotificatio
 template <>
 ECBase::ECString *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberName(unsigned int);
 template <> int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberCount();
-template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::CreateMemberIterator();
+template <>
+MemberIteratorImpl *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::CreateMemberIterator();
 template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetOwner();
 } // namespace SmartData
 

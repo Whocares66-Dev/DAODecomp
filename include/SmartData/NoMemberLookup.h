@@ -41,7 +41,7 @@ template <class T> class NoMemberLookup
     {
         return 0;
     }
-    static void *CreateMemberIteratorPolicy(T *)
+    static MemberIteratorImpl *CreateMemberIteratorPolicy(T *)
     {
         return 0;
     }

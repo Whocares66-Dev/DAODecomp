@@ -83,7 +83,7 @@ template <class T> class ObjectIDMemberLookup
         return 0;
     }
 
-    static void *CreateMemberIteratorPolicy(T *value)
+    static SmartData::MemberIteratorImpl *CreateMemberIteratorPolicy(T *value)
     {
         CCObject *object = Resolve(value);
         if (object != 0)

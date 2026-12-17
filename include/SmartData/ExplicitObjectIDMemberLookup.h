@@ -32,7 +32,7 @@ template <class T> class ExplicitObjectIDMemberLookup
     {
         return 0;
     }
-    static void *CreateMemberIteratorPolicy(T *)
+    static SmartData::MemberIteratorImpl *CreateMemberIteratorPolicy(T *)
     {
         return 0;
     }

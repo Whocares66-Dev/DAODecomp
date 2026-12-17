@@ -972,7 +972,8 @@ template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLook
 }
 
 template <>
-void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::CreateMemberIterator()
+SmartData::MemberIteratorImpl *SmartData::Attribute<float, SmartData::NoMemberLookup,
+                                                    SmartData::CustomStorage>::CreateMemberIterator()
 {
     getter->Call();
     return 0;

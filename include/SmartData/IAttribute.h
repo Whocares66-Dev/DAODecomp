@@ -10,6 +10,8 @@ class Observable;
 }
 namespace SmartData
 {
+class MemberIteratorImpl;
+
 class IAttribute
 {
   public:
@@ -35,7 +37,7 @@ class IAttribute
     {
         return 0;
     }
-    virtual void *CreateMemberIterator()
+    virtual MemberIteratorImpl *CreateMemberIterator()
     {
         return 0;
     }

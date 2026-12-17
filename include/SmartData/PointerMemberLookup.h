@@ -71,7 +71,7 @@ template <class T> class PointerMemberLookup<T *>
         }
         return 0;
     }
-    static void *CreateMemberIteratorPolicy(T **p)
+    static MemberIteratorImpl *CreateMemberIteratorPolicy(T **p)
     {
         if (*p != 0)
         {

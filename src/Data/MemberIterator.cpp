@@ -10,7 +10,7 @@ extern ECBase::ECString g_emptyString;
 SmartData::MemberIterator::MemberIterator(IAttribute *owner)
 {
     this->owner = owner;
-    current = owner ? static_cast<MemberIteratorImpl *>(owner->CreateMemberIterator()) : 0;
+    current = owner ? owner->CreateMemberIterator() : 0;
 }
 
 // FUNCTION: 0x005C7D90

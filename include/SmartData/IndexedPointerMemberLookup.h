@@ -68,7 +68,7 @@ template <class A> class IndexedPointerMemberLookup
     {
         return static_cast<int>(array->size());
     }
-    static void *CreateMemberIteratorPolicy(A *array)
+    static MemberIteratorImpl *CreateMemberIteratorPolicy(A *array)
     {
         typedef PointerArrayMemberIteratorImpl<A> Impl;
         Impl *it = static_cast<Impl *>(::operator new(sizeof(Impl)));
@@ -144,7 +144,7 @@ template <class A> class IndexedPointerMemberLookup<A *>
         }
         return 0;
     }
-    static void *CreateMemberIteratorPolicy(A **p)
+    static MemberIteratorImpl *CreateMemberIteratorPolicy(A **p)
     {
         A *obj = *p;
         if (obj != 0)

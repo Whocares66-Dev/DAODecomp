@@ -70,7 +70,7 @@ template <class A> class IndexedMemberLookup
     {
         return static_cast<int>(array->size());
     }
-    static void *CreateMemberIteratorPolicy(A *array)
+    static MemberIteratorImpl *CreateMemberIteratorPolicy(A *array)
     {
         typedef ArrayMemberIteratorImpl<A> Impl;
         Impl *it = static_cast<Impl *>(::operator new(sizeof(Impl)));

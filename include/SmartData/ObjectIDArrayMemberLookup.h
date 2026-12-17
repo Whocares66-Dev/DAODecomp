@@ -60,7 +60,7 @@ template <class T> class ObjectIDArrayMemberLookup
     {
         return static_cast<int>(array->size());
     }
-    static void *CreateMemberIteratorPolicy(T *array)
+    static SmartData::MemberIteratorImpl *CreateMemberIteratorPolicy(T *array)
     {
         return new ObjectIDArrayIteratorImpl(array);
     }
