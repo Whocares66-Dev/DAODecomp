@@ -393,8 +393,8 @@ void AnimModelLods::PollLoads()
 }
 
 // FUNCTION: 0x00A68B30
-bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::ECString &role, int a, int b, int c,
-                              int d)
+bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::ECString &role, int objectId,
+                              int actorObjectId, int groupsMask, int async)
 {
     bool result = false;
     ReleaseCurrentLod();
@@ -408,14 +408,15 @@ bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::E
         ECBase::ECString *elem = range->At(0);
         if (elem->size() > 0)
         {
-            if ((char)d != 0)
+            if ((char)async != 0)
             {
-                RequestLodModel(level, 0, &role, a, b, c);
+                RequestLodModel(level, 0, &role, objectId, actorObjectId, groupsMask);
                 result = true;
             }
             else
             {
-                Graphics::IBaseObject *model = g_graphics->CreateModelNode(*elem, role, a, b, c);
+                Graphics::IBaseObject *model =
+                    g_graphics->CreateModelNode(*elem, role, objectId, actorObjectId, groupsMask);
                 pendingModel = model;
                 int ownerVal = owner->ownerLodLevel;
                 result = ActivatePendingModel(0, ownerVal);
@@ -427,7 +428,8 @@ bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::E
 
 // FUNCTION: 0x00A68C60
 bool AnimModelLods::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name,
-                               int b, int c, int d, bool async, Graphics::IBaseObject *readyModel)
+                               int objectId, int actorObjectId, int groupsMask, bool async,
+                               Graphics::IBaseObject *readyModel)
 {
     bool result = false;
     ReleaseCurrentLod();
@@ -440,12 +442,12 @@ bool AnimModelLods::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *model
         {
             if (async)
             {
-                RequestLodModel(level, 0, &name, b, c, d);
+                RequestLodModel(level, 0, &name, objectId, actorObjectId, groupsMask);
                 result = true;
             }
             else
             {
-                pendingModel = g_graphics->CreateModelNodeFromNames(r, &name, b, c, d);
+                pendingModel = g_graphics->CreateModelNodeFromNames(r, &name, objectId, actorObjectId, groupsMask);
                 AnimBase *o = owner;
                 result = ActivatePendingModel(0, o->ownerLodLevel);
             }
@@ -462,11 +464,12 @@ bool AnimModelLods::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *model
 }
 
 // FUNCTION: 0x00A68D50
-bool AnimModelLods::LoadCrustModel(ECBase::ECString *a, ECBase::ECString *b, int c, int d, int e,
-                                   Graphics::IBaseObject *crustTarget)
+bool AnimModelLods::LoadCrustModel(ECBase::ECString *modelName, ECBase::ECString *effectName, int objectId,
+                                   int actorObjectId, int groupsMask, Graphics::IBaseObject *crustTarget)
 {
     ReleaseCurrentLod();
-    pendingModel = g_graphics->CreateModelNodeFromFile(a, b, crustTarget, c, d, e);
+    pendingModel =
+        g_graphics->CreateModelNodeFromFile(modelName, effectName, crustTarget, objectId, actorObjectId, groupsMask);
     ActivatePendingModel(0, owner->ownerLodLevel);
     return true;
 }
@@ -664,7 +667,8 @@ void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
 }
 
 // FUNCTION: 0x00A68430
-void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString *name, int id, int kind, int columns)
+void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString *name, int objectId, int actorObjectId,
+                                    int groupsMask)
 {
     if (level == -1)
         return;
@@ -679,7 +683,7 @@ void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString 
                 bool merged = level > 1;
                 Multithreading::SynchSafePointer<GraphicsStructures::Morph> noMorph(0);
                 lodSlots[level] = new AnimModelLod(names, *(object ? object->GetMorphSafePointer() : &noMorph), merged,
-                                                   id, kind, columns, name);
+                                                   objectId, actorObjectId, groupsMask, name);
             }
             else
             {
@@ -691,7 +695,7 @@ void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString 
         {
             if (lodHashes[level] != lodHashes[ownerLodLevel])
             {
-                lodSlots[level] = new AnimModelLod(*names->At(0), id, kind, columns, name);
+                lodSlots[level] = new AnimModelLod(*names->At(0), objectId, actorObjectId, groupsMask, name);
             }
             else
             {

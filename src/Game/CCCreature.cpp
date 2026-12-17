@@ -1969,12 +1969,12 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, const ECBase::ECDynArray
 
 // FUNCTION: 0x006A1240
 bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, const ECBase::ECString &name, TintBlock *tint,
-                                    unsigned char slot, int a5, int a6)
+                                    unsigned char slot, int objectId, int groupsMask)
 {
     bool r = false;
     if (animBase != 0 && (animBase->flags & 2) != 0)
     {
-        r = animBase->LoadWeapon(&name, slot, a5, a5, a6);
+        r = animBase->LoadWeapon(&name, slot, objectId, objectId, groupsMask);
         if (r == true)
         {
             animBase->ApplyWeaponTint(tint, slot);

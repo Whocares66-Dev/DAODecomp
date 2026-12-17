@@ -138,7 +138,7 @@ class AnimBase
                              FMOD::Event *handle); // 0x00A60260
     static bool LoadAppearanceModels(AnimBase *animBase, const NameList *nameList, int mask, bool async,
                                      CAppearance *appearance); // 0x006A1180
-    static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
+    static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int oldRow, int newRow, unsigned int columnHash,
                                            unsigned char gender, unsigned char gender2,
                                            unsigned char isOverride); // 0x006A1470
     bool LoadModel(const ECBase::ECString *modelName, unsigned int name, int b, int c, Math::Vector4f *d,

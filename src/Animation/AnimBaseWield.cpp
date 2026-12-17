@@ -504,14 +504,15 @@ AnimBaseWield::~AnimBaseWield()
 // FUNCTION: 0x00A672D0 AnimBaseWield::`scalar deleting destructor'
 
 // FUNCTION: 0x00A672F0
-bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot, int a, int b, int c)
+bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot, int objectId, int actorObjectId,
+                               int groupsMask)
 {
     bool loaded;
     if (IsWeaponSlot(slot))
     {
         unsigned char idx = slot - FirstWeaponSlot;
         {
-            loaded = weaponLods[idx]->LoadModel(name, L"weapon", a, b, c, 0);
+            loaded = weaponLods[idx]->LoadModel(name, L"weapon", objectId, actorObjectId, groupsMask, 0);
         }
         weaponAttachIndex[idx] = -1;
         if (loaded)
