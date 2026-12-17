@@ -20,10 +20,10 @@
 // CProjectile tuning constants in .rdata (0x00B23A40..0x00B23A60).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kProjectileGravityZ = -9.81f;            // 0x00B23A40
-extern const float DAT_00B23A44 = 0.2f;                     // 0x00B23A44 (ScatterMissAim::s_minScatterScale)
+extern const float kProjectileMinScatterScale = 0.2f;       // 0x00B23A44 (ScatterMissAim)
 extern const float kProjectileScatterDistance = 10.0f;      // 0x00B23A48
-extern const float DAT_00B23A4C = 0.01f;                    // 0x00B23A4C (UpdateFlying::s_arrivalDistance)
-extern const float DAT_00B23A50 = 0.75f;                    // 0x00B23A50 (minimum alpha fade in seconds)
+extern const float kProjectileArrivalDistance = 0.01f;      // 0x00B23A4C (UpdateFlying)
+extern const float kProjectileMinAlphaFadeSeconds = 0.75f;  // 0x00B23A50 (BeginCessation)
 extern const float kProjectileMinModelWidth = 0.1f;         // 0x00B23A54
 extern const float kProjectileHalfExtentScale = 0.5f;       // 0x00B23A58
 extern const unsigned int kProjectileStaticMask = 0x1024;   // 0x00B23A5C
@@ -227,7 +227,8 @@ void CProjectile::BeginCessation()
 
     ProjectileCache::ProjectileEntry *entry = GetProjectileEntry(projectileRow);
     if (entry->alphaFade)
-        cessationLength = cessationLength > DAT_00B23A50 ? cessationLength : DAT_00B23A50;
+        cessationLength =
+            cessationLength > kProjectileMinAlphaFadeSeconds ? cessationLength : kProjectileMinAlphaFadeSeconds;
     state = 4;
 }
 
@@ -542,7 +543,7 @@ void CProjectile::ScatterMissAim()
     const float &limit = min(1.0f, Length(delta.simd) / kProjectileScatterDistance);
     const double sample = rand();
     const float scale = static_cast<float>(sample / RAND_MAX) * limit;
-    const float scatterScale = max(DAT_00B23A44, scale);
+    const float scatterScale = max(kProjectileMinScatterScale, scale);
 
     delta = scatterScale * radialDirection + targetPosition - Vector3f(position.v);
     Vector3f missDirection(Vector3f::Uninitialized);
@@ -1169,7 +1170,7 @@ void CProjectile::UpdateFlying(float step)
     }
     bool stopped = travelled < Math::EPSILON;
     ProjectileCache::ProjectileEntry *row = GetProjectileEntry(projectileRow);
-    bool arrived = !row->simulation && RemainingDistance(destV, *pos) < DAT_00B23A4C;
+    bool arrived = !row->simulation && RemainingDistance(destV, *pos) < kProjectileArrivalDistance;
     if (!stopped && !hit && !arrived)
     {
         Vector4f dirV;
