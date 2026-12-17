@@ -99,9 +99,6 @@ extern unsigned char g_objectGlowEnabled;
 
 // SaveToStruct needs the command cursor constructor body here.
 
-// The bool specialization is defined in OnlineFeatures.cpp (0x00489CB0).
-extern template ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
-
 // The Tag attribute's constructor (0x007510E0) does not throw: the caller keeps
 // no unwinding state for the string temporary around the call.
 template <>

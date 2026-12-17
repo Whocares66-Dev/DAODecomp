@@ -13,10 +13,6 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUILoading.h"
 
-extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
-extern template SmartData::Attribute<TlkString>::~Attribute();
-extern template SmartData::Attribute<TlkString>::Attribute(const SmartData::Attribute<TlkString> &);
-
 Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};

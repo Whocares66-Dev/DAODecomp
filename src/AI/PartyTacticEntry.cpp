@@ -56,14 +56,6 @@ extern CRules *g_rules;
 
 // FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem *>::At
 
-extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
-extern template SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
-extern template SmartData::Attribute<unsigned int>::Attribute(const unsigned int &);
-extern template SmartData::Attribute<int>::Attribute(const int &);
-extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
-extern template SmartData::Attribute<bool>::~Attribute();
-extern template SmartData::Attribute<unsigned int>::~Attribute();
-extern template SmartData::Attribute<int>::~Attribute();
 typedef std::list<std::pair<const unsigned int, Messages::MessageFactoryEntry> > FactoryHashList;
 extern template void std::vector<unsigned int>::_Insert_n(std::vector<unsigned int>::iterator,
                                                           std::vector<unsigned int>::size_type, const unsigned int &);

@@ -47,10 +47,6 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> ItemViewAttribute;
 
-extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
-extern template SmartData::Attribute<bool>::~Attribute();
-extern template SmartData::Attribute<bool>::Attribute(const SmartData::Attribute<bool> &);
-
 static inline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();

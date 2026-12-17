@@ -57,16 +57,10 @@ extern CRules *g_rules;
 // Keep the separate GetValueAddress calls in HandleMessage(CharGenSelectNameMessage).
 extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
-extern template SmartData::Attribute<TlkString>::Attribute(const LocString &);
-extern template SmartData::Attribute<TlkString>::~Attribute();
 // Keep the constructor in Data/Attribute.cpp. If VC8 sees that it ignores the value,
 // AppearanceSlider reuses the value parameter's slot for this at 0x00737460.
 extern template SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Attribute(
     const float &);
-extern template SmartData::Attribute<float>::Attribute(const float &);
-extern template SmartData::Attribute<float>::~Attribute();
-extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
-extern template SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 

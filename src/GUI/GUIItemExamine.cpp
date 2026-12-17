@@ -13,11 +13,6 @@ Messages::ClassInfo ShowItemExamineMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 
-extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
-extern template SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
-extern template SmartData::Attribute<bool>::~Attribute();
-extern template SmartData::Attribute<bool>::Attribute(const SmartData::Attribute<bool> &);
-
 // FUNCTION: 0x0071FD60
 ShowItemExamineMessage::ShowItemExamineMessage()
 {
