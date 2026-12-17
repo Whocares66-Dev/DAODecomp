@@ -82,10 +82,7 @@ bool UserKey::operator<(const UserKey &other) const
 // FUNCTION: 0x00443550
 Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub)
 {
-    void *memory = FUN_0041E210(sizeof(Fesl::UserManagerImpl));
-    if (memory)
-        return new (memory) Fesl::UserManagerImpl(hub);
-    return 0;
+    return new Fesl::UserManagerImpl(hub);
 }
 
 namespace Fesl
