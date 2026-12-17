@@ -510,6 +510,29 @@ Not explained:
   volatile only that z order differs (4). Blend expressions passed to an inline four-float setter, also through a
   nested inline blend, are computed before the stores (500 bytes against 534); eight by-value floats to one inline
   helper give the copies and the late blends, in x..w order and without the z exchange (12).
+- ISubmissionOperation.cpp SubmitBatched 0x00470EB0, `volatile` reads of `nodeIndex` (index of the next node, loop test):
+  both plain is 6 bytes (the exe loads `nodeIndex` before the node array pointer in `nodes[nodeIndex + 1]`, and the
+  loop test loads it into a register before comparing with the count). `nodeCount > nodeIndex` fixes the loop test only
+  when the first read is plain too (5 bytes, register order of the array address); with the first read volatile the same
+  test form differs (2). `nodes[nextIndex]`, `*(nodes + nodeIndex + 1)`, `(&nodes[nodeIndex])[1]`, `(nodes + 1)[nodeIndex]`,
+  a `const` pointer, an `int` index and a swapped declaration order of `nodeIndex` / `batchStart` give the same bytes.
+- D3DSwapChain.cpp SaveToFile 0x00879750, `volatile` read of `region.x`: plain is 33 bytes (the exe loads y, then x; stores
+  top, bottom, right, left). Locals for top / left / right / bottom in six store orders give 33, 46 or a different size
+  (1541 to 1546: x and y are hoisted before the region test).
+- SpeedTreeForest.cpp FillLeafMeshVertices 0x0052C8E0, `volatile` reads of `cornerNormals`: plain is 3 bytes (operand order
+  of the three element addresses `[eax + ebx + 4]`); `1[...]`, `[1 + i]` and `*(p + i + 1)` forms give the same bytes.
+- SpeedTreeForest.cpp BuildGeometry 0x005339E0, `volatile` read of `kind`: plain keeps `kind` in a register (833 bytes
+  differ; the exe reloads it from the argument slot for the `or` into `kindMask`). Moving `kindMask |= kind` after the
+  vertex element allocation gives the right size and 110 bytes of register differences.
+- DDSResourceHelper.cpp CreateCompressedCubeTextureFromDDS 0x0084BD50, `volatile` reference parameter of CompressedSize:
+  plain value, `const &` and `&` give 114 bytes; dropping the separate `initialHeight` local gives 98 (the exe keeps the
+  height in `esi` with a copy in its stack slot, loaded after the device vtable).
+- ObjectNodeMeshBlueprint.cpp Instantiate 0x0057D010, `_ReadWriteBarrier` at the `defaultHidden` flags update: without it
+  14 bytes (the exe computes the adjusted `this` for the store before the OR). `IRenderableNode::SetRenderFlag` and a
+  `render->flags |= 0x400` form change the whole frame (1068 bytes against 1050). ApplyMorph 0x0057D940: removing either
+  barrier regresses the NONMATCHING difference (1267 / 1908 bytes).
+- CSpeedTreeWind.cpp LoadWnd 0x00A57680, `GustDuration` pair: two separate `float` locals in either order give 2246 bytes
+  against 2286 (the exe keeps both as one 8-byte frame object whose addresses are passed as defaults).
 - XMLToGff4Converter.cpp ReadXMLJoint 0x005A5620, the `joint` and `vectors` structs: six 16-byte vectors with equal
   reference counts in a frame over 128 bytes; the exe's order is normal1, axis1, normal2, axis2, anchor2, anchor1, an
   order of ties (dev/compiler_tips.md, "Stack-slot order of locals").
