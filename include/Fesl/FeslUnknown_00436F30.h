@@ -46,8 +46,7 @@ class AchievementGrant : public AchievementGrantBase
     virtual void vf38();
     AchievementGrant();
     // Implicit copy constructor is 0x00439DA0.
-    AchievementGrant &operator=(const AchievementGrant &); // 0x00439E70
-    bool IsOffline();                                      // 0x00436F30
+    bool IsOffline(); // 0x00436F30
     // 0x0043E0C0: grants an offline award once (definition flag +0x74 set, count +0x64 still 0), or an error.
     int FUN_0043E0C0(AchievementDefinitionEntry *definition);
     void FUN_0043E110(TxnPacket *, int);         // 0x0043E110

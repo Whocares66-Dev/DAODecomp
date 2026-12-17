@@ -534,48 +534,13 @@ void Fesl::AchievementManagerImpl::PrimarySlot64(const AchievementService::Owner
     EvalAchievementsByGroup(owner, names, count);
 }
 
-// FUNCTION: 0x00437920
-Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const AchievementHistoryEntry &other)
-    : owner(other.owner), from(other.from), to(other.to), count(other.count)
-{
-    memcpy(name, other.name, 32);
-    memcpy(group, other.group, 32);
-}
+// FUNCTION: 0x00437920 Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const Fesl::AchievementHistoryEntry &)
 
-// FUNCTION: 0x004379D0
-Fesl::AchievementHistoryEntry &Fesl::AchievementHistoryEntry::operator=(const AchievementHistoryEntry &other)
-{
-    owner = other.owner;
-    from = other.from;
-    to = other.to;
-    count = other.count;
-    for (int i = 0; i != 32; ++i)
-        name[i] = other.name[i];
-    for (int j = 0; j != 32; ++j)
-        group[j] = other.group[j];
-    return *this;
-}
+// FUNCTION: 0x004379D0 Fesl::AchievementHistoryEntry::operator=
 
-// FUNCTION: 0x00437A50
-Fesl::AwardHistoryRecord::AwardHistoryRecord(const AwardHistoryRecord &src)
-    : owner(src.owner), date(src.date), count(src.count)
-{
-    memcpy(name, src.name, sizeof(name));
-    memcpy(group, src.group, sizeof(group));
-}
+// FUNCTION: 0x00437A50 Fesl::AwardHistoryRecord::AwardHistoryRecord(const Fesl::AwardHistoryRecord &)
 
-// FUNCTION: 0x00437AD0
-Fesl::AwardHistoryRecord &Fesl::AwardHistoryRecord::operator=(const AwardHistoryRecord &other)
-{
-    owner = other.owner;
-    date = other.date;
-    count = other.count;
-    for (int i = 0; i < 0x20; ++i)
-        name[i] = other.name[i];
-    for (int j = 0; j < 0x20; ++j)
-        group[j] = other.group[j];
-    return *this;
-}
+// FUNCTION: 0x00437AD0 Fesl::AwardHistoryRecord::operator=
 
 // Invokes the bound method with the transaction result.
 // FUNCTION: 0x00437B40
@@ -1152,34 +1117,9 @@ Fesl::AchievementGroupEntry *Fesl::AchievementManagerImpl::FindGroup(const char 
 // Copies the achievement record, including its timestamp and linked entries.
 // FUNCTION: 0x00439DA0 Fesl::AchievementGrant::AchievementGrant
 
-// FUNCTION: 0x00439E70
-Fesl::AchievementGrant &Fesl::AchievementGrant::operator=(const AchievementGrant &other)
-{
-    for (int i = 0; i < 32; i++)
-        key[i] = other.key[i];
-    for (int i = 0; i < 32; i++)
-        name[i] = other.name[i];
-    count = other.count;
-    owner = other.owner;
-    date = other.date;
-    history.values = other.history.values;
-    return *this;
-}
+// FUNCTION: 0x00439E70 Fesl::AchievementGrant::operator=
 
-// FUNCTION: 0x00439EF0
-Fesl::AchievementAward &Fesl::AchievementAward::operator=(const AchievementAward &other)
-{
-    for (int i = 0; i < 32; ++i)
-        name[i] = other.name[i];
-    for (int i = 0; i < 32; ++i)
-        text24[i] = other.text24[i];
-    for (int i = 0; i < 32; ++i)
-        text44[i] = other.text44[i];
-    owner = other.owner;
-    index = other.index;
-    history.values = other.history.values;
-    return *this;
-}
+// FUNCTION: 0x00439EF0 Fesl::AchievementAward::operator=
 
 // FUNCTION: 0x00439F80 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValue
 

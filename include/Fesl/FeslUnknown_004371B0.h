@@ -14,8 +14,6 @@ struct AchievementHistoryPacket;
 struct AwardHistoryRecord
 {
     explicit AwardHistoryRecord(const AchievementHistoryPacket &packet); // 0x00437470
-    AwardHistoryRecord(const AwardHistoryRecord &);
-    AwardHistoryRecord &operator=(const AwardHistoryRecord &); // 0x00437AD0
     AchievementService::Owner owner;
     FeslDateTime date;
     int count;
@@ -70,7 +68,6 @@ class AchievementAward : public AchievementAwardBase
     AchievementAward();
     void SetIndex(int i); // 0x0043A470
     // Compiler-generated copy constructor is at 0x00439480.
-    AchievementAward &operator=(const AchievementAward &); // 0x00439EF0
     virtual const char *GetName() const;
     virtual int vf08();
     virtual int vf0C();
