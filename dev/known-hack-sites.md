@@ -45,8 +45,7 @@ header defines out of the class without `inline`; its body is the vector's `resi
 the `int` and `Graphics::IBaseObject *` arrays in CRoom. Each `ChunkPool<T>::Grow` calls
 `records.Resize(used + n)`. The `unsigned int` and `int` arrays call `Resize` in every unit that held an
 `extern template` or a `noinline` for their one-argument `resize`, and so do the other element types whose forwarder
-the exe calls (the address library names each `ECBase::ECDynArray<T>::Resize`). FloatyLayer.cpp's six instantiations
-remain (src/GUI).
+the exe calls (the address library names each `ECBase::ECDynArray<T>::Resize`).
 
 ## src/AI
 
@@ -396,13 +395,6 @@ Not explained:
   functions.
 
 ## src/GUI
-
-Names:
-- FloatyLayer.cpp six `noinline vector<...Floaty *>::resize` instantiations: `items.Resize(first + count)` in
-  `FloatyPool<T>::Grow` matches all six Grows (0x0063D340..) without them, but removing them flips
-  FloatyLayer::Update 0x0063E5B0 through a declaration-count tie: two stack loads swap at +0x190.
-  `tools/declcount_probe.py` shows that Update matches at k = 1 3 5 7-12 15-16 18-61 extra declarations there, but not
-  at 0.
 
 Engine list members:
 - ScaleformManager.cpp the set-insert pair for seven functions from `SetRunning` 0x005118C0; ScaleformRenderer.cpp `PoolCharString::assign` for `LoadShaders` 0x00A21860.

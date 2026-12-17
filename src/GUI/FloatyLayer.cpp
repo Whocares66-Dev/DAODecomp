@@ -67,13 +67,6 @@ extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
-template __declspec(noinline) void std::vector<StatsFloaty *>::resize(size_type);
-template __declspec(noinline) void std::vector<MessageFloaty *>::resize(size_type);
-template __declspec(noinline) void std::vector<IconFloaty *>::resize(size_type);
-template __declspec(noinline) void std::vector<ActionBarFloaty *>::resize(size_type);
-template __declspec(noinline) void std::vector<OffscreenIndicatorFloaty *>::resize(size_type);
-template __declspec(noinline) void std::vector<DebugWorldSpaceTextFloaty *>::resize(size_type);
-
 namespace GUI
 {
 
@@ -125,7 +118,7 @@ template <class T> bool FloatyPool<T>::Grow(unsigned int count)
         return false;
     chunks.push_back(block);
     unsigned int first = items.size();
-    items.resize(first + count);
+    items.Resize(first + count);
     for (unsigned int i = 0; i < count; ++i)
         items[first + i] = &block[i];
     return true;
