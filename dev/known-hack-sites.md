@@ -983,6 +983,10 @@ Not explained:
   allocator (the counterpart of its `operator delete`) and `return new AriesConnection(size);` in FUN_00426D60
   0x00426D60, the plain constructor expands and FUN_00426D60 matches; the added declaration flips the tie in
   FUN_004365F0 (ConnectionManagerImpl.cpp, 8 bytes differ).
+- TransactorImpl.h `__declspec(noinline)` member templates SendRequest (0x00433700) and QueueMemberError (0x00438420):
+  declared in the class and defined below it without `inline`, the Fesl units match except FUN_004365F0
+  (ConnectionManagerImpl.cpp, 516 bytes, 8 differ), with either one moved or both; tools/declcount_probe.py on the
+  unchanged unit matches only at k = 0-1 at the top.
 - TagArchive.cpp `__forceinline ReadBigEndian16` / `ReadBigEndian32`: ReadBigEndian16 written in place in
   ReadUInt16 0x00436AE0 gives 155 bytes against 147.
 
@@ -1124,6 +1128,15 @@ Not explained:
 - Math/Vector3Normalized.h: `__restrict` on Normalized's `out` is part of its mangled name (`PIA`) and of the body of
   the out-of-line copy 0x00451A30 (6 bytes differ without it); plain inline NormalizeXYZ moves its callers (e.g.
   SpeedTreeForest::GrowBoundsByInstance 0x00532120 979 bytes against 959).
+- ListWithDefault.h and ECResMan/NameList.h: each `__forceinline` alone made plain changes the owner: the
+  `~ECList` specialization or `~ListQueue` leaves ~ListWithDefault 0x0048A900 / ~NameList 0x004DFAE0 a 5-byte jump
+  (against 107 bytes), the `ListQueue` constructor leaves ListWithDefault::ListWithDefault 0x0048A880 91 bytes against
+  119 and NameList::NameList 0x004DFA60 101 against 119.
+- FixedArray.h `__forceinline operator[]`: plain inline, every includer's annotated and unannotated bodies stay the
+  same except the registered NONMATCHING ObjectNodeMeshBlueprint::ApplyMorph 0x0057D940 (2570 bytes differ against
+  46).
+- ECFileAccess/DirectoryEntry.h `inline __declspec(noinline) ~ECList<DirectoryEntry>`: plain inline,
+  SaveLoadProxy::FindNewestSaveOfKind 0x006CDE50 is 1077 bytes against 972.
 - Gff4/RootedFile.h `void *volatile image`: the qualifier is part of the mangled name (`RAX`), so the declaration
   keeps it as long as RootedFile::Load's definition (File.cpp) does.
 - WorldMap.cpp `extern template __declspec(noalias) pair<list<ECString>::iterator, bool>::pair()` (the list cursor,
