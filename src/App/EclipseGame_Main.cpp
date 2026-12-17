@@ -2100,13 +2100,12 @@ bool EclipseGame::Update()
     }
     if (renderTimerAdvanced)
     {
-        if (g_clientExoApp->FrameUpdate())
-            goto quit;
-        bool shutdown = Multithreading::ThreadManager::Get()->IsShuttingDown();
-        if (!shutdown)
-            pumped = shutdown;
-        else
-            goto quit;
+        if (g_clientExoApp->FrameUpdate() || Multithreading::ThreadManager::Get()->IsShuttingDown())
+        {
+            exitRequested = 1;
+            return false;
+        }
+        pumped = false;
     }
     FrameStep();
     if (renderTimerAdvanced)
@@ -2144,9 +2143,6 @@ bool EclipseGame::Update()
     pending.helpers.ExecuteAndDeleteAll();
     frameCount = frameCount + 1;
     return pumped == false;
-quit:
-    exitRequested = 1;
-    return false;
 }
 
 // The member table's insert: its one caller is AddMember 0x00413370 below.
