@@ -101,8 +101,6 @@ ItemLocationKey SlotItemLocation::FindItemLocation(CCItem *item)
     return ItemLocationKey(ItemLocationKeySlotSet(noSlot, -1));
 }
 
-#pragma intrinsic(_ReadBarrier)
-
 // FUNCTION: 0x007F5170
 CCItem *SlotItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 {

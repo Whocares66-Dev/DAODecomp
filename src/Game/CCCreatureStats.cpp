@@ -29,7 +29,6 @@
 #include "Gff4/FieldIds.h"
 #include "AppearanceCache.h"
 
-#pragma intrinsic(_ReadWriteBarrier)
 #ifdef GetObject
 #undef GetObject
 #endif

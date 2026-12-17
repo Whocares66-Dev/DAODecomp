@@ -88,9 +88,6 @@
 // External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
 extern const float kBezierSolveEpsilon = 1e-05f; // 0x00B23124
 
-#pragma intrinsic(_WriteBarrier)
-#pragma intrinsic(_ReadBarrier)
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
 extern CRules *g_rules;

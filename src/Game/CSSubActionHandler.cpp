@@ -54,8 +54,6 @@
 #include <dao_x87.h>
 #include <utility>
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 typedef ECBase::ECDynArray<CCCreature *> CreatureList;
 
 extern template CCCreature *&CreatureList::operator[](unsigned int); // CCParty.cpp, 0x0062F560
