@@ -29,7 +29,9 @@ class LightState
     ECBase::ECDynArray<Math::Matrix4x4f *> blocks;
     int pad12c;
     Math::Matrix4x4f irradianceRed, irradianceGreen, irradianceBlue;
-    char flag1f0, flag1f1;
+    // +0x1F0, +0x1F1: Fill 0x0046B260 sets the first before it writes the dynamic light
+    // registers and the second after it has written the static ones
+    char dynamicLightsFilled, staticLightsFilled;
     char pad1f2[2];
     unsigned staticRegisters, dynamicRegisters;
     int filledGeneration;

@@ -43379,10 +43379,10 @@ LightState	0x170	64	?	irradianceGreen	1	1	src/Rendering/LightState.cpp	own
 LightState	0x170	64	?	irradianceGreen	4	0	src/Rendering/0x00532EF0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	used
 LightState	0x1B0	64	?	irradianceBlue	1	1	src/Rendering/LightState.cpp	own
 LightState	0x1B0	64	?	irradianceBlue	4	0	src/Rendering/0x00532EF0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	used
-LightState	0x1F0	1	?	flag1f0	1	1	src/Rendering/LightState.cpp	own
-LightState	0x1F0	1	?	flag1f0	4	0	src/Rendering/0x00532EF0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	used
-LightState	0x1F1	1	?	flag1f1	1	1	src/Rendering/LightState.cpp	own
-LightState	0x1F1	1	?	flag1f1	4	0	src/Rendering/0x00532EF0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	used
+LightState	0x1F0	1	?	dynamicLightsFilled	1	1	src/Rendering/LightState.cpp	own
+LightState	0x1F0	1	?	dynamicLightsFilled	4	0	src/Rendering/0x00532EF0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	used
+LightState	0x1F1	1	?	staticLightsFilled	1	1	src/Rendering/LightState.cpp	own
+LightState	0x1F1	1	?	staticLightsFilled	4	0	src/Rendering/0x00532EF0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	used
 LightState	0x1F4	4	?	staticRegisters	1	1	src/Rendering/LightState.cpp	own
 LightState	0x1F4	4	?	staticRegisters	4	0	src/Rendering/0x00532EF0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	used
 LightState	0x1F8	4	?	dynamicRegisters	1	1	src/Rendering/LightState.cpp	own

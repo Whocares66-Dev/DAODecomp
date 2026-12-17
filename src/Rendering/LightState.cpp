@@ -341,7 +341,7 @@ void Renderer::LightState::Fill(float *ambient)
         }
     }
 
-    flag1f0 = 1;
+    dynamicLightsFilled = 1;
     GraphicsStructures::ObjectNodePointLight *light;
     unsigned index;
     unsigned dynamicCount = dynamicGroup.size();
@@ -412,7 +412,7 @@ void Renderer::LightState::Fill(float *ambient)
             colourParam->w = color.w;
         }
     }
-    flag1f1 = 1;
+    staticLightsFilled = 1;
 
     for (unsigned count = staticCount; count < staticRegisters; ++count)
     {
@@ -463,8 +463,8 @@ void Renderer::LightState::Fill(float *ambient)
 Renderer::LightState::LightState()
 {
     sunShare = 1.0f;
-    flag1f0 = 0;
-    flag1f1 = 0;
+    dynamicLightsFilled = 0;
+    staticLightsFilled = 0;
     filledGeneration = -1;
     int r = rand() / 0x7fff;
     jitter = r * s_jitterScale;
