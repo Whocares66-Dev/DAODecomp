@@ -122,7 +122,7 @@ void LookAt::SetEyePlacement(const Math::Vector4f *eyePosition, const Quaternion
 {
     if (eyePosition != 0)
     {
-        this->eyePosition.v = eyePosition->v;
+        this->eyePosition = *eyePosition;
     }
     if (rotation != 0)
     {
@@ -143,7 +143,7 @@ void LookAt::SetTargetPosition(unsigned char hasTarget, const Math::Vector4f *po
     this->hasTarget = hasTarget;
     if (position != 0)
     {
-        targetPosition.v = position->v;
+        targetPosition = *position;
     }
     dirty = 1;
 }

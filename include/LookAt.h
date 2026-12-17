@@ -17,6 +17,7 @@
 #include "PartLookAtController.h"
 #include "Quaternion.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 
 class AnimBase;
 class CCCreature;
@@ -98,34 +99,34 @@ class LookAt
     static float s_limitsRadians[18];           // 0x48 bytes, library: LookAt::s_limitsRadians
     static Quaternion s_modelEyeRotation;       // library: LookAt::s_modelEyeRotation
 
-    CCCreature *owner;                   // +0x00 0x006CA6C0 mov [esi],eax in the constructor
-    AnimBase *model;                     // +0x04 0x006CA836 in the model constructor
-    unsigned char followEyes;            // +0x08 InitState 0x006C9FA8 (1)
-    unsigned char followHead;            // +0x09 (1)
-    unsigned char followBody;            // +0x0A (0)
-    unsigned char shotFollowEyes;        // +0x0B (1)
-    unsigned char shotFollowHead;        // +0x0C (1)
-    unsigned char shotFollowBody;        // +0x0D (0)
-    unsigned char shotLoaded;            // +0x0E
-    PartLookAtController eyesController; // +0x10 0x006CA6E1 call 0x007F5BC0 with
-                                         // ecx = esi+0x10 (part config 0)
-    PartLookAtController headController; // +0x54 0x006CA703 (part config 1)
-    PartLookAtController bodyController; // +0x98 Apply 0x006CAA04 lea
-                                         // edx,[esi+0x98] (part config 2)
-    int state;                           // +0xDC InitState 0x006C9F8D (0)
-    Math::Vector4f eyePosition;          // +0xE0 SetEyePlacement 0x006CA056 movaps [esi+0xe0],xmm0
-    Quaternion eyeOrientation;           // +0xF0 SetEyePlacement 0x006CA0CB
-    Quaternion eyeRotation;              // +0x100 0x006CA066
-    Quaternion eyeOffsetRotation;        // +0x110 0x006CA090
-    Math::Vector4f targetPosition;       // +0x120 SetTargetPosition 0x006CA119 movaps
-                                         // [ecx+0x120],xmm0
-    unsigned char hasTarget;             // +0x130 0x006CA109
-    Quaternion neutralOffset;            // +0x134 SetNeutralOffset 0x006CA00A
-    unsigned char dirty;                 // +0x144 InitState 0x006C9FBA (1)
-    int glanceCountdownMs;               // +0x148 Update 0x006CAF3A
-    int targetSlots[4];                  // +0x14C SetTargetSlot 0x006CA97C mov
-                                         // [esi+edx*4+0x14c],ecx
-    Quaternion targetRotation;           // +0x15C RecomputeTargetRotation 0x006CA2ED
-    unsigned char enabled;               // +0x16C InitState 0x006C9FB4 (1)
-    unsigned char keepEyeOffsetRotation; // +0x16D Update 0x006CAE3A
+    CCCreature *owner;                    // +0x00 0x006CA6C0 mov [esi],eax in the constructor
+    AnimBase *model;                      // +0x04 0x006CA836 in the model constructor
+    unsigned char followEyes;             // +0x08 InitState 0x006C9FA8 (1)
+    unsigned char followHead;             // +0x09 (1)
+    unsigned char followBody;             // +0x0A (0)
+    unsigned char shotFollowEyes;         // +0x0B (1)
+    unsigned char shotFollowHead;         // +0x0C (1)
+    unsigned char shotFollowBody;         // +0x0D (0)
+    unsigned char shotLoaded;             // +0x0E
+    PartLookAtController eyesController;  // +0x10 0x006CA6E1 call 0x007F5BC0 with
+                                          // ecx = esi+0x10 (part config 0)
+    PartLookAtController headController;  // +0x54 0x006CA703 (part config 1)
+    PartLookAtController bodyController;  // +0x98 Apply 0x006CAA04 lea
+                                          // edx,[esi+0x98] (part config 2)
+    int state;                            // +0xDC InitState 0x006C9F8D (0)
+    Pathfinding::Vector4f eyePosition;    // +0xE0 SetEyePlacement 0x006CA056 movaps [esi+0xe0],xmm0
+    Quaternion eyeOrientation;            // +0xF0 SetEyePlacement 0x006CA0CB
+    Quaternion eyeRotation;               // +0x100 0x006CA066
+    Quaternion eyeOffsetRotation;         // +0x110 0x006CA090
+    Pathfinding::Vector4f targetPosition; // +0x120 SetTargetPosition 0x006CA119 movaps
+                                          // [ecx+0x120],xmm0
+    unsigned char hasTarget;              // +0x130 0x006CA109
+    Quaternion neutralOffset;             // +0x134 SetNeutralOffset 0x006CA00A
+    unsigned char dirty;                  // +0x144 InitState 0x006C9FBA (1)
+    int glanceCountdownMs;                // +0x148 Update 0x006CAF3A
+    int targetSlots[4];                   // +0x14C SetTargetSlot 0x006CA97C mov
+                                          // [esi+edx*4+0x14c],ecx
+    Quaternion targetRotation;            // +0x15C RecomputeTargetRotation 0x006CA2ED
+    unsigned char enabled;                // +0x16C InitState 0x006C9FB4 (1)
+    unsigned char keepEyeOffsetRotation;  // +0x16D Update 0x006CAE3A
 };
