@@ -545,7 +545,6 @@ Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const AchievementHistoryE
 // FUNCTION: 0x004379D0
 Fesl::AchievementHistoryEntry &Fesl::AchievementHistoryEntry::operator=(const AchievementHistoryEntry &other)
 {
-    AchievementHistoryEntry *self = this;
     owner = other.owner;
     from = other.from;
     to = other.to;
@@ -554,7 +553,7 @@ Fesl::AchievementHistoryEntry &Fesl::AchievementHistoryEntry::operator=(const Ac
         name[i] = other.name[i];
     for (int j = 0; j != 32; ++j)
         group[j] = other.group[j];
-    return *self;
+    return *this;
 }
 
 // FUNCTION: 0x00437A50
