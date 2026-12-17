@@ -1092,7 +1092,7 @@ the original. `FxArray.cpp` keeps what still compiles differently in its object'
 `PushBack` (0x00A0EAB0/0x00A0EB00: with `Clear` defined in FxArchive.cpp, `Serialize` 0x00A0ECA0 swaps edx/edi;
 not a declaration-count tie, `declcount_probe` finds none; inline/noinline do not help) and `ConstructAtFxBone`
 0x00A14BB0 (FxBone.cpp's inline default constructor is inlined into it; non-inline it is not inlined into
-`FUN_00A149D0`). `~FxArray<ClassVersion>` 0x00A09450 (in FxName's run, called only from FxArchive's unwind funclet)
+`FxBone::CreateObject (0x00A149D0)`). `~FxArray<ClassVersion>` 0x00A09450 (in FxName's run, called only from FxArchive's unwind funclet)
 stays a `__forceinline` in FxArchive.cpp: FxName.cpp does not use it.
 
 | Metric (smart_non_stray) | base | after |
@@ -1409,7 +1409,7 @@ Not done, with the reason:
 
 - `ConstructAtFxBone` 0x00A14BB0 (FxBone's object) stays in FxArray.cpp: in FxBone.cpp VC8 inlines `FxBone::FxBone()`
   into it wherever the definition sits (also as a function template instance), while the exe calls 0x00A148D0 there
-  and inlines it into `FUN_00A149D0` in the same object. The folded hash-bucket appends stay too: in FxFaceGraph.cpp
+  and inlines it into `FxBone::CreateObject` in the same object. The folded hash-bucket appends stay too: in FxFaceGraph.cpp
   (with or without `__declspec(noinline)`) `FxFaceGraphNodeHash::Insert` 0x00A16010 keeps esi = 0 across the append.
 - `VariableSetPool.h` -> `ChunkPool.h` (b45b8ff997, reverted in 5d4add877d): PhysicsScene matches 159/159 with
   `ChunkPool<T>` (Allocate = `Acquire`, the construct-in-place member = `AcquireAndInit`, the library's names), but

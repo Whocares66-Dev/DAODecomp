@@ -714,11 +714,11 @@ Not explained:
 ## src/ThirdParty_AMDMultiGPU
 
 Not explained:
-- AMDMultiGPU.cpp FUN_00A1E3D0 / FUN_00A1E480, `volatile gpuCount`: the exe loads the count from the output buffer
+- AMDMultiGPU.cpp AMDMultiGPU::QueryGPUCountViaEscape (0x00A1E3D0) / AMDMultiGPU::EnumerateAdapters (0x00A1E480), `volatile gpuCount`: the exe loads the count from the output buffer
   before it loads `pGpuCount` (`mov eax,[out+4]; mov ecx,[pGpuCount]; mov [ecx],eax`). A plain member read loads the
   pointer first (10 and 5 bytes), also through a named local, a pointer to the output, an array element, a cast read,
   `memcpy`, a 32-bit bit-field, a truncated 64-bit member, a reference to `*pGpuCount` and `result = 1` written first.
-- AMDMultiGPU.cpp FUN_00A1E480, the `query` struct: the frame is hAdapter +0, the user32 handle's spill +4,
+- AMDMultiGPU.cpp AMDMultiGPU::EnumerateAdapters, the `query` struct: the frame is hAdapter +0, the user32 handle's spill +4,
   vidPnSourceId +8, an unused word +0xC, the EnumDisplayDevices pointer's spill +0x10, the escape +0x14, the private
   data +0x30. Plain locals swap vidPnSourceId and the pointer's spill (8 bytes); the assignment written inside the `if`
   changes nothing; vidPnSourceId without its initializer changes the whole body (515).
@@ -786,7 +786,7 @@ Helpers with a threshold the sites do not reach:
   bytes, 5 to 7 differ.
 - FxArchive.cpp `SwapBytes` 1 to 2 (SerializeValue instances, three `if`s deep).
 - FxString::c_str 1/2 (FxArchive::Open, VisitNode, FUN_00A11620, operator==, operator<<).
-- FxList::Begin / End 1/2 (FUN_00A0A7A0 and RemoveActor 0x00A0AAF0 at 1/4; a `for` initializer and `||` guards give
+- FxList::Begin / End 1/2 (FxActor::RemoveAllActors (0x00A0A7A0) and RemoveActor 0x00A0AAF0 at 1/4; a `for` initializer and `||` guards give
   133 and 145 bytes against 195 and 178).
 - FxRealEquality 1/4: with `nearZero` (FxCompiledFaceGraph.cpp) replaced by it Update is 96 bytes shorter although its
   rate test weighs 2: not explained by the weight.
