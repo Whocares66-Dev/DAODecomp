@@ -108,15 +108,19 @@ class MaterialPass : public IMemoryFootprint
     bool valid;                                                          // +0x64
     unsigned char pad65[3];                                              // +0x65
     ECBase::ECDynArray<MaterialArtParameter *> artParameters;            // +0x68
-    ECBase::ECDynArray<MaterialParam *> field78;                         // +0x78
-    ECBase::ECDynArray<MaterialParam *> field88;                         // +0x88
+    // +0x78 / +0x88: AddBinding 0x00504DA0 files a parameter by its usage (MaterialInternalParamTemp::SetUsage
+    // 0x00509870): usages from 0x20 up (Projection, View, ViewInv, ApplicationTime, FogParameters, CameraPosition)
+    // here, the per-object ones below 0x20 (Object, Part, ModelView, BonePalette, LightsArray) at +0x88
+    ECBase::ECDynArray<MaterialParam *> sceneParameters;  // +0x78
+    ECBase::ECDynArray<MaterialParam *> objectParameters; // +0x88
     // +0x98: the parameter requests MaterialObjectInstance::ApplyPassParameters
     // 0x004F3340 walks (ECDynArray::GetRange 0x005D2480 on pass+0x98, each
     // element handed to ProvideParameter)
     ECBase::ECDynArray<MaterialParam *> parameterRequests;
     ECBase::ECDynArray<MaterialParam *> artTextureParameters; // +0xA8
     ECBase::ECDynArray<MaterialParam *> textureParameters;    // +0xB8
-    ECBase::ECDynArray<MaterialParam *> fieldC8;              // +0xC8
+    ECBase::ECDynArray<MaterialParam *> constantParameters;   // +0xC8: ResolveParameters 0x00505150 puts the
+                                                              // non-texture bindings here
     unsigned char dataD8[8];                                  // +0xD8
     VertexStreamMask vertexStreamMask;                        // +0xE0
     unsigned int stateFlags;                                  // +0xEC

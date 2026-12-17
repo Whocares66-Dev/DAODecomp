@@ -302,13 +302,13 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         }
     }
     {
-        int count = field78.size();
+        int count = sceneParameters.size();
         int i = 0;
         if (count > 0)
         {
             do
             {
-                field78[i]->GetMemoryFootprint(&subSize, &subShared);
+                sceneParameters[i]->GetMemoryFootprint(&subSize, &subShared);
                 *total += subSize;
                 *common += subShared;
                 ++i;
@@ -316,13 +316,13 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         }
     }
     {
-        int count = field88.size();
+        int count = objectParameters.size();
         int i = 0;
         if (count > 0)
         {
             do
             {
-                field88[i]->GetMemoryFootprint(&subSize, &subShared);
+                objectParameters[i]->GetMemoryFootprint(&subSize, &subShared);
                 *total += subSize;
                 *common += subShared;
                 ++i;
@@ -433,7 +433,7 @@ void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, M
         } while (cur < end);
         begin = cur;
     }
-    fieldC8.GetRange(&begin, &end);
+    constantParameters.GetRange(&begin, &end);
     MaterialParam **e = end;
     for (MaterialParam **p = begin; p < e; p = p + 1)
     {
@@ -456,8 +456,8 @@ bool Graphics::MaterialEffectPass::Apply(Graphics::Batch *, Renderer::RenderCont
 Graphics::MaterialPass::~MaterialPass()
 {
     artParameters.DeleteAll(false);
-    field78.DeleteAll(false);
-    field88.DeleteAll(false);
+    sceneParameters.DeleteAll(false);
+    objectParameters.DeleteAll(false);
     parameterRequests.DeleteAll(false);
 }
 
@@ -473,7 +473,7 @@ void Graphics::MaterialPass::AddParameter(MaterialArtParameter *parameter)
 // FUNCTION: 0x00504DA0
 void Graphics::MaterialPass::AddBinding(MaterialParam *parameter)
 {
-    ECBase::ECDynArray<MaterialParam *> *target = parameter->usage < 0x20 ? &field88 : &field78;
+    ECBase::ECDynArray<MaterialParam *> *target = parameter->usage < 0x20 ? &objectParameters : &sceneParameters;
     target->push_back(parameter);
 }
 
@@ -696,7 +696,7 @@ void Graphics::MaterialPass::ResolveParameters()
 
     for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
     {
-        ECBase::ECDynArray<MaterialParam *> *list = listIndex == 0 ? &field88 : &field78;
+        ECBase::ECDynArray<MaterialParam *> *list = listIndex == 0 ? &objectParameters : &sceneParameters;
         for (unsigned int j = 0; j < list->size(); ++j)
         {
             MaterialParam *param = (*list)[j];
@@ -769,10 +769,10 @@ void Graphics::MaterialPass::ResolveParameters()
     }
 
     textureParameters.Clear(false);
-    fieldC8.Clear(false);
+    constantParameters.Clear(false);
     for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
     {
-        ECBase::ECDynArray<MaterialParam *> *list = (listIndex == 0) ? &field78 : &field88;
+        ECBase::ECDynArray<MaterialParam *> *list = (listIndex == 0) ? &sceneParameters : &objectParameters;
         unsigned int count = list->InlineSize();
         for (unsigned int j = 0; j < count; ++j)
         {
@@ -784,7 +784,7 @@ void Graphics::MaterialPass::ResolveParameters()
             }
             else
             {
-                fieldC8.push_back(param);
+                constantParameters.push_back(param);
             }
         }
     }
@@ -909,8 +909,8 @@ void Graphics::MaterialPass::ResolveParameters()
     {
         ECBase::ECDynArray<MaterialParam *> allParams(0);
         allParams.append(&parameterRequests);
-        allParams.append(&field88);
-        allParams.append(&field78);
+        allParams.append(&objectParameters);
+        allParams.append(&sceneParameters);
 
         registers = 0;
         MaterialPassParameterLess pred;

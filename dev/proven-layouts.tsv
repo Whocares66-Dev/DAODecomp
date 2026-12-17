@@ -37914,12 +37914,12 @@ Graphics::MaterialPass	0x64	4	bool	field64	1	1	src/Rendering/0x00506200_Graphics
 Graphics::MaterialPass	0x68	16	ECBase::ECDynArray<void*>	field68	2	2	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
 Graphics::MaterialPass	0x68	16	std::vector<MaterialArtParameter*>	field68	1	1	src/Rendering/0x00504230_Graphics_MaterialPass_GetMemoryFootprint.cpp	own
 Graphics::MaterialPass	0x68	4	std::vector<unsigned int>	parameters	1	1	src/Rendering/0x00504D80_Graphics_MaterialPass_AddParameter.cpp	own
-Graphics::MaterialPass	0x78	16	ECBase::ECDynArray<void*>	field78	2	2	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
-Graphics::MaterialPass	0x78	16	std::vector<MaterialParam*>	field78	1	1	src/Rendering/0x00504230_Graphics_MaterialPass_GetMemoryFootprint.cpp	own
-Graphics::MaterialPass	0x78	16	std::vector<unsigned>	field78	1	0	src/Rendering/0x00504DA0_Graphics_MaterialPass_AddBinding.cpp	own
-Graphics::MaterialPass	0x88	16	ECBase::ECDynArray<void*>	field88	2	2	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
-Graphics::MaterialPass	0x88	16	std::vector<MaterialParam*>	field88	1	1	src/Rendering/0x00504230_Graphics_MaterialPass_GetMemoryFootprint.cpp	own
-Graphics::MaterialPass	0x88	16	std::vector<unsigned>	field88	1	0	src/Rendering/0x00504DA0_Graphics_MaterialPass_AddBinding.cpp	own
+Graphics::MaterialPass	0x78	16	ECBase::ECDynArray<void*>	sceneParameters	2	2	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
+Graphics::MaterialPass	0x78	16	std::vector<MaterialParam*>	sceneParameters	1	1	src/Rendering/0x00504230_Graphics_MaterialPass_GetMemoryFootprint.cpp	own
+Graphics::MaterialPass	0x78	16	std::vector<unsigned>	sceneParameters	1	0	src/Rendering/0x00504DA0_Graphics_MaterialPass_AddBinding.cpp	own
+Graphics::MaterialPass	0x88	16	ECBase::ECDynArray<void*>	objectParameters	2	2	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
+Graphics::MaterialPass	0x88	16	std::vector<MaterialParam*>	objectParameters	1	1	src/Rendering/0x00504230_Graphics_MaterialPass_GetMemoryFootprint.cpp	own
+Graphics::MaterialPass	0x88	16	std::vector<unsigned>	objectParameters	1	0	src/Rendering/0x00504DA0_Graphics_MaterialPass_AddBinding.cpp	own
 Graphics::MaterialPass	0x98	16	ECBase::ECDynArray<void*>	field98	2	2	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
 Graphics::MaterialPass	0x98	4	Core	requests	1	1	src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp	used
 Graphics::MaterialPass	0xA8	16	std::vector<void*>	fieldA8	2	1	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
@@ -37927,7 +37927,7 @@ Graphics::MaterialPass	0xA8	12	std::vector<void*>	fieldA8	1	1	src/Rendering/0x00
 Graphics::MaterialPass	0xB8	1	Core	field_B8	1	1	src/Rendering/0x005049B0_Graphics_MaterialPass_ApplyParameters.cpp	own
 Graphics::MaterialPass	0xB8	16	std::vector<void*>	fieldB8	2	1	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
 Graphics::MaterialPass	0xC8	1	Core	field_C8	1	1	src/Rendering/0x005049B0_Graphics_MaterialPass_ApplyParameters.cpp	own
-Graphics::MaterialPass	0xC8	16	std::vector<void*>	fieldC8	2	1	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
+Graphics::MaterialPass	0xC8	16	std::vector<void*>	constantParameters	2	1	src/Rendering/0x00504C40_Graphics_MaterialPass_MaterialPass.cpp	own
 Graphics::MaterialPass	0xE0	12	VertexStreamMask	vertexStreamMask	2	2	src/Rendering/0x005039A0_Graphics_MaterialPass_HasVertexStream.cpp	own
 Graphics::MaterialPass	0xE0	4	int	unkE0	1	1	src/Rendering/0x00503960_Graphics_MaterialPass_GetVertexStreamMask.cpp	own
 Graphics::MaterialPass	0xE0	8	std::pair<int, bool>	fieldE0	1	1	src/Rendering/0x00505F20_Graphics_MaterialPass_MaterialPass.cpp	own
