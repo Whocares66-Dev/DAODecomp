@@ -128,67 +128,67 @@ class CutscenePlayer
     bool LoadSoundProject(const ECBase::ECString &name);                                    // 0x007D8140
     void ApplyHenchmanActions();                                                            // 0x007DF120
 
-    CCArea *area;                               // +0x000
-    float fps;                                  // +0x004
-    float runTime;                              // +0x008
-    float clock;                                // +0x00C
-    float accumulator;                          // +0x010 (SeekToNextSkipMarker 0x007CF2E0 compares the
-                                                // skip markers with it)
-    int lastFrame;                              // +0x014
-    bool ended;                                 // +0x018
-    Graphics::ISceneInstance *scene;            // +0x01C
-    Graphics::ISceneInstance *savedScene;       // +0x020
-    float savedShadowRangeSq;                   // +0x024
-    bool lightOcclusion;                        // +0x028
-    ECBase::ECString name;                      // +0x02C (constructor 0x007E26E0 builds it with
-                                                // ECString's default constructor 0x004C0D90 at
-                                                // 0x007E2742 and assigns the name argument)
-    ECBase::ECString stageResRef;               // +0x048 (Load 0x007E1A8C assigns it from field
-                                                // 5017; SetStage tests its length)
-    Pathfinding::Vector4f viewPosition;         // +0x070 (SetView 0x007CD05F movaps)
-    Quaternion viewOrientation;                 // +0x080 (SetView; the constructor stores
-                                                // identity at 0x007E2769..0x007E277D)
-    float viewFov;                              // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
-    int state;                                  // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
-    unsigned char ownsScene;                    // +0x098 (Update 0x007E3D30 case 2 tests it)
-    unsigned char flags;                        // +0x099 (Update tests 2 and 4)
-    Pathfinding::Vector4f stagePosition;        // +0x0A0 (SetStage 0x007CDC55 movaps)
-    Quaternion stageOrientation;                // +0x0B0 (SetStage 0x007CDC5E..)
-    Resources stageResource;                    // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
-                                                // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
-                                                // 0x007E10A0 releases it)
-    Stage stage;                                // +0x0C4 (SetStageByTag 0x007D2C5A/0x007D2C60: the resource's
-                                                // data pointer and size; GetStageBounds tests it as a GFF image)
-    ECBase::ECString endScript;                 // +0x0CC (Load 0x007E1B5D assigns it from field
-                                                // 5001; the constructor 0x007E27ED builds it)
-    int speakingLines;                          // +0x0E8
-    ECBase::ECDynArray<BindRecord> bindRecords; // +0x0EC (its s_default 0x00C117B8)
-    ECBase::ECDynArray<int> usedObjectIds;      // +0x0FC the bound object ids (Actor::Bind tests and
-                                                // appends; the destructor 0x007E10A0 frees it)
-    Resources cutsceneResource;                 // +0x10C (0x007E26E0 loads the cutscene resource)
-    bool holdAtEnd;                             // +0x110
-    bool yieldWhileBinding;                     // +0x111
-    int warmUp;                                 // +0x114
-    bool seekMode;                              // +0x118 (Update 0x007E3D30 case 5 tests it)
-    bool playedThrough;                         // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
-                                                // clears it)
-    bool showLoadingScene;                      // +0x11A
-    bool animSoundEvents;                       // +0x11B (Load 0x007E20E1 from field 5012)
-    bool playUntilVoCompletes;                  // +0x11C (Load 0x007E210A from field 5018)
-    bool stageAtCurrentLocation;                // +0x11D
-    unsigned char periodicRealignment;          // +0x11E
-    unsigned int stageSpeakerId;                // +0x120 (SetStageSpeaker 0x007CD044 stores it)
-    ECBase::ECString animatic;                  // +0x124 (Update: the movie name, ".bik" appended)
-    ECBase::ECString blendtree;                 // +0x140 (Actor::Bind passes its address to
-                                                // AddAnimationTree)
-    ECBase::ECString blendtreeName;             // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
-    int unk178;                                 // +0x178
-    int henchmanCounter;                        // +0x17C
-    Math::Vector4f conversationTurnOffset;      // +0x180 (MakeLineCutscene 0x007F0B20
-                                                // movaps from Conversation +0x80; the
-                                                // constructor zeroes x, y, z)
-    ECBase::ECDynArray<float> skipMarkers;      // +0x190 (ActionSkipMarker::ActionSkipMarker 0x007DCCCD adds
-                                                // its start time)
+    CCArea *area;                                 // +0x000
+    float fps;                                    // +0x004
+    float runTime;                                // +0x008
+    float clock;                                  // +0x00C
+    float accumulator;                            // +0x010 (SeekToNextSkipMarker 0x007CF2E0 compares the
+                                                  // skip markers with it)
+    int lastFrame;                                // +0x014
+    bool ended;                                   // +0x018
+    Graphics::ISceneInstance *scene;              // +0x01C
+    Graphics::ISceneInstance *savedScene;         // +0x020
+    float savedShadowRangeSq;                     // +0x024
+    bool lightOcclusion;                          // +0x028
+    ECBase::ECString name;                        // +0x02C (constructor 0x007E26E0 builds it with
+                                                  // ECString's default constructor 0x004C0D90 at
+                                                  // 0x007E2742 and assigns the name argument)
+    ECBase::ECString stageResRef;                 // +0x048 (Load 0x007E1A8C assigns it from field
+                                                  // 5017; SetStage tests its length)
+    Pathfinding::Vector4f viewPosition;           // +0x070 (SetView 0x007CD05F movaps)
+    Quaternion viewOrientation;                   // +0x080 (SetView; the constructor stores
+                                                  // identity at 0x007E2769..0x007E277D)
+    float viewFov;                                // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
+    int state;                                    // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
+    unsigned char ownsScene;                      // +0x098 (Update 0x007E3D30 case 2 tests it)
+    unsigned char flags;                          // +0x099 (Update tests 2 and 4)
+    Pathfinding::Vector4f stagePosition;          // +0x0A0 (SetStage 0x007CDC55 movaps)
+    Quaternion stageOrientation;                  // +0x0B0 (SetStage 0x007CDC5E..)
+    Resources stageResource;                      // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
+                                                  // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
+                                                  // 0x007E10A0 releases it)
+    Stage stage;                                  // +0x0C4 (SetStageByTag 0x007D2C5A/0x007D2C60: the resource's
+                                                  // data pointer and size; GetStageBounds tests it as a GFF image)
+    ECBase::ECString endScript;                   // +0x0CC (Load 0x007E1B5D assigns it from field
+                                                  // 5001; the constructor 0x007E27ED builds it)
+    int speakingLines;                            // +0x0E8
+    ECBase::ECDynArray<BindRecord> bindRecords;   // +0x0EC (its s_default 0x00C117B8)
+    ECBase::ECDynArray<int> usedObjectIds;        // +0x0FC the bound object ids (Actor::Bind tests and
+                                                  // appends; the destructor 0x007E10A0 frees it)
+    Resources cutsceneResource;                   // +0x10C (0x007E26E0 loads the cutscene resource)
+    bool holdAtEnd;                               // +0x110
+    bool yieldWhileBinding;                       // +0x111
+    int warmUp;                                   // +0x114
+    bool seekMode;                                // +0x118 (Update 0x007E3D30 case 5 tests it)
+    bool playedThrough;                           // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
+                                                  // clears it)
+    bool showLoadingScene;                        // +0x11A
+    bool animSoundEvents;                         // +0x11B (Load 0x007E20E1 from field 5012)
+    bool playUntilVoCompletes;                    // +0x11C (Load 0x007E210A from field 5018)
+    bool stageAtCurrentLocation;                  // +0x11D
+    unsigned char periodicRealignment;            // +0x11E
+    unsigned int stageSpeakerId;                  // +0x120 (SetStageSpeaker 0x007CD044 stores it)
+    ECBase::ECString animatic;                    // +0x124 (Update: the movie name, ".bik" appended)
+    ECBase::ECString blendtree;                   // +0x140 (Actor::Bind passes its address to
+                                                  // AddAnimationTree)
+    ECBase::ECString blendtreeName;               // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
+    int unk178;                                   // +0x178
+    int henchmanCounter;                          // +0x17C
+    Pathfinding::Vector4f conversationTurnOffset; // +0x180 (MakeLineCutscene 0x007F0B20
+                                                  // movaps from Conversation +0x80; the
+                                                  // constructor zeroes x, y, z)
+    ECBase::ECDynArray<float> skipMarkers;        // +0x190 (ActionSkipMarker::ActionSkipMarker 0x007DCCCD adds
+                                                  // its start time)
     ECBase::ECDynArray<ECBase::ECString> soundProjects;  // +0x1A0 (constructor 0x007E28C6 calls
                                                          // ECDynArray<ECString>(unsigned) 0x0040D670;
                                                          // LoadSoundProject 0x007D815C push_back)

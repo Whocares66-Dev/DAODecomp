@@ -854,7 +854,7 @@ CutscenePlayer *Conversation::MakeLineCutscene(int lineId)
         player->ownerId = owner;
         player->conversation = this;
         player->lineId = lineId;
-        _mm_store_ps(&player->conversationTurnOffset.x, cameraTurnOffset.v);
+        player->conversationTurnOffset = cameraTurnOffset;
         player->holdAtEnd = true;
         player->yieldWhileBinding = false;
         player->SetBlockingLoad(1);
