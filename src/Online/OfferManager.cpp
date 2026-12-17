@@ -154,42 +154,9 @@ ECBase::ECDynArray<Offer> *OfferManager::GetOfferList()
 
 // FUNCTION: 0x00497B70 std::vector<Offer>::size
 
-// FUNCTION: 0x00497B90
-Offer::Offer(const Offer &other)
-    : contentId(other.contentId), version(other.version), downloadUrl(other.downloadUrl), moduleId(other.moduleId),
-      key(other.key), image(other.image), title(other.title), rating(other.rating), publisher(other.publisher),
-      releaseDate(other.releaseDate), description(other.description), grantDate(other.grantDate), size(other.size),
-      gameVersion(other.gameVersion)
-{
-    isBioWare = other.isBioWare;
-    emailUsedForRequest = other.emailUsedForRequest;
-    flag172 = other.flag172;
-    isOlderThanADay = other.isOlderThanADay;
-}
+// FUNCTION: 0x00497B90 Offer::Offer(const Offer &)
 
-// FUNCTION: 0x00497DD0
-Offer &Offer::operator=(const Offer &other)
-{
-    contentId = other.contentId;
-    version = other.version;
-    downloadUrl = other.downloadUrl;
-    moduleId = other.moduleId;
-    key = other.key;
-    image = other.image;
-    title = other.title;
-    rating = other.rating;
-    publisher = other.publisher;
-    releaseDate = other.releaseDate;
-    description = other.description;
-    grantDate = other.grantDate;
-    size = other.size;
-    gameVersion = other.gameVersion;
-    isBioWare = other.isBioWare;
-    emailUsedForRequest = other.emailUsedForRequest;
-    flag172 = other.flag172;
-    isOlderThanADay = other.isOlderThanADay;
-    return *this;
-}
+// FUNCTION: 0x00497DD0 Offer::operator=
 
 // FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At(unsigned int) const
 template const Offer *ECBase::ECDynArray<Offer>::At(unsigned int) const;
