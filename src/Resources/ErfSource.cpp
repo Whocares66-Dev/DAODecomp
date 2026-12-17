@@ -253,27 +253,24 @@ bool ECResMan::ErfSource::Empty(bool a, bool b)
 
         ResourceMap::Cursor old;
         ResourceMap::Cursor it = map.First();
-        if (it.second)
+        while (it.second)
         {
-            do
+            Resource *resource = map.GetValue(it);
+            ECBase::AssignCursor(old, it);
+            map.Next(it);
+            if (resource && (resource->referenceCount <= 0 || resource->UpdateLoadState() == 1))
             {
-                Resource *resource = map.GetValue(it);
-                ECBase::AssignCursor(old, it);
-                map.Next(it);
-                if (resource && (resource->referenceCount <= 0 || resource->UpdateLoadState() == 1))
-                {
-                    map.erase(&old);
-                    resource->ReplaceBuffer(0, 0, 0);
-                }
-                else if (!resource)
-                {
-                    map.erase(&old);
-                }
-                else
-                {
-                    all = false;
-                }
-            } while (it.second);
+                map.erase(&old);
+                resource->ReplaceBuffer(0, 0, 0);
+            }
+            else if (!resource)
+            {
+                map.erase(&old);
+            }
+            else
+            {
+                all = false;
+            }
         }
         if (all)
             resources.Clear(false);

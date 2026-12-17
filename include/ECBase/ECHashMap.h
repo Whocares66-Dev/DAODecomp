@@ -118,7 +118,7 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
         }
     }
 
-    __forceinline void Next(Cursor &cursor)
+    void Next(Cursor &cursor)
     {
         if (cursor.second)
         {
@@ -178,7 +178,12 @@ template <class K, class V, class P> typename ECHashMap<K, V, P>::Cursor ECHashM
 
 template <class K, class V, class P> void ECHashMap<K, V, P>::Advance(Cursor *cursor)
 {
-    Next(*cursor);
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == end())
+            cursor->second = false;
+    }
 }
 
 template <class K, class V, class P> bool ECHashMap<K, V, P>::Insert(const K &key, const V &value)
