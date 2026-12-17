@@ -239,17 +239,25 @@ inline bool PartyPickerEntryLess::operator()(GameModePartyPicker::StageEntry a, 
     return r;
 }
 
+// The stage tint and stage camera values, in the exe's order (0x00C0D700..0x00C0D714): file-scope, since they lie in
+// the unit's plain .data block in front of s_selectSoundCooldownSeconds, which SelectEntry and DeselectEntry read.
+static float g_unavailableTintAmount = 0.85f;     // StageEntry::RefreshTint
+static float g_stageCameraDistanceNarrow = 7.75f; // SetStageCamera
+static float g_stageCameraDistanceWide = 7.0f;
+static float g_stageCameraSideOffset = -0.5f;
+static float g_stageCameraFieldOfView = 30.0f;
+static float g_stageCameraHeightOffset = 2.5f;
+
 // FUNCTION: 0x00765830
 void GameModePartyPicker::StageEntry::RefreshTint()
 {
-    static float s_unavailableTintAmount = 0.85f;
     switch (state)
     {
     case 1:
         SetTint(g_partyPickerMouseOverTint, 0.0f);
         break;
     case 3:
-        SetTint(g_partyPickerMouseOverTint, s_unavailableTintAmount);
+        SetTint(g_partyPickerMouseOverTint, g_unavailableTintAmount);
         break;
     default:
         SetTint(g_partyPickerMouseOverTint, 0.0f);
@@ -695,15 +703,10 @@ static inline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin)
 // FUNCTION: 0x007672C0
 void GameModePartyPicker::SetStageCamera()
 {
-    static float s_fieldOfView = 30.0f;
-    static float s_distanceNarrow = 7.75f;
-    static float s_distanceWide = 7.0f;
-    static float s_sideOffset = -0.5f;
-    static float s_heightOffset = 2.5f;
 
     cameraRig->ClearBehaviours();
     cameraRig->SetCollisionMode(0, true);
-    cameraRig->SetFOV(s_fieldOfView, 0.0f, 0);
+    cameraRig->SetFOV(g_stageCameraFieldOfView, 0.0f, 0);
 
     Math::Vector4f forward, center;
     center.x = 0.0f;
@@ -720,10 +723,10 @@ void GameModePartyPicker::SetStageCamera()
         }
     }
 
-    float distance = s_distanceNarrow;
+    float distance = g_stageCameraDistanceNarrow;
     Graphics::ICamera *camera = stageScene->GetCamera();
     if (camera && camera->GetAspectRatio() >= 1.6f)
-        distance = s_distanceWide;
+        distance = g_stageCameraDistanceWide;
 
     Math::Vector4f side, height, lateral, pos;
     {
@@ -731,8 +734,9 @@ void GameModePartyPicker::SetStageCamera()
         SetXYZ(side, forward.y - forward.z * zero, forward.z * zero - forward.x, forward.x * zero - forward.y * zero);
         height.x = 0.0f;
         height.y = 0.0f;
-        height.z = s_heightOffset;
-        SetXYZ(lateral, s_sideOffset * side.x, s_sideOffset * side.y, s_sideOffset * side.z);
+        height.z = g_stageCameraHeightOffset;
+        SetXYZ(lateral, g_stageCameraSideOffset * side.x, g_stageCameraSideOffset * side.y,
+               g_stageCameraSideOffset * side.z);
         SetXYZ(side, distance * forward.x, distance * forward.y, distance * forward.z);
         pos.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(side.v, center.v), lateral.v), height.v);
         cameraRig->SetPosition(&pos, 0.0f, 0);
