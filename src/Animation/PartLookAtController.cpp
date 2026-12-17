@@ -11,11 +11,6 @@ float PartLookAtController::NormalizedToClipTime(float u)
     return sweepLength * u + 1.0f / 30.0f;
 }
 
-static inline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
-{
-    return static_cast<const LookAt::PartConfig *>(p->settings);
-}
-
 static inline float TurnLimit(const LookAt::PartConfig *config, const Math::Vector4f &axis, const float *yawAxis)
 {
     float blend = fabs(axis.x * yawAxis[0] + axis.y * yawAxis[1] + axis.z * yawAxis[2]);
@@ -45,7 +40,7 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
 
     Math::Vector4f limitAxis;
     Vector3::Normalized(&limitAxis, &cross);
-    float limit = TurnLimit(PartConfigFor(this), limitAxis, s_yawAxis);
+    float limit = TurnLimit(static_cast<const LookAt::PartConfig *>(settings), limitAxis, s_yawAxis);
     if (fabs(q.w) < cos(limit * 0.5f))
     {
         Quaternion &tmp = *new (&identityNormal) Quaternion;
@@ -53,7 +48,7 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         q = tmp.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(Quaternion::Yaw(&q), Quaternion::Pitch(&q), 0.0f));
     }
     float dot = fabs(Math::VectorUA4f::Dot4(&rotation.x, &q.x));
-    const LookAt::PartConfig *speedConfig = PartConfigFor(this);
+    const LookAt::PartConfig *speedConfig = static_cast<const LookAt::PartConfig *>(settings);
     float frac = 1.0f - (dot - speedConfig->fastCos) / (speedConfig->slowCos - speedConfig->fastCos);
     frac = min(max(frac, 0.0f), 1.0f);
     float newSpeed = (maxSpeed - minSpeed) * frac + minSpeed;
@@ -85,13 +80,13 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     const double kDegreesPerRadian = 180.0f / 3.14159f;
     float yaw = Quaternion::Yaw(&rotation) * kRadiansPerDegree;
     float pitch = Quaternion::Pitch(&rotation) * kRadiansPerDegree;
-    const LookAt::PartConfig *limits = PartConfigFor(this);
+    const LookAt::PartConfig *limits = static_cast<const LookAt::PartConfig *>(settings);
     yaw = min(max(yaw, limits->minAnimYaw), limits->maxAnimYaw);
     pitch = min(max(pitch, limits->minAnimPitch), limits->maxAnimPitch);
     Quaternion &result = *new (&stepAxis) Quaternion;
     rotation = result.Quaternion::Quaternion(
         Quaternion::FromYawPitchRoll(yaw * kDegreesPerRadian, pitch * kDegreesPerRadian, 0.0f));
-    const LookAt::PartConfig *config = PartConfigFor(this);
+    const LookAt::PartConfig *config = static_cast<const LookAt::PartConfig *>(settings);
     float up = 0;
     float centre;
     float down = 0;
@@ -114,11 +109,11 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     lastDown = down;
     lastTime = time;
     host->SetWeightById(config->centreRow, centre, -1.0f, 0);
-    host->SetWeightById(PartConfigFor(this)->upRow, up, -1.0f, 0);
-    host->SetWeightById(PartConfigFor(this)->downRow, down, -1.0f, 0);
-    host->SetAnimationTimeById(PartConfigFor(this)->centreRow, time);
-    host->SetAnimationTimeById(PartConfigFor(this)->upRow, time);
-    host->SetAnimationTimeById(PartConfigFor(this)->downRow, time);
+    host->SetWeightById(static_cast<const LookAt::PartConfig *>(settings)->upRow, up, -1.0f, 0);
+    host->SetWeightById(static_cast<const LookAt::PartConfig *>(settings)->downRow, down, -1.0f, 0);
+    host->SetAnimationTimeById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, time);
+    host->SetAnimationTimeById(static_cast<const LookAt::PartConfig *>(settings)->upRow, time);
+    host->SetAnimationTimeById(static_cast<const LookAt::PartConfig *>(settings)->downRow, time);
 }
 
 static inline void StopPartClip(PartLookAtController *part, int LookAt::PartConfig::*row)
@@ -161,7 +156,7 @@ PartLookAtController::PartLookAtController(void *partSettings, AnimBase *owner)
     lastUp = 0.0f;
     lastDown = 0.0f;
     lastTime = 0.0f;
-    const LookAt::PartConfig *config = PartConfigFor(this);
+    const LookAt::PartConfig *config = static_cast<const LookAt::PartConfig *>(settings);
     minSpeed = config->minSpeed;
     maxSpeed = config->maxSpeed;
     speed = -1.0f;
