@@ -7,7 +7,6 @@
 #include "AcquireItemMessage.h"
 #include "AI.h"
 #include "Angle.h"
-#include "Animation/AnimationTree.h"
 #include "Animation/KeyedEntryList.h"
 #include "AnimationEvent.h"
 #include "AnimBase.h"
