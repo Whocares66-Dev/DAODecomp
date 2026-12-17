@@ -757,7 +757,7 @@ bool s_treeUpdateEnabled = true;
 
 } // namespace AreaLayout
 
-static inline EC::ITimer *GetGameTimer(EclipseGame *game)
+static inline EC::ITimer *GetFrameTimer(EclipseGame *game)
 {
     return game->frameTimer;
 }
@@ -787,7 +787,7 @@ void EC::ChunkManager::Update()
         {
             if (GetEclipseGame())
             {
-                speedTreeLibrary->UpdateWinds(GetGameTimer(GetEclipseGame())->GetDeltaSeconds());
+                speedTreeLibrary->UpdateWinds(GetFrameTimer(GetEclipseGame())->GetDeltaSeconds());
             }
             else
             {

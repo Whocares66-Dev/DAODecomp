@@ -1279,7 +1279,7 @@ inline CSAreaList *GetModuleAreaList(CCModule *m)
     return m->areaList;
 }
 
-inline EC::ITimer *GetGameClock(EclipseGame *g)
+inline EC::ITimer *GetFrameTimer(EclipseGame *g)
 {
     return g->frameTimer;
 }
@@ -1591,7 +1591,7 @@ void GameModeLoading::UpdateGameLoad()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            float dt = GetGameClock(GetEclipseGame())->GetDeltaSeconds();
+            float dt = GetFrameTimer(GetEclipseGame())->GetDeltaSeconds();
             if (m->Update(dt) == true)
             {
                 s->SetGameLoadStep(GameLoadRestoreParty);
@@ -1942,7 +1942,7 @@ void GameModeLoading::UpdateAreaListSwap()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            float seconds = GetGameClock(GetEclipseGame())->GetDeltaSeconds();
+            float seconds = GetFrameTimer(GetEclipseGame())->GetDeltaSeconds();
             if (m->Update(seconds) == true)
             {
                 loadingState->SetListSwapStep(ListSwapBuildAreas);
