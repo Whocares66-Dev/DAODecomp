@@ -2414,10 +2414,8 @@ void DefaultConnectionManager::FUN_00434FD0()
 Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
 {
     countries = new CountryTable;
-    void *memory = FUN_0041E210(sizeof(TextList));
-    list04 = memory ? new (memory) TextList : 0;
-    memory = FUN_0041E210(sizeof(TextList));
-    list08 = memory ? new (memory) TextList : 0;
+    list04 = new TextList;
+    list08 = new TextList;
     account = new AccountInfo;
     text46C[0] = 0;
     name86C[0] = 0;

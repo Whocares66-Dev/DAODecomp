@@ -50,6 +50,11 @@ class TextList : public TextListInterface, public TextStore
     virtual const char *GetAt(unsigned index); // 0x00433E60
     // The implicit destructor: scalar deleting 0x00435150.
 
+    static void *operator new(size_t size)
+    {
+        return FUN_0041E210(size);
+    }
+
     static void operator delete(void *p, unsigned int size)
     {
         FESL::Free(p, size);
