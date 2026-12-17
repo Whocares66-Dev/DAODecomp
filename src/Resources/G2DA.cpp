@@ -391,15 +391,11 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
         Gff4::Field *rows = root.GetTemplateView().FindFieldById(Gff4::FieldId::G2DARowList);
         Gff4::ReadListField(list, root, rows);
         Gff4::StructReader row = list.GetStructElement(rowIndex);
-        Gff4::Field *cell;
-        if (!row.dataPtr)
-            goto missingCell;
-        cell = row.GetTemplateView().FindFieldById(columnIndex + Gff4::FieldId::G2DAColumn1);
+        Gff4::Field *cell = 0;
+        if (row.dataPtr)
+            cell = row.GetTemplateView().FindFieldById(columnIndex + Gff4::FieldId::G2DAColumn1);
         if (!cell)
-        {
-        missingCell:
             return false;
-        }
         {
             bool result = true;
             switch (cell->typeWord)

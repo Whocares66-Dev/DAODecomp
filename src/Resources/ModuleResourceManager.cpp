@@ -271,14 +271,19 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
         return;
     }
 
+    bool load = true;
     if (resourcesLoaded == true)
     {
         if (moduleName.EqualsNoCase(loadedModuleName))
         {
-            goto after;
+            load = false;
         }
-        UnloadModuleResources();
+        else
+        {
+            UnloadModuleResources();
+        }
     }
+    if (load)
     {
         loadedModuleName = moduleName;
         g_ClientOptions->lastCampaign.Set(moduleName);
@@ -418,7 +423,6 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
         resourcesLoaded = true;
         rulesLoaded = false;
     }
-after:
     if (loadRules && !rulesLoaded && g_rules != 0)
     {
         g_rules->Reload();

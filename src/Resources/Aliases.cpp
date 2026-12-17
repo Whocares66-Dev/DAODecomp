@@ -499,48 +499,39 @@ bool ECFileAccess::Aliases::Add(const ECBase::ECString &name, const ECBase::ECSt
         AliasNode *cur = head;
         AliasNode *prev = 0;
         bool found = false;
-        if (cur != 0)
+        while (cur != 0 && !found)
         {
-            do
+            if (cur->entry.first == name)
             {
-                if (found)
-                {
-                    goto done;
-                }
-                if (cur->entry.first == name)
-                {
-                    found = true;
-                }
-                else
-                {
-                    if (cur->entry.first > name)
-                    {
-                        break;
-                    }
-                    prev = cur;
-                    cur = cur->next;
-                }
-            } while (cur != 0);
-            if (found)
+                found = true;
+            }
+            else
             {
-                goto done;
+                if (cur->entry.first > name)
+                {
+                    break;
+                }
+                prev = cur;
+                cur = cur->next;
             }
         }
-        AliasNode *node = new AliasNode;
-        node->entry.first = name;
-        node->entry.second = path;
-        node->next = cur;
-        if (prev != 0)
+        if (!found)
         {
-            prev->next = node;
+            AliasNode *node = new AliasNode;
+            node->entry.first = name;
+            node->entry.second = path;
+            node->next = cur;
+            if (prev != 0)
+            {
+                prev->next = node;
+            }
+            else
+            {
+                head = node;
+            }
+            result = true;
         }
-        else
-        {
-            head = node;
-        }
-        result = true;
     }
-done:
     return result;
 }
 

@@ -631,12 +631,16 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *source)
             ResourceSource **first = sources->GetFirst(&cursor);
             bool valid = cursor.second;
             ResourceSource *current = *first;
+            bool duplicate = false;
             while (valid)
             {
                 if (!current->closed)
                 {
                     if (current->name == source->name)
-                        goto nextType;
+                    {
+                        duplicate = true;
+                        break;
+                    }
                     // ComesBefore (0x004E6660) means "sorts after": insert `source` before `current`.
                     if (current->ComesBefore(source))
                     {
@@ -650,6 +654,8 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *source)
                 // Read the cursor validity before dereferencing the returned slot.
                 current = *next;
             }
+            if (duplicate)
+                continue;
             if (position.second)
                 sources->Insert(source, position);
             else
@@ -661,8 +667,6 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *source)
             sources->push_back(source);
             typeMap[source->list[i]] = sources;
         }
-    nextType:
-        continue;
     }
 }
 
@@ -712,6 +716,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
             if (Lock(0) == true)
             {
                 ECBase::ECList<ResourceSource *>::Cursor insertAt;
+                bool duplicate = false;
                 ResourceSource *cur = *sourceList.GetFirst(&pr);
                 while (pr.second)
                 {
@@ -722,7 +727,8 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                             cur->AddReference();
                             delete source;
                             source = 0;
-                            goto done;
+                            duplicate = true;
+                            break;
                         }
                         // ComesBefore (0x004E6660) means "sorts after": insert `source` before `cur`.
                         if (cur->ComesBefore(source))
@@ -733,15 +739,17 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                     }
                     cur = *sourceList.GetNext_0xC(&pr);
                 }
-                if (insertAt.second)
-                    pr = sourceList.Insert(source, insertAt);
-                else
-                    sourceList.push_back(source);
-                result = true;
-                IndexSourceByType(source);
-                if (out)
-                    *out = source;
-            done:
+                if (!duplicate)
+                {
+                    if (insertAt.second)
+                        pr = sourceList.Insert(source, insertAt);
+                    else
+                        sourceList.push_back(source);
+                    result = true;
+                    IndexSourceByType(source);
+                    if (out)
+                        *out = source;
+                }
                 Unlock();
                 NotifySourceListeners(0, source);
             }
@@ -890,66 +898,58 @@ bool ECResMan::ResMan::LoadRim(const ECBase::ECString &name, bool async, Multith
             }
         }
         rimMutex.Unlock();
-        if (found)
+    }
+    if (found)
+    {
+        if (offsetOverride != -1)
         {
-            if (offsetOverride != -1)
-            {
-                offset = offsetOverride;
-            }
-            ResourceSource *source = 0;
-            if (state == 0)
-            {
-                source = MakeSource(&path, 2, offset, 0, 0);
-            }
-            else if (Lock(0) == true)
-            {
-                ECBase::ECList<ResourceSource *>::Cursor it;
-                ResourceSource *cur = *sourceList.GetFirst(&it);
-                while (it.second)
-                {
-                    if (!cur->closed && cur->name == path)
-                    {
-                        source = cur;
-                        break;
-                    }
-                    cur = *sourceList.GetNext_0xC(&it);
-                }
-                Unlock();
-            }
-            if (source && source->open && state != 2 && source->GetReferenceCount() == 1)
-            {
-                RIMSource *rim = static_cast<RIMSource *>(source);
-                rim->poolId = c;
-                rim->gpuPoolId = d;
-                if (async && g_streamingThreadId != -1 && Multithreading::GetCurrentThreadId() != g_streamingThreadId)
-                {
-                    RIMLoadTask *task = new RIMLoadTask(rim, continuationTask, continuationStatus);
-                    if (task)
-                    {
-                        SetRimState(name, 1);
-                        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-                        return true;
-                    }
-                }
-                result = FinishRimLoad(rim, continuationTask, continuationStatus);
-            }
+            offset = offsetOverride;
         }
-        else
+        ResourceSource *source = 0;
+        if (state == 0)
         {
-            goto missing;
+            source = MakeSource(&path, 2, offset, 0, 0);
+        }
+        else if (Lock(0) == true)
+        {
+            ECBase::ECList<ResourceSource *>::Cursor it;
+            ResourceSource *cur = *sourceList.GetFirst(&it);
+            while (it.second)
+            {
+                if (!cur->closed && cur->name == path)
+                {
+                    source = cur;
+                    break;
+                }
+                cur = *sourceList.GetNext_0xC(&it);
+            }
+            Unlock();
+        }
+        if (source && source->open && state != 2 && source->GetReferenceCount() == 1)
+        {
+            RIMSource *rim = static_cast<RIMSource *>(source);
+            rim->poolId = c;
+            rim->gpuPoolId = d;
+            if (async && g_streamingThreadId != -1 && Multithreading::GetCurrentThreadId() != g_streamingThreadId)
+            {
+                RIMLoadTask *task = new RIMLoadTask(rim, continuationTask, continuationStatus);
+                if (task)
+                {
+                    SetRimState(name, 1);
+                    Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+                    return true;
+                }
+            }
+            result = FinishRimLoad(rim, continuationTask, continuationStatus);
         }
     }
-    else
+    else if (!gpu)
     {
-    missing:
-        if (!gpu)
+        ECBase::ECString gpuName(name);
+        GpuRimName(&gpuName);
+        if (gpuName.size() != 0)
         {
-            ECBase::ECString gpuName(name);
-            GpuRimName(&gpuName);
-            if (gpuName.size() != 0)
-            {
-                return LoadRim(gpuName, async, continuationTask, continuationStatus, offsetOverride, c, d);
-            }
+            return LoadRim(gpuName, async, continuationTask, continuationStatus, offsetOverride, c, d);
         }
     }
     if (result && !async)
