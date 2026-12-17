@@ -51,9 +51,8 @@ LoadVFXTask::LoadVFXTask(CCVisualEffect *handle, const VisualEffectParams *param
 // FUNCTION: 0x0079D3C0 LoadVFXTask::~LoadVFXTask
 
 // FUNCTION: 0x0079D410
-bool VfxManager::AddEffectToScene(void *effect, Graphics::IBaseObject *ownerInterface)
+bool VfxManager::AddEffectToScene(CCVisualEffect *effect, Graphics::IBaseObject *ownerInterface)
 {
-    CCVisualEffect *fx = static_cast<CCVisualEffect *>(effect);
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     if (ownerInterface != 0)
     {
@@ -61,7 +60,7 @@ bool VfxManager::AddEffectToScene(void *effect, Graphics::IBaseObject *ownerInte
     }
     else
     {
-        unsigned int ownerId = fx->owner;
+        unsigned int ownerId = effect->owner;
         if (ownerId != UINT_MAX)
         {
             CGameObject *owner = g_clientExoApp->GetGameObjectById(ownerId);
@@ -85,7 +84,7 @@ bool VfxManager::AddEffectToScene(void *effect, Graphics::IBaseObject *ownerInte
     }
     if (scene != 0)
     {
-        fx->AddToScene(scene);
+        effect->AddToScene(scene);
         return true;
     }
     return false;
@@ -148,7 +147,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
 }
 
 // FUNCTION: 0x0079D690
-bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, Graphics::IBaseObject *ownerModel)
+bool VfxManager::AttachToOwnerModel(CCVisualEffect *effect, unsigned int ownerId, Graphics::IBaseObject *ownerModel)
 {
     CCObject *owner = g_clientExoApp->GetObjectById(ownerId);
     if (owner != 0)
@@ -160,19 +159,18 @@ bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, Graphics
         }
         if (model != 0)
         {
-            CCVisualEffect *effectObject = static_cast<CCVisualEffect *>(effect);
-            AnimBase *animation = effectObject->GetAnimation();
+            AnimBase *animation = effect->GetAnimation();
             Graphics::IBaseObject *effectModel = animation->modelLods->currentModel;
             if (effectModel != 0)
             {
 
-                VisualEffectCache::VisualEffectEntry *entry = EffectEntry(effectObject->row);
+                VisualEffectCache::VisualEffectEntry *entry = EffectEntry(effect->row);
                 unsigned char crustEffect = entry->crustEffect;
                 bool ready = effectModel->slot32();
                 if (crustEffect != 0 && ready)
                 {
                     bool result = model->AttachEffectObject(effectModel);
-                    effectObject->crustBound = 1;
+                    effect->crustBound = 1;
                     return result;
                 }
                 model->BindEmittersToPhysics(effectModel);
