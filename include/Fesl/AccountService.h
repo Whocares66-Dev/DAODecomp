@@ -28,79 +28,85 @@ class AccountService : public TxnService, public HubService
                       const char *street, const char *street2, const char *city, const char *state, const char *zip,
                       const char *country,
                       const char *language); // slot 5, 0x0042A3C0 -> slot 34
-    virtual void vf18(TxnPacket *fields,
-                      char *param2); // slot 6, 0x0042AAB0
-    virtual void vf1C(TxnPacket *fields,
-                      const char *countryCode); // slot 7, 0x0042A7C0
-    virtual void vf20(TxnPacket *fields, int expires, char **attributes,
-                      unsigned count); // slot 8, 0x0042A810
-    virtual void vf24(TxnPacket *fields, const UserIdLookup *ids, unsigned count, const UserNameLookup *names,
-                      unsigned nameCount); // slot 9, 0x0042B560
+    virtual void NuGetPersonas(TxnPacket *fields,
+                               char *param2); // slot 6, 0x0042AAB0
+    virtual void NuGetTos(TxnPacket *fields,
+                          const char *countryCode); // slot 7, 0x0042A7C0
+    virtual void NuCreateEncryptedToken(TxnPacket *fields, int expires, char **attributes,
+                                        unsigned count); // slot 8, 0x0042A810
+    virtual void NuLookupUserInfoByNamespace(TxnPacket *fields, const UserIdLookup *ids, unsigned count,
+                                             const UserNameLookup *names,
+                                             unsigned nameCount); // slot 9, 0x0042B560
     virtual void vf28(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names, unsigned nnames,
                       __int64 *xuids,
-                      unsigned nxuids);   // slot 10, 0x0042A3D0 -> slot 35
-    virtual void vf2C(TxnPacket *fields); // slot 11, 0x0042B360
-    virtual void vf30(TxnPacket *fields, const char *name, int searchType, char retrieve,
-                      int chunkSize);     // slot 12, 0x0042B1B0
-    virtual void vf34(TxnPacket *fields); // slot 13, 0x0042B330
-    virtual void vf38(TxnPacket *fields); // slot 14, 0x0042ACA0
-    virtual void vf3C(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag, bool global,
-                      const char *status, const char *group, const char *catalog, const char *product, FeslDate *start,
-                      FeslDate *end); // slot 15, 0x0042E8D0
-    virtual void vf40(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag, bool global,
-                      const char *status, const char *group, const char *catalog, const char *product, FeslDate *start,
-                      FeslDate *end); // slot 16, 0x0042E950
-    virtual void vf44(TxnPacket *fields, const char *key,
-                      const char *productId); // slot 17, 0x0042B2D0
-    virtual void vf48(TxnPacket *fields, const char *nuid, const char *password, char encrypted, const char *info,
-                      const char *tos); // slot 18, 0x0042A4A0
-    virtual void vf4C(TxnPacket *fields,
-                      const char *name); // slot 19, 0x0042A9F0
-    virtual void vf50(TxnPacket *fields, const char *nuid, const char *password, bool globalOptin, bool thirdPartyOptin,
-                      const char *parentalEmail, const FeslDate *dob, const char *firstName, const char *lastName,
-                      int gender, const char *street, const char *street2, const char *city, const char *state,
-                      const char *zipCode, const char *country, const char *language,
-                      const char *tosVersion); // slot 20, 0x0042A550
-    virtual void vf54(TxnPacket *fields,
-                      const char *name); // slot 21, 0x0042A710
-    virtual void vf58(TxnPacket *fields,
-                      const char *param2); // slot 22, 0x0042A750
-    virtual void vf5C(TxnPacket *fields); // slot 23, 0x0042A790
-    virtual void vf60(TxnPacket *fields, const char *name, const char *const *keywords, int count,
-                      int maxSuggestions); // slot 24, 0x0042A8D0
-    virtual void vf64(TxnPacket *fields);  // slot 25, 0x0042A380
-    virtual void vf68(TxnPacket *fields, const char *unused, const char *tosVersion,
-                      const char *macAddr); // slot 26, 0x0042ACD0
-    virtual void vf6C(TxnPacket *fields, int unused, const char *nuid, const char *password, char globalOptin,
-                      char thirdPartyOptin, const char *parentalEmail, const FeslDate *dob, const char *firstName,
-                      const char *lastName, int gender, const char *street, const char *street2, const char *city,
-                      const char *state, const char *zipCode, const char *country, const char *language,
-                      const char *tosVersion); // slot 27, 0x0042AD40
-    virtual void vf70(TxnPacket *fields, const unsigned char *a, int b, const char *c,
-                      const char *d); // slot 28, 0x0042AF00
-    virtual void vf74(TxnPacket *fields, unsigned char *ticket, int count, const char *nuid, const char *password,
-                      char globalOptin, char thirdPartyOptin, const char *parentalEmail, FeslDate *dob,
-                      const char *firstName, const char *lastName, int gender, const char *street, const char *street2,
-                      const char *city, const char *state, const char *zipCode, const char *country,
-                      const char *language,
-                      const char *tosVersion); // slot 29, 0x0042AF80
-    virtual void vf78(TxnPacket *fields, const unsigned char *a,
-                      int b); // slot 30, 0x0042B160
-    virtual void vf7C(TxnPacket *fields, const char *password, const char *newPassword,
-                      char encrypted);    // slot 31, 0x0042A980
-    virtual void vf80(TxnPacket *fields); // slot 32, 0x0042AA30
-    virtual void vf84(TxnPacket *fields, char *nuid,
-                      char *password); // slot 33, 0x0042AA60
-    virtual void vf88(TxnPacket *fields, const char *nuid, const char *password, char optin, char third,
-                      const char *email, FeslDate *dob, const char *first, const char *last, int gender,
-                      const char *street, const char *street2, const char *city, const char *state, const char *zip,
-                      const char *country,
-                      const char *language); // slot 34, 0x0042AAF0
-    virtual void vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names, unsigned nnames,
-                      __int64 *xuids,
-                      unsigned nxuids); // slot 35, 0x0042B390
-    virtual void vf90(TxnPacket *fields, const char *nuid, const char *password, const char *encrypted, const char *key,
-                      const char *product); // slot 36, 0x0042B230
+                      unsigned nxuids);           // slot 10, 0x0042A3D0 -> slot 35
+    virtual void GetLockerURL(TxnPacket *fields); // slot 11, 0x0042B360
+    virtual void NuSearchOwners(TxnPacket *fields, const char *name, int searchType, char retrieve,
+                                int chunkSize);        // slot 12, 0x0042B1B0
+    virtual void GetTelemetryToken(TxnPacket *fields); // slot 13, 0x0042B330
+    virtual void GameSpyPreAuth(TxnPacket *fields);    // slot 14, 0x0042ACA0
+    virtual void NuGetEntitlements(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag,
+                                   bool global, const char *status, const char *group, const char *catalog,
+                                   const char *product, FeslDate *start,
+                                   FeslDate *end); // slot 15, 0x0042E8D0
+    virtual void NuGetEntitlementCount(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag,
+                                       bool global, const char *status, const char *group, const char *catalog,
+                                       const char *product, FeslDate *start,
+                                       FeslDate *end); // slot 16, 0x0042E950
+    virtual void NuEntitleUser(TxnPacket *fields, const char *key,
+                               const char *productId); // slot 17, 0x0042B2D0
+    virtual void NuLogin(TxnPacket *fields, const char *nuid, const char *password, char encrypted, const char *info,
+                         const char *tos); // slot 18, 0x0042A4A0
+    virtual void NuLoginPersona(TxnPacket *fields,
+                                const char *name); // slot 19, 0x0042A9F0
+    virtual void NuAddAccount(TxnPacket *fields, const char *nuid, const char *password, bool globalOptin,
+                              bool thirdPartyOptin, const char *parentalEmail, const FeslDate *dob,
+                              const char *firstName, const char *lastName, int gender, const char *street,
+                              const char *street2, const char *city, const char *state, const char *zipCode,
+                              const char *country, const char *language,
+                              const char *tosVersion); // slot 20, 0x0042A550
+    virtual void NuAddPersona(TxnPacket *fields,
+                              const char *name); // slot 21, 0x0042A710
+    virtual void NuDisablePersona(TxnPacket *fields,
+                                  const char *param2); // slot 22, 0x0042A750
+    virtual void GetCountryList(TxnPacket *fields);    // slot 23, 0x0042A790
+    virtual void NuSuggestPersonas(TxnPacket *fields, const char *name, const char *const *keywords, int count,
+                                   int maxSuggestions); // slot 24, 0x0042A8D0
+    virtual void vf64(TxnPacket *fields);               // slot 25, 0x0042A380
+    virtual void NuXBL360Login(TxnPacket *fields, const char *unused, const char *tosVersion,
+                               const char *macAddr); // slot 26, 0x0042ACD0
+    virtual void NuXBL360AddAccount(TxnPacket *fields, int unused, const char *nuid, const char *password,
+                                    char globalOptin, char thirdPartyOptin, const char *parentalEmail,
+                                    const FeslDate *dob, const char *firstName, const char *lastName, int gender,
+                                    const char *street, const char *street2, const char *city, const char *state,
+                                    const char *zipCode, const char *country, const char *language,
+                                    const char *tosVersion); // slot 27, 0x0042AD40
+    virtual void NuPS3Login(TxnPacket *fields, const unsigned char *a, int b, const char *c,
+                            const char *d); // slot 28, 0x0042AF00
+    virtual void NuPS3AddAccount(TxnPacket *fields, unsigned char *ticket, int count, const char *nuid,
+                                 const char *password, char globalOptin, char thirdPartyOptin,
+                                 const char *parentalEmail, FeslDate *dob, const char *firstName, const char *lastName,
+                                 int gender, const char *street, const char *street2, const char *city,
+                                 const char *state, const char *zipCode, const char *country, const char *language,
+                                 const char *tosVersion); // slot 29, 0x0042AF80
+    virtual void NuGetAccountByPS3Ticket(TxnPacket *fields, const unsigned char *a,
+                                         int b); // slot 30, 0x0042B160
+    virtual void NuUpdatePassword(TxnPacket *fields, const char *password, const char *newPassword,
+                                  char encrypted); // slot 31, 0x0042A980
+    virtual void NuGetAccount(TxnPacket *fields);  // slot 32, 0x0042AA30
+    virtual void NuGetAccountByNuid(TxnPacket *fields, char *nuid,
+                                    char *password); // slot 33, 0x0042AA60
+    virtual void NuUpdateAccount(TxnPacket *fields, const char *nuid, const char *password, char optin, char third,
+                                 const char *email, FeslDate *dob, const char *first, const char *last, int gender,
+                                 const char *street, const char *street2, const char *city, const char *state,
+                                 const char *zip, const char *country,
+                                 const char *language); // slot 34, 0x0042AAF0
+    virtual void NuLookupUserInfo(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names, unsigned nnames,
+                                  __int64 *xuids,
+                                  unsigned nxuids); // slot 35, 0x0042B390
+    virtual void NuEntitleGame(TxnPacket *fields, const char *nuid, const char *password, const char *encrypted,
+                               const char *key,
+                               const char *product); // slot 36, 0x0042B230
 
   private:
     void FUN_0042B6D0(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag, bool global,

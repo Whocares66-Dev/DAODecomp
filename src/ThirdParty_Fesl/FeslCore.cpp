@@ -9035,19 +9035,19 @@ void Fesl::AccountService::vf64(TxnPacket *fields)
 {
     char name[16];
     name[0] = 0;
-    vf18(fields, name);
+    NuGetPersonas(fields, name);
 }
 
 // FUNCTION: 0x0042A3A0
 void Fesl::AccountService::vf0C(TxnPacket *txn, const char *password, const char *newPassword, char encrypted)
 {
-    vf7C(txn, password, newPassword, encrypted);
+    NuUpdatePassword(txn, password, newPassword, encrypted);
 }
 
 // FUNCTION: 0x0042A3B0
 void Fesl::AccountService::vf10(TxnPacket *fields)
 {
-    vf80(fields);
+    NuGetAccount(fields);
 }
 
 // FUNCTION: 0x0042A3C0
@@ -9056,15 +9056,15 @@ void Fesl::AccountService::vf14(TxnPacket *fields, const char *nuid, const char 
                                 const char *street, const char *street2, const char *city, const char *state,
                                 const char *zip, const char *country, const char *language)
 {
-    vf88(fields, nuid, password, optin, third, email, dob, first, last, gender, street, street2, city, state, zip,
-         country, language);
+    NuUpdateAccount(fields, nuid, password, optin, third, email, dob, first, last, gender, street, street2, city, state,
+                    zip, country, language);
 }
 
 // FUNCTION: 0x0042A3D0
 void Fesl::AccountService::vf28(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names, unsigned nnames,
                                 __int64 *xuids, unsigned nxuids)
 {
-    vf8C(fields, ids, nids, names, nnames, xuids, nxuids);
+    NuLookupUserInfo(fields, ids, nids, names, nnames, xuids, nxuids);
 }
 
 // FUNCTION: 0x0042A3F0
@@ -9085,8 +9085,8 @@ Fesl::LegacyCommand *Fesl::AccountService::vf04(TxnPacket *fields)
 }
 
 // FUNCTION: 0x0042A4A0
-void Fesl::AccountService::vf48(TxnPacket *fields, const char *nuid, const char *password, char encrypted,
-                                const char *info, const char *tos)
+void Fesl::AccountService::NuLogin(TxnPacket *fields, const char *nuid, const char *password, char encrypted,
+                                   const char *info, const char *tos)
 {
     const char *txn = g_acctCmdNuLogin.name;
     fields->Clear();
@@ -9108,11 +9108,11 @@ void Fesl::AccountService::vf48(TxnPacket *fields, const char *nuid, const char 
 }
 
 // FUNCTION: 0x0042A550
-void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char *password, bool globalOptin,
-                                bool thirdPartyOptin, const char *parentalEmail, const FeslDate *dob,
-                                const char *firstName, const char *lastName, int gender, const char *street,
-                                const char *street2, const char *city, const char *state, const char *zipCode,
-                                const char *country, const char *language, const char *tosVersion)
+void Fesl::AccountService::NuAddAccount(TxnPacket *fields, const char *nuid, const char *password, bool globalOptin,
+                                        bool thirdPartyOptin, const char *parentalEmail, const FeslDate *dob,
+                                        const char *firstName, const char *lastName, int gender, const char *street,
+                                        const char *street2, const char *city, const char *state, const char *zipCode,
+                                        const char *country, const char *language, const char *tosVersion)
 {
     const char *txn = g_acctCmdNuAddAccount.name;
     fields->Clear();
@@ -9180,7 +9180,7 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
 }
 
 // FUNCTION: 0x0042A710
-void Fesl::AccountService::vf54(TxnPacket *fields, const char *name)
+void Fesl::AccountService::NuAddPersona(TxnPacket *fields, const char *name)
 {
     const char *value = g_acctCmdNuAddPersona.name;
     fields->Clear();
@@ -9190,7 +9190,7 @@ void Fesl::AccountService::vf54(TxnPacket *fields, const char *name)
 }
 
 // FUNCTION: 0x0042A750
-void Fesl::AccountService::vf58(TxnPacket *fields, const char *param2)
+void Fesl::AccountService::NuDisablePersona(TxnPacket *fields, const char *param2)
 {
     const char *p = g_acctCmdNuDisablePersona.name;
     fields->Clear();
@@ -9200,7 +9200,7 @@ void Fesl::AccountService::vf58(TxnPacket *fields, const char *param2)
 }
 
 // FUNCTION: 0x0042A790
-void Fesl::AccountService::vf5C(TxnPacket *fields)
+void Fesl::AccountService::GetCountryList(TxnPacket *fields)
 {
     const char *txn = g_acctCmdGetCountryList.name;
     fields->Clear();
@@ -9209,7 +9209,7 @@ void Fesl::AccountService::vf5C(TxnPacket *fields)
 }
 
 // FUNCTION: 0x0042A7C0
-void Fesl::AccountService::vf1C(TxnPacket *fields, const char *countryCode)
+void Fesl::AccountService::NuGetTos(TxnPacket *fields, const char *countryCode)
 {
     const char *value = g_acctCmdNuGetTos.name;
     fields->Clear();
@@ -9222,7 +9222,7 @@ void Fesl::AccountService::vf1C(TxnPacket *fields, const char *countryCode)
 }
 
 // FUNCTION: 0x0042A810
-void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attributes, unsigned count)
+void Fesl::AccountService::NuCreateEncryptedToken(TxnPacket *fields, int expires, char **attributes, unsigned count)
 {
     char attributeKey[48];
     const char *txn = g_acctCmdNuCreateEncryptedToken.name;
@@ -9241,8 +9241,8 @@ void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attribute
 }
 
 // FUNCTION: 0x0042A8D0
-void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char *const *keywords, int count,
-                                int maxSuggestions)
+void Fesl::AccountService::NuSuggestPersonas(TxnPacket *fields, const char *name, const char *const *keywords,
+                                             int count, int maxSuggestions)
 {
     char key[32];
     const char *txn = g_acctCmdNuSuggestPersonas.name;
@@ -9260,7 +9260,8 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
 }
 
 // FUNCTION: 0x0042A980
-void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const char *newPassword, char encrypted)
+void Fesl::AccountService::NuUpdatePassword(TxnPacket *fields, const char *password, const char *newPassword,
+                                            char encrypted)
 {
     const char *txn = g_acctCmdNuUpdatePassword.name;
     fields->Clear();
@@ -9272,7 +9273,7 @@ void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const c
 }
 
 // FUNCTION: 0x0042A9F0
-void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
+void Fesl::AccountService::NuLoginPersona(TxnPacket *fields, const char *name)
 {
     const char *value = g_acctCmdNuLoginPersona.name;
     fields->Clear();
@@ -9282,7 +9283,7 @@ void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
 }
 
 // FUNCTION: 0x0042AA30
-void Fesl::AccountService::vf80(TxnPacket *fields)
+void Fesl::AccountService::NuGetAccount(TxnPacket *fields)
 {
     const char *txn = g_acctCmdNuGetAccount.name;
     fields->Clear();
@@ -9291,7 +9292,7 @@ void Fesl::AccountService::vf80(TxnPacket *fields)
 }
 
 // FUNCTION: 0x0042AA60
-void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
+void Fesl::AccountService::NuGetAccountByNuid(TxnPacket *fields, char *nuid, char *password)
 {
     const char *txn = g_acctCmdNuGetAccountByNuid.name;
     fields->Clear();
@@ -9302,7 +9303,7 @@ void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 }
 
 // FUNCTION: 0x0042AAB0
-void Fesl::AccountService::vf18(TxnPacket *fields, char *param2)
+void Fesl::AccountService::NuGetPersonas(TxnPacket *fields, char *param2)
 {
     const char *p = g_acctCmdNuGetPersonas.name;
     fields->Clear();
@@ -9312,10 +9313,11 @@ void Fesl::AccountService::vf18(TxnPacket *fields, char *param2)
 }
 
 // FUNCTION: 0x0042AAF0
-void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char *password, char optin, char third,
-                                const char *email, FeslDate *dob, const char *first, const char *last, int gender,
-                                const char *street, const char *street2, const char *city, const char *state,
-                                const char *zip, const char *country, const char *language)
+void Fesl::AccountService::NuUpdateAccount(TxnPacket *fields, const char *nuid, const char *password, char optin,
+                                           char third, const char *email, FeslDate *dob, const char *first,
+                                           const char *last, int gender, const char *street, const char *street2,
+                                           const char *city, const char *state, const char *zip, const char *country,
+                                           const char *language)
 {
     const char *txn = g_acctCmdNuUpdateAccount.name;
     fields->Clear();
@@ -9358,7 +9360,7 @@ void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char 
 }
 
 // FUNCTION: 0x0042ACA0
-void Fesl::AccountService::vf38(TxnPacket *fields)
+void Fesl::AccountService::GameSpyPreAuth(TxnPacket *fields)
 {
     const char *txn = g_acctCmdGameSpyPreAuth.name;
     fields->Clear();
@@ -9367,7 +9369,8 @@ void Fesl::AccountService::vf38(TxnPacket *fields)
 }
 
 // FUNCTION: 0x0042ACD0
-void Fesl::AccountService::vf68(TxnPacket *fields, const char *unused, const char *tosVersion, const char *macAddr)
+void Fesl::AccountService::NuXBL360Login(TxnPacket *fields, const char *unused, const char *tosVersion,
+                                         const char *macAddr)
 {
     const char *value = g_acctCmdNuXBL360Login.name;
     fields->Clear();
@@ -9380,11 +9383,12 @@ void Fesl::AccountService::vf68(TxnPacket *fields, const char *unused, const cha
 }
 
 // FUNCTION: 0x0042AD40
-void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid, const char *password, char globalOptin,
-                                char thirdPartyOptin, const char *parentalEmail, const FeslDate *dob,
-                                const char *firstName, const char *lastName, int gender, const char *street,
-                                const char *street2, const char *city, const char *state, const char *zipCode,
-                                const char *country, const char *language, const char *tosVersion)
+void Fesl::AccountService::NuXBL360AddAccount(TxnPacket *fields, int unused, const char *nuid, const char *password,
+                                              char globalOptin, char thirdPartyOptin, const char *parentalEmail,
+                                              const FeslDate *dob, const char *firstName, const char *lastName,
+                                              int gender, const char *street, const char *street2, const char *city,
+                                              const char *state, const char *zipCode, const char *country,
+                                              const char *language, const char *tosVersion)
 {
     const char *txn = g_acctCmdNuXBL360AddAccount.name;
     fields->Clear();
@@ -9452,7 +9456,7 @@ void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid,
 }
 
 // FUNCTION: 0x0042AF00
-void Fesl::AccountService::vf70(TxnPacket *fields, const unsigned char *a, int b, const char *c, const char *d)
+void Fesl::AccountService::NuPS3Login(TxnPacket *fields, const unsigned char *a, int b, const char *c, const char *d)
 {
     const char *value = g_acctCmdNuPS3Login.name;
     fields->Clear();
@@ -9466,11 +9470,12 @@ void Fesl::AccountService::vf70(TxnPacket *fields, const unsigned char *a, int b
 }
 
 // FUNCTION: 0x0042AF80
-void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int count, const char *nuid,
-                                const char *password, char globalOptin, char thirdPartyOptin, const char *parentalEmail,
-                                FeslDate *dob, const char *firstName, const char *lastName, int gender,
-                                const char *street, const char *street2, const char *city, const char *state,
-                                const char *zipCode, const char *country, const char *language, const char *tosVersion)
+void Fesl::AccountService::NuPS3AddAccount(TxnPacket *fields, unsigned char *ticket, int count, const char *nuid,
+                                           const char *password, char globalOptin, char thirdPartyOptin,
+                                           const char *parentalEmail, FeslDate *dob, const char *firstName,
+                                           const char *lastName, int gender, const char *street, const char *street2,
+                                           const char *city, const char *state, const char *zipCode,
+                                           const char *country, const char *language, const char *tosVersion)
 {
     const char *txn = g_acctCmdNuPS3AddAccount.name;
     fields->Clear();
@@ -9513,7 +9518,7 @@ void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int co
 }
 
 // FUNCTION: 0x0042B160
-void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b)
+void Fesl::AccountService::NuGetAccountByPS3Ticket(TxnPacket *fields, const unsigned char *a, int b)
 {
     const char *value = g_acctCmdNuGetAccountByPS3Ticket.name;
     fields->Clear();
@@ -9523,7 +9528,8 @@ void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b
 }
 
 // FUNCTION: 0x0042B1B0
-void Fesl::AccountService::vf30(TxnPacket *fields, const char *name, int searchType, char retrieve, int chunkSize)
+void Fesl::AccountService::NuSearchOwners(TxnPacket *fields, const char *name, int searchType, char retrieve,
+                                          int chunkSize)
 {
     const char *txn = g_acctCmdNuSearchOwners.name;
     fields->Clear();
@@ -9537,8 +9543,8 @@ void Fesl::AccountService::vf30(TxnPacket *fields, const char *name, int searchT
 }
 
 // FUNCTION: 0x0042B230
-void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char *password, const char *encrypted,
-                                const char *key, const char *product)
+void Fesl::AccountService::NuEntitleGame(TxnPacket *fields, const char *nuid, const char *password,
+                                         const char *encrypted, const char *key, const char *product)
 {
     const char *txn = g_acctCmdNuEntitleGame.name;
     fields->Clear();
@@ -9557,7 +9563,7 @@ void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char 
 }
 
 // FUNCTION: 0x0042B2D0
-void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *productId)
+void Fesl::AccountService::NuEntitleUser(TxnPacket *fields, const char *key, const char *productId)
 {
     const char *txn = g_acctCmdNuEntitleUser.name;
     fields->Clear();
@@ -9571,7 +9577,7 @@ void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *
 }
 
 // FUNCTION: 0x0042B330
-void Fesl::AccountService::vf34(TxnPacket *fields)
+void Fesl::AccountService::GetTelemetryToken(TxnPacket *fields)
 {
     const char *value = g_acctCmdGetTelemetryToken.name;
     fields->Clear();
@@ -9580,7 +9586,7 @@ void Fesl::AccountService::vf34(TxnPacket *fields)
 }
 
 // FUNCTION: 0x0042B360
-void Fesl::AccountService::vf2C(TxnPacket *fields)
+void Fesl::AccountService::GetLockerURL(TxnPacket *fields)
 {
     const char *txn = g_acctCmdGetLockerURL.name;
     fields->Clear();
@@ -9589,8 +9595,8 @@ void Fesl::AccountService::vf2C(TxnPacket *fields)
 }
 
 // FUNCTION: 0x0042B390
-void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names, unsigned nnames,
-                                __int64 *xuids, unsigned nxuids)
+void Fesl::AccountService::NuLookupUserInfo(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names,
+                                            unsigned nnames, __int64 *xuids, unsigned nxuids)
 {
     char value[32];
     char key[256];
@@ -9645,8 +9651,8 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
 }
 
 // FUNCTION: 0x0042B560
-void Fesl::AccountService::vf24(TxnPacket *fields, const UserIdLookup *ids, unsigned count, const UserNameLookup *names,
-                                unsigned nameCount)
+void Fesl::AccountService::NuLookupUserInfoByNamespace(TxnPacket *fields, const UserIdLookup *ids, unsigned count,
+                                                       const UserNameLookup *names, unsigned nameCount)
 {
     char value[32];
     char key[256];
@@ -10491,7 +10497,7 @@ void Fesl::TelemetryManagerImpl::vf10()
 {
     char buffer[0x100];
     TxnPacket request(buffer, 0x100);
-    DAT_00C1D9E4->GetService0()->vf34(&request);
+    DAT_00C1D9E4->GetService0()->GetTelemetryToken(&request);
     void (TelemetryManagerImpl::*method)(TxnPacket *, int) = &TelemetryManagerImpl::FUN_004236F0;
     TransactorImpl *transactor = DAT_00C1D9E4->GetService0()->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
@@ -10953,9 +10959,9 @@ eastl::pair<bool, uint32_t> eastl::prime_rehash_policy::GetRehashRequired(uint32
 // FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::DoDestroyValues
 
 // FUNCTION: 0x0042E8D0
-void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag,
-                                bool global, const char *status, const char *group, const char *catalog,
-                                const char *product, FeslDate *start, FeslDate *end)
+void Fesl::AccountService::NuGetEntitlements(TxnPacket *fields, __int64 userId, bool master, const char *id,
+                                             const char *tag, bool global, const char *status, const char *group,
+                                             const char *catalog, const char *product, FeslDate *start, FeslDate *end)
 {
     const char *transaction = g_acctCmdNuGetEntitlements.name;
     fields->Clear();
@@ -10965,9 +10971,10 @@ void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, 
 }
 
 // FUNCTION: 0x0042E950
-void Fesl::AccountService::vf40(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag,
-                                bool global, const char *status, const char *group, const char *catalog,
-                                const char *product, FeslDate *start, FeslDate *end)
+void Fesl::AccountService::NuGetEntitlementCount(TxnPacket *fields, __int64 userId, bool master, const char *id,
+                                                 const char *tag, bool global, const char *status, const char *group,
+                                                 const char *catalog, const char *product, FeslDate *start,
+                                                 FeslDate *end)
 {
     const char *transaction = g_acctCmdNuGetEntitlementCount.name;
     fields->Clear();

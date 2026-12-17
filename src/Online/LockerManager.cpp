@@ -131,7 +131,7 @@ bool LockerManager::AcquireLockerUrl()
         {
             if (FUN_0041E250()->GetService0()->vf00() != 0)
             {
-                FUN_0041E250()->GetService0()->vf2C(urlRequest);
+                FUN_0041E250()->GetService0()->GetLockerURL(urlRequest);
                 TransactorImpl *u = FUN_0041E250()->GetService0()->vf00();
                 u->SendBlocking(urlRequest, urlResponse, 10000);
                 if (urlResponse->HasError() == 1 || urlResponse->GetStatus() != 0)

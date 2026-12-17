@@ -2479,9 +2479,9 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
             hasText = *info != 0;
         }
         if (info && hasText)
-            GetAccountService(GetConnectionStateMachine())->vf48(&request, 0, 0, encrypted, info, tos);
+            GetAccountService(GetConnectionStateMachine())->NuLogin(&request, 0, 0, encrypted, info, tos);
         else
-            GetAccountService(GetConnectionStateMachine())->vf48(&request, nuid, password, encrypted, 0, tos);
+            GetAccountService(GetConnectionStateMachine())->NuLogin(&request, nuid, password, encrypted, 0, tos);
         void (ConnectionState7::*method)(TxnPacket *, int) = &ConnectionState7::FUN_004341F0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 20000);
@@ -2502,9 +2502,10 @@ void Fesl::ConnectionState8::vf3C(const char *value)
     {
         TxnPacket request;
         if (data.textA4[0])
-            GetAccountService(GetConnectionStateMachine())->vf90(&request, 0, 0, data.textA4, value, 0);
+            GetAccountService(GetConnectionStateMachine())->NuEntitleGame(&request, 0, 0, data.textA4, value, 0);
         else
-            GetAccountService(GetConnectionStateMachine())->vf90(&request, data.text04, data.text84, 0, value, 0);
+            GetAccountService(GetConnectionStateMachine())
+                ->NuEntitleGame(&request, data.text04, data.text84, 0, value, 0);
         void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::FUN_00434480;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
@@ -2524,7 +2525,7 @@ void ConnectionState10::FUN_00435560(const char *code)
     TxnPacket request;
     if (code && !*code)
         code = 0;
-    GetAccountService(GetConnectionStateMachine())->vf1C(&request, code);
+    GetAccountService(GetConnectionStateMachine())->NuGetTos(&request, code);
     void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
     TransactorImpl *transactor = GetAccountService(GetConnectionStateMachine())->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 30000);
@@ -2576,7 +2577,7 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
     if (allocated)
         new (allocated) NameRequest;
     record->CopyFrom(source);
-    GetAccountService(GetConnectionStateMachine())->vf54(&request, source->name);
+    GetAccountService(GetConnectionStateMachine())->NuAddPersona(&request, source->name);
     void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434880;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
@@ -2596,7 +2597,7 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
             strncpy(dest, text, 64);
         char buffer[256];
         TxnPacket request(buffer, 256);
-        GetAccountService(GetConnectionStateMachine())->vf4C(&request, text);
+        GetAccountService(GetConnectionStateMachine())->NuLoginPersona(&request, text);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434950;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
@@ -2612,7 +2613,7 @@ void ConnectionState12::vf48(char *value)
     {
         char buffer[0x100];
         TxnPacket request(buffer, 0x100);
-        GetAccountService(GetConnectionStateMachine())->vf58(&request, value);
+        GetAccountService(GetConnectionStateMachine())->NuDisablePersona(&request, value);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434A70;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
@@ -2829,9 +2830,10 @@ void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
             *GetConnectionStateMachine()->session->account = *account;
         FeslDate dob(account->birthDate);
         AccountService *service = GetAccountService(GetConnectionStateMachine());
-        service->vf50(&request, account->name, account->password, account->flag33C, account->flag33D, account->textA0,
-                      &dob, 0, 0, 1, 0, 0, 0, 0, account->text128, account->country, account->language,
-                      GetConnectionStateMachine()->tosVersion[0] ? GetConnectionStateMachine()->tosVersion : 0);
+        service->NuAddAccount(&request, account->name, account->password, account->flag33C, account->flag33D,
+                              account->textA0, &dob, 0, 0, 1, 0, 0, 0, 0, account->text128, account->country,
+                              account->language,
+                              GetConnectionStateMachine()->tosVersion[0] ? GetConnectionStateMachine()->tosVersion : 0);
         void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
         AccountService *accountService = GetAccountService(GetConnectionStateMachine());
         accountService->vf00()->SendRequest(&request, this, method, 0, 20000);
@@ -2905,7 +2907,7 @@ namespace Fesl
 void ConnectionState9::FUN_004362D0()
 {
     TxnPacket request;
-    GetAccountService(GetConnectionStateMachine())->vf5C(&request);
+    GetAccountService(GetConnectionStateMachine())->GetCountryList(&request);
     void (ConnectionState9::*method)(TxnPacket *, int) = &ConnectionState9::FUN_00435EC0;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
@@ -3061,7 +3063,7 @@ void ConnectionState13::OnActivate(const void *value)
     char buffer[0x400];
     TxnPacket request(buffer, sizeof(buffer));
     GetAccountService(GetConnectionStateMachine())
-        ->vf60(&request, source->name, source->strings, source->stringCount, 4);
+        ->NuSuggestPersonas(&request, source->name, source->strings, source->stringCount, 4);
     void (ConnectionState13::*method)(TxnPacket *, int) = &ConnectionState13::FUN_004365F0;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();

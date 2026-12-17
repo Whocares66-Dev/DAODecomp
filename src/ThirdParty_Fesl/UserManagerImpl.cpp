@@ -573,7 +573,7 @@ void UserManagerImpl::vf34(__int64 *ids, unsigned count, const char **namespaces
                 ++entry;
             } while (i < count);
         }
-        FUN_0041E250()->GetService0()->vf24(&fields, entries, count, 0, 0);
+        FUN_0041E250()->GetService0()->NuLookupUserInfoByNamespace(&fields, entries, count, 0, 0);
         FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(entries, 2);
         Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
@@ -605,7 +605,7 @@ void UserManagerImpl::vf3C(const char **names, unsigned count, const char **name
             pairs[i].nameSpace = namespaces[i];
             pairs[i].userName = names[i];
         }
-        FUN_0041E250()->GetService0()->vf24(&fields, 0, 0, pairs, count);
+        FUN_0041E250()->GetService0()->NuLookupUserInfoByNamespace(&fields, 0, 0, pairs, count);
         FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(pairs, 2);
         Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
