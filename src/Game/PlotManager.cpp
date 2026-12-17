@@ -162,7 +162,7 @@ bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, c
                 ev->SetInteger(4, flag > 0x7f);
                 ev->SetInteger(5, entryType);
                 ev->SetObject(0, ownerId);
-                obj->RunScriptWithEvent(ev, (ECBase::ECString *)&script);
+                obj->RunScriptWithEvent(ev, &script);
                 int outType;
                 int value;
                 if (g_pVirtualMachine->GetReturnInteger(&outType, &value) != 0)

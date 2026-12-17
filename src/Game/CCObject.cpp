@@ -1589,7 +1589,7 @@ CastRecord *AttackRecordList::GetCastRecord()
 }
 
 // FUNCTION: 0x00697310
-void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script)
+void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, const ECBase::ECString *script)
 {
     CScriptEvent *prev = currentScriptEvent;
     currentScriptEvent = scriptEvent;

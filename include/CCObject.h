@@ -316,7 +316,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void RestoreLodState();                                                                     // 0x006952C0
     void ResumeEffects();                                                                       // 0x006978F0
     int RunCurrentCommand(unsigned __int64 now, unsigned int dt);                               // 0x0073CB60
-    void RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script);               // 0x00697310
+    void RunScriptWithEvent(CScriptEvent *scriptEvent, const ECBase::ECString *script);         // 0x00697310
     void SaveLodState();                                                                        // 0x006952A0
     static void __cdecl SaveSchema_EffectList(Gff4::Template *schema,
                                               Gff4::RootedFile *builder); // 0x00695290
