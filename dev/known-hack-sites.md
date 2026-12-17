@@ -1014,6 +1014,9 @@ Not explained:
   (4 bytes each). Keeping `Entry` with a plain constructor and the node constructor out of line: PreloadCharGen still
   flips, and the node constructor calls `Entry()` (8 bytes differ at 0x005B6E30). `std::pair` as the entry: the node
   constructor calls the pair constructor instead of being it.
+- OC3Ent/Face/FxQuat.h `__forceinline operator*`, `operator*=`, `Normalize` (FacialAnimationPlayer::ApplyPose
+  0x0084F550, registered NONMATCHING at 416 bytes): each one alone as plain `inline` is called and ApplyPose differs
+  in 2716, 2954 and 2991 bytes. FxSquare's `(float)` cast is needed too (2291 bytes without it).
 - CBWCXor.h `__forceinline XorInPlace`, `XorBuffer`: as plain `inline` both are called (Encrypt 0x004EEF80 is 5 bytes
   against 95, EncryptInPlace 0x004EEFE0 5 against 81). Each has two callers (Encrypt / Decrypt and the two in-place
   members, folded to one address each).
