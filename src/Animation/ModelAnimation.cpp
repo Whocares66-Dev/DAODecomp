@@ -306,6 +306,7 @@ static inline const wchar_t *ReadStringField(Gff4::StructReader &reader, unsigne
     return reader.ReadStringPtr(field, &def);
 }
 
+// NONMATCHING: 4 bytes differ; declaration-count tie: two independent stack loads (esi <- [esp+0x38], ebx <- [esp+0x30]) issue in swapped order
 // FUNCTION: 0x00815FB0
 void Animation::ModelAnimation::Load()
 {
