@@ -43,20 +43,20 @@ class TokenStringObserver : public Messages::Observer
     // constructor 0x004C2510 on +0x14 (an ECString passed by address), the second
     // is stored as the float at +0x3C (0x005C7A67 fld [esp+0x24], fstp
     // [esi+0x3C])
-    TokenStringObserver(const ECBase::ECString *path, float delay);          // 0x005C7A20
-    TokenStringObserver(const TokenStringObserver &other); // 0x0072A0C0, ret 4
-    virtual void OnNotify(void *attribute);                // slot 0, 0x005C7550
-    virtual void OnNotifierDestroyed(void *attribute);     // slot 1, 0x005C7580
-    virtual ~TokenStringObserver();                        // slot 2, 0x005C7820 (the body 0x005C7660)
-    virtual void UpdateValue();                            // slot 3, Stub::NoOp 0x005BDCF0
+    TokenStringObserver(const ECBase::ECString *path, float delay); // 0x005C7A20
+    TokenStringObserver(const TokenStringObserver &other);          // 0x0072A0C0, ret 4
+    virtual void OnNotify(void *attribute);                         // slot 0, 0x005C7550
+    virtual void OnNotifierDestroyed(void *attribute);              // slot 1, 0x005C7580
+    virtual ~TokenStringObserver();                                 // slot 2, 0x005C7820 (the body 0x005C7660)
+    virtual void UpdateValue();                                     // slot 3, Stub::NoOp 0x005BDCF0
 
-    void Refresh();                                // 0x005C7CE0
-    void Resolve(Messages::Observable *skipOwner); // 0x005C7AC0, ret 4
-    void Update(float dt);                         // 0x005C7CF0, ret 4: adds dt to elapsed (+0x40) and
-                                                   // compares with delay (+0x3C)
-    static bool s_updateEnabled;                   // 0x00BF9B50: tested first by Update and UpdateAll; the
-                                                   // constructor sets the byte after it (0x00BF9B51)
-    static ECBase::ECDynArray<void *> s_all;       // 0x00C32628
+    void Refresh();                                         // 0x005C7CE0
+    void Resolve(Messages::Observable *skipOwner);          // 0x005C7AC0, ret 4
+    void Update(float dt);                                  // 0x005C7CF0, ret 4: adds dt to elapsed (+0x40) and
+                                                            // compares with delay (+0x3C)
+    static bool s_updateEnabled;                            // 0x00BF9B50: tested first by Update and UpdateAll; the
+                                                            // constructor sets the byte after it (0x00BF9B51)
+    static ECBase::ECDynArray<TokenStringObserver *> s_all; // 0x00C32628
 
     ECBase::ECString text;      // +0x14: copy constructor 0x004C2510 at 0x005C7A62
     bool resolved;              // +0x30: 0 in the constructor (0x005C7A82); set at the end of

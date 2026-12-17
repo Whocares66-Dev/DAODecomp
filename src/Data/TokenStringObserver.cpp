@@ -21,7 +21,7 @@ typedef std::vector<SmartData::TokenPath> TokenPaths;
 
 bool SmartData::TokenStringObserver::s_updateEnabled = true;
 
-ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);
+ECBase::ECDynArray<SmartData::TokenStringObserver *> SmartData::TokenStringObserver::s_all(0);
 
 // FUNCTION: 0x005C7550
 void SmartData::TokenStringObserver::OnNotify(void *attribute)
@@ -53,8 +53,7 @@ void SmartData::TokenStringNotifier::UpdateValue()
 // FUNCTION: 0x005C7660
 SmartData::TokenStringObserver::~TokenStringObserver()
 {
-    void *observer = this;
-    s_all.RemoveValue(observer);
+    s_all.RemoveValue(this);
     g_tokenStringObserverFlag = 1;
 }
 
@@ -82,8 +81,7 @@ SmartData::TokenStringObserver::TokenStringObserver(const ECBase::ECString *path
     finalAttribute = 0;
     reserved38 = -1;
     singlePath = true;
-    void *self = this;
-    s_all.push_back(self);
+    s_all.push_back(this);
     g_tokenStringObserverFlag = 1;
 }
 

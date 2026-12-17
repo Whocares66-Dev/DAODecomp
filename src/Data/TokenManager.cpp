@@ -99,7 +99,8 @@ ECBase::ECString SmartData::TokenPath::GetSegment(unsigned index) const
     return ECBase::ECString(text.c_str() + segs[index].offset, segs[index].length);
 }
 
-static inline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
+static inline SmartData::TokenStringObserver **GetObserverSlot(std::vector<SmartData::TokenStringObserver *> &observers,
+                                                               unsigned index)
 {
     if (index < observers.size())
     {
@@ -115,7 +116,7 @@ void SmartData::TokenManager::UpdateAll(float dt)
     {
         for (unsigned index = 0; index < TokenStringObserver::s_all.size(); ++index)
         {
-            static_cast<TokenStringObserver *>(*GetObserverSlot(TokenStringObserver::s_all, index))->Update(dt);
+            (*GetObserverSlot(TokenStringObserver::s_all, index))->Update(dt);
         }
     }
 }
