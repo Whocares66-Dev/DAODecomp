@@ -38928,12 +38928,10 @@ GraphicsStructures::ObjectBlueprint	0x90	1	bool	hasRemoteMaterial	2	2	src/Render
 GraphicsStructures::ObjectBlueprint	0x91	1	bool	remoteMaterialInvertFresnel	1	1	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	own
 GraphicsStructures::ObjectBlueprint	0x91	3	bool	remoteMaterialInvertFresnel	1	1	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0x94	4	float	remoteMaterialFresnelFalloff	2	2	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	own
-GraphicsStructures::ObjectBlueprint	0x98	8	int[2]	unk98	1	0	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0xA0	16	Math::Vector4f	remoteMaterialTint	2	2	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	own
 GraphicsStructures::ObjectBlueprint	0xB0	28	std::wstring	remoteMaterialDecal	3	2	src/Rendering/0x00567E90_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0xCC	4	float	remoteMaterialAlpha	2	2	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	own
 GraphicsStructures::ObjectBlueprint	0xD0	4	float	presimulateTime	1	1	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
-GraphicsStructures::ObjectBlueprint	0xD4	12	int[3]	unkD4	1	0	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0xE0	16	Math::Vector4f	boxMin	3	3	src/Rendering/0x00566410_GraphicsStructures_ObjectBlueprint_ExpandObjectBounds.cpp	own
 GraphicsStructures::ObjectBlueprint	0xE0	16	Math::Vector4f	boundsMin	1	1	src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp	used
 GraphicsStructures::ObjectBlueprint	0xF0	16	Math::Vector4f	boxMax	3	3	src/Rendering/0x00566410_GraphicsStructures_ObjectBlueprint_ExpandObjectBounds.cpp	own

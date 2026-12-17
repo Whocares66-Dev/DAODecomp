@@ -65,12 +65,10 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     bool hasRemoteMaterial;                                             // +0x90
     bool remoteMaterialInvertFresnel;                                   // +0x91
     float remoteMaterialFresnelFalloff;                                 // +0x94
-    int unk98[2];                                                       // +0x98
     Math::Vector4f remoteMaterialTint;                                  // +0xA0
     ECBase::ECString remoteMaterialDecal;                               // +0xB0
     float remoteMaterialAlpha;                                          // +0xCC
     float presimulateTime;                                              // +0xD0
-    int unkD4[3];                                                       // +0xD4
     Math::Vector4f boxMin;                                              // +0xE0
     Math::Vector4f boxMax;                                              // +0xF0
     float volume;                                                       // +0x100
