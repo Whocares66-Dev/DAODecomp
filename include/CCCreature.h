@@ -313,7 +313,7 @@ class CCCreature : public CCObject, public ItemPossessor
     unsigned char Equip(CCItem *item, int slot, int weaponSet);   // 0x006BC7F0
     bool EventStringHasPlayHit(AnimEvent *event);                 // 0x0069E720
     Math::Vector4f *EyesLocal(Math::Vector4f *out);               // 0x006A1BF0
-    void FillCastRecordFromEffect(CDataArrays *effect);           // 0x006A3B90
+    void FillCastRecordFromEffect(CGameEffect *effect);           // 0x006A3B90
     CCItem *FindAbilityItem(int abilityId, ECBase::ECString *tag,
                             bool allowAny);                      // 0x006A6400
     Physics::PhysicsActor *FindCoarseSelectionActor();           // 0x006A19E0 (returns
@@ -800,7 +800,7 @@ class CCCreature : public CCObject, public ItemPossessor
     float heartbeatPeriod;                                        // +0xC98
     float heartbeatTimer;                                         // +0xC9C
     ECBase::ECDynArray<ECBase::ECString> temporaryAnimationTrees; // +0xCA0
-    unsigned int equippableSlotMask;                              // +0xCB0
+    int equippableSlotMask;                                       // +0xCB0
     SmartData::Attribute<bool> showAsAllyOnMap;                   // +0xCB4
     bool equippedItemsScaled;                                     // +0xCC4
     unsigned char unkCC5[0xB];

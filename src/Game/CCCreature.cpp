@@ -962,7 +962,7 @@ void CCCreature::SetModelLodMask(unsigned int mask)
 // FUNCTION: 0x0069F1E0
 void CCCreature::SetPlotDestination(bool value)
 {
-    if (isPlotDestination != static_cast<unsigned char>(value))
+    if (isPlotDestination != value)
     {
         isPlotDestination = value;
         UpdatePlotMarker();
@@ -3193,16 +3193,15 @@ bool CCCreature::CanCorpseDecay()
 }
 
 // FUNCTION: 0x006A3B90
-void CCCreature::FillCastRecordFromEffect(CDataArrays *effect)
+void CCCreature::FillCastRecordFromEffect(CGameEffect *effect)
 {
-    CGameEffect *gameEffect = static_cast<CGameEffect *>(effect);
-    if (gameEffect->abilityId != 0)
+    if (effect->abilityId != 0)
     {
         CastRecord *record = GetCastRecord();
         if (record != 0)
         {
-            record->ability = gameEffect->abilityId;
-            record->targetId = gameEffect->GetObject(1);
+            record->ability = effect->abilityId;
+            record->targetId = effect->GetObject(1);
         }
     }
 }
@@ -3334,7 +3333,7 @@ void CCCreature::LoadEquipmentLayout()
                 table->GetIntByRowIndex(row, 0xaf79ba5c, &flag);
                 equipmentLayout.Set(layout);
                 canSwitchWeaponSets.Set(flag != 0);
-                table->GetIntByRowIndex(row, 0xbf749e61, (int *)&equippableSlotMask);
+                table->GetIntByRowIndex(row, 0xbf749e61, &equippableSlotMask);
             }
         }
     }
@@ -3589,7 +3588,7 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, const short &value)
 // FUNCTION: 0x006A4D50
 unsigned short Gff4::Block::ReadUInt16(Gff4::Block *block, int offset)
 {
-    return *(unsigned short *)((unsigned char *)block->data + offset);
+    return *(unsigned short *)(block->data + offset);
 }
 
 // FUNCTION: 0x006A4DC0 std::_Find<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
@@ -4387,10 +4386,10 @@ void CAppearance::UpdateHeadPartVisibility(CAppearance *appearance, AnimBase *mo
                 if (name.size() == 0)
                     continue;
                 {
-                    int i;
+                    long i;
                     for (i = 1; i < 10; ++i)
                     {
-                        ECBase::ECString key = name.Left(name.size() - 1) + static_cast<long>(i);
+                        ECBase::ECString key = name.Left(name.size() - 1) + i;
                         Graphics::IRenderableNode *node = holderModel->FindRenderableNodeByName(&key);
                         if (node == 0)
                         {
@@ -8820,7 +8819,7 @@ void CCCreature::PlaySoundSet(int entry, float chance, bool force)
                             if (entriesTable->GetIntByRowId(entry * 100 + i, 0xd7bb7367, &line))
                                 entries.push_back(line);
                         }
-                        if (entries.size() == static_cast<unsigned>(count))
+                        if (entries.size() == count)
                         {
                             SoundManager::Get()->AddSoundSetEntries(*name, entry, &entries);
                             selected = SoundManager::Get()->PickRandomSoundSetEntry(*name, entry);
@@ -10612,7 +10611,7 @@ CCCreature::CCCreature(int id, int a, int b)
       stealthCheckCountdown(0), stealthCheckDue(false), unkC40(), statsFloaty(0), interactionFloaty(0),
       offscreenIndicatorFloaty(0), itemConditionResult(0), ambientAccumulatorMs(0.0f), decayTime(0),
       decayDelaySet(false), ghost(0), isStatue(false), inPartyByte(false), heartbeatPeriod(0.0f), heartbeatTimer(0.0f),
-      temporaryAnimationTrees(0), equippableSlotMask(0xFFFFFFFF), showAsAllyOnMap(false), equippedItemsScaled(false),
+      temporaryAnimationTrees(0), equippableSlotMask(-1), showAsAllyOnMap(false), equippedItemsScaled(false),
       roamCenter(0.0f, 0.0f, 0.0f), roamDistance(0.0f), roamReturnPending(false), roamCheckTimer(0), field_0xCF4(0),
       importance(0), modelOnScreen(false), timeSinceFullUpdate(0.0f), mapIconPosition(0.0f, 0.0f, 0.0f)
 {
@@ -13171,7 +13170,7 @@ void CCCreature::OnCreated(bool async)
 // Folded with CCPlaceable::SetPlotGiver (0x0074E6A0).
 void CCCreature::SetPlotGiver(bool flag)
 {
-    if (static_cast<unsigned char>(flag) != isPlotGiver)
+    if (flag != isPlotGiver)
     {
         isPlotGiver = flag;
         Journal *journal = g_clientExoApp->GetJournal();
