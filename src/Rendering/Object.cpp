@@ -1916,7 +1916,7 @@ int GraphicsStructures::Object::SumNodeBatchVertexCounts()
 }
 
 // FUNCTION: 0x005462F0
-void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
+void GraphicsStructures::Object::SetUserParametersOnNodes(UserParamMap *parameters)
 {
     unsigned int count = renderableNodes.InlineSize();
     unsigned int i = 0;
@@ -1925,7 +1925,7 @@ void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
         do
         {
             Graphics::IRenderableNode *node = renderableNodes[i];
-            node->SetUserParameters(static_cast<UserParamMap *>(parameters));
+            node->SetUserParameters(parameters);
             ++i;
         } while (i < count);
     }

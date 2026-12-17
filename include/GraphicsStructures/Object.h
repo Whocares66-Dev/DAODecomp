@@ -309,11 +309,13 @@ class Object : public Graphics::IAnimatable,
     virtual ObjectNode *GetUsePointNode(unsigned int index);              // slot 75, 0x00547FA0
     virtual void SetTransformsDirty(bool dirty);                          // slot 76, 0x0054F8A0
     virtual void SetClothSimulationEnabled(bool enabled);                 // slot 77, 0x00543E10
-    virtual void SetUserParametersOnNodes(void *parameters);              // slot 78, 0x005462F0
-    virtual void OnObjectAttached(Graphics::IBaseObject *childInterface); // slot 79, 0x00549970
-    virtual void RemoveRemoteMaterial(Graphics::IBaseObject *material);   // slot 80, 0x00546490
-    virtual bool HasRemoteMaterial();                                     // slot 81, 0x0054F880
-    virtual void SetEnvModelCutAwayOverride(bool override);               // slot 82, 0x00546650
+    virtual void SetUserParametersOnNodes(
+        ECBase::ECHashMap<ECBase::ECString, Math::VectorUA4f, ECBase::ECHashParams<ECBase::ECString> >
+            *parameters);                                                               // slot 78, 0x005462F0
+    virtual void OnObjectAttached(Graphics::IBaseObject *childInterface);               // slot 79, 0x00549970
+    virtual void RemoveRemoteMaterial(Graphics::IBaseObject *material);                 // slot 80, 0x00546490
+    virtual bool HasRemoteMaterial();                                                   // slot 81, 0x0054F880
+    virtual void SetEnvModelCutAwayOverride(bool override);                             // slot 82, 0x00546650
     virtual void CollectUserParamNames(ECBase::ECDynArray<ECBase::ECString> *outNames); // slot 83, 0x0054C170
     virtual void ClearEmittersOnNextUpdate();                                           // slot 84, 0x005482C0
     virtual void PresimulateEmitters();                                                 // slot 85, 0x00548320

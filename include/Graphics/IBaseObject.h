@@ -25,6 +25,8 @@ namespace ECBase
 {
 class ECString;
 template <class T> class ECDynArray;
+template <class K> class ECHashParams;
+template <class K, class V, class P> class ECHashMap;
 } // namespace ECBase
 namespace Multithreading
 {
@@ -171,13 +173,15 @@ class IBaseObject : public IMemoryFootprint
     virtual void SetVariationTint(const Math::VectorUA4f *tint) = 0; // slot 69, 0x00546700
     virtual void slot70(float *) = 0;                                // slot 70, 0x00455850 (signature not settled)
     virtual unsigned GetSnapToPointCount() = 0;                      // slot 71, 0x0054BAC0
-    virtual void GetSnapToPointPosition(float *out, unsigned int index) = 0;                // slot 72, 0x00547E10
-    virtual void GetSnapToPointRotation(float *out, unsigned int index) = 0;                // slot 73, 0x00547EF0
-    virtual unsigned int GetUsePointCount() = 0;                                            // slot 74, 0x0054BBC0
-    virtual GraphicsStructures::ObjectNode *GetUsePointNode(unsigned int index) = 0;        // slot 75, 0x00547FA0
-    virtual void SetTransformsDirty(bool dirty) = 0;                                        // slot 76, 0x0054F8A0
-    virtual void SetClothSimulationEnabled(bool enabled) = 0;                               // slot 77, 0x00543E10
-    virtual void SetUserParametersOnNodes(void *parameters) = 0;                            // slot 78, 0x005462F0
+    virtual void GetSnapToPointPosition(float *out, unsigned int index) = 0;         // slot 72, 0x00547E10
+    virtual void GetSnapToPointRotation(float *out, unsigned int index) = 0;         // slot 73, 0x00547EF0
+    virtual unsigned int GetUsePointCount() = 0;                                     // slot 74, 0x0054BBC0
+    virtual GraphicsStructures::ObjectNode *GetUsePointNode(unsigned int index) = 0; // slot 75, 0x00547FA0
+    virtual void SetTransformsDirty(bool dirty) = 0;                                 // slot 76, 0x0054F8A0
+    virtual void SetClothSimulationEnabled(bool enabled) = 0;                        // slot 77, 0x00543E10
+    virtual void SetUserParametersOnNodes(
+        ECBase::ECHashMap<ECBase::ECString, Math::VectorUA4f, ECBase::ECHashParams<ECBase::ECString> >
+            *parameters) = 0;                                                               // slot 78, 0x005462F0
     virtual void OnObjectAttached(Graphics::IBaseObject *childInterface) = 0;               // slot 79, 0x00549970
     virtual void RemoveRemoteMaterial(Graphics::IBaseObject *material) = 0;                 // slot 80, 0x00546490
     virtual bool HasRemoteMaterial() = 0;                                                   // slot 81, 0x0054F880

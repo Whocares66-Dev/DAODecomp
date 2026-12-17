@@ -262,3 +262,13 @@
 # 0x00A289C0 TreeInstanceArray::Resize (k = 14-20; Renderer/FrameBufferEffects.h right after EC/ModelPlacement.h).
 # BuildPrimitiveBlueprint has no proper repair alone: every include the unit can drop weighs 0, every file-scope
 # declaration above CreateCapsuleMesh is used there, the globals below it are exe-placed data.
+# 2026-12-17. On top of the alias node, typing Graphics::IBaseObject::SetUserParametersOnNodes (slot 78) and its
+# override as the user parameter map (naming ECHashMap<ECString, VectorUA4f, ECHashParams<ECString> > in
+# IBaseObject.h and Object.h; the two template forward declarations alone move nothing) raises the count again:
+# BuildPrimitiveBlueprint, ModelAnimation::Load and 0x005D1290 IAreaLayout::Load match without a repair (the type
+# alone flips IAreaLayout::Load, k = 9-58 with the symbols inside Load, and BuildPrimitiveBlueprint, k = 41-63).
+# Left: 0x007ED830 Store::Store (796 bytes against 803; k = 11-60 at top, 50-51 54-55 after the includes; the
+# symbols are in Store.h, the unit's last include, and in Store::Store). Every include the unit can drop weighs 0
+# and Store.h's tail placeholder pad_049C weighs too little; only moving Store.h itself (after CCModule.h,
+# EclipseGame.h, ItemPossessor.h, MemberFunctionMessageHandler.h, SellItemMessage.h or SetFullScreenGUIMessage.h)
+# brings it back.
