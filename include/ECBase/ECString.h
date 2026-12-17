@@ -123,7 +123,7 @@ class ECString : public PoolString
 
     // Folded with PoolString's default ctor (0x004C0D90), copy ctor (0x004C2510),
     // and dtor (0x004C0DB0).
-    __declspec(noalias) ~ECString();
+    ~ECString();
     ECString();
     ECString(const ECString &other);
     ECString(const wchar_t *text);                 // 0x004C2480
