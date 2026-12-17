@@ -611,15 +611,8 @@ void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
 {
     if (!teleportLoading && g_clientExoApp->GetGameMode() == ScriptConst::GM_EXPLORE && !viewers.IsEmpty())
     {
-        Math::Vector4f next;
-        Math::Vector4f previous;
-        next.x = viewer->position.x;
-        next.y = viewer->position.y;
-        next.z = viewer->position.z;
-        const Math::Vector4f *oldPosition = &(*viewers.At(0))->position;
-        previous.x = oldPosition->x;
-        previous.y = oldPosition->y;
-        previous.z = oldPosition->z;
+        Pathfinding::Vector4f next(viewer->position);
+        Pathfinding::Vector4f previous((*viewers.At(0))->position);
         float distanceSquared = Math::Vector4f::DistanceSquared(&next, &previous);
         if (s_viewerJumpDistanceSquared < distanceSquared)
         {

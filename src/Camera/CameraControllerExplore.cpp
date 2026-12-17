@@ -651,7 +651,7 @@ void CameraControllerExplore::SnapToTarget()
     EC::ChunkManager *chunkManager = Camera::GetCurrentAreaChunkManager(this);
     if (chunkManager != 0)
     {
-        viewer.position.v = focus.v;
+        viewer.position = focus;
         chunkManager->SetViewer(&viewer);
     }
 }
@@ -1298,7 +1298,7 @@ void CameraControllerExplore::UpdateFocus(float dt)
     extra.y = scaledY;
     extra.z = scaledZ;
     _mm_store_ps(&focus.x, _mm_add_ps(extra.v, base.v));
-    viewer.position.v = focus.v;
+    viewer.position = focus;
     targetLastPosition = target->position;
 }
 
