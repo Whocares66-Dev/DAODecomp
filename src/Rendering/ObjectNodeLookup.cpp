@@ -65,7 +65,7 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
         return 2;
     if (physicsObject == 0)
         return object->hasEmitterBindRules ? 1 : 2;
-    if (physicsObject->GetColumnCount() == 1)
+    if (physicsObject->GetBuildState() == 1)
         return 0;
     if (const bool needsBinding = object->hasEmitterBindRules)
     {

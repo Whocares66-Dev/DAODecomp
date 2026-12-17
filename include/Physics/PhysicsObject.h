@@ -38,10 +38,9 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void CreateJoints();                                                  // new slot 10, matched, 0x00839020
     virtual void CreateLinkedObjects();                                           // new slot 11, matched, 0x00839560
     virtual void AttachCloths();                                                  // new slot 12, matched, 0x00839600
-    virtual int GetColumnCount();                                                 // new slot 13, matched, 0x004ECF70
-    virtual void SetUnk2C(int value);     // slot 14, a folded setter of +0x2C (Stub::SetDword_0x2c
-                                          // 0x005552B0); name INFERRED
-    virtual void SetPosition(float *pos); // new slot 15, matched, 0x008393B0
+    virtual int GetBuildState();           // new slot 13, buildState (folded with G2DA::GetColumnCount 0x004ECF70)
+    virtual void SetBuildState(int value); // new slot 14, buildState (folded Stub::SetDword_0x2c 0x005552B0)
+    virtual void SetPosition(float *pos);  // new slot 15, matched, 0x008393B0
     virtual void SetOrientation(const Quaternion *q,
                                 Quaternion *other);                                  // new slot 16, matched, 0x00839470
     virtual void SetKinematic();                                                     // new slot 17, matched, 0x008396A0

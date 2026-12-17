@@ -29,10 +29,11 @@ class OfferManager
     void GetAddInUidsForModule(const ECBase::ECString *moduleName, bool stripSpaces,
                                std::vector<ECBase::ECString> *outNames); // 0x0049F830
     bool GetDecodedOfferTextById(int offerId,
-                                 ECBase::ECString *out); // 0x0049B7B0
-    ECBase::ECDynArray<Offer> *GetOfferList();           // 0x00497B60
-    ECBase::ECDynArray<AddInItem> *GetAddInItems();      // 0x004621C0 (Stub::GetDword_0x0 / &addIns0)
-    ECBase::ECDynArray<AddInItem *> *GetU30();           // 0x0050FC90 (Stub::GetAddress_0x30 / &presentationFlag1Items)
+                                 ECBase::ECString *out);          // 0x0049B7B0
+    ECBase::ECDynArray<Offer> *GetOfferList();                    // 0x00497B60
+    ECBase::ECDynArray<AddInItem> *GetAddInItems();               // 0x004621C0 (Stub::GetDword_0x0 / &addIns0)
+    ECBase::ECDynArray<AddInItem *> *GetPresentationFlag1Items(); // 0x0050FC90 (Stub::GetAddress_0x30 /
+                                                                  // &presentationFlag1Items)
     static ECBase::ECString GetOfferXmlText(const TiXmlElement *xmlElement); // 0x0049B420
     void HandlePurchaseResponse(ECBase::ECString *response);                 // 0x004A18D0
     void HandleWalletResponse(ECBase::ECString *responseText);               // 0x0049B5B0

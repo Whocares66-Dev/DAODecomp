@@ -1642,7 +1642,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
                 OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
                 if (f->offerMgr != 0)
                 {
-                    EclipseGame::Get()->GetOnlineFeatures()->offerMgr->GetU30();
+                    EclipseGame::Get()->GetOnlineFeatures()->offerMgr->GetPresentationFlag1Items();
                 }
             }
             int rowCount = table->GetRowCount();

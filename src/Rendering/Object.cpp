@@ -4081,10 +4081,10 @@ void GraphicsStructures::Object::CreateNodePhysicsActors()
 {
     if (blueprint.target != 0 && physicsObject != 0)
     {
-        physicsObject->SetUnk2C(1);
+        physicsObject->SetBuildState(1);
         ProfileLoadTag(7);
         rootNode->CreatePhysicsActors(physicsObject);
-        physicsObject->SetUnk2C(1);
+        physicsObject->SetBuildState(1);
         HasPhysicsNodes();
         ProfileLoadTag(7);
     }
@@ -4431,7 +4431,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(Physics::IPhysicsScene *ph
         delete old;
     }
     physicsObject = newObj;
-    newObj->SetUnk2C(1);
+    newObj->SetBuildState(1);
     CreateNodePhysicsActors();
     physicsObject->CreateJoints();
     physicsObject->CreateLinkedObjects();
@@ -4445,7 +4445,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(Physics::IPhysicsScene *ph
     {
         groupsMask = physicsObject->GetGroupsMask();
     }
-    physicsObject->SetUnk2C(2);
+    physicsObject->SetBuildState(2);
 
     for (unsigned int i = 0; i < emitters.InlineSize(); ++i)
     {

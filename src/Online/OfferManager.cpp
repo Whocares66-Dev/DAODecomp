@@ -1523,7 +1523,7 @@ void OfferManager::ReleaseAllOfferSources()
     sourcesReleased = 1;
 }
 
-ECBase::ECDynArray<AddInItem *> *OfferManager::GetU30()
+ECBase::ECDynArray<AddInItem *> *OfferManager::GetPresentationFlag1Items()
 {
     return &presentationFlag1Items;
 }

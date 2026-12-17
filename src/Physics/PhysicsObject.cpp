@@ -415,13 +415,13 @@ void Physics::PhysicsObject::SetOwner(ISimulatable *o)
 }
 
 // Folded with G2DA::GetColumnCount (0x004ECF70).
-int Physics::PhysicsObject::GetColumnCount()
+int Physics::PhysicsObject::GetBuildState()
 {
     return buildState;
 }
 
 // Folded with Stub::SetDword_0x2c (0x005552B0).
-void Physics::PhysicsObject::SetUnk2C(int value)
+void Physics::PhysicsObject::SetBuildState(int value)
 {
     buildState = value;
 }
