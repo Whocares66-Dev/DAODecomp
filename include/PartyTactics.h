@@ -30,7 +30,6 @@ class PartyTactics : public SmartData::SmartObject
   public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // 0x007AC3E0
     PartyTactics(unsigned int ownerId);          // 0x007B1120
-    PartyTactics(const PartyTactics &other);     // 0x007B0F70
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x007B09C0
     virtual SmartData::SmartObject *Clone();     // slot 1, 0x007B1080
     virtual void RegisterClass();                // slot 2, 0x007B0EC0

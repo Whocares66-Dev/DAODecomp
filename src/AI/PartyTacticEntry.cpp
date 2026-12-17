@@ -1613,13 +1613,7 @@ void PartyTactics::RegisterClass()
 
 // FUNCTION: 0x007B0F10 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::ECDynArray(const ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> > &)
 
-// FUNCTION: 0x007B0F70
-PartyTactics::PartyTactics(const PartyTactics &other)
-    : SmartData::SmartObject(other), ownerId(other.ownerId), enabled(other.enabled), tacticsList(other.tacticsList),
-      presetIdList(other.presetIdList), customPresets(other.customPresets), numCustomSlots(other.numCustomSlots),
-      presetIndex(other.presetIndex), presetType(other.presetType), dirty(other.dirty)
-{
-}
+// FUNCTION: 0x007B0F70 PartyTactics::PartyTactics(const PartyTactics &)
 
 // FUNCTION: 0x007B1080
 SmartData::SmartObject *PartyTactics::Clone()
