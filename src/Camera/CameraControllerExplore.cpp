@@ -1,5 +1,5 @@
-#include "Rect.h"
 #include "PCH/GamePCH.h"
+#include "Rect.h"
 #include "Math/Vector3Normalized.h"
 #include "Math/Vector3Scale.h"
 #include "Math/MathEpsilon.h"
@@ -38,6 +38,11 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientExoApp *g_clientExoApp;
+
+// The roof cutoff heights by room level and the pitch lock by view (0x00B1D91C, 0x00B1D928): the first .rdata of the
+// unit, right after the previous unit's vftables and before EPSILON, so they are plain file-scope tables.
+extern const float kRoofCutoffHeights[3] = {3.0f, 4.0f, 5.5f};
+extern const int kPitchLockByView[2] = {0, 1};
 
 float CameraControllerExplore::s_closeViewZoom = 0.5f;
 float CameraControllerExplore::s_closeFieldOfView = 60.0f;
@@ -78,8 +83,7 @@ Math::Vector4f __cdecl Vector3::ProjectOnto(const Math::Vector4f &a, const Math:
 // FUNCTION: 0x0076EA90
 void CameraControllerExplore::SetPitchLockForView()
 {
-    static const int s_pitchLockByView[2] = {0, 1};
-    pitchLock = s_pitchLockByView[tacticalViewFlag];
+    pitchLock = kPitchLockByView[tacticalViewFlag];
 }
 
 // FUNCTION: 0x0076EAB0
@@ -655,8 +659,7 @@ void CameraControllerExplore::SnapToTarget()
 // FUNCTION: 0x0076FD30
 float CameraControllerExplore::GetRoofCutoffHeight()
 {
-    static const float s_roofCutoffHeights[3] = {3.0f, 4.0f, 5.5f};
-    float result = s_roofCutoffHeights[2];
+    float result = kRoofCutoffHeights[2];
     if (roomLevel != 0)
     {
         const EC::ChunkManager *mgr = Camera::GetCurrentAreaChunkManager(this);
@@ -665,7 +668,7 @@ float CameraControllerExplore::GetRoofCutoffHeight()
             unsigned int idx = mgr->cutoffHeight;
             if (idx <= 2)
             {
-                result = s_roofCutoffHeights[idx];
+                result = kRoofCutoffHeights[idx];
             }
         }
     }
