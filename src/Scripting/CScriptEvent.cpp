@@ -98,7 +98,7 @@ int CScriptEvent::ReadFromResGFF(CResGFF *res, unsigned int *structId)
 CGameEffect *CScriptEvent::GetAttachedEffect(unsigned int index)
 {
     if (attachedPointers && index < attachedPointers->Count())
-        return *attachedPointers->At(index);
+        return static_cast<CGameEffect *>(*attachedPointers->At(index));
     return 0;
 }
 
@@ -197,7 +197,7 @@ CScriptEvent::CScriptEvent(const CScriptEvent &other)
     }
     if (other.attachedPointers != 0)
     {
-        attachedPointers = new ECBase::ECDynArray<CGameEffect *>(*other.attachedPointers);
+        attachedPointers = new ECBase::ECDynArray<void *>(*other.attachedPointers);
     }
 }
 
@@ -262,7 +262,7 @@ void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECStri
 void CScriptEvent::GrowEffectList(int count)
 {
     if (!attachedPointers)
-        attachedPointers = new ECBase::ECDynArray<CGameEffect *>(0);
+        attachedPointers = new ECBase::ECDynArray<void *>(0);
 
     if (attachedPointers)
     {
@@ -277,7 +277,7 @@ void CScriptEvent::GrowEffectList(int count)
 void CScriptEvent::SetEffect(unsigned int index, CGameEffect *effect)
 {
     if (!attachedPointers)
-        attachedPointers = new ECBase::ECDynArray<CGameEffect *>(0);
+        attachedPointers = new ECBase::ECDynArray<void *>(0);
 
     if (attachedPointers)
     {

@@ -52,6 +52,6 @@ class CScriptEvent : public CDataArrays
         }
         using ECBase::ECString::operator=;
     };
-    ECBase::ECDynArray<ResourceName> *resourceNames;     // +0x48 (s_default 0x00C35388)
-    ECBase::ECDynArray<CGameEffect *> *attachedPointers; // +0x4C
+    ECBase::ECDynArray<ResourceName> *resourceNames; // +0x48 (s_default 0x00C35388)
+    ECBase::ECDynArray<void *> *attachedPointers;    // +0x4C attached effects; s_default 0x00C2C10C
 };
