@@ -776,11 +776,6 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 }
 
 // The fourth component is loaded and stored as a float, even for packed ARGB colors.
-static inline float PackedColor(const unsigned int &color)
-{
-    return reinterpret_cast<const float &>(color);
-}
-
 // FUNCTION: 0x00557590
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, const float *positions,
                                                                                   const unsigned int *colors, int count,
@@ -792,7 +787,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     for (int i = 0; i < count; ++i)
     {
         CopyPrimitivePosition(vertices, positions, i);
-        vertices[i * 4 + 3] = PackedColor(colors[i]);
+        vertices[i * 4 + 3] = reinterpret_cast<const float &>(colors[i]);
     }
     switch (type)
     {
