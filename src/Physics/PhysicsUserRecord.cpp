@@ -38,7 +38,6 @@
 namespace
 {
 const NxActorGroup ControllerGroup = 4;
-
 } // namespace
 
 // FUNCTION: 0x0081C470
