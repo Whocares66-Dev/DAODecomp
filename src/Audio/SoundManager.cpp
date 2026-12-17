@@ -970,10 +970,13 @@ typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
 // FUNCTION: 0x005B7170 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::At
 template ProjectPair *ECBase::ECDynArray<ProjectPair>::At(unsigned int index);
 
+// TestOcclusion's test percentage (0x00BF981C): file-scope, since it lies in the unit's plain .data block right in
+// front of g_voiceCategoryNames, which three SoundManager functions read.
+static int g_testPercent = 100;
+
 // FUNCTION: 0x005B7220
 void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
 {
-    static int s_testPercent = 100;
 
     float dist;
     float occ;
@@ -1023,7 +1026,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         instance->GetPosition(&source);
         if (Vector3::Magnitude(Math::Vector4f(_mm_sub_ps(source.v, listener.v))) > 0.05f)
         {
-            if (rand() % 100 > s_testPercent)
+            if (rand() % 100 > g_testPercent)
                 return;
             occlusionCache.Query(&source, &listener, &occ, &dist);
         }
