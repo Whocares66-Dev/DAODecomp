@@ -125,15 +125,7 @@ static inline void BeginTextureMap(const TextureMap &textures, TextureMap::Itera
 
 extern ECBase::ECString g_emptyString;
 
-extern int g_textureQuality;
-
-extern unsigned char g_textureManagerCreated;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const unsigned int kFileAccessRead;
-
-extern const unsigned int kFileOpenExisting;
 
 extern const unsigned int DAT_00AF0468;
 
@@ -784,6 +776,10 @@ void TexManager::TextureManager::GetMemoryFootprint(int *total, int *video)
     }
 }
 
+extern const unsigned int kFileAccessRead;
+
+extern const unsigned int kFileOpenExisting;
+
 // FUNCTION: 0x00846990
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::LoadTextureFile(ECBase::ECString *path,
                                                                                                 int flags)
@@ -935,6 +931,8 @@ void TexManager::TextureManager::ReloadTextures(bool all)
     }
 }
 
+extern int g_textureQuality;
+
 // FUNCTION: 0x008470B0
 TexManager::TextureManager::TextureManager()
     : textures(TexturePtr(0)), names(TexturePtr(0)), textureHandles(0), colorizeMips(0), useDefaultTexture(0),
@@ -957,6 +955,8 @@ TexManager::TextureManager::TextureManager()
     memset(locked.pBits, 0, sizeof(D3DCOLOR));
     submitResource->UnlockLevel(0);
 }
+
+extern unsigned char g_textureManagerCreated;
 
 // FUNCTION: 0x008472C0
 TexManager::TextureManager *TexManager::TextureManager::Get()

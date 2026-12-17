@@ -298,3 +298,7 @@
 # 0x0063E5B0 FloatyLayer::Update  the symbols are among the unit's own externs: the floaty batch arrays now come
 #   before g_graphics, g_scaleformManager and g_floatyLayerMovieName (window before: k = 2-6 8 11-12 14-19 21-23
 #   26-40 42-46 50-52 54-61 at top; now 0 2-6 ... 58-63).
+# 2026-12-17, at 2b3494391b (renamed file-access constants, implicit copy functions, FaceFX statics):
+# 0x00845D80 TextureManager::Load  the symbols are inside Load; the four externs only later functions use
+#   (kFileAccessRead, kFileOpenExisting, g_textureQuality, g_textureManagerCreated) now sit right above their users,
+#   behind Load (window before: k = 1-15 17-29 31-36 38-43 45-49 51-52 55-57 59-61 at top; 4 fewer is k = 60).
