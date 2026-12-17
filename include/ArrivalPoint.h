@@ -24,7 +24,6 @@ class ArrivalPoint
     ~ArrivalPoint();
     ArrivalPoint();
     ArrivalPoint &operator=(const ArrivalPoint &src);
-    ArrivalPoint(const ArrivalPoint &src);
 };
 #pragma pack(pop)
 #pragma pop_macro("wstring")

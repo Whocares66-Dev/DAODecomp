@@ -3,12 +3,12 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
-#include "Store.h"
 #include "BuyItemMessage.h"
 #include "CCCreature.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
 #include "CCModule.h"
+#include "Store.h"
 #include "CCObject.h"
 #include "CCParty.h"
 #include "CExoGFF.h"

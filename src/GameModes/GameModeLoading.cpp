@@ -354,18 +354,7 @@ ECBase::ECString EclipseGame::GetStartupScript()
     return startupScript;
 }
 
-// FUNCTION: 0x006C53A0
-ArrivalPoint::ArrivalPoint(const ArrivalPoint &src)
-    : areaResRef(src.areaResRef), areaTag(src.areaTag), waypointTag(src.waypointTag)
-{
-    flags7C = src.flags7C;
-    position.x = src.position.x;
-    position.y = src.position.y;
-    position.z = src.position.z;
-    facing.x = src.facing.x;
-    facing.y = src.facing.y;
-    facing.z = src.facing.z;
-}
+// FUNCTION: 0x006C53A0 ArrivalPoint::ArrivalPoint(const ArrivalPoint &)
 
 // FUNCTION: 0x006C5470
 GameModeLoadingState::GameModeLoadingState() : begun(0)

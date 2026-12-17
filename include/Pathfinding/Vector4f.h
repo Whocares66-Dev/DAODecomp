@@ -22,6 +22,13 @@ class Vector4f : public Math::Vector4f
     inline Vector4f(float x_, float y_, float z_) : Math::Vector4f(x_, y_, z_)
     {
     }
+    // x, y and z only: ArrivalPoint's copy constructor 0x006C53A0 copies the three through x87, never w.
+    Vector4f(const Vector4f &o)
+    {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+    }
     Vector4f &operator=(const Vector4f &o)
     {
         v = o.v;
