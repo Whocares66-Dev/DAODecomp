@@ -64,7 +64,7 @@ AreaObjectsIterator::~AreaObjectsIterator()
 // FUNCTION: 0x007C4C90
 unsigned char AreaObjectsIterator::IsCandidate(CCObject *object)
 {
-    return static_cast<unsigned char>(filter(object));
+    return filter(object);
 }
 
 // FUNCTION: 0x007C4CA0 std::_Push_heap<CCObject * *,int,CCObject *,bool (__cdecl*)(CCObject *,CCObject *)>

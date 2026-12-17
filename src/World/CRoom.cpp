@@ -219,9 +219,9 @@ bool CRoom::CanSeeRoom(int roomNumber)
     }
     else
     {
-        for (int i = 0; i < static_cast<int>(visibilityList.size()); ++i)
+        for (int i = 0; i < (int)visibilityList.size(); ++i)
         {
-            if (visibilityList[i] == static_cast<unsigned int>(roomNumber))
+            if (visibilityList[i] == roomNumber)
             {
                 found = true;
                 break;
@@ -468,7 +468,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
                 mgr->LoadRim(rimName, false, 0, 0, -1, poolIds[index], poolIds[index + 2]);
             }
             loadState = 0;
-            int count = (int)ResetPendingObjects();
+            int count = ResetPendingObjects();
             for (int i = 0; i < count; ++i)
             {
                 EC::ModelPlacement *placement = GetModelPlacements()->GetAt(i);

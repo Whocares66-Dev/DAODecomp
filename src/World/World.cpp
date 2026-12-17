@@ -125,7 +125,8 @@ bool World::RaycastClosest(RaycastHit *out, const float *from, const float *to, 
             point.CopyXYZ(&xyz.x);
             out->position.v = point.v;
             ClassifyHit(out, &hit);
-            out->isWalkable = static_cast<unsigned char>(~(static_cast<unsigned int>(hit.collisionMask) >> 24) & 1);
+            unsigned int flags = hit.collisionMask;
+            out->isWalkable = ~(flags >> 24) & 1;
             out->ownerSimulatable = hit.ownerSimulatable;
             out->collisionFlags = hit.collisionMask;
             out->soundMaterial = hit.soundMaterial;
@@ -239,7 +240,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 out->position.v = _mm_add_ps(position.v, offset.v);
                 ClassifyHit(out, &hit);
                 unsigned int flags = hit.collisionMask;
-                out->isWalkable = static_cast<unsigned char>(~(flags >> 24) & 1);
+                out->isWalkable = ~(flags >> 24) & 1;
                 return true;
             }
         }
@@ -308,7 +309,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
             outPos->position.v = _mm_add_ps(position.v, offset.v);
             ClassifyHit(outPos, &hit);
             unsigned int flags = hit.collisionMask;
-            outPos->isWalkable = static_cast<unsigned char>(~(flags >> 24) & 1);
+            outPos->isWalkable = ~(flags >> 24) & 1;
             return true;
         }
     }
@@ -369,7 +370,7 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
         result.ownerSimulatable = hit.ownerSimulatable;
         result.objectId = hit.objectId;
         result.reserved1C = 0;
-        result.isWalkable = static_cast<unsigned char>(~(hit.collisionMask >> 24) & 1);
+        result.isWalkable = ~(hit.collisionMask >> 24) & 1;
         result.collisionFlags = hit.collisionMask;
         result.soundMaterial = hit.soundMaterial;
         if (++count >= capacity)

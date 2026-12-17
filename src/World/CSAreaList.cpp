@@ -36,7 +36,7 @@ void CSAreaList::RunPRCScripts()
     {
         controlled = g_clientExoApp->GetControlledCreatureId();
     }
-    for (unsigned i = 0; (int)i < count; ++i)
+    for (int i = 0; i < count; ++i)
     {
         ECBase::ECString *s;
         s = &prcScripts[i];

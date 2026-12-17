@@ -110,7 +110,7 @@ bool g_shadowPartitionActive;
 
 static inline unsigned int CrcOf(const ECBase::ECString &s)
 {
-    return Crc32Wide(s.c_str(), static_cast<int>(s.size()));
+    return Crc32Wide(s.c_str(), s.size());
 }
 
 // ChunkTile constant in .rdata (0x00AFFE88; 0x00AFFE84 s_fadeSeconds and 0x00AFFE8C PI are already emitted).
