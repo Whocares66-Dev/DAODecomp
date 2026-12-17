@@ -1753,11 +1753,11 @@ bool Gff4::BlockRef::RemoveListElement(unsigned int index)
         unsigned int count = child->ReadUint32Checked(0, TypeWord(Gff4::kFieldTypeUint32));
         if (index < count)
         {
-            unsigned int elemSize = child->file->GetTypeSizeFwd(ElementType(offset));
+            int elemSize = child->file->GetTypeSizeFwd(ElementType(offset));
             unsigned int pos = elemSize * index;
             unsigned int newCount = count - 1;
             pos += 4;
-            if (index != newCount && !child->ShiftData(pos + elemSize, static_cast<int>(0u - elemSize)))
+            if (index != newCount && !child->ShiftData(pos + elemSize, -elemSize))
                 return false;
             TypeWord type(offset | 0x80000000u);
             unsigned int outSize = 0, outPadded = 0, outAlign = 0;

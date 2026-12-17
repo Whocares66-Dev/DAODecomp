@@ -10896,19 +10896,19 @@ int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
 {
     int request;
     float size;
-    float length;
-    int arg3;
-    int arg5;
+    float a2;
+    int scriptArg3;
+    int scriptArg5;
     if (g_pVirtualMachine->StackPopInteger(&request) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&size) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopFloat(&length) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&a2) == 0)
         return VMError::StackUnderflow;
-    arg3 = 0;
-    if (g_pVirtualMachine->StackPopInteger(&arg3) == 0)
+    scriptArg3 = 0;
+    if (g_pVirtualMachine->StackPopInteger(&scriptArg3) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopObject(&arg5) == 0)
+    if (g_pVirtualMachine->StackPopObject(&scriptArg5) == 0)
         return VMError::StackUnderflow;
     ECBase::ECString s;
     if (argc >= 5)
@@ -10921,13 +10921,13 @@ int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
     {
         GameModeController *controller = g_clientExoApp->gameModeController;
         GameModeExplore *ex = static_cast<GameModeExplore *>(controller->modes[ScriptConst::GM_EXPLORE]);
-        ex->BeginScriptTargeting(request, size, length, arg3, selfId, arg5, s);
+        ex->BeginScriptTargeting(request, size, a2, scriptArg3, selfId, scriptArg5, s);
     }
     else if (gm == ScriptConst::GM_COMBAT)
     {
         GameMode **modes = g_clientExoApp->gameModeController->modes;
         GameModeCombat *ex = static_cast<GameModeCombat *>(modes[ScriptConst::GM_COMBAT]);
-        ex->BeginScriptTargeting(request, size, length, arg3, selfId, arg5, s);
+        ex->BeginScriptTargeting(request, size, a2, scriptArg3, selfId, scriptArg5, s);
     }
     return 0;
 }

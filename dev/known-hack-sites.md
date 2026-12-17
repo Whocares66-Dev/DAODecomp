@@ -594,6 +594,9 @@ Helpers the exe expands:
   (ebp/edi exchanged) and the insert block.
 - File.cpp `Map<unsigned int, Gff4::Block *>::Begin` 0x004D9840 without `noinline`: the specialisation still matches;
   only ShiftData 0x004DC930 changes (591 bytes against 567), its call to `Begin(Iterator &)` is expanded.
+  ShiftRange written into ShiftData (guards: pos, end >= 0, end < size, `if (children)`, weight 1/16) with the
+  plain `inline` Begin: 553 bytes against 567, Begin still expanded; so the exe's weight at that call is below 1/16, or
+  Begin's threshold is above it; no further guard exists in the exe's body to account for it.
 - RIMTree.cpp `HasNoChildren` 0x00A58D40, the `_ReadWriteBarrier`: the exe loads the size into ecx, zeroes eax, tests and
   `sete al` (11 bytes); `size() == 0`, `empty()`, `!n`, `n ? false : true`, an `int` local and a `bool` local all give
   `cmp [ecx+0x24], 0; sete al` (8 or 9 bytes).
@@ -650,6 +653,10 @@ Not explained:
   range tests (`fstp st(0)`) and reloads it (`fld [esp]`) in the in-range path; the clamp-then-compute forms tried
   (`if (v <= 0) ... else if (v >= 1)`, `!(v > 0)`, nested `!(v < 1)`, a conditional expression, a by-value clamp
   helper) lay the paths out differently (104 to 150 bytes).
+  Also tried without the volatile: `if (v <= 0) v = 0; if (v >= 1) v = 1;`, `!(v > 0)` / `!(v < 1)` as else-if, sequential
+  and conditional-expression clamps (124 bytes, the in-range path is placed after the clamped path, 42 bytes differ), and
+  the original shape with `v * 2.0` or `(v + v)` in the in-range store (123 bytes, the in-range path keeps v in the
+  x87 stack instead of reloading it).
 - ScriptVariableTable.cpp `const Gff4::BlockRef *__restrict source` in WriteToSave 0x00705A70: without it the three
   words are stored as they are loaded (39 bytes differ); the exe loads all three first, as for a by-value BlockRef
   return. `GenericBlockRef::ResolveStruct` is declared returning `BlockRef *` and is called from seven other units.
@@ -687,6 +694,8 @@ Not explained:
 - CryptMD5.cpp CryptMD5ProcessBlock 0x00450760, `volatile unsigned int *x`: the exe loads every `x[k]` into ebp and then
   adds it, 64 times; it never adds from memory and never keeps a word for a later round. Without the volatile VC8
   keeps the sixteen words in spill slots across the four rounds (frame 0x80, 1717 bytes against 1745).
+  In the exe the decode loop leaves its pointer in eax and the rounds address `[eax+4k]` from it, so `x` is a pointer
+  variable that the compiler does not resolve to the local array; every round re-reads the words (no value is reused).
 - DirtyLibWin.cpp `g_netIdleThreadBusy`, DirtyNetWin.cpp `recvThreadRun` / `thread` (volatile flags written by the idle
   and receive threads and polled by the thread that shuts them down): the exe loads each into a register and tests it
   there (`mov eax,[0xbf1ea4]; test eax,eax` in NetLibDestroy 0x00444C60, `mov ecx,[ebp+0x1058]; test ecx,ecx` in
