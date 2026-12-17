@@ -8,7 +8,7 @@ namespace SmartData
 // FindMember 0x004072F0 (cdecl) returns the attribute for the id or the shared
 // null attribute; GetMemberName 0x00407350 (thiscall on the empty lookup: the
 // attribute's GetMemberName 0x00408260 passes ecx = this + 0xC; ret 8, ecx
-// unused) reads the global name table s_memberNames (id -> name, DAT_00C3256C, built by its constructor 0x00506BD0
+// unused) reads the global name table s_memberNames (id -> name, 0x00C32568, built by its constructor 0x00506BD0
 // and destroyed by its destructor 0x00506970 through the atexit stub 0x00AD62C0).
 template <class T> class NamedMemberLookup
 {
