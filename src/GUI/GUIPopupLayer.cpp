@@ -134,18 +134,7 @@ inline Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
 
 // FUNCTION: 0x00709640 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x00709670
-GUI::GUIPopupLayer::GUIPopupLayer(const GUIPopupLayer &other)
-    : GUIScene(other), dialogBoxText(other.dialogBoxText), numButtons(other.numButtons), inputBox(other.inputBox),
-      inputText(other.inputText), filter(other.filter), checkbox(other.checkbox), checkboxText(other.checkboxText),
-      checkboxControlledAttribute(other.checkboxControlledAttribute), pickerList(other.pickerList),
-      pickerDescriptions(other.pickerDescriptions), pickerDefault(other.pickerDefault),
-      pickerResult(other.pickerResult), label0(other.label0), callback0(other.callback0), label1(other.label1),
-      callback1(other.callback1), label2(other.label2), callback2(other.callback2), label3(other.label3),
-      callback3(other.callback3), itemSplitAmount(other.itemSplitAmount), itemSplitMax(other.itemSplitMax),
-      itemStack(other.itemStack)
-{
-}
+// FUNCTION: 0x00709670 GUI::GUIPopupLayer::GUIPopupLayer(const GUI::GUIPopupLayer &)
 
 // FUNCTION: 0x007098C0
 bool GUI::GUIPopupLayer::HandleMessage(const ScriptDialogResultMessage &message)

@@ -18,7 +18,6 @@ class GUIPopupLayer : public GUI::GUIScene
     virtual void RegisterClass();                // override slot 2, 0x00709B20
     virtual void RegisterMessageHandlers();      // override slot 3, 0x00709B10
     virtual ~GUIPopupLayer();                    // override slot 4, 0x00709AF0
-    GUIPopupLayer(const GUIPopupLayer &other);   // 0x00709670
     GUIPopupLayer();                             // 0x00709C30
     void ResetPopup();                           // 0x00708C70
     void SetPopupData(PopupData *popupData);     // 0x00709280
