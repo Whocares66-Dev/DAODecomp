@@ -11,6 +11,11 @@
 #include "TlkString.h"
 #include <stddef.h>
 
+// Out of line in the exe (0x00735950): the slider's constructor does not see the body.
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                     SmartData::ObserverNotification>::Attribute(const float &) throw();
+
 namespace GUI
 {
 template <class T> class AppearanceSlider;
