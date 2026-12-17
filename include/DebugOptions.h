@@ -24,13 +24,12 @@ class DebugOptions : public SmartData::SmartObject
         }
     };
 
-    DebugOptions();                           // 0x006F8A80
-    DebugOptions(const DebugOptions &other);  // 0x005E5C20
-    virtual ~DebugOptions();                  // 0x006F9CE0
+    DebugOptions();                                      // 0x006F8A80
+    virtual ~DebugOptions();                             // 0x006F9CE0
     float *GetSliderRange(const ECBase::ECString *name); // 0x006F87A0
-    void LoadFromDragonAgeIni();              // 0x006F9F60
-    void SaveToDragonAgeIni();                // 0x005BDCF0 (folded no-op)
-    static ECBase::ECString s_iniSectionName; // 0x00C35CB0
+    void LoadFromDragonAgeIni();                         // 0x006F9F60
+    void SaveToDragonAgeIni();                           // 0x005BDCF0 (folded no-op)
+    static ECBase::ECString s_iniSectionName;            // 0x00C35CB0
 
     SmartData::Attribute<bool> enableDebugHelpers;                   // +0x058
     SmartData::Attribute<bool> showConversationResponsesImmediately; // +0x068
@@ -66,6 +65,6 @@ class DebugOptions : public SmartData::SmartObject
     SmartData::Attribute<bool> forceTrainingTutorials;               // +0x260
     // the slider ranges by option name: constructor 0x006F89F0, copy 0x005E5B30, destructor 0x005E5AA0, Insert
     // 0x006F8960
-    WStringMap<Range> sliderRanges;                                  // +0x270
-    SmartData::SmartObject obj2A0;                                   // +0x2A0
+    WStringMap<Range> sliderRanges; // +0x270
+    SmartData::SmartObject obj2A0;  // +0x2A0
 };
