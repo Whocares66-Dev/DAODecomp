@@ -926,16 +926,13 @@ void EC::ChunkManager::LoadStatic(const Math::Vector4f &viewPoint)
         {
             LoadTrees();
             LoadLayoutChunk();
-            unsigned int i;
-            memset(&i, 0, sizeof(i));
-            while (i < rooms.count)
+            for (unsigned int i = 0; i < rooms.count; ++i)
             {
-                IRoomLayout **slot = &rooms.Data()[i];
-                if (*slot != 0)
+                CExteriorChunk *chunk = static_cast<CExteriorChunk *>(rooms[i]);
+                if (chunk != 0)
                 {
-                    static_cast<CExteriorChunk *>(*slot)->BuildTreeForests(this);
+                    chunk->BuildTreeForests(this);
                 }
-                ++i;
             }
         }
         streamPoint.v = viewPoint.v;
