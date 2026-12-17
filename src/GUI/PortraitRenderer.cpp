@@ -20,6 +20,10 @@
 #include <dao_x87.h>
 #include "Game/ScriptConstants.h"
 
+ECBase::ECString g_TagPaperdoll(L"paperdoll");
+
+ECBase::ECString g_TagPlayer(L"player");
+
 extern CRules *g_rules;
 
 static const int kPortraitTable = 7;
@@ -40,10 +44,6 @@ const unsigned int Tint = 0xc9210008;
 const unsigned int ExpressionTime = 0x39950924;
 const unsigned int PresetName = 0x66b0206f;
 } // namespace PortraitColumn
-
-ECBase::ECString g_TagPaperdoll(L"paperdoll");
-
-ECBase::ECString g_TagPlayer(L"player");
 
 bool SetModelGoreThreshold(AnimBase *model, float goreLevel);
 
