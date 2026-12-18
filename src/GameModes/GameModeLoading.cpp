@@ -614,7 +614,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 }
                 Math::Vector4f arrivalPosition(arrivalPoint.position.x, arrivalPoint.position.y,
                                                arrivalPoint.position.z);
-                Pathfinding::Vector4f facing(arrivalPoint.facing);
+                Math::VectorXYZ4f facing(arrivalPoint.facing);
                 Math::Vector4f creaturePosition;
                 CCCreature *creature = player->GetControlledCreature();
 
@@ -902,8 +902,8 @@ void GameModeLoading::Worker(float dt)
                 CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
                 if (hero != 0)
                 {
-                    Pathfinding::Vector4f pos(hero->position);
-                    Pathfinding::Vector4f ori(hero->orientation);
+                    Math::VectorXYZ4f pos(hero->position);
+                    Math::VectorXYZ4f ori(hero->orientation);
                     C2DASource *table = g_rules->gdaStore->FindTable(0x120);
                     if (table != 0)
                     {
@@ -1172,11 +1172,11 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
                     else
                     {
                         bool isDown = SameDirection(ap->facing, Math::Vector4f(0.0f, 0.0f, -1.0f));
-                        ap->position = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
+                        ap->position = Math::VectorXYZ4f(0.0f, 0.0f, 0.0f);
                         if (isDown)
-                            ap->facing = Pathfinding::Vector4f(0.0f, 0.0f, -1.0f);
+                            ap->facing = Math::VectorXYZ4f(0.0f, 0.0f, -1.0f);
                         else
-                            ap->facing = Pathfinding::Vector4f(0.0f, 1.0f, 0.0f);
+                            ap->facing = Math::VectorXYZ4f(0.0f, 1.0f, 0.0f);
                     }
                     SetLoadKind(LoadLightAreaTransition);
                     result = true;
@@ -1221,8 +1221,8 @@ void GameModeLoading::PlaceParty()
     CSAreaList *list = g_clientExoApp->GetModule()->areaList;
     CCArea *area = list->FindArea(&arrivalPoint.areaTag);
     ECBase::ECDynArray<unsigned> &ids = *party->poolMembers.GetValueAddress();
-    Pathfinding::Vector4f &arrivalPos = arrivalPoint.position;
-    Pathfinding::Vector4f &arrivalDir = arrivalPoint.facing;
+    Math::VectorXYZ4f &arrivalPos = arrivalPoint.position;
+    Math::VectorXYZ4f &arrivalDir = arrivalPoint.facing;
     unsigned count = ids.InlineSize();
     unsigned controlled = !g_clientExoApp ? -1 : g_clientExoApp->GetControlledCreatureId();
     unsigned char loaded = state->loadedFromSave;
@@ -1238,7 +1238,7 @@ void GameModeLoading::PlaceParty()
             if (party->IsInParty(creature->CGameObject_data.Get()))
                 creature->Play(1, 1.0f, -2.0f, 1);
 
-            Pathfinding::Vector4f position(0, 0, 0), safe(0, 0, 0), facing(0, 0, 0);
+            Math::VectorXYZ4f position(0, 0, 0), safe(0, 0, 0), facing(0, 0, 0);
             if (!loaded && party->activePartyIds.VectorContains(ids[i]))
             {
                 if (creature->CGameObject_data.Get() != controlled)

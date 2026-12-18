@@ -1,20 +1,20 @@
 #pragma once
 #include "Quaternion.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 
 class CameraRigBehaviour
 {
   public:
     CameraRigBehaviour();
-    int kind;                             // +0x0
-    int key;                              // +0x4
-    Pathfinding::Vector4f targetOrOffset; // +0x10
-    Pathfinding::Vector4f startOrFocus;   // +0x20
-    Pathfinding::Vector4f farSpherical;   // +0x30 radius, yaw, pitch
-    Pathfinding::Vector4f closeSpherical; // +0x40 radius, yaw, pitch
-    Pathfinding::Vector4f focus;          // +0x50
-    Quaternion targetOrientation;         // +0x60
-    Quaternion startOrientation;          // +0x70
+    int kind;                         // +0x0
+    int key;                          // +0x4
+    Math::VectorXYZ4f targetOrOffset; // +0x10
+    Math::VectorXYZ4f startOrFocus;   // +0x20
+    Math::VectorXYZ4f farSpherical;   // +0x30 radius, yaw, pitch
+    Math::VectorXYZ4f closeSpherical; // +0x40 radius, yaw, pitch
+    Math::VectorXYZ4f focus;          // +0x50
+    Quaternion targetOrientation;     // +0x60
+    Quaternion startOrientation;      // +0x70
     union {
         float blendProgress; // +0x80
         float rotationAmount;

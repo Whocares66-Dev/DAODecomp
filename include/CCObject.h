@@ -5,7 +5,7 @@
 #include "CGameObject.h"
 #include "SEffectsHolder.h"
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/ExternalStorage.h"
@@ -360,12 +360,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     ECBase::ECDynArray<unsigned int> attachedIds;  // +0x108: ids of attached objects
     unsigned int attachedToId;                     // +0x118: id of the object this one is attached
                                                    // to, -1 when none
-    Pathfinding::Vector4f position;    // +0x120: the copy constructor copies x, y and z; SetPosition stores with movaps
-    Pathfinding::Vector4f orientation; // +0x130
-    Quaternion placementRotation;      // +0x140
-    int roomId;                        // +0x150
-    AnimBase *animBase;                // +0x154
-    EffectList *effectList;            // +0x158
+    Math::VectorXYZ4f position;    // +0x120: the copy constructor copies x, y and z; SetPosition stores with movaps
+    Math::VectorXYZ4f orientation; // +0x130
+    Quaternion placementRotation;  // +0x140
+    int roomId;                    // +0x150
+    AnimBase *animBase;            // +0x154
+    EffectList *effectList;        // +0x158
     // GetProjectileQueue (0x006984F0) retains the allocated object in esi
     // across the ListQueue base constructor (0x004C5C60).
     struct ProjectileQueue : Core::ListQueue<unsigned int>
@@ -389,19 +389,19 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                    // bool)
     bool appliedFadeFlag;
     int reserved1A8;
-    bool visible;                       // +0x1AC
-    Pathfinding::Vector4f groundVector; // +0x1B0
-    float groundHeight;                 // +0x1C0
-    unsigned char groundCacheValid;     // +0x1C4
-    int visibilityLock;                 // +0x1C8
-    ECBase::ECString wsA;               // +0x1CC
-    ECBase::ECString wsB;               // +0x1E8
-    ECBase::ECString wsC;               // +0x204
-    ECBase::ECString wsD;               // +0x220
-    bool shownInRoom;                   // +0x23C
-    unsigned char notHeldByCutscene;    // +0x23D
-    unsigned char sceneControlled;      // +0x23E
-    int lodClass;                       // +0x240
+    bool visible;                    // +0x1AC
+    Math::VectorXYZ4f groundVector;  // +0x1B0
+    float groundHeight;              // +0x1C0
+    unsigned char groundCacheValid;  // +0x1C4
+    int visibilityLock;              // +0x1C8
+    ECBase::ECString wsA;            // +0x1CC
+    ECBase::ECString wsB;            // +0x1E8
+    ECBase::ECString wsC;            // +0x204
+    ECBase::ECString wsD;            // +0x220
+    bool shownInRoom;                // +0x23C
+    unsigned char notHeldByCutscene; // +0x23D
+    unsigned char sceneControlled;   // +0x23E
+    int lodClass;                    // +0x240
     float lodCost;
     int reserved248;
     float reserved24C;

@@ -1,7 +1,7 @@
 #pragma once
 // sizeof 0x590; 0 virtual slots of its own, 2 overrides.
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Multithreading/Mutex.h"
 #include "IAreaLayout.h"
 #include "ECBase/ECDynArray.h"
@@ -102,7 +102,7 @@ class ChunkManager : public IAreaLayout
     ILayoutPolicy *overridePolicy;                          // +0x508
     EC::ChunkViewer *overrideViewer;                        // +0x50C
     bool initialized;                                       // +0x510
-    Pathfinding::Vector4f field520;                         // +0x520 (movaps [esi+0x520] in
+    Math::VectorXYZ4f field520;                             // +0x520 (movaps [esi+0x520] in
                                                             // Initialize, 0x005C970A)
     IRoomLayout *layoutChunk;                               // +0x530
     GraphicsStructures::SpeedTreeLibrary *speedTreeLibrary; // +0x534
@@ -110,10 +110,10 @@ class ChunkManager : public IAreaLayout
                                                             // IBaseObject::SetFlagBits)
     GraphicsStructures::CSpeedTreeWind *speedTreeWind;      // +0x53C
     int lastUpdateTicks;                                    // +0x540
-    Pathfinding::Vector4f streamPoint;                      // +0x550
+    Math::VectorXYZ4f streamPoint;                          // +0x550
     bool useViewers;                                        // +0x560
     unsigned char forceFullDetail;      // +0x561: copied from EclipseGame::forceFullDetail without a bool conversion
-    Pathfinding::Vector4f lodPosition;  // +0x570
+    Math::VectorXYZ4f lodPosition;      // +0x570
     bool useLodPosition;                // +0x580
     bool teleportLoading;               // +0x581
     unsigned char pausedBeforeTeleport; // +0x582

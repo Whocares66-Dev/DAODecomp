@@ -1,6 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ChunkPool.h"
 #include "CameraRigBehaviour.h"
@@ -83,33 +83,33 @@ class CameraRig
 
     static const float s_defaultLimits[4]; // 0x00B107EC
 
-    unsigned char trailing;              // +0x0
-    float trailCountdown;                // +0x4
-    float pitchMax;                      // +0x8
-    float pitchMin;                      // +0xC
-    float unk10;                         // +0x10
-    float unk14;                         // +0x14
-    float measuredYaw;                   // +0x18
-    float yaw;                           // +0x1C
-    float measuredPitch;                 // +0x20
-    float zoom;                          // +0x24
-    float measuredRadius;                // +0x28
-    unsigned char unk2C;                 // +0x2C
-    int collisionMode;                   // +0x30
-    float pullIn;                        // +0x34
-    float pullInReleaseSpeed;            // +0x38
-    unsigned char pullInReleaseAllowed;  // +0x3C
-    unsigned char snapZoom;              // +0x3D
-    int orbitBlendMode;                  // +0x40
-    float yawRate;                       // +0x44
-    float pitchRate;                     // +0x48
-    float orbitFarRadius;                // +0x4C
-    float pitchKept;                     // +0x50
-    Pathfinding::Vector4f unk60;         // +0x60
-    Pathfinding::Vector4f finalPosition; // +0x70
-    Pathfinding::Vector4f rawPosition;   // +0x80
-    Quaternion orientation;              // +0x90
-    float fieldOfViewDegrees;            // +0xA0
+    unsigned char trailing;             // +0x0
+    float trailCountdown;               // +0x4
+    float pitchMax;                     // +0x8
+    float pitchMin;                     // +0xC
+    float unk10;                        // +0x10
+    float unk14;                        // +0x14
+    float measuredYaw;                  // +0x18
+    float yaw;                          // +0x1C
+    float measuredPitch;                // +0x20
+    float zoom;                         // +0x24
+    float measuredRadius;               // +0x28
+    unsigned char unk2C;                // +0x2C
+    int collisionMode;                  // +0x30
+    float pullIn;                       // +0x34
+    float pullInReleaseSpeed;           // +0x38
+    unsigned char pullInReleaseAllowed; // +0x3C
+    unsigned char snapZoom;             // +0x3D
+    int orbitBlendMode;                 // +0x40
+    float yawRate;                      // +0x44
+    float pitchRate;                    // +0x48
+    float orbitFarRadius;               // +0x4C
+    float pitchKept;                    // +0x50
+    Math::VectorXYZ4f unk60;            // +0x60
+    Math::VectorXYZ4f finalPosition;    // +0x70
+    Math::VectorXYZ4f rawPosition;      // +0x80
+    Quaternion orientation;             // +0x90
+    float fieldOfViewDegrees;           // +0xA0
     inline const Math::Vector4f &GetFinalPosition() const
     {
         return finalPosition;

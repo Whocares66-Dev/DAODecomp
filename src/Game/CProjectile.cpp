@@ -632,7 +632,7 @@ float CProjectile::ComputeLaunchAngle()
     float angle = 0.0f;
     float h, dist;
     {
-        Pathfinding::Vector4f src(position);
+        Math::VectorXYZ4f src(position);
         Math::Vector4f dest;
         GetDestination(&dest);
         h = dest.z - src.z;

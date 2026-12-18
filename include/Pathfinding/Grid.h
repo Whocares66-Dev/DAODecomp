@@ -1,6 +1,6 @@
 #pragma once
 #include <stddef.h>
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 
 class CCArea;
 namespace Graphics
@@ -57,8 +57,8 @@ class Grid
     static float s_infinityClear;         // 0x00C4C0C0, +infinity copied by the startup
                                           // initialiser 0x00AD48A0
 
-    Vector4f origin;                // +0x00
-    Vector4f normal;                // +0x10
+    Math::VectorXYZ4f origin;       // +0x00
+    Math::VectorXYZ4f normal;       // +0x10
     int columns;                    // +0x20
     int rows;                       // +0x24
     int lightSubsetColumns;         // +0x28

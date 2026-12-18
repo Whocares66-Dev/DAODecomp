@@ -11,6 +11,9 @@
 // - Members built (0, 0, 0) inline are not evidence of this type: Vector4f(0,
 // 0, 0) gives the same bytes.
 // - The plain Vector3 is a separate 12-byte type (Math/Vector3.h).
+// - Math::VectorXYZ4f (Math/VectorXYZ4f.h) has the same copy constructor (x, y, z through x87) and assignment
+//   (bare movaps) but a trivial default constructor; with a trivial one here, 92 functions in 51 units differ
+//   (constructors and locals that the exe zeroes).
 
 #include <xmmintrin.h>
 #include "Math/Vector3.h"

@@ -531,7 +531,7 @@ bool CCPlaceable::OnAnimationEvent(AnimationEvent *event, bool skip)
         bool found = table != 0 && table->GetStringByRowId(appearance, key.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
         if (found)
         {
-            Pathfinding::Vector4f pos(position);
+            Math::VectorXYZ4f pos(position);
             AnimBase *anim = GetAnimation();
             if (anim)
             {
@@ -1625,7 +1625,7 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     if (area == 0 || attacker == 0)
         return false;
 
-    Pathfinding::Vector4f spot(attacker->position);
+    Math::VectorXYZ4f spot(attacker->position);
     Math::Vector4f firstAlternate(0.0f, 0.0f, 0.0f);
     Math::Vector4f secondAlternate(0.0f, 0.0f, 0.0f);
     float distanceSquared = 0.0f;
@@ -2577,7 +2577,7 @@ void CCPlaceable::InitBodyBagFromCreature(CCCreature *creature)
             CCArea *a = GetArea();
             if (a != 0)
             {
-                Pathfinding::Vector4f q(position);
+                Math::VectorXYZ4f q(position);
                 q.z = a->GroundHeight(&q, 0, 0);
                 CCObject::SetPosition(&q, false);
             }

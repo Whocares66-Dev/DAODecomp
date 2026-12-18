@@ -163,7 +163,7 @@ void CCVisualEffect::AIUpdate(float dt)
 {
     if (durationSound != 0)
     {
-        Pathfinding::Vector4f pos(position);
+        Math::VectorXYZ4f pos(position);
         AnimBase *anim = GetAnimation();
         if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f)
         {
@@ -380,7 +380,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
         durationSound->Stop(0);
     }
 
-    Pathfinding::Vector4f pos(position);
+    Math::VectorXYZ4f pos(position);
     AnimBase *anim = GetAnimation();
     if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f)
     {

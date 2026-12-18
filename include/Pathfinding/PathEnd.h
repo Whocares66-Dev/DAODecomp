@@ -1,5 +1,5 @@
 #pragma once
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 
 namespace Pathfinding
 {
@@ -7,9 +7,9 @@ namespace Pathfinding
 // the start at +0x60). Clear 0x00A62F30 and Reset 0x00A62890 clear both ends through Clear().
 struct PathEnd
 {
-    Pathfinding::Vector4f position;  // +0x00
-    Pathfinding::Vector4f direction; // +0x10
-    int areaId;                      // +0x20
+    Math::VectorXYZ4f position;  // +0x00
+    Math::VectorXYZ4f direction; // +0x10
+    int areaId;                  // +0x20
 
     PathEnd() : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f), areaId(-1)
     {

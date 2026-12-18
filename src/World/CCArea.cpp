@@ -2288,7 +2288,7 @@ bool CCArea::AddWaitingObjects()
         }
         else
         {
-            Pathfinding::Vector4f position(creature->position);
+            Math::VectorXYZ4f position(creature->position);
             creature->SetLocation(this, &position, 0);
             waitingCreatures.RemoveAt(i);
             --count;

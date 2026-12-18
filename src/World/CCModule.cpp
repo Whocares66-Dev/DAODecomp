@@ -1242,8 +1242,8 @@ CCModule::CCModule(ECBase::ECString n)
     arrival.areaTag.Assign(L"");
     arrival.areaResRef.SetFromWideCString(L"");
     arrival.waypointTag.Assign(L"");
-    arrival.facing = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
-    arrival.position = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
+    arrival.facing = Math::VectorXYZ4f(0.0f, 0.0f, 0.0f);
+    arrival.position = Math::VectorXYZ4f(0.0f, 0.0f, 0.0f);
     name = n;
     allowScriptDebugger = 1;
     unk170 = 1;
@@ -1351,10 +1351,10 @@ void CCModule::ReadCifAreaLists()
     }
 }
 
-static inline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader &reader, unsigned int id,
-                                                       const Pathfinding::Vector4f &fallback)
+static inline Math::VectorXYZ4f ReadCampaignVector(Gff4::StructReader &reader, unsigned int id,
+                                                   const Math::VectorXYZ4f &fallback)
 {
-    Pathfinding::Vector4f out;
+    Math::VectorXYZ4f out;
     reader.ReadFloatVector3(&out, FindField(reader, id), &fallback.x);
     return out;
 }
@@ -1378,10 +1378,8 @@ void CCModule::LoadCampaignCif()
     image.GetRootStructReader(&root);
     arrival.areaResRef.SetFromWString(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryAreaList, L""));
     arrival.areaTag = root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryArea, L"");
-    arrival.position =
-        ReadCampaignVector(root, Gff4::FieldId::CampaignCIFEntryPosition, Pathfinding::Vector4f(0, 0, 0));
-    arrival.facing =
-        ReadCampaignVector(root, Gff4::FieldId::CampaignCIFEntryOrientation, Pathfinding::Vector4f(1, 0, 0));
+    arrival.position = ReadCampaignVector(root, Gff4::FieldId::CampaignCIFEntryPosition, Math::VectorXYZ4f(0, 0, 0));
+    arrival.facing = ReadCampaignVector(root, Gff4::FieldId::CampaignCIFEntryOrientation, Math::VectorXYZ4f(1, 0, 0));
     ReadScriptVariablesFromCifs();
     variableTable.ReadFromListField17000(&root, 1, false);
 

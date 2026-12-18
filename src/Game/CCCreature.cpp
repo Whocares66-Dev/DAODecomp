@@ -3790,7 +3790,7 @@ void CCCreature::UpdateVegetationSound(const float *position)
 {
     if (Audio::ShouldPlayMovementSound(this))
     {
-        Pathfinding::Vector4f pos(this->position);
+        Math::VectorXYZ4f pos(this->position);
         if (position != 0)
         {
             pos.v = _mm_load_ps(position);
@@ -12133,7 +12133,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
         if (block->HasField(Gff4::FieldId::SavegameCreatureRoamCenter) &&
             !block->IsFieldUnset(Gff4::FieldId::SavegameCreatureRoamCenter))
         {
-            Pathfinding::Vector4f def(roamCenter);
+            Math::VectorXYZ4f def(roamCenter);
             Math::Vector4f center;
             roamCenter = *block->ReadVector3ById(&center, Gff4::FieldId::SavegameCreatureRoamCenter, def);
         }

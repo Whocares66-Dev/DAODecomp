@@ -162,7 +162,7 @@ Math::Vector4f PartyFollow::WouldBeLocation(CCCreature *follower, CCCreature *le
     if (slot <= 10)
     {
         Math::Vector4f dir(leader->movementController.movementDirection.v);
-        Pathfinding::Vector4f pos(leader->position);
+        Math::VectorXYZ4f pos(leader->position);
         float len = sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
         static const double s_minUnitDirectionLength = 0.99f;
         if (len < s_minUnitDirectionLength)
@@ -372,7 +372,7 @@ void PartyFollow::Update(CCParty *party)
             continue;
 
         Math::Vector4f pos = WouldBeLocation(follower, leader, slot, false);
-        Pathfinding::Vector4f dir(leader->orientation);
+        Math::VectorXYZ4f dir(leader->orientation);
         if (!(Math::Vector4f::Distance2D(pos, follower->position) > 1.0f))
             continue;
 

@@ -4,7 +4,7 @@
 #include <vector>
 #include <string>
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 namespace EclipsePrivate
 {
 class CContent;
@@ -105,11 +105,11 @@ class CContentRenderer
                                                                  EclipsePrivate::CContentRenderer_FMOD::GetOutputHandle
                                                                */
     virtual bool GetSpeakerModeName(
-        ECBase::ECString *outName);         /* new slot 25, not yet matched, named after
-                                               EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName
-                                             */
-    Pathfinding::Vector4f listenerPosition; // +0x10
-    Pathfinding::Vector4f listenerForward;  // +0x20
-    Pathfinding::Vector4f listenerUp;       // +0x30
+        ECBase::ECString *outName);     /* new slot 25, not yet matched, named after
+                                           EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName
+                                         */
+    Math::VectorXYZ4f listenerPosition; // +0x10
+    Math::VectorXYZ4f listenerForward;  // +0x20
+    Math::VectorXYZ4f listenerUp;       // +0x30
 };
 } // namespace EclipsePrivate

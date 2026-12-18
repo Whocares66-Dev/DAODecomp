@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 
 namespace Pathfinding
 {
@@ -47,7 +47,7 @@ class PathBase
     int incompleteLegCount;                  // +0x48
     // +0x50, +0x60: Setup 0x00A4D8E0 copies each whole with movaps; the
     // constructor zeroes x, y and z only
-    Pathfinding::Vector4f startPosition; // +0x50
-    Pathfinding::Vector4f goalPosition;  // +0x60
+    Math::VectorXYZ4f startPosition; // +0x50
+    Math::VectorXYZ4f goalPosition;  // +0x60
 };
 } // namespace Pathfinding

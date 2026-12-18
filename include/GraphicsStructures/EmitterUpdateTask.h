@@ -2,7 +2,7 @@
 #include "Multithreading/Task.h"
 #include "Quaternion.h"
 #include "Math/Vector3f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 
 namespace GraphicsStructures
 {
@@ -24,15 +24,15 @@ struct EmitterUpdateContext
         inheritRotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
         previousInheritRotationConjugate = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
     }
-    Vector3f cameraPosition;                       // +0x00
-    Vector3f cameraForward;                        // +0x10
-    Vector3f cameraUp;                             // +0x20
-    Vector3f cameraRight;                          // +0x30
-    unsigned char inheritsMotion;                  // +0x40
-    Pathfinding::Vector4f inheritPosition;         // +0x50
-    Pathfinding::Vector4f previousInheritPosition; // +0x60
-    Quaternion inheritRotation;                    // +0x70
-    Quaternion previousInheritRotationConjugate;   // +0x80
+    Vector3f cameraPosition;                     // +0x00
+    Vector3f cameraForward;                      // +0x10
+    Vector3f cameraUp;                           // +0x20
+    Vector3f cameraRight;                        // +0x30
+    unsigned char inheritsMotion;                // +0x40
+    Math::VectorXYZ4f inheritPosition;           // +0x50
+    Math::VectorXYZ4f previousInheritPosition;   // +0x60
+    Quaternion inheritRotation;                  // +0x70
+    Quaternion previousInheritRotationConjugate; // +0x80
 };
 
 class ObjectNodeEmitter;

@@ -1,6 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 #include "Physics/JointPrototype.h"
@@ -44,7 +44,7 @@ struct D6JointPrototype : public JointPrototype
         twistMotion;                                                      // +0xA0
     SoftLimit linearLimit, swing1Limit, swing2Limit, twistLow, twistHigh; // +0xB8
     Drive xDrive, yDrive, zDrive, swingDrive, twistDrive, slerpDrive;     // +0x108
-    Pathfinding::Vector4f drivePosition;                                  // +0x170
+    Math::VectorXYZ4f drivePosition;                                      // +0x170
     Quaternion driveOrientation;                                          // +0x180
     Vector3f driveLinearVelocity, driveAngularVelocity;                   // +0x190
     int projectionMode;                                                   // +0x1B0

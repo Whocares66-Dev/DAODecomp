@@ -2,7 +2,7 @@
 // GraphicsStructures::MeshParticle, 0x60 bytes, 16-byte aligned. The emitter
 // copies each field separately, leaving the alignment gaps untouched.
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 class Quaternion;
 
 namespace GraphicsStructures
@@ -25,16 +25,16 @@ class MeshParticle
     void UpdateSpinAndMovementSpread(const EmitterUpdateContext *emitter, const EmitterParameters *params,
                                      float dt); // 0x005ACCE0
 
-    Pathfinding::Vector4f position; // +0x00
-    Pathfinding::Vector4f velocity; // +0x10
-    float age;                      // +0x20
-    float inverseLife;              // +0x24
-    float scale;                    // +0x28
-    float rotationSpeed;            // +0x2C
-    float flipbookPosition;         // +0x30
-                                    // +0x34 alignment padding (a copy leaves it)
-    Pathfinding::Vector4f spinAxis; // +0x40
-    float spinAngle;                // +0x50
-    bool movementSpreadDisabled;    // +0x54
+    Math::VectorXYZ4f position;  // +0x00
+    Math::VectorXYZ4f velocity;  // +0x10
+    float age;                   // +0x20
+    float inverseLife;           // +0x24
+    float scale;                 // +0x28
+    float rotationSpeed;         // +0x2C
+    float flipbookPosition;      // +0x30
+                                 // +0x34 alignment padding (a copy leaves it)
+    Math::VectorXYZ4f spinAxis;  // +0x40
+    float spinAngle;             // +0x50
+    bool movementSpreadDisabled; // +0x54
 };
 } // namespace GraphicsStructures

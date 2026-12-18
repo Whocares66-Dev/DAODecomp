@@ -2365,7 +2365,7 @@ int CSSubActionHandler::TurnToObject(SubAction *subAction, CCObject *owner)
             CCObject *target = g_clientExoApp->GetObjectById(id);
             if (target != 0)
             {
-                Pathfinding::Vector4f point(target->position);
+                Math::VectorXYZ4f point(target->position);
                 bool flag = false;
                 if (!creature->HasRangedWeapon())
                 {
@@ -3382,7 +3382,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
             else
             {
                 int standing = data->GetFlag(8);
-                const Pathfinding::Vector4f pos(creature->position);
+                const Math::VectorXYZ4f pos(creature->position);
                 if (Math::Vector4f::DistanceSquaredXY(pos, goalAndPrevious.second) < s_stalledMoveDistanceSquared)
                 {
                     if (standing == 1 && creature->aiLevel > 1)
@@ -3439,7 +3439,7 @@ int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
     if (arrays->GetFlag(0) == 0)
     {
         Math::Vector4f goal;
-        Pathfinding::Vector4f position(creature->position);
+        Math::VectorXYZ4f position(creature->position);
         arrays->SetVector(2, &position);
 
         const Vector3f *destination = arrays->GetVector(0);
@@ -3491,7 +3491,7 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
     int count = data->GetInteger(4);
     if (!data->GetFlag(0))
     {
-        Pathfinding::Vector4f position(creature->position);
+        Math::VectorXYZ4f position(creature->position);
         data->SetVector(2, &position);
         data->SetFlag(3, 1);
         data->SetFlag(4, 1);
@@ -3680,7 +3680,7 @@ int CSSubActionHandler::ApproachRanged(SubAction *subAction, CCObject *owner)
         {
             StartApproachTimer(creature, seconds);
         }
-        Pathfinding::Vector4f creaturePosition(creature->position);
+        Math::VectorXYZ4f creaturePosition(creature->position);
         data->SetVector(2, &creaturePosition);
         data->SetVector(1, &targetPosition);
         data->SetVector(3, &targetPosition);

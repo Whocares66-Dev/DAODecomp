@@ -149,10 +149,10 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     int emitType;                                      // +0x414
     ObjectNode *targetNode;                            // +0x418
     Math::Sphere sphere;                               // +0x420
-    Pathfinding::Vector4f worldPosition;               // +0x450
-    Pathfinding::Vector4f previousWorldPosition;       // +0x460
-    Pathfinding::Vector4f inheritPosition;             // +0x470
-    Pathfinding::Vector4f previousInheritPosition;     // +0x480
+    Math::VectorXYZ4f worldPosition;                   // +0x450
+    Math::VectorXYZ4f previousWorldPosition;           // +0x460
+    Math::VectorXYZ4f inheritPosition;                 // +0x470
+    Math::VectorXYZ4f previousInheritPosition;         // +0x480
     Quaternion worldRotation;                          // +0x490
     Quaternion inheritRotation;                        // +0x4A0
     Quaternion previousInheritRotationConjugate;       // +0x4B0

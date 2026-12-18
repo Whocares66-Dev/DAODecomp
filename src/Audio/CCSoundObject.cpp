@@ -195,8 +195,8 @@ int CCSoundObject::CreateEventInstance()
         }
         eventInstance->occludable = occludable;
     }
-    Pathfinding::Vector4f pos(position);
-    Pathfinding::Vector4f orient(orientation);
+    Math::VectorXYZ4f pos(position);
+    Math::VectorXYZ4f orient(orientation);
     SetPosition(&pos, true);
     SetOrientation(&orient);
     if (maxDistanceMult > 0.0f)

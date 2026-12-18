@@ -2,7 +2,7 @@
 // sizeof 0x1D0.
 #include "Math/SineFade.h"
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Camera/VectorEase.h"
 #include "EC/ChunkViewer.h"
 #include "CameraControllerBase.h"
@@ -111,29 +111,29 @@ class CameraControllerExplore : public CameraControllerBase
     static float s_closeViewMinPitchDegrees;
 
     // +0x0..0x70: CameraControllerBase
-    Pathfinding::Vector4f focus;              // +0x70
-    Pathfinding::Vector4f targetLastPosition; // +0x80
-    int tacticalViewFlag;                     // +0x90
-    float closePitchDegrees;                  // +0x94
-    float keptPitchDegrees;                   // +0x98
-    unsigned char roofFadeOn;                 // +0x9C
-    unsigned char roomLevel;                  // +0x9D
-    unsigned char tacticalBlocked;            // +0x9E
-    float roofCutoffHeight;                   // +0xA0
-    EC::ChunkViewer viewer;                   // +0xB0
-    Point2i panDragAnchor;                    // +0xE0
-    float partyHeight;                        // +0xE8
-    float pullSpeed;                          // +0xEC
-    Math::Vector4f dragPanOffset;             // +0xF0
-    Pathfinding::Vector4f panOffset;          // +0x100
-    Math::Vector4f flatForward;               // +0x110
-    Math::Vector4f flatRight;                 // +0x120
-    Camera::VectorEase focusEase;             // +0x130
-    Math::SineFade heightRamp;                // +0x190
-    float usageTimer;                         // +0x1B0
-    float usageZoomSum;                       // +0x1B4
-    unsigned usageCloseSeconds;               // +0x1B8
-    unsigned usageTacticalSeconds;            // +0x1BC
-    char pad_01C0[0x4];                       // +0x1C0 nothing proves a field here
-    unsigned usageSeconds;                    // +0x1C4
+    Math::VectorXYZ4f focus;              // +0x70
+    Math::VectorXYZ4f targetLastPosition; // +0x80
+    int tacticalViewFlag;                 // +0x90
+    float closePitchDegrees;              // +0x94
+    float keptPitchDegrees;               // +0x98
+    unsigned char roofFadeOn;             // +0x9C
+    unsigned char roomLevel;              // +0x9D
+    unsigned char tacticalBlocked;        // +0x9E
+    float roofCutoffHeight;               // +0xA0
+    EC::ChunkViewer viewer;               // +0xB0
+    Point2i panDragAnchor;                // +0xE0
+    float partyHeight;                    // +0xE8
+    float pullSpeed;                      // +0xEC
+    Math::Vector4f dragPanOffset;         // +0xF0
+    Math::VectorXYZ4f panOffset;          // +0x100
+    Math::Vector4f flatForward;           // +0x110
+    Math::Vector4f flatRight;             // +0x120
+    Camera::VectorEase focusEase;         // +0x130
+    Math::SineFade heightRamp;            // +0x190
+    float usageTimer;                     // +0x1B0
+    float usageZoomSum;                   // +0x1B4
+    unsigned usageCloseSeconds;           // +0x1B8
+    unsigned usageTacticalSeconds;        // +0x1BC
+    char pad_01C0[0x4];                   // +0x1C0 nothing proves a field here
+    unsigned usageSeconds;                // +0x1C4
 };

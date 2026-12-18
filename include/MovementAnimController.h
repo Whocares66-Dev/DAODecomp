@@ -8,11 +8,11 @@
 #include "LeanController.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 
 struct MovementInput
 {
-    Pathfinding::Vector4f position, movementDirection, desiredFacing, facing, groundNormal; // assigned with bare movaps
+    Math::VectorXYZ4f position, movementDirection, desiredFacing, facing, groundNormal; // assigned with bare movaps
     float remainingDistance, speed, targetSpeed;
     int state; // +0x5C, zeroed by MovementController::PushAnimInput
 };

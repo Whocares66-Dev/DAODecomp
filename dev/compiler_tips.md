@@ -980,7 +980,7 @@ and then on the sites.
   object, the modifications were methods of member objects. Look for the member object: the same run of members twice
   (MovementPath +0x30 and +0x60: position, direction, area id, 12 padding bytes each), "padding" ints that are a
   16-aligned struct's tail, a block that a getter hands out by address and size (ISceneInstance +0x24, 0x10 bytes).
-  - MovementPath::Clear 0x00A62F30: `struct End { Pathfinding::Vector4f position, direction; int areaId; void
+  - MovementPath::Clear 0x00A62F30: `struct End { Math::VectorXYZ4f position, direction; int areaId; void
     Clear() { SetXYZ(position, 0, 0, 0); SetXYZ(direction, 0, 0, 0); areaId = -1; } } goal, start;` and then the plain
     `if (path != 0) { path->nextIndex = 0; path->Reset(); }` gives the in-memory test and the reload. Inside `Clear()`
     the vectors go through the plain inline `SetXYZ` (their own store group), which keeps `areaId` after the six
@@ -1003,7 +1003,7 @@ and then on the sites.
   bytes; eight other setter shapes, by value, nested, with a dirty setter, the same). SETATMOSPHERE 0x00664A10's
   single floats keep their `fld; mov [dirty],1; fstp`.
 - **Vector members copied with a bare `movaps` are the vector type whose inline `operator=` is `v = o.v`**
-  (`Pathfinding::Vector4f`, misnamed: the camera code uses it too). Camera::VectorEase's `from`, `to` and `current` are
+  (`Math::VectorXYZ4f`; the camera code uses it too). Camera::VectorEase's `from`, `to` and `current` are
   of that type; `from = a; to = b; length = seconds; elapsed = 0; if (seconds > 0) { current = a; active = 1; } else
   { current = b; active = 0; }` is VectorEase::Start 0x0076EE00 as written: each assignment is its own store group,
   also the one at offset 0. An `__m128` or `Math::Vector4f` member assigned through `.v` is scheduled with the scalar
@@ -1436,7 +1436,7 @@ Measured by removing a function's `volatile` / `_ReadWriteBarrier` sites togethe
   store lands after the next call's pushes (ArmyInfo::ReadFromSave 0x006FD0B0; a reused `void *` slot, a `register
   int zero` and a volatile store pointer had stood in).
 - A vector member assigned with a bare `movaps`, after which the exe loads the next member only behind the store, is
-  consistent with `Pathfinding::Vector4f` and its inline assignment operator. In LeanController::Update (0x00A6DEE0),
+  consistent with `Math::VectorXYZ4f` and its inline assignment operator. In LeanController::Update (0x00A6DEE0),
   assigning the heading through that operator removes the barrier. Calling `floor(milliradians)` with the float
   argument also restores both x87 operand orders without volatile reads of the direction components.
 Kept after plain forms were measured (best plain score, what differs): FacialAnimationManager::GetAnimDuration

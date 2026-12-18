@@ -3987,7 +3987,7 @@ int CVirtualMachineCommands::GETFACING(int, int argc)
     CCObject *p = g_clientExoApp->GetObjectById(obj);
     if (p != 0)
     {
-        Pathfinding::Vector4f v(p->orientation);
+        Math::VectorXYZ4f v(p->orientation);
         if (dir == 1)
             v.y = v.y * -1.0;
         facing = Vector3::ToAngle(v);

@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "MoveUpdateFrame.h"
 #include "MovementParameters.h"
 
@@ -67,10 +67,10 @@ class MovementController
     bool visible;                                // +0x74
     bool enabled;                                // +0x75
     bool stateNotIdle;                           // +0x76
-    Pathfinding::Vector4f movementDirection;     // +0x80
-    Pathfinding::Vector4f desiredFacing;         // +0x90
-    Pathfinding::Vector4f facing;                // +0xA0
-    Pathfinding::Vector4f groundNormal;          // +0xB0
+    Math::VectorXYZ4f movementDirection;         // +0x80
+    Math::VectorXYZ4f desiredFacing;             // +0x90
+    Math::VectorXYZ4f facing;                    // +0xA0
+    Math::VectorXYZ4f groundNormal;              // +0xB0
     Vector3 moveTargetPoint;                     // +0xC0
     char pad_CC[0xD0 - 0xCC];
     int moveTargetId;              // +0xD0

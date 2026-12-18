@@ -110,7 +110,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
     }
     if (!owner->AsItem())
     {
-        Pathfinding::Vector4f pos(owner->position);
+        Math::VectorXYZ4f pos(owner->position);
         effect->CCObject::SetPosition(&pos, false);
 
         VisualEffectCache::VisualEffectEntry *entry = EffectEntry(effect->row);

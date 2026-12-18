@@ -1,7 +1,7 @@
 #pragma once
 #include "Graphics/SceneContainers.h"
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Graphics/IWindWorld.h"
 #include "Graphics/IWindProxy.h"
 #include "Graphics/IWindInstanceContainer.h"
@@ -22,8 +22,8 @@ class SpeedTreeWorld : public Graphics::IWindWorld
         void UpdateWind();
         SpeedTreeWorld *world;
         Graphics::IWindInstance *wind;
-        Pathfinding::Vector4f position; // +0x10
-        float fraction;                 // +0x20
+        Math::VectorXYZ4f position; // +0x10
+        float fraction;             // +0x20
     };
     SpeedTreeWorld();
     virtual ~SpeedTreeWorld();

@@ -38,7 +38,7 @@
 // Slots whose target is a shared stub or a purecall keep their slot name
 // (vfNN): the exe does not name them.
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
@@ -160,7 +160,7 @@ class IRoomLayout
     Quaternion rotation;
     Math::Vector4f dynShadowDirection; // +0x40 (0x005D3A75 16-byte copy in
                                        // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
-    Pathfinding::Vector4f fogColor;    // +0x50: SetFogColor 0x005CE3A0, initially white
+    Math::VectorXYZ4f fogColor;        // +0x50: SetFogColor 0x005CE3A0, initially white
     float fogMaxDistance;              // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
                                        // slot 13
     float fogMinDistance;              // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
@@ -209,11 +209,11 @@ class IRoomLayout
     ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                               // (sceneObjects)
     // +0x2B8..+0x2BF: the compiler aligns boundsCenter to 16 bytes.
-    Pathfinding::Vector4f boundsCenter; // +0x2C0: 0.0f x3 in the constructor
-                                        // (0x00A29637..0x00A29645); SetBounds writes the
-                                        // middle (movaps 0x00A28738)
-    float boundsRadius;                 // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
-                                        // diagonal (0x00A28788)
-    unsigned char unk2D4;               // +0x2D4: 0 in the constructor (0x00A29651)
+    Math::VectorXYZ4f boundsCenter; // +0x2C0: 0.0f x3 in the constructor
+                                    // (0x00A29637..0x00A29645); SetBounds writes the
+                                    // middle (movaps 0x00A28738)
+    float boundsRadius;             // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
+                                    // diagonal (0x00A28788)
+    unsigned char unk2D4;           // +0x2D4: 0 in the constructor (0x00A29651)
     // +0x2D5..+0x2DF: tail padding up to CRoom's first member at +0x2E0.
 };

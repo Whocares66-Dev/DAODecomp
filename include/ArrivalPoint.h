@@ -1,6 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 
 #pragma push_macro("std")
 #undef std
@@ -19,8 +19,8 @@ class ArrivalPoint
     ECBase::ECString areaTag; // assigned through ECString::operator= 0x004C2AB0
     ECBase::ECString waypointTag;
     int flags7C;
-    Pathfinding::Vector4f position; // assigned with a bare movaps (operator= 0x006C52B0)
-    Pathfinding::Vector4f facing;
+    Math::VectorXYZ4f position; // assigned with a bare movaps (operator= 0x006C52B0)
+    Math::VectorXYZ4f facing;
     ~ArrivalPoint();
     ArrivalPoint();
     ArrivalPoint &operator=(const ArrivalPoint &src);

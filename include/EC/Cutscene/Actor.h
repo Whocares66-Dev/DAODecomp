@@ -15,7 +15,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Quaternion.h"
 #include "CutscenePlayer.h"
 #include "CAppearance.h"
@@ -221,41 +221,41 @@ class __declspec(align(16)) Actor
     void UpdatePoseTransition();                          // 0x007CE490
     void UpdateRoom();                                    // 0x007D06C0
 
-    ECBase::ECString name;                    // +0x0
-    int actorId;                              // +0x1C
-    int room;                                 // +0x20
-    bool master;                              // +0x24
-    ECBase::ECString modelResRef;             // +0x28
-    ECBase::ECString mappingTag;              // +0x44
-    char mappingRequired;                     // +0x60
-    float fov;                                // +0x64
-    Pathfinding::Vector4f travelSlope;        // +0x70
-    int cameraTarget;                         // +0x80
-    Actor *cameraTargetActor;                 // +0x84 (EC::Cutscene::Actor*)
-    Pathfinding::Vector4f basePosition;       // +0x90
-    Quaternion baseOrientation;               // +0xA0
-    Pathfinding::Vector4f position;           // +0xB0
-    Quaternion orientation;                   // +0xC0
-    Pathfinding::Vector4f stepStartPosition;  // +0xD0
-    Math::Vector4f originPos;                 // +0xE0
-    Quaternion originOri;                     // +0xF0
-    Math::Vector4f finalPos;                  // +0x100
-    Quaternion finalOri;                      // +0x110
-    unsigned char hasClipTravelTransform;     // +0x120
-    Pathfinding::Vector4f clipTravelPosition; // +0x130
-    Quaternion clipTravelOrientation;         // +0x140
-    CutscenePlayer *player;                   // +0x150
-    Graphics::IBaseObject *model;             // +0x154: ResetModelAnimation 0x007CE600 calls its slot 19
-                                              // (+0x4C, AsAnimatable) and that IAnimatable's slot 39 (+0x9C)
-    LookAt *lookAt;                           // +0x158
-    bool hasHeadtrackingAction;               // +0x15C
-    bool headtrackingCacheValid;              // +0x15D
-    bool realignWanted;                       // +0x15E
-    bool realignSkipsToleranceTest;           // +0x15F
-    bool realigned;                           // +0x160
-    bool realignForced;                       // +0x161
-    bool movedThisStep;                       // +0x162
-    float nextRealignTime;                    // +0x164
+    ECBase::ECString name;                // +0x0
+    int actorId;                          // +0x1C
+    int room;                             // +0x20
+    bool master;                          // +0x24
+    ECBase::ECString modelResRef;         // +0x28
+    ECBase::ECString mappingTag;          // +0x44
+    char mappingRequired;                 // +0x60
+    float fov;                            // +0x64
+    Math::VectorXYZ4f travelSlope;        // +0x70
+    int cameraTarget;                     // +0x80
+    Actor *cameraTargetActor;             // +0x84 (EC::Cutscene::Actor*)
+    Math::VectorXYZ4f basePosition;       // +0x90
+    Quaternion baseOrientation;           // +0xA0
+    Math::VectorXYZ4f position;           // +0xB0
+    Quaternion orientation;               // +0xC0
+    Math::VectorXYZ4f stepStartPosition;  // +0xD0
+    Math::Vector4f originPos;             // +0xE0
+    Quaternion originOri;                 // +0xF0
+    Math::Vector4f finalPos;              // +0x100
+    Quaternion finalOri;                  // +0x110
+    unsigned char hasClipTravelTransform; // +0x120
+    Math::VectorXYZ4f clipTravelPosition; // +0x130
+    Quaternion clipTravelOrientation;     // +0x140
+    CutscenePlayer *player;               // +0x150
+    Graphics::IBaseObject *model;         // +0x154: ResetModelAnimation 0x007CE600 calls its slot 19
+                                          // (+0x4C, AsAnimatable) and that IAnimatable's slot 39 (+0x9C)
+    LookAt *lookAt;                       // +0x158
+    bool hasHeadtrackingAction;           // +0x15C
+    bool headtrackingCacheValid;          // +0x15D
+    bool realignWanted;                   // +0x15E
+    bool realignSkipsToleranceTest;       // +0x15F
+    bool realigned;                       // +0x160
+    bool realignForced;                   // +0x161
+    bool movedThisStep;                   // +0x162
+    float nextRealignTime;                // +0x164
     ECBase::ECHashMap<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> >
         member168;                                   // +0x168 (0x4C: constructor 0x007DF4A0, destructor 0x007DF530)
     unsigned int playAnimationCount;                 // +0x1B4

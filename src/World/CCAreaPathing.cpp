@@ -589,10 +589,10 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
     SetMoverClass(world, creature->ghost != 0);
     SetMoverSize(world, creature->PersonalSpace());
-    Pathfinding::Vector4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
+    Math::VectorXYZ4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
     if (path->HasPathSearch())
     {
-        Pathfinding::Vector4f temp(path->start.position);
+        Math::VectorXYZ4f temp(path->start.position);
         start = temp;
         temp.x = path->goal.position.x;
         temp.y = path->goal.position.y;

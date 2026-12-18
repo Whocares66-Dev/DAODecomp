@@ -561,7 +561,7 @@ void CCObject::SetPosition(const Math::Vector4f *pos, bool force)
 {
     if (!force && !Vector3::NotEquals<Math::Vector4f>(pos, &position))
         return;
-    Pathfinding::Vector4f old(position);
+    Math::VectorXYZ4f old(position);
     position = *pos;
     groundCacheValid = 0;
     OnPositionChanged(&old, 0);
@@ -787,7 +787,7 @@ void CCObject::ApplyRootMotion(float dt)
     }
     RootMotion *rm = &anim->rootMotion;
     Math::Vector4f pos;
-    Pathfinding::Vector4f orient(orientation);
+    Math::VectorXYZ4f orient(orientation);
     pos.v = position.v;
     if (!rm->Update(&pos, &orient, static_cast<int>(dt * 1000.0)))
     {

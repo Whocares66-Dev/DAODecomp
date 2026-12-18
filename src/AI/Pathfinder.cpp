@@ -829,7 +829,8 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
 }
 
 // FUNCTION: 0x00A4D8E0
-int Pathfinding::Pathfinder::Setup(const Vector4f &startPosition, const Vector4f &goalPosition, Path *path)
+int Pathfinding::Pathfinder::Setup(const Math::VectorXYZ4f &startPosition, const Math::VectorXYZ4f &goalPosition,
+                                   Path *path)
 {
     if (!areaGrid)
         return 5;
@@ -913,7 +914,7 @@ int Pathfinding::Pathfinder::Setup(const Vector4f &startPosition, const Vector4f
 }
 
 // FUNCTION: 0x00A4DDA0
-int Pathfinding::Pathfinder::ReplanLongRoute(const Vector4f &goal, Path *pathSearch)
+int Pathfinding::Pathfinder::ReplanLongRoute(const Math::VectorXYZ4f &goal, Path *pathSearch)
 {
     Grid *grid;
     MapAbstraction *abstraction;
@@ -965,7 +966,7 @@ Pathfinding::Pathfinder::~Pathfinder()
 }
 
 // FUNCTION: 0x00A4E1B0
-int Pathfinding::Pathfinder::Step(const Vector4f &start, const Vector4f &goal, Path **holder)
+int Pathfinding::Pathfinder::Step(const Math::VectorXYZ4f &start, const Math::VectorXYZ4f &goal, Path **holder)
 {
     Path *search = *holder;
     int smoothingAllowed;

@@ -4065,7 +4065,7 @@ void CutscenePlayer::Step(float dt, bool playAll)
         }
         else
         {
-            Pathfinding::Vector4f start(a->stepStartPosition);
+            Math::VectorXYZ4f start(a->stepStartPosition);
             Math::Vector4f current = actors[i]->GetPosition();
             float dx = start.x - current.x;
             float dy = start.y - current.y;

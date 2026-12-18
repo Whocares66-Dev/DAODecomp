@@ -9,7 +9,7 @@
 #include "CCObject.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Math/Vector3f.h"
 
 class ResRef;
@@ -98,8 +98,8 @@ class CCTrigger : public CCObject
     int pad4D4[3];
     // Exe quirk: GetNearestPointOnOutline (0x00798DE0) compares the query point against cachedQuery
     // without ever updating it (only cachedNearest at +0x4F0 is written, with movaps).
-    Math::Vector4f cachedQuery;          // +0x4E0
-    Pathfinding::Vector4f cachedNearest; // +0x4F0
-    int spawnHandled;                    // +0x500
+    Math::Vector4f cachedQuery;      // +0x4E0
+    Math::VectorXYZ4f cachedNearest; // +0x4F0
+    int spawnHandled;                // +0x500
     int pad504[3];
 };

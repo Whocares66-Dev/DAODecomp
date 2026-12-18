@@ -16,7 +16,7 @@
 //   member ends at +0x4A8 and the Math::Vector4f at +0xE0 aligns the class
 //   to 16.
 #include "Math/Vector4f.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "Math/PointUA4f.h"
 #include "Math/Vector3.h"
 #include "ECBase/ECString.h"
@@ -67,8 +67,8 @@ class IAreaLayout
     ECBase::ECString skydomeModel;                // +0x10 (ECString() 0x005C9C45)
     ECBase::ECString globalWindName;              // +0x2C (0x005C9C53; EC::ChunkManager::LoadWind loads
                                                   // the wind file it names)
-    Pathfinding::Vector4f minimapLowerLeft;       // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
-    Pathfinding::Vector4f minimapUpperRight;      // +0x60 (0, 0, 0)
+    Math::VectorXYZ4f minimapLowerLeft;           // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
+    Math::VectorXYZ4f minimapUpperRight;          // +0x60 (0, 0, 0)
     int areaId;                                   // +0x70 (Load stores its second argument, 0x005D12E5: CCArea
                                                   // passes its object id)
     unsigned char cutoffSystemEnabled;            // +0x74 (1, 0x005C9C71)
@@ -84,10 +84,10 @@ class IAreaLayout
                                                   // chunkDiagonal to 1.41 * the larger side
     Math::PointUA4f sunlightColor;                // +0xB4 (GetOrigin inline, 0x005C9CFF)
     Math::PointUA4f sunlightCharacterColor;       // +0xC4 (0x005C9D67)
-    Pathfinding::Vector4f sunlightDirection;      // +0xE0 (movaps in Load
+    Math::VectorXYZ4f sunlightDirection;          // +0xE0 (movaps in Load
                                                   // 0x005D14E4; (0, 0, 1) here)
     unsigned char sunlightCanBeOccluded;          // +0xF0
-    Pathfinding::Vector4f fogColor;               // +0x100 (1, 1, 1)
+    Math::VectorXYZ4f fogColor;                   // +0x100 (1, 1, 1)
     Math::Vector4f fogParameters;                 // +0x110 (500, 0.1, 0): fog max distance, max
                                                   // intensity, min distance (Load)
     AtmosphereSky liveAtmosphere;                 // +0x120 (AtmosphereSky(0) 0x005C9DE1)

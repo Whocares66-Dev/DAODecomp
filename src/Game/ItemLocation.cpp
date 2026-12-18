@@ -590,7 +590,7 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                     if (item != 0)
                     {
                         item->LoadFromStruct(&entry);
-                        Pathfinding::Vector4f p(item->position);
+                        Math::VectorXYZ4f p(item->position);
                         ItemLocationKey key = PositionToLocation(&p);
                         ItemMove move = Add(item, key);
                         if (!move.displaced.IsEmpty())

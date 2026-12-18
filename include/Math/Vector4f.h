@@ -17,7 +17,7 @@
 //   out-of-line COMDAT copy is 0x00461FA0, which
 //   LightManagerDefault::ChooseForMoving, CRoom::LoadRml and ReadPHYJoint call.
 //   Members copied with a bare movaps (MovementPath::SetStart) are another
-//   type, Pathfinding::Vector4f.
+//   type, Math::VectorXYZ4f.
 #include <xmmintrin.h>
 #include <string.h>
 

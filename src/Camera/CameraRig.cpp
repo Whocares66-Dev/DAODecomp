@@ -457,7 +457,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     static float s_zoomEaseMaxSpeed = 2.0f;
     static float s_zoomEaseAcceleration = 20.0f;
     Math::Vector4f targetSpherical(record->farSpherical.x, 0.0f, record->farSpherical.z);
-    Pathfinding::Vector4f position(rawPosition);
+    Math::VectorXYZ4f position(rawPosition);
     Math::Vector4f centre = GetBehaviourCentre(record);
     Math::Vector4f delta;
     OrbitDisplacement(delta, position, centre);

@@ -9,7 +9,7 @@
 //   _Fill<Vector3> 0x0066CA50 and Object::GetSnapToPointPosition 0x00547E10,
 //   Quaternion::RotateVector 0x004CB6D0, Vector3::RotateAboutAxis 0x0053DFA0 and
 //   XMLToGff4Converter::ReadXMLJointD6 0x0059A400 all copy one so. The waypoint
-//   is therefore another type; as with Pathfinding::Vector4f, it is a ::Vector3
+//   is therefore another type; as with Math::VectorXYZ4f, it is a ::Vector3
 //   in layout and is used as one.
 #include "Math/Vector3.h"
 

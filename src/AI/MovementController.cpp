@@ -467,7 +467,7 @@ void MovementController::HardStop()
 // FUNCTION: 0x00A63B20
 void MovementController::TurnTowardMovement(MoveUpdateFrame *frame)
 {
-    Pathfinding::Vector4f desiredDirection(desiredFacing);
+    Math::VectorXYZ4f desiredDirection(desiredFacing);
     Math::Vector4f rotatedDirection;
     if (hasMoveTarget)
     {
@@ -625,7 +625,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     if (movementPath->NextWaypoint() == count)
         finished = true;
 
-    Pathfinding::Vector4f currentPosition, currentDirection;
+    Math::VectorXYZ4f currentPosition, currentDirection;
     Vec waypoint, delta, result;
     currentPosition.x = position->x;
     currentPosition.y = position->y;
@@ -746,8 +746,8 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
     }
     if (distanceLeft > 0.0f)
     {
-        Pathfinding::Vector4f position(p->position);
-        Pathfinding::Vector4f direction(p->direction);
+        Math::VectorXYZ4f position(p->position);
+        Math::VectorXYZ4f direction(p->direction);
         groundNormal = p->ground;
         step = SlopeFactor(step, &direction.x);
         const bool finished = AdvanceAlongPath(p->area, step, &position, &direction);

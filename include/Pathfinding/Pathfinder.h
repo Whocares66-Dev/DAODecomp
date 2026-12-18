@@ -45,12 +45,12 @@ class Pathfinder
     int SmoothWindow(Path *state, Path **holder);     // 0x00A4CE40
     bool TailCollapsible(Path *state, Path **holder); // 0x00A4CEE0
     int CutCornersInWindow(Path *state, Path *path, float size,
-                           unsigned char *outMore);                                     // 0x00A4D030
-    int CornerPass(Path *state, Path **holder);                                         // 0x00A4D110
-    int RunLeg(Path *state, Path *path);                                                // 0x00A4D1F0
-    int Setup(const Vector4f &startPosition, const Vector4f &goalPosition, Path *path); // 0x00A4D8E0
-    int ReplanLongRoute(const Vector4f &goal, Path *pathSearch);                        // 0x00A4DDA0
-    int Step(const Vector4f &start, const Vector4f &goal, Path **holder);               // 0x00A4E1B0
+                           unsigned char *outMore);                                                       // 0x00A4D030
+    int CornerPass(Path *state, Path **holder);                                                           // 0x00A4D110
+    int RunLeg(Path *state, Path *path);                                                                  // 0x00A4D1F0
+    int Setup(const Math::VectorXYZ4f &startPosition, const Math::VectorXYZ4f &goalPosition, Path *path); // 0x00A4D8E0
+    int ReplanLongRoute(const Math::VectorXYZ4f &goal, Path *pathSearch);                                 // 0x00A4DDA0
+    int Step(const Math::VectorXYZ4f &start, const Math::VectorXYZ4f &goal, Path **holder);               // 0x00A4E1B0
 
     AbstractSearch abstractSearch; // +0x00
     FineSearch fineSearch;         // +0x64

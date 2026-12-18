@@ -889,7 +889,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                     position.x = object->position.x;
                     position.y = object->position.y;
                     position.z = object->position.z;
-                    Pathfinding::Vector4f otherPosition(other->position);
+                    Math::VectorXYZ4f otherPosition(other->position);
                     boundsMin.simd = position.v;
                     ExpandMin(boundsMin, otherPosition);
                     boundsMax.simd = position.v;

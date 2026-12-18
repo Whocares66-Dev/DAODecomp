@@ -15,7 +15,7 @@
 #include "MovementController.h"
 #include "AttackRecordList.h"
 #include "CreaturePoolRef.h"
-#include "Pathfinding/Vector4f.h"
+#include "Math/VectorXYZ4f.h"
 #include "CCCreatureStats.h"
 #include "CCreatureAttribute.h"
 #include "ClassRank.h"
@@ -702,7 +702,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                              // it with ECString's pool-allocator copy)
     ECBase::ECString soundSetName_988;       // +0x988
     SoundSetMap soundSetData;                // +0x9A4
-    Pathfinding::Vector4f vel9F0;            // +0x9F0 (the constructors 0x006B9ED0, 0x006BA890 store x, y, z only;
+    Math::VectorXYZ4f vel9F0;                // +0x9F0 (the constructors 0x006B9ED0, 0x006BA890 store x, y, z only;
                                              // InitMembers 0x006B4070 assigns it with a bare movaps)
     float vegetationSoundDistance;           // +0xA00
     float updateTimer;                       // +0xA04
@@ -710,7 +710,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int selectionVfxRow;                     // +0xA0C
     unsigned char cursorTargeted;            // +0xA10
     int pooledVfxHandle;                     // +0xA14
-    Pathfinding::Vector4f areaSlotPosition;  // +0xA20
+    Math::VectorXYZ4f areaSlotPosition;      // +0xA20
     MovementController movementController;   // +0xA30
     float bodyTiltA;                         // +0xB30
     float bodyTiltB;                         // +0xB34
@@ -773,7 +773,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int equippableSlotMask;                                       // +0xCB0
     SmartData::Attribute<bool> showAsAllyOnMap;                   // +0xCB4
     bool equippedItemsScaled;                                     // +0xCC4
-    Pathfinding::Vector4f roamCenter;                             // +0xCD0
+    Math::VectorXYZ4f roamCenter;                                 // +0xCD0
     float roamDistance;                                           // +0xCE0
     bool roamReturnPending;                                       // +0xCE4
     int roamCheckTimer;                                           // +0xCE8
@@ -785,6 +785,6 @@ class CCCreature : public CCObject, public ItemPossessor
     int importance;            // +0xCF8
     bool modelOnScreen;        // +0xCFC
     float timeSinceFullUpdate; // +0xD00
-    Pathfinding::Vector4f mapIconPosition; // +0xD10
-                                           // static_assert(sizeof(CCCreature) == 0xD20);
+    Math::VectorXYZ4f mapIconPosition; // +0xD10
+                                       // static_assert(sizeof(CCCreature) == 0xD20);
 };

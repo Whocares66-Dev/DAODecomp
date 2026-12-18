@@ -611,8 +611,8 @@ void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
 {
     if (!teleportLoading && g_clientExoApp->GetGameMode() == ScriptConst::GM_EXPLORE && !viewers.IsEmpty())
     {
-        Pathfinding::Vector4f next(viewer->position);
-        Pathfinding::Vector4f previous((*viewers.At(0))->position);
+        Math::VectorXYZ4f next(viewer->position);
+        Math::VectorXYZ4f previous((*viewers.At(0))->position);
         float distanceSquared = Math::Vector4f::DistanceSquared(&next, &previous);
         if (s_viewerJumpDistanceSquared < distanceSquared)
         {
@@ -791,7 +791,7 @@ void EC::ChunkManager::Update()
 
     if (!useLodPosition)
     {
-        Pathfinding::Vector4f previousPosition(streamPoint);
+        Math::VectorXYZ4f previousPosition(streamPoint);
         if (useViewers)
         {
             ChunkViewer **list = viewers.Begin();
