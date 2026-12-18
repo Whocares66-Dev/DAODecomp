@@ -5128,7 +5128,6 @@ address	name	where	decompiled
 0x0054DD80	GraphicsStructures::Object::BindEmittersToPhysics	cpp	yes
 0x0054E0C0	GraphicsStructures::Object::UnbindEmittersFromPhysics	cpp	yes
 0x0054E180	GraphicsStructures::Object::TakeOverFrom	cpp	yes
-0x0054E770	ECBase::ECHashMap<ECBase::ECString,Math::VectorUA4f>::ECHashMap	cpp	yes
 0x0054E7E0	Animation::ModelAnimationTree::Entry::Entry	cpp	yes
 0x0054E880	GraphicsStructures::Object::AttachToPhysicsScene	cpp	yes
 0x0054EA50	GraphicsStructures::Object::AddCrustNode	cpp	yes
@@ -5159,6 +5158,7 @@ address	name	where	decompiled
 0x0054F7E0	GraphicsStructures::Object::GetAnimationScaleVector	header	yes
 0x0054F7F0	GraphicsStructures::Object::GetMorphSafePointer	header	yes
 0x0054F800	GraphicsStructures::Object::GetCrustMap	header	yes
+0x0054F820	GraphicsStructures::Object::HasInstantiatedCrustHooks	header	yes
 0x0054F830	GraphicsStructures::Object::SetAnimationSpeed	cpp	yes
 0x0054F840	GraphicsStructures::Object::GetFacialAnimationPlayer	header	yes
 0x0054F850	GraphicsStructures::Object::GetFlags	header	yes
@@ -6538,7 +6538,6 @@ address	name	where	decompiled
 0x005C8480	EC::ChunkManager::DistanceXY	cpp	yes
 0x005C84D0	IAreaLayout::CountPendingRooms	cpp	yes
 0x005C8520	EC::ChunkManager::RemakeTreeBounds	cpp	yes
-0x005C8600	FixedArray<IRoomLayout*>::DeleteElements	cpp	yes
 0x005C8650	Core::PointerArray::Free	cpp	yes
 0x005C8670	EC::ChunkManager::Unload	cpp	yes
 0x005C87F0	EC::ChunkManager::BuildRoomMasks	cpp	yes
@@ -6630,7 +6629,6 @@ address	name	where	decompiled
 0x005CE8A0	EC::ModelPlacement::ModelPlacement	cpp	yes
 0x005CE950	EC::ChunkTile::ChunkTile	cpp	yes
 0x005CEA80	EC::CExteriorChunk::LoadRml	cpp	yes
-0x005CED70	ECBase::ECHashMap<ECBase::ECString,Math::VectorUA4f>::ECHashMap(const EC::ModelPlacementOverrides&)	cpp	yes
 0x005CEDD0	EC::ModelPlacement::operator=	cpp	yes
 0x005CEE60	EC::ModelPlacement::ModelPlacement(const EC::ModelPlacement&)	cpp	yes
 0x005CEF40	EC::ModelPlacementArray::SetCapacity	cpp	yes
@@ -9776,7 +9774,6 @@ address	name	where	decompiled
 0x006B9620	CCCreature::MoveLootToBag	cpp	yes
 0x006B98E0	CCCreature::DecayCorpse	cpp	yes
 0x006B9970	CCCreature::SwitchModalAbilityOff	cpp	yes
-0x006B9CB0	ChunkPool<ChunkRecord8>::ChunkPool	cpp	yes
 0x006B9DD0	CCCreature::RegisterHandler_PlaySoundSetEntryMessage	cpp	yes
 0x006B9E50	CCCreature::RegisterHandler_HideAbilityHeaderMessage	cpp	yes
 0x006B9ED0	CCCreature::CCCreature	cpp	yes
@@ -16157,7 +16154,6 @@ address	name	where	decompiled
 0x00899620	CLCDManager::~CLCDManager	cpp	yes
 0x00899690	FUN_00899690	cpp	no
 0x008996F0	FUN_008996F0	cpp	no
-0x00899830	std::allocator<CLCDBase *>::construct	cpp	yes
 0x00899850	FUN_00899850	cpp	yes
 0x008998E0	FUN_008998E0	cpp	yes
 0x00899990	CLCDCollection::~CLCDCollection	cpp	yes
@@ -20254,7 +20250,7 @@ address	name	where	decompiled
 0x00A08C00	FUN_00A08C00	cpp	yes
 0x00A08C30	FUN_00A08C30	cpp	yes
 0x00A08CF0	OC3Ent::Face::FxString::operator=	cpp	yes
-0x00A08D30	FUN_00A08D30	cpp	yes
+0x00A08D30	OC3Ent::Face::operator==(const OC3Ent::Face::FxString&,const OC3Ent::Face::FxString&)	cpp	yes
 0x00A08DE0	OC3Ent::Face::operator==(const OC3Ent::Face::FxString&,const char*)	cpp	yes
 0x00A08E60	OC3Ent::Face::FxString::Serialize	cpp	yes
 0x00A08FE0	OC3Ent::Face::FxName::operator==(const char*)	cpp	yes
