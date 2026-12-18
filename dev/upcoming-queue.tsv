@@ -177,7 +177,7 @@ rank	address	size	subsystem	name
 175	0x00580B30	163	Rendering	GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData
 176	0x0041D4A0	75	ThirdParty:Fesl	FUN_0041D4A0
 177	0x0044C280	105	ThirdParty:DirtySDK	DirtySDK::ProtoSSLMixRandom
-178	0x0042BE40	76	ThirdParty:Fesl	FUN_0042BE40
+178	0x0042BE40	76	ThirdParty:Fesl	Fesl::AchievementService::UnsetAchievements
 179	0x00A1E3D0	168	ThirdParty:AMDMultiGPU	AMDMultiGPU::QueryGPUCountViaEscape
 180	0x00519340	79	GUI	GuiMovie::HasTokenObserver
 181	0x0052A370	139	Rendering	GuiMovieEntry::GuiMovieEntry
@@ -285,7 +285,7 @@ rank	address	size	subsystem	name
 283	0x00436380	113	ThirdParty:Fesl	Fesl::ConnectionState11::OnActivate
 284	0x00448D80	163	ThirdParty:DirtySDK	DirtySDK::SocketConnect
 285	0x009884F0	73	ThirdParty:Scaleform	GFxStyledText::GetText
-286	0x0042BB70	116	ThirdParty:Fesl	FUN_0042BB70
+286	0x0042BB70	116	ThirdParty:Fesl	Fesl::AchievementService::GetOwnerAchievements
 287	0x00864420	169	ThirdParty:expat	entity7
 288	0x008648B0	169	ThirdParty:expat	entity2
 289	0x00448480	231	ThirdParty:DirtySDK	DirtySDK::SocketOpenFromHandle
@@ -295,7 +295,7 @@ rank	address	size	subsystem	name
 293	0x0096A160	107	ThirdParty:Scaleform	GASMovieClipProto::moveTo
 294	0x0091FF20	140	ThirdParty:Scaleform	GFx_StringToIMEStyleCategory
 295	0x0099DE20	91	ThirdParty:Scaleform	GetFontFlagsStr
-296	0x0042BF20	143	ThirdParty:Fesl	FUN_0042BF20
+296	0x0042BF20	143	ThirdParty:Fesl	Fesl::AchievementService::EvalAchievements
 297	0x008635C0	214	ThirdParty:expat	findEncoding
 298	0x00863790	214	ThirdParty:expat	findEncodingNS
 299	0x0090AC90	104	ThirdParty:Scaleform	GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib
@@ -968,7 +968,7 @@ rank	address	size	subsystem	name
 966	0x009E1F50	410	ThirdParty:Scaleform	GRasterizer::line
 967	0x007E9170	1212	Game	CProjectile::UpdateFlying
 968	0x00A6D5A0	488	Animation	AnimModelLod::Entry::RequestResources
-969	0x0043D390	690	ThirdParty:Fesl	FUN_0043D390
+969	0x0043D390	690	ThirdParty:Fesl	Fesl::AchievementManagerImpl::HandleSetAchievementsResponse
 970	0x006FF190	191	Conversation	CAmbientDialogManager::Arm
 971	0x0063BA50	1262	Game	CCParty::~CCParty
 972	0x0082A370	893	Physics	Physics::UserDataEncoder::EncodeUserProperties
@@ -1081,7 +1081,7 @@ rank	address	size	subsystem	name
 1079	0x0057D010	1050	Rendering	GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate
 1080	0x0048C040	1345	Online	OnlineFeatures::OnLoginSuccess
 1081	0x0067F660	760	World	CCArea::ResortObjectByX
-1082	0x0043D650	937	ThirdParty:Fesl	FUN_0043D650
+1082	0x0043D650	937	ThirdParty:Fesl	Fesl::AchievementManagerImpl::UnsetAchievements
 1083	0x00534E80	1013	Rendering	SpeedTree::GetInstanceWindMatrices
 1084	0x0098A980	447	ThirdParty:Scaleform	GRangeDataArray<GPtr<GFxTextFormat>,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::RemoveRange
 1085	0x00460CE0	922	Rendering	Renderer::FBParseBind
@@ -1125,7 +1125,7 @@ rank	address	size	subsystem	name
 1123	0x0044ADB0	1238	ThirdParty:DirtySDK	DirtySDK::ProtoUpnpControl
 1124	0x004C8550	1152	Resources	ECResMan::ResMan::LoadRim
 1125	0x0096EF90	942	ThirdParty:Scaleform	GFx_GenerateMouseEvents
-1126	0x00441B90	998	ThirdParty:Fesl	FUN_00441B90
+1126	0x00441B90	998	ThirdParty:Fesl	Fesl::AchievementManagerImpl::HandleGetAchievementGroupDefinitionsResponse
 1127	0x00604E30	1529	World	CCModule::LoadCampaignCif
 1128	0x0096FAC0	454	ThirdParty:Scaleform	GFxButtonCharacterDef::Read
 1129	0x008DCDF0	185	ThirdParty:PhysX	NXU::calchullpbev
@@ -1148,7 +1148,7 @@ rank	address	size	subsystem	name
 1146	0x0076C720	1391	GameModes	GameModePartyPicker::Update
 1147	0x006CFB60	761	Save	SaveLoadProxy::RefreshHeroes
 1148	0x006B8540	1127	Game	CCCreature::FindPerceptionNewcomers
-1149	0x005FA090	1280	Resources	AddInsManager::SaveAddInsXml
+1149	0x005FA090	1280	Resources	AddInsManager::SaveAddIns
 1150	0x00635B60	1130	Game	CCParty::RebuildBar
 1151	0x0098D040	502	ThirdParty:Scaleform	GFxStyledText::InsertStyledText
 1152	0x00992550	992	ThirdParty:Scaleform	GFxTextDocView::EditCommand
@@ -1279,7 +1279,7 @@ rank	address	size	subsystem	name
 1277	0x00646740	1261	Save	SaveGame::RecordStorySoFarLevelUp
 1278	0x00610D50	1937	GUI	GUI::DragonAgeGUISystem::UpdateSharedMapCreatures
 1279	0x0068E250	2668	GameModes	GameModeDialog::ShowLine
-1280	0x00912770	1976	ThirdParty:Scaleform	FUN_00912770
+1280	0x00912770	1976	ThirdParty:Scaleform	GFx_FontTextureInfoLoader
 1281	0x00866E00	1159	Rendering	D3DDriver::D3DGraphicsDriverManager::FitCreationParametersToMode
 1282	0x00499A30	3079	Online	OfferManager::SetAddInModuleSources
 1283	0x009E9440	2164	ThirdParty:Scaleform	GTessellator::triangulateMonotonePilot
