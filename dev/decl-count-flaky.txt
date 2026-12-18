@@ -357,3 +357,27 @@
 # 0x0093BF20 GASGlobalContext::GASGlobalContext (GFxAction.cpp, 46 bytes: two immediates swap with edi); brought back by
 # including gfx/GASTextFieldCtorFunction.h (the header that brings in GFxStyledText.h) after gfx/GRefCount.h, at the end
 # of the unit's gfx block (it also matches at the top of the block, in front of GASGlobalObject.h or earlier).
+# 2026-12-18. Changes that are correct for the code they touch but are NOT merged, because each moves one of these
+# functions and no repair inside the function's own unit was found (every include removed in turn, include and
+# file-scope declaration order; for the Fesl handler all 32 combinations of its three changes and two in-unit
+# moves). Every one needs FEWER declarations in front of the function; a scan found no unused declaration in the
+# include closure of any of these units, so the surplus lies in how our shared headers are divided, not in dead
+# code. Nothing was padded and nothing was registered NONMATCHING.
+# 0x004365F0 Fesl::ConnectionState13::HandleNuSuggestPersonasResponse (ConnectionManagerImpl.cpp): at the tip it
+#   matches only at k = 0, 62-63 right above the function, so any declaration added in front flips it (8 bytes, two
+#   stack slots). Blocks: CountryActivation's implicit assignment; EndpointAddress's implicit copy constructor and
+#   assignment; ServiceHubImpl::GetService10 returning GameSummaryService * (needs the one forward declaration);
+#   removing the eastl string assign line in the same unit (window then k = 29-57).
+# 0x0087D690 InputMapper::Dispatch (9 bytes; window k = 14-62 at top) and 0x00557590 BuildPrimitiveBlueprint
+#   (4 bytes; window k = 39-61): block defining ECDynArray's range constructor below the class (which also needs the
+#   library names 0x00A6CA10 ECDynArray<ECString>::ECDynArray and 0x00A6CA90
+#   ECDynArray<MovementAnimController::MovementAnimId>::ECDynArray).
+# 0x00A0D330 OC3Ent::Face::FxAnim::Serialize (4 bytes; matches only at k = 58, exactly six fewer declarations, from
+#   the top of the unit to right above the function): blocks declaring the remaining FaceFX factories and class
+#   constructors as static members and FxString's operator==.
+# 0x00557590 BuildPrimitiveBlueprint again (window k = 19-41; the tied symbols come from CreateCapsuleMesh's body,
+#   which the source places before it although the exe has it after): blocks AABB's min / max / center as the
+#   x-y-z vector type with its implicit assignment, and ObjectNode's restTranslation / localScale and Object's
+#   animationScale as that type (25 bytes).
+# 0x005D1290 IAreaLayout::Load (4 bytes; the tied symbols are inside Load; with one more declaration it matches only
+#   at k = 14-63): blocks IAnimatable::vfunction1 / Object::vfunction1 taking ECDynArray<void *> * instead of void *.

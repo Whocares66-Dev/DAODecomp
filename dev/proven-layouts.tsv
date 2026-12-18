@@ -42926,7 +42926,7 @@ LeafLod	0x3C	4	const unsigned char*	windMatrices1	1	1	src/Rendering/0x0052C5B0_G
 LeafLod	0x40	4	const unsigned char*	windMatrices2	1	1	src/Rendering/0x0052C5B0_GraphicsStructures_SpeedTreeModel_FillLeafCardVertices.cpp	used
 LeafLod	0x44	4	const LeafCard*	cards	1	1	src/Rendering/0x0052C5B0_GraphicsStructures_SpeedTreeModel_FillLeafCardVertices.cpp	used
 LeafNode	0x8	128	?	value	1	1	src/ThirdParty_Fesl/0x0043A630_FUN_0043A630.cpp	used
-LeanController	0x10	16	Pathfinding::Vector4f	direction	3	2	src/Animation/0x00A6DDC0_LeanController_Decay.cpp	own
+LeanController	0x10	16	Math::VectorXYZ4f	direction	3	2	src/Animation/0x00A6DDC0_LeanController_Decay.cpp	own
 LeanController	0x20	4	float	lean	3	3	src/Animation/0x00A6DDC0_LeanController_Decay.cpp	own
 LeanController	0x20	4	?	leanValue	17	1	src/AI/0x00A63020_MovementController_MovementController.cpp	used
 LeanController	0x24	4	float	decayStep	3	3	src/Animation/0x00A6DDC0_LeanController_Decay.cpp	own
@@ -50787,8 +50787,8 @@ Pathfinding::PathData	0xC	4	float	unkC	1	1	src/AI/World.cpp	used
 Pathfinding::PathData	0x10	4	int	unk10	1	1	src/AI/World.cpp	used
 Pathfinding::PathData	0x14	16	ECBase::ECDynArray<int>	unk14	1	1	src/AI/World.cpp	used
 Pathfinding::PathData	0x24	32	PathSub24	sub24	1	1	src/AI/World.cpp	used
-Pathfinding::PathEnd	0x0	16	Pathfinding::Vector4f	position	6	6	src/AI/MovementPath.cpp	used
-Pathfinding::PathEnd	0x10	16	Pathfinding::Vector4f	direction	6	2	src/AI/MovementPath.cpp	used
+Pathfinding::PathEnd	0x0	16	Math::VectorXYZ4f	position	6	6	src/AI/MovementPath.cpp	used
+Pathfinding::PathEnd	0x10	16	Math::VectorXYZ4f	direction	6	2	src/AI/MovementPath.cpp	used
 Pathfinding::PathEnd	0x20	4	int	areaId	6	2	src/AI/MovementPath.cpp	used
 Pathfinding::PathSearch	0x0	4	?	valid	1	1	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
 Pathfinding::PathSearch	0x0	1	unsigned char	valid	1	1	src/AI/0x00A4E1B0_Pathfinding_Pathfinder_Step.cpp	used
