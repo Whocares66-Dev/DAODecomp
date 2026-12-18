@@ -448,7 +448,7 @@ void CutscenePlayer::SetStageSpeaker(unsigned int speakerId)
 // FUNCTION: 0x007CD050
 void CutscenePlayer::SetView(const Math::Vector4f *position, const Quaternion *orientation, float fov)
 {
-    viewPosition = *position;
+    viewPosition.simd = position->v;
     viewOrientation = *orientation;
     viewFov = fov;
 }
@@ -716,7 +716,7 @@ void CutscenePlayer::SetStage(const Math::Vector4f *position, const Quaternion *
 {
     if (stageResRef.size() != 0)
     {
-        stagePosition = *position;
+        stagePosition.simd = position->v;
         stageOrientation = *orientation;
     }
 }
@@ -724,7 +724,7 @@ void CutscenePlayer::SetStage(const Math::Vector4f *position, const Quaternion *
 // FUNCTION: 0x007CDC90
 void CutscenePlayer::GetCameraView(Math::Vector4f *outPosition, Quaternion *outOrientation, float *outFov)
 {
-    outPosition->v = viewPosition.v;
+    outPosition->v = viewPosition.simd;
     *outOrientation = viewOrientation;
     Graphics::ICamera *cfg = g_graphics->GetCurrentScene()->GetCamera();
     double fov = viewFov;
@@ -1597,10 +1597,10 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *pos, bool storeBase)
 // FUNCTION: 0x007CF640
 Math::Vector4f *EC::Cutscene::Actor::GetStageLocalPosition(Math::Vector4f *out)
 {
-    const Math::Vector4f *st = &player->stagePosition;
+    const Vector3f *st = &player->stagePosition;
     Quaternion inv;
     Math::Vector4f diff;
-    diff.v = _mm_sub_ps(GetPosition().v, st->v);
+    diff.v = _mm_sub_ps(GetPosition().v, st->simd);
     Quaternion::RotateVector(out, player->stageOrientation.Conjugate(&inv), &diff);
     return out;
 }
@@ -1994,7 +1994,7 @@ void EC::Cutscene::Actor::SetStagePlace(const Math::Vector4f &localPosition, boo
     CutscenePlayer *p = player;
     Math::Vector4f tmp;
     Math::Vector4f *r = Quaternion::RotateVector(&tmp, &p->stageOrientation, &localPosition);
-    Math::Vector4f out(_mm_add_ps(p->stagePosition.v, r->v));
+    Math::Vector4f out(_mm_add_ps(p->stagePosition.simd, r->v));
     SetModelPlace(&out, storeBase);
 }
 
@@ -2607,7 +2607,7 @@ bool CutscenePlayer::GetStageBounds(Vector3f *outMin, Vector3f *outMax)
 {
     if (stage.IsValid())
     {
-        return stage.GetBounds(&stagePosition, &stageOrientation, outMin, outMax);
+        return stage.GetBounds(&stagePosition.xyzw, &stageOrientation, outMin, outMax);
     }
     return false;
 }
@@ -2951,9 +2951,9 @@ float *CutscenePlayer::SampleLodPosition(float *out, float time)
     pos.z = c;
     Math::Vector4f buf;
     Math::Vector4f *r = Quaternion::RotateVector(&buf, &lodOriginOri, &pos);
-    pos.v = _mm_add_ps(lodOriginPos.v, r->v);
+    pos.v = _mm_add_ps(lodOriginPos.simd, r->v);
     r = Quaternion::RotateVector(&buf, &stageOrientation, &pos);
-    _mm_store_ps(out, _mm_add_ps(stagePosition.v, r->v));
+    _mm_store_ps(out, _mm_add_ps(stagePosition.simd, r->v));
     return out;
 }
 
@@ -4202,7 +4202,7 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
             player->conversation->cameraTurnOffset = offset;
             if (time <= 3.0f)
             {
-                ScaleConversationTurn(1.0 - time / 3.0, player->conversationTurnOffset, offset);
+                ScaleConversationTurn(1.0 - time / 3.0, player->conversationTurnOffset.xyzw, offset);
                 Quaternion result;
                 SetStageLocalOrientation(
                     *Quaternion::Multiply(&result, GetStageLocalOrientation(),
@@ -5249,7 +5249,7 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
             {
                 Math::Vector4f rotated;
                 Math::Vector4f *result = Quaternion::RotateVector(&rotated, &current->stageOrientation, &position);
-                position.v = _mm_add_ps(_mm_load_ps(&result->x), current->stagePosition.v);
+                position.v = _mm_add_ps(_mm_load_ps(&result->x), current->stagePosition.simd);
             }
             actor->SnapToWalkmesh(&position.x);
         }
@@ -5262,7 +5262,7 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
 // FUNCTION: 0x007DC890
 float EC::Cutscene::Actor::Action::GetGroundDelta(ECBase::ECString *placePosition)
 {
-    Math::Vector4f *sp = &actor->player->stagePosition;
+    Math::Vector4f *sp = &actor->player->stagePosition.xyzw;
     Math::Vector4f place, rot;
     Math::Vector4f *pp = actor->GetStagePlacePosition(&place, placePosition);
     Math::Vector4f *r = Quaternion::RotateVector(&rot, &actor->player->stageOrientation, pp);
@@ -5687,14 +5687,14 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         {
             const Math::Vector4f rotated(
                 Quaternion::RotateVector(&Math::Vector4f(), &p->stageOrientation, &targetPlace)->v);
-            const Math::Vector4f offset(p->stagePosition.v);
+            const Math::Vector4f offset(p->stagePosition.simd);
             _ReadBarrier();
             p = actor->player;
             _mm_store_ps(targetWorld.v.m128_f32, _mm_add_ps(rotated.v, offset.v));
         }
         {
             Math::Vector4f sourceWorld;
-            sourceWorld.v = _mm_add_ps(p->stagePosition.v,
+            sourceWorld.v = _mm_add_ps(p->stagePosition.simd,
                                        Quaternion::RotateVector(&sourceWorld, &p->stageOrientation, &sourcePlace)->v);
 
             dz = position.z - sourceWorld.z;
@@ -5878,7 +5878,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         Math::Vector4f origin(0.0f, 0.0f, 0.0f);
         Math::Vector4f position;
         reader->ReadFloatVector3(&position, FieldById(reader, Gff4::FieldId::CutsceneLodOriginPos), &origin.x);
-        lodOriginPos = position;
+        lodOriginPos.simd = position.v;
         lodOriginOri = reader->ReadFloatVector4ById(Gff4::FieldId::CutsceneLodOriginOri, *Quaternion::UnitW());
     }
     henchmanActions = ReadActionList(reader, Gff4::FieldId::CutsceneHenchmanActions);
@@ -6031,7 +6031,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
                                            lookType))
     {
         CutscenePlayer *player = actor->player;
-        const Math::Vector4f &translation = player->stagePosition;
+        const Math::Vector4f &translation = player->stagePosition.xyzw;
         {
             Math::Vector4f rotated;
             Math::Vector4f *result = Quaternion::RotateVector(&rotated, &player->stageOrientation, &position);
@@ -6398,7 +6398,7 @@ CutscenePlayer::~CutscenePlayer()
                                 finalPos.CopyXYZ(&record.finalPos.x);
                                 Math::Vector4f rotated;
                                 position.v =
-                                    _mm_add_ps(stagePosition.v,
+                                    _mm_add_ps(stagePosition.simd,
                                                Quaternion::RotateVector(&rotated, &stageOrientation, &finalPos)->v);
                                 Quaternion orientation;
                                 Quaternion::Multiply(&orientation, stageOrientation, record.finalOri);
@@ -6627,25 +6627,16 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     Load(&reader, true);
 }
 
-inline void ZeroPosition(Math::Vector4f &v)
-{
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-}
-
 // FUNCTION: 0x007E2A70
 CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECString &name)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
       savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), name(), stageResRef(),
-      viewOrientation((ZeroPosition(viewPosition), 0), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
-      stageOrientation((ZeroPosition(stagePosition), 0), 0, 0, 1), stageResource(), stage(0, 0), endScript(),
-      speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false), yieldWhileBinding(true),
-      seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true), periodicRealignment(false),
-      animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
-      skipMarkers((ZeroPosition(conversationTurnOffset), 0)), soundProjects(), jumpTarget(0.0f), skipped(false),
-      preloads(), actors(), cameraActor(0), lodCurves(), lodOriginOri((ZeroPosition(lodOriginPos), 0), 0, 0, 1),
-      henchmanTag(), henchmanActor(0)
+      viewOrientation(0, 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0), stageOrientation(0, 0, 0, 1),
+      stageResource(), stage(0, 0), endScript(), speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(),
+      holdAtEnd(false), yieldWhileBinding(true), seekMode(false), playedThrough(false), showLoadingScene(true),
+      animSoundEvents(true), periodicRealignment(false), animatic(), blendtree(), blendtreeName(), unk178(0),
+      henchmanCounter(0), skipMarkers(0), soundProjects(), jumpTarget(0.0f), skipped(false), preloads(), actors(),
+      cameraActor(0), lodCurves(), lodOriginOri(0, 0, 0, 1), henchmanTag(), henchmanActor(0)
 {
     ClearActions(henchmanActions);
     conversation = 0;
