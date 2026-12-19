@@ -56,7 +56,6 @@ class GameModeLoading : public GameMode
     // table) virtual ~GameModeLoading();  // override slot 0 of the table at +32,
     // 0x006C5910 (not declared: secondary table)
     void AreaLoadSteps();                                 // 0x006C8EF0
-    void BeginFade();                                     // 0x006C60F0
     void FailLoad(int code);                              // 0x006C5A60
     GameModeLoading(GameModeController *a, CameraRig *b); // 0x006C57C0
     bool IsAnyObjectLoading();                            // 0x006C6EE0
@@ -66,6 +65,7 @@ class GameModeLoading : public GameMode
     void RegisterAreaToken();                             // 0x006C6FD0
     void ReleaseGraphicsCaches();                         // 0x006C5200
     void RemovePartyFromArea();                           // 0x006C8720
+    void ResetCameraAndRoom();                            // 0x006C60F0
     void ResetWorldForLoad();                             // 0x006C5E40
     void SendLoadFrameRateTelemetry();                    // 0x006C5EE0
     void SetScreen(int newScreen);                        // 0x006C5FE0

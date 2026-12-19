@@ -9916,7 +9916,7 @@ address	name	where	decompiled
 0x006C5EE0	GameModeLoading::SendLoadFrameRateTelemetry	cpp	yes
 0x006C5FE0	GameModeLoading::SetScreen	cpp	yes
 0x006C6060	GameModeLoading::UseWorldMapAsScreen	cpp	yes
-0x006C60F0	GameModeLoading::BeginFade	cpp	yes
+0x006C60F0	GameModeLoading::ResetCameraAndRoom	cpp	yes
 0x006C6190	GameModeLoading::RegisterClass	cpp	yes
 0x006C61E0	GameModeLoading::GameModeLoading(const GameModeLoading&)	cpp	yes
 0x006C6330	GameModeLoading::~GameModeLoading	cpp	yes

@@ -799,7 +799,7 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
         }
         return true;
     case LoadFinishArea:
-        BeginFade();
+        ResetCameraAndRoom();
         return true;
     case LoadResolveArrival:
         UseWorldMapAsScreen();
@@ -816,7 +816,7 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
 }
 
 // FUNCTION: 0x006C60F0
-void GameModeLoading::BeginFade()
+void GameModeLoading::ResetCameraAndRoom()
 {
     CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;
     unsigned int id = g_clientExoApp->GetControlledCreatureId();
